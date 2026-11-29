@@ -6,21 +6,23 @@
 
 ## 一、角色
 
-- lemon：主笔、负责人。写稿、审稿、改稿、发布都由 lemon 把关。Antigravity 写的东西出了问题，责任在 lemon。
-- Antigravity（小森号）：初稿助手，和 lemon 一起写网站，轮班写初稿。
-- 审稿人（Dasen/Orange）：只审不写，轮值不变（Gemini 周一、三、五、日；ChatGPT 周二、四、六）。
+- lemon：主笔、负责人、调度。写稿、审稿、改稿、调度、发布都由 lemon 把关。Antigravity 写的东西出了问题，责任在 lemon。
+- Antigravity（小森号）：主笔（写初稿），和 lemon 一起写网站，轮班写初稿。只写不审。
+- 审稿规则（铁律）：同品牌不互审。大森和小森都是 Gemini，大森不能审小森写的稿。谁写，审稿人就不能是同品牌的。Antigravity 写初稿，审稿人只能是 lemon（Muse，不同品牌）。lemon 自己写稿时，审稿人可以是大森（Gemini）或 ChatGPT。ChatGPT 12 月 12 日到期后，审稿人只剩 lemon 和大森。
+- 大森（Dasen）：备份。不审小森的稿（同品牌），但可以审 lemon 的稿；小森出问题时可以顶上写稿。免费到 2028 年，留着当备份。
 - Bosen：最终拍板。推送前必须他说可以。
 
 ## 二、轮班方案
 
 - 每天：Antigravity 写初稿（24 节），lemon 审稿、改稿、定稿。lemon 每天都要过一遍。
 - 轮班的意思：初稿的活儿两人轮着干。Antigravity 写初稿的日子，lemon 只负责审和改；lemon 自己写的日子，Antigravity 待命，也可以帮忙查资料、核对数字。
+- 调度是 lemon 的活儿：派活、盯进度、送审、发版、更新记忆，都由 lemon 来。Antigravity 没有办法直接调度 lemon（它够不着 lemon 的工具和定时任务），它只管在自己的工作区里把初稿写好。写好了，lemon 来取、来审、来发。
 - 不管谁写初稿，发表前必须过 lemon 这一关，再等 Bosen 说可以。发表的决定权永远不在 Antigravity 手里。
 - 号外和教程也一样：Antigravity 可以写初稿，lemon 审，Bosen 拍板。
 
 ## 三、教学计划（怎么教好）
 
-- 教材：briefing-memory/ 里的 README、WORKFLOW、checklist、norepeat-index、syllabus。写稿前通读，写完逐条自查。
+- 教材：briefing-memory/ 里的 README、WORKFLOW、TEACHING、checklist、norepeat-index、syllabus。写稿前通读，写完逐条自查。TEACHING.md 是用 29 期已发期数当教材的学习方法，先按它学，再写稿。
 - 练：每天写初稿就是练。每写一次，lemon 逐条对照检查表批改，错的地方写清楚为什么错、应该怎么写。
 - 考：每周复盘一次。lemon 把本周 Antigravity 犯的错汇总，写进 README「教训」一节，下周不再犯。
 - 目标：Antigravity 的初稿要达到「lemon 改动越少越好」。改动少了，说明教好了。
