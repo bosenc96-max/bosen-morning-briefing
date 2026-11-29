@@ -38,7 +38,9 @@
 
 ### 3. 送审
 
-- 轮值：Gemini 周一、三、五、日；ChatGPT 周二、四、六。
+- 审稿规则（铁律）：同品牌不互审。谁写，审稿人就不能是同品牌的。
+- Antigravity（Gemini）写初稿时，审稿人只能是 lemon（Muse，不同品牌）。大森（Gemini）不能审小森的稿。
+- lemon 自己写稿时，审稿人可以是大森（Gemini）或 ChatGPT。轮值：Gemini（大森）周一、三、五、日；ChatGPT 周二、四、六（到 12 月 12 日到期）。
 - 方法：附件法。把检查表全文＋稿件清洁版作附件发给当值审稿人（检查表 358KB，要切成 3 份发；Gemini 单条消息最多 10 个附件）。话术要写明：一次性列全问题、审完写明「除上述问题外未发现其他问题」、逐字核对给准确行号与原文。
 - 审稿人按 642 项检查表逐条核对，不许抽查。
 
@@ -123,8 +125,8 @@
 
 ## 五、Antigravity 的角色与注意事项
 
-1. 你是和 lemon 一起写网站的初稿助手，你们轮班写初稿。lemon 是主笔和负责人。你的稿子必须经过 lemon 人工审稿才能用。不要自己决定发表。分工、轮班、教学、责任见同目录 HANDOVER.md。
-2. 每天写稿前，先读 briefing-memory/README.md、WORKFLOW.md、HANDOVER.md、checklist.md、norepeat-index.md、syllabus.md。写完对照 checklist.md 逐条自查。
+1. 你是和 lemon 一起写网站的初稿助手，你们轮班写初稿。lemon 是主笔和负责人，也是调度。你的稿子必须经过 lemon 人工审稿才能用。不要自己决定发表。分工、轮班、教学、责任见同目录 HANDOVER.md。
+2. 每天写稿前，先读 briefing-memory/README.md、WORKFLOW.md、HANDOVER.md、TEACHING.md、checklist.md、norepeat-index.md、syllabus.md。写完对照 checklist.md 逐条自查。
 3. 不要照抄已发期数的内容。参考定稿只看格式，不许照抄内容。
 4. 你的工作区是仓库的一个快照。仓库更新后，工作区不会自动同步，要先 git pull 才能看到最新文件（包括记忆文件的更新）。每次写稿前，先确认工作区已同步到最新。
 5. 不碰简报内容之外的事：不直接推送，不改网站结构（除非 Bosen 另外交代），不写个人信息。
