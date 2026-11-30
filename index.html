@@ -25,10 +25,9 @@
       if ('scrollRestoration' in history) { history.scrollRestoration = 'auto'; }
       window.addEventListener('pageshow', function (e) {
         if (e.persisted) { return; }
-        if (window.location.hash) {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
+        if (!window.location.hash) {
+          window.scrollTo(0, 0);
         }
-        window.scrollTo(0, 0);
       });
     </script>
     <script>
@@ -98,7 +97,7 @@
           --surface-2: #23262c;
           --ink: #eae6de;
           --ink-2: #b5b8c0;
-          --ink-3: #828690;
+          --ink-3: #969ba6;
           --line: #2c2f37;
           --line-strong: #3d414c;
           --accent: #df6c55;
@@ -115,6 +114,7 @@
           --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
           --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
         }
+        .seal, .arch-item .badge, .brk-badge { background: #b93b2a; color: #fff; }
       }
       html.dark {
         color-scheme: dark;
@@ -123,7 +123,7 @@
         --surface-2: #23262c;
         --ink: #eae6de;
         --ink-2: #b5b8c0;
-        --ink-3: #828690;
+        --ink-3: #969ba6;
         --line: #2c2f37;
         --line-strong: #3d414c;
         --accent: #df6c55;
@@ -140,6 +140,7 @@
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
         --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
       }
+      html.dark .seal, html.dark .arch-item .badge, html.dark .brk-badge { background: #b93b2a; color: #fff; }
       html.light {
         color-scheme: light;
         --bg: #f6f4ee;
@@ -164,6 +165,7 @@
         --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
         --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
       }
+      html.light .seal, html.light .arch-item .badge, html.light .brk-badge { background: var(--accent); color: #fff; }
 
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -272,7 +274,8 @@
         .masthead { padding: 12px 16px 12px; text-align: center; }
         .mast-date { justify-content: center; gap: 4px 12px; margin-bottom: 10px; padding-bottom: 6px; font-size: 11px; }
         .mast-row { flex-direction: column; align-items: center; gap: 8px; }
-        .mast-sub { border-radius: 8px; padding: 6px 12px; font-size: 12px; text-align: center; }
+        .mast-sub { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 8px; padding: 6px 14px; font-size: 12px; text-align: center; }
+        .mast-sub .mast-sep { display: none; }
         .mast-colophon { text-align: center; }
         .mast-colophon-body { text-align: left; }
         .mast-intro-cities .intro-lead,
@@ -285,8 +288,17 @@
       .tabs {
         max-width: var(--shell-w); margin: 0 auto;
         padding: 10px 28px;
-        display: flex; gap: 4px; flex-wrap: wrap; align-items: center;
+        display: flex; gap: 8px; flex-wrap: nowrap; align-items: center;
         border-bottom: 1px solid var(--line);
+        position: relative; z-index: 50;
+      }
+      .tabs-scroll {
+        display: flex; gap: 4px; flex-wrap: wrap; align-items: center;
+        flex: 1 1 auto; min-width: 0;
+      }
+      .tabs-actions {
+        display: flex; align-items: center; gap: 8px;
+        margin-left: auto; flex: 0 0 auto;
       }
       .tab-btn {
         appearance: none; border: 1px solid var(--line); background: var(--surface);
@@ -296,11 +308,14 @@
       }
       .tab-btn:hover { border-color: var(--line-strong); color: var(--ink); background: var(--surface-2); }
       .tab-btn:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
-      .tabs > .tab-btn {
+      .tabs > .tab-btn,
+      .tabs-scroll > .tab-btn {
         border-color: transparent; background: transparent; padding: 6px 12px; flex: 0 0 auto;
       }
-      .tabs > .tab-btn:hover { background: var(--surface-2); border-color: transparent; color: var(--ink); }
+      .tabs > .tab-btn:hover,
+      .tabs-scroll > .tab-btn:hover { background: var(--surface-2); border-color: transparent; color: var(--ink); }
       .tabs > .tab-btn[aria-selected="true"],
+      .tabs-scroll > .tab-btn[aria-selected="true"],
       .tab-btn[aria-selected="true"] {
         background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700;
       }
@@ -310,8 +325,8 @@
 
       /* ---------- site search ---------- */
       .site-search {
-        position: relative; z-index: 46;
-        margin-left: auto; flex: 0 1 210px; min-width: 160px;
+        position: relative; z-index: 60;
+        flex: 0 0 210px; min-width: 170px;
       }
       .site-search-icon {
         position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
@@ -329,7 +344,7 @@
         border-color: var(--mint); outline: none; box-shadow: 0 0 0 3px var(--mint-soft);
       }
       .site-search-panel {
-        position: absolute; top: calc(100% + 8px); right: 0; z-index: 48;
+        position: absolute; top: calc(100% + 8px); right: 0; z-index: 62;
         width: 380px; max-width: calc(100vw - 32px); max-height: min(62vh, 480px);
         overflow-y: auto; overscroll-behavior: contain;
         background: var(--surface); border: 1px solid var(--line-strong);
@@ -365,16 +380,28 @@
       .search-more { padding: 8px 10px; font-size: 12px; color: var(--ink-3); text-align: center; }
       mark.sr-hit { background: #ffe066; color: #191c1e; border-radius: 2px; padding: 0 2px; box-shadow: 0 0 0 1px rgba(201, 162, 0, .45); }
 
-      /* Mobile single-row horizontal scrollable tabs + clean search bar */
+      /* Mobile: scrollable tab strip on row 1 + always-visible search bar & global theme button on row 2 */
       @media (max-width: 860px) {
         .tabs {
-          padding: 10px 16px; gap: 6px;
-          flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-          -webkit-overflow-scrolling: touch;
+          padding: 8px 16px 10px; gap: 8px;
+          flex-direction: column; align-items: stretch;
+          overflow: visible;
         }
-        .tabs::-webkit-scrollbar { display: none; }
-        .site-search { flex: 0 0 160px; min-width: 150px; margin-left: 6px; }
-        .site-search-panel { position: fixed; top: 120px; left: 16px; right: 16px; width: auto; max-width: none; }
+        .tabs-scroll {
+          flex: none; width: 100%;
+          flex-wrap: nowrap; gap: 6px;
+          overflow-x: auto; scrollbar-width: none;
+          -webkit-overflow-scrolling: touch;
+          padding-right: 16px;
+        }
+        .tabs-scroll::-webkit-scrollbar { display: none; }
+        .tabs-actions { width: 100%; margin-left: 0; gap: 8px; }
+        .site-search { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 0; }
+        .site-search input[type="search"] { padding: 8px 14px 8px 34px; font-size: 14px; }
+        .site-search-panel {
+          position: absolute; top: calc(100% + 6px); left: 0; right: -44px;
+          width: auto; max-width: calc(100vw - 32px); max-height: min(60vh, 460px);
+        }
       }
 
       /* =========================================================================
@@ -943,6 +970,207 @@
       .astro dd { margin: 0; color: var(--ink-2); }
       .astro dd b, .astro p b { color: var(--ink); }
       .astro p { font-size: 14px; line-height: 1.85; color: var(--ink-2); margin: 0 0 10px; }
+      /* Creative Editorial Lunar Specimen Plate (Non-watch-dial, pure CSS/SVG) */
+      .moon-plate {
+        position: relative;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 16px 16px 14px;
+        margin: 12px 0 14px;
+      }
+      html.dark .moon-plate {
+        background: #171a20;
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .moon-stage {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .moon-visual {
+        flex: 0 0 100px;
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .moon-visual svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+      .moon-meta {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .moon-eyebrow {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        margin-bottom: 5px;
+      }
+      .moon-trend {
+        display: inline-flex;
+        align-items: center;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: var(--gold-soft);
+        color: var(--gold);
+        border: 1px solid rgba(154, 116, 43, 0.24);
+        line-height: 1.3;
+      }
+      .moon-age {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-3);
+        letter-spacing: .02em;
+      }
+      .moon-headline {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin-bottom: 10px;
+      }
+      .moon-phase-name {
+        font-family: var(--serif);
+        font-size: 21px;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+      .moon-illum-wrap {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 3px;
+      }
+      .moon-illum-val {
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .moon-illum-lbl {
+        font-size: 11px;
+        color: var(--ink-3);
+        font-weight: 600;
+      }
+      .moon-times {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+      }
+      .moon-time-item {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+      .moon-time-lbl {
+        color: var(--ink-3);
+        font-size: 11px;
+      }
+      .moon-time-val {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+      .moon-cycle {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .moon-cycle-track {
+        position: relative;
+        height: 18px;
+        display: flex;
+        align-items: center;
+      }
+      .moon-cycle-rail {
+        position: absolute;
+        left: 7px;
+        right: 7px;
+        top: 50%;
+        height: 1.5px;
+        margin-top: -0.75px;
+        background: var(--line-strong);
+        border-radius: 2px;
+      }
+      .moon-cycle-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--gold);
+        border-radius: 2px;
+      }
+      .moon-cycle-stops {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .moon-stop-dot {
+        width: 14px;
+        height: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-2);
+        border-radius: 50%;
+      }
+      html.dark .moon-stop-dot { background: #171a20; }
+      .moon-cycle-beacon {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid var(--surface);
+        box-shadow: 0 0 0 1.5px var(--accent);
+        transform: translate(-50%, -50%);
+      }
+      html.dark .moon-cycle-beacon { border-color: #171a20; }
+      .moon-cycle-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 5px;
+        font-size: 10.5px;
+        color: var(--ink-3);
+        letter-spacing: .04em;
+      }
+      .moon-cycle-labels span {
+        text-align: center;
+        min-width: 24px;
+      }
+      .moon-cycle-labels span:first-child { text-align: left; }
+      .moon-cycle-labels span:last-child { text-align: right; }
+      @media (max-width: 420px) {
+        .moon-plate { padding: 14px 13px 12px; }
+        .moon-stage { gap: 13px; }
+        .moon-visual { flex: 0 0 88px; width: 88px; height: 88px; }
+        .moon-phase-name { font-size: 19px; }
+        .moon-illum-val { font-size: 20px; }
+      }
       .tz-note { font-size: 12.5px; color: var(--ink-3); margin: 8px 0 0; }
       .gua-name { font-family: var(--serif); font-size: 21px; font-weight: 900; color: var(--ink); }
       .gua-quote, .sky-box {
@@ -988,18 +1216,19 @@
       .tarot .advice { text-align: left; }
       .tarot .folk { text-align: center; }
 
-      /* §11 History & §12 Wellness: clean open editorial lists */
+      /* §4 Campus, §10 Wellness, §15 History: unified white paper card matching Plan A */
       .hist, .well {
-        background: transparent; border: none; box-shadow: none; padding: 4px 0;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px 26px;
       }
       .hist .intro { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
       .well .disclaimer, .meal .disclaimer { font-size: 12px; color: var(--ink-3); margin: 12px 0 0; }
 
-      /* §15 Quote: Printed book centerpiece (open paper, top/bottom hairlines) */
+      /* §16 Quote: unified white paper card with subtle vermilion top rule */
       .quote-card {
-        background: transparent; border: none; box-shadow: none;
-        border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
-        padding: 34px 24px; text-align: center;
+        background: var(--surface); border: 1px solid var(--line);
+        border-top: 2px solid var(--accent); border-radius: var(--radius);
+        padding: 30px 26px; text-align: center;
       }
       .quote-card .q {
         font-family: var(--serif); font-size: 24px; font-weight: 900;
@@ -1139,11 +1368,14 @@
 
       /* Newspaper Archive Timeline */
       .arch-month-head {
+        position: relative; z-index: 1;
         display: flex; align-items: baseline; justify-content: space-between;
-        border-bottom: 2px solid var(--ink); padding: 10px 0 6px; margin: 26px 0 6px;
+        background: var(--bg);
+        border-bottom: 2px solid var(--ink);
+        padding: 28px 0 6px; margin: 0 0 6px -26px;
         font-family: var(--serif); font-size: 18px; font-weight: 900; color: var(--ink);
       }
-      .arch-month-head:first-child { margin-top: 0; }
+      .arch-month-head:first-child { padding-top: 8px; }
       .arch-month-count { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-3); }
 
       .arch-list { display: flex; flex-direction: column; gap: 0; border-left: 2px solid var(--line); padding-left: 18px; margin-left: 6px; }
@@ -1321,21 +1553,51 @@
       #view-tutorial .tut-vtitle { display: block; font-family: var(--serif); font-weight: 900; font-size: 17px; color: var(--ink); margin: 0 0 6px; }
       #view-tutorial .tut-vmeta { display: block; font-size: 14px; color: var(--ink-2); }
       #view-tutorial .tut-vhint { display: block; font-size: 12.5px; color: var(--mint); font-weight: 600; margin-top: 6px; }
-      #view-tutorial .tut-body { margin: 0 0 24px; border-top: 2px solid var(--mint); }
+      /* Global code/pre overflow guard (Known #6) */
+      code {
+        font-family: var(--mono); font-size: 0.9em;
+        overflow-wrap: anywhere; word-break: break-word;
+      }
+      pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      pre code { overflow-wrap: normal; word-break: normal; }
+      .learn, .well, .hist, .meal, .reading, .song, .anime, .hl, .sport, .astro, .tarot, .coll-detail, .brk-item, .brief-card {
+        overflow-wrap: break-word;
+      }
+
+      /* Collections fold toggle (Known #1) */
+      .coll-extra-row[hidden] { display: none !important; }
+      .coll-more-btn {
+        appearance: none; display: flex; align-items: center; justify-content: center; gap: 6px;
+        width: 100%; margin: 8px 0 22px; padding: 9px 14px;
+        background: var(--surface); border: 1px dashed var(--line-strong);
+        border-radius: var(--radius-sm); color: var(--mint);
+        font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+        transition: border-color .15s ease, background-color .15s ease;
+      }
+      .coll-more-btn:hover { border-color: var(--mint); background: var(--mint-soft); }
+
+      #view-tutorial .tut-body {
+        margin: 0 0 24px; border-top: 2px solid var(--mint);
+        overflow-wrap: anywhere; word-break: break-word;
+        scroll-margin-top: 16px;
+      }
       #view-tutorial .tut-body h2.tut-version-title { font-family: var(--serif); font-weight: 900; font-size: 21px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-      #view-tutorial .tut-body h2 { font-family: var(--serif); font-weight: 900; font-size: 18px; margin: 22px 0 10px; }
+      #view-tutorial .tut-body h2 { font-family: var(--serif); font-weight: 900; font-size: 18px; margin: 22px 0 10px; scroll-margin-top: 16px; }
       #view-tutorial .tut-body h3 { font-family: var(--serif); font-weight: 700; font-size: 16px; margin: 16px 0 8px; }
-      #view-tutorial .tut-body p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
-      #view-tutorial .tut-body ol { margin: 0 0 10px; padding-left: 22px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
-      #view-tutorial .tut-body ol li { margin-bottom: 8px; }
+      #view-tutorial .tut-body p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; overflow-wrap: anywhere; word-break: break-word; }
+      #view-tutorial .tut-body ol, #view-tutorial .tut-body ul { margin: 0 0 10px; padding-left: 22px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
+      #view-tutorial .tut-body li { margin-bottom: 8px; overflow-wrap: anywhere; word-break: break-word; }
+      #view-tutorial .tut-body a, #view-tutorial .tut-sources a { overflow-wrap: anywhere; word-break: break-word; }
       #view-tutorial .tut-body blockquote { margin: 10px 0 14px; padding: 12px 16px; border-left: 3px solid var(--mint); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
       #view-tutorial .tut-byline, #view-tutorial .tut-missing { font-size: 12.5px; color: var(--ink-3); }
-      #view-tutorial .tut-table-wrap { overflow-x: auto; margin: 10px 0 16px; }
-      #view-tutorial .tut-body pre { overflow-x: auto; margin: 10px 0 14px; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 13px; line-height: 1.65; color: var(--ink-2); }
-      #view-tutorial .tut-body pre code { font-family: var(--mono); }
+      #view-tutorial .tut-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 16px; }
+      #view-tutorial .tut-body .price-table { width: 100%; min-width: 0; }
+      #view-tutorial .tut-body .price-table th { white-space: normal; }
+      #view-tutorial .tut-body pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 14px; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+      #view-tutorial .tut-body pre code { font-family: var(--mono); white-space: pre; overflow-wrap: normal; word-break: normal; }
       #view-tutorial .tut-check { display: block; margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
       #view-tutorial .tut-check input { margin-right: 8px; accent-color: var(--mint); }
-      #view-tutorial .tut-sources { margin: 24px 0 0; }
+      #view-tutorial .tut-sources { margin: 24px 0 0; overflow-wrap: anywhere; }
       #view-tutorial .tut-sources h2 { font-family: var(--serif); font-weight: 900; font-size: 18px; margin: 0 0 10px; }
       #view-tutorial .tut-sources ul { margin: 0; padding-left: 22px; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
 
@@ -1405,9 +1667,9 @@
         .wx-grid, .news-grid { grid-template-columns: 1fr; gap: 14px; }
         .wx-grid > .wx:nth-child(5), .news-grid > .news-col:nth-child(5) { grid-column: auto; }
         section.blk { margin-bottom: 34px; }
-        .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city, .news-col, .hl, .sport, .mod[data-mod="events"], .mod[data-mod="gossip"] { padding: 18px 16px; }
+        .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city, .news-col, .hl, .sport, .mod[data-mod="events"], .mod[data-mod="gossip"], .hist, .well { padding: 18px 16px; }
         .tarot { padding: 24px 18px 20px; }
-        .quote-card { padding: 24px 12px; }
+        .quote-card { padding: 22px 16px; }
         .quote-card .q { font-size: 20px; }
         .about-card { flex-direction: column; align-items: center; text-align: center; padding: 22px 18px; gap: 14px; }
         .brief-card { padding: 20px 16px; }
@@ -1499,9 +1761,13 @@
 
       /* Mobile tabs subtle right-edge fade cue so new readers know tabs scroll */
       @media (max-width: 860px) {
-        .tabs {
+        .tabs-scroll {
           -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
           mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+        }
+        .tabs-scroll.at-end {
+          -webkit-mask-image: none;
+          mask-image: none;
         }
       }
 
@@ -1599,7 +1865,7 @@
       </div>
       <div class="mast-row">
         <h1>雨梦 · 朝间读物<span class="seal">公开版</span></h1>
-        <p class="mast-sub" id="mast-sub">最新一期：<b class="nw">2026 年 11 月 30 日（星期一）</b> · <span class="nw">农历丙午年十月廿二</span></p>
+        <p class="mast-sub" id="mast-sub"><span>最新一期：<b class="nw">2026 年 11 月 30 日（星期一）</b></span><span class="mast-sep"> · </span><span class="nw">农历丙午年十月廿二</span></p>
       </div>
       <details class="mast-colophon">
         <summary>每日 11:00 更新的五城晨间读物（天气·要闻·财经·运势·学习·漫音）· 点此展开五城说明与阅读指南</summary>
@@ -1611,20 +1877,25 @@
       </details>
     </header>
 
-    <div class="tabs" role="tablist" aria-label="简报视图">
-      <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">最新简报</button>
-      <button class="tab-btn" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">往期归档</button>
-      <button class="tab-btn" role="tab" id="tab-collections" aria-selected="false" aria-controls="view-collections">合集</button>
-      <button class="tab-btn" role="tab" id="tab-weekly" aria-selected="false" aria-controls="view-weekly">本周回顾</button>
-      <button class="tab-btn" role="tab" id="tab-breaking" aria-selected="false" aria-controls="view-breaking">号外合集</button>
-      <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime">每日一漫</button>
-      <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent">Agent 合集</button>
-      <button class="tab-btn" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about">关于</button>
-      <button class="tab-btn" role="tab" id="tab-tutorial" aria-selected="false" aria-controls="view-tutorial">Antigravity 教程</button>
-      <div class="site-search" role="search">
-        <span class="site-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-        <input type="search" id="site-search-input" placeholder="搜索简报…" aria-label="搜索简报" autocomplete="off" />
-        <div class="site-search-panel" id="site-search-panel" role="listbox" aria-label="搜索结果" hidden></div>
+    <div class="tabs">
+      <div class="tabs-scroll" role="tablist" aria-label="简报视图">
+        <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">最新简报</button>
+        <button class="tab-btn" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">往期归档</button>
+        <button class="tab-btn" role="tab" id="tab-collections" aria-selected="false" aria-controls="view-collections">合集</button>
+        <button class="tab-btn" role="tab" id="tab-weekly" aria-selected="false" aria-controls="view-weekly">本周回顾</button>
+        <button class="tab-btn" role="tab" id="tab-breaking" aria-selected="false" aria-controls="view-breaking">号外合集</button>
+        <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime">每日一漫</button>
+        <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent">Agent 合集</button>
+        <button class="tab-btn" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about">关于</button>
+        <button class="tab-btn" role="tab" id="tab-tutorial" aria-selected="false" aria-controls="view-tutorial">Antigravity 教程</button>
+      </div>
+      <div class="tabs-actions">
+        <div class="site-search" role="search">
+          <span class="site-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <input type="search" id="site-search-input" placeholder="搜索简报…" aria-label="搜索简报" autocomplete="off" />
+          <div class="site-search-panel" id="site-search-panel" role="listbox" aria-label="搜索结果" hidden></div>
+        </div>
+        <button class="theme-toggle" id="global-theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       </div>
       <span class="upd" id="mast-upd">本期数据截至 11 月 30 日 11:00 前后</span>
     </div>
@@ -7008,6 +7279,7 @@ git commit -m "改首页之前"</pre>
 <div class="blk-head"><span class="no">其九</span><h2>月相与当日一卦</h2></div>
 <div class="astro-grid">
 <article class="astro"><h3>今日干支与月相</h3>
+<div class="moon-plate" data-phase="亏凸月" data-illum="65.4" data-trend="waning" data-rise="22:38" data-transit="04:40" data-set="11:44"></div>
 <p><b>今日干支</b>：农历十月廿二，戊申日，冲虎煞南</p>
 <p><b>月相</b>：亏凸月（望后第六天），月照 65.4%；月落 11:44，月出 22:38；月上中天次日 04:40，高度 63.0°。新月 11 月 9 日 15:02；满月 11 月 24 日 22:53（海狸超级满月）；下一次新月 12 月 9 日 08:51；下一次满月 12 月 24 日 09:28。以上时间均为北京时间。（来源：<a href="https://www.ceqiancheng.com/huangli/2026-11-30/" target="_blank" rel="noopener noreferrer">万年历</a>；<a href="https://www.timeanddate.com/moon/china/shenyang" target="_blank" rel="noopener noreferrer">timeanddate 沈阳月相</a>（需翻墙）；<a href="https://www.timeanddate.com/moon/phases/" target="_blank" rel="noopener noreferrer">timeanddate 月相总表</a>（需翻墙））</p>
 </article>
@@ -9247,7 +9519,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 017 期 · 2026 年 11 月 17 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-17">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-17" data-share-title="雨梦 · 朝间读物 · 2026年11月17日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-16" aria-label="上一期：11月16日 周一">&larr; 上一期 &middot; 11月16日 周一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-18" aria-label="下一期：11月18日 星期三">下一期 &middot; 11月18日 星期三 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-16" aria-label="上一期：11月16日 星期一">&larr; 上一期 &middot; 11月16日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-18" aria-label="下一期：11月18日 星期三">下一期 &middot; 11月18日 星期三 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 11 月 17 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 16 日周一收盘数据；人民币中间价为 11 月 17 日 6.7132。</p>
 </div>
 
@@ -9755,7 +10027,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 016 期 · 2026 年 11 月 16 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-16">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-16" data-share-title="雨梦 · 朝间读物 · 2026年11月16日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-15" aria-label="上一期：11月15日 周日">&larr; 上一期 &middot; 11月15日 周日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-17" aria-label="下一期：11月17日 星期二">下一期 &middot; 11月17日 星期二 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-15" aria-label="上一期：11月15日 星期日">&larr; 上一期 &middot; 11月15日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-17" aria-label="下一期：11月17日 星期二">下一期 &middot; 11月17日 星期二 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股午评与人民币中间价为 11 月 16 日上午最新公布数据；美股、黄金为 11 月 13 日最近交易日收盘数据。</p>
 </div>
 <div id="view-2026-11-15" class="issue-panel" role="tabpanel" hidden>
@@ -10267,7 +10539,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 015 期 · 2026 年 11 月 15 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-15">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-15" data-share-title="雨梦 · 朝间读物 · 2026年11月15日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-14" aria-label="上一期：11月14日 周六">&larr; 上一期 &middot; 11月14日 周六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-16" aria-label="下一期：11月16日 星期一">下一期 &middot; 11月16日 星期一 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-14" aria-label="上一期：11月14日 星期六">&larr; 上一期 &middot; 11月14日 星期六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-16" aria-label="下一期：11月16日 星期一">下一期 &middot; 11月16日 星期一 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 13 日最近交易日收盘数据。</p>
 </div>
 
@@ -10794,7 +11066,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 014 期 · 2026 年 11 月 14 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-14">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-14" data-share-title="雨梦 · 朝间读物 · 2026年11月14日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-13" aria-label="上一期：11月13日 周五">&larr; 上一期 &middot; 11月13日 周五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-15" aria-label="下一期：11月15日 周日">下一期 &middot; 11月15日 周日 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-13" aria-label="上一期：11月13日 星期五">&larr; 上一期 &middot; 11月13日 星期五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-15" aria-label="下一期：11月15日 星期日">下一期 &middot; 11月15日 星期日 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 13 日最近交易日收盘数据。</p>
 </div>
 
@@ -11310,7 +11582,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 013 期 · 2026 年 11 月 13 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-13">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-13" data-share-title="雨梦 · 朝间读物 · 2026年11月13日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-12" aria-label="上一期：11月12日 周四">&larr; 上一期 &middot; 11月12日 周四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-14" aria-label="下一期：11月14日 周六">下一期 &middot; 11月14日 周六 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-12" aria-label="上一期：11月12日 星期四">&larr; 上一期 &middot; 11月12日 星期四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-14" aria-label="下一期：11月14日 星期六">下一期 &middot; 11月14日 星期六 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 12 日最近交易日收盘数据。S16 总决赛北京时间 11 月 15 日 03:00 开打，见当日简报。</p>
 </div>
 
@@ -11822,7 +12094,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 012 期 · 2026 年 11 月 12 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-12">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-12" data-share-title="雨梦 · 朝间读物 · 2026年11月12日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-11" aria-label="上一期：11月11日 周三">&larr; 上一期 &middot; 11月11日 周三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-13" aria-label="下一期：11月13日 周五">下一期 &middot; 11月13日 周五 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-11" aria-label="上一期：11月11日 星期三">&larr; 上一期 &middot; 11月11日 星期三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-13" aria-label="下一期：11月13日 星期五">下一期 &middot; 11月13日 星期五 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 11 日最近交易日收盘数据。S16 总决赛北京时间 11 月 15 日 03:00 开打，见当日简报。</p>
 </div>
 
@@ -12317,7 +12589,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 011 期 · 2026 年 11 月 11 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-11">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-11" data-share-title="雨梦 · 朝间读物 · 2026年11月11日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-10" aria-label="上一期：11月10日 周二">&larr; 上一期 &middot; 11月10日 周二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-12" aria-label="下一期：11月12日 周四">下一期 &middot; 11月12日 周四 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-10" aria-label="上一期：11月10日 星期二">&larr; 上一期 &middot; 11月10日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-12" aria-label="下一期：11月12日 星期四">下一期 &middot; 11月12日 星期四 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 10 日最近交易日收盘数据。S16 总决赛北京时间 11 月 15 日 03:00 开打，见当日简报。</p>
 </div>
 
@@ -12797,7 +13069,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 010 期 · 2026 年 11 月 10 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-10">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-10" data-share-title="雨梦 · 朝间读物 · 2026年11月10日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-09" aria-label="上一期：11月9日 周一">&larr; 上一期 &middot; 11月9日 周一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-11" aria-label="下一期：11月11日 周三">下一期 &middot; 11月11日 周三 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-09" aria-label="上一期：11月9日 星期一">&larr; 上一期 &middot; 11月9日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-11" aria-label="下一期：11月11日 星期三">下一期 &middot; 11月11日 星期三 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 08:10 前后；A 股、美股、黄金为 11 月 9 日最近交易日收盘数据。金鸡奖获奖名单将于今晚揭晓，见明日简报。</p>
 </div>
 
@@ -13383,7 +13655,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 009 期 · 2026 年 11 月 9 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-09">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-09" data-share-title="雨梦 · 朝间读物 · 2026年11月9日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-08" aria-label="上一期：11月8日 周日">&larr; 上一期 &middot; 11月8日 周日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-10" aria-label="下一期：11月10日 周二">下一期 &middot; 11月10日 周二 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-08" aria-label="上一期：11月8日 星期日">&larr; 上一期 &middot; 11月8日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-10" aria-label="下一期：11月10日 星期二">下一期 &middot; 11月10日 星期二 &rarr;</button></nav>
 <p class="src">A 股、美股、黄金为 11 月 6 日最近交易日收盘数据。湖人 vs 活塞、火焰队 vs 飞人两场比赛已按完赛后的最终比分更新。</p>
 </div>
 
@@ -13874,7 +14146,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 008 期 · 2026 年 11 月 8 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-08">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-08" data-share-title="雨梦 · 朝间读物 · 2026年11月8日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-07" aria-label="上一期：11月7日 周六">&larr; 上一期 &middot; 11月7日 周六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-09" aria-label="下一期：11月9日 周一">下一期 &middot; 11月9日 周一 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-07" aria-label="上一期：11月7日 星期六">&larr; 上一期 &middot; 11月7日 星期六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-09" aria-label="下一期：11月9日 星期一">下一期 &middot; 11月9日 星期一 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 17:00 前后；A 股、美股、黄金为 11 月 6 日最近交易日收盘数据；中超、KPL 赛果为当晚完赛后更新。</p>
 </div>
 
@@ -14362,7 +14634,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 007 期 · 2026 年 11 月 7 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-07">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-07" data-share-title="雨梦 · 朝间读物 · 2026年11月7日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-06" aria-label="上一期：11月6日 周五">&larr; 上一期 &middot; 11月6日 周五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-08" aria-label="下一期：11月8日 周日">下一期 &middot; 11月8日 周日 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-06" aria-label="上一期：11月6日 星期五">&larr; 上一期 &middot; 11月6日 星期五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-08" aria-label="下一期：11月8日 星期日">下一期 &middot; 11月8日 星期日 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；A 股、美股、黄金为 11 月 6 日最近交易日收盘数据。</p>
 </div>
 
@@ -14834,7 +15106,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 006 期 · 2026 年 11 月 6 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-06">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-06" data-share-title="雨梦 · 朝间读物 · 2026年11月6日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-05" aria-label="上一期：11月5日 周四">&larr; 上一期 &middot; 11月5日 周四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-07" aria-label="下一期：11月7日 周六">下一期 &middot; 11月7日 周六 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-05" aria-label="上一期：11月5日 星期四">&larr; 上一期 &middot; 11月5日 星期四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-07" aria-label="下一期：11月7日 星期六">下一期 &middot; 11月7日 星期六 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；A 股、美股、黄金为 11 月 6 日收盘数据，与 11 月 8 日那期一致。</p>
 </div>
 
@@ -15303,7 +15575,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 005 期 · 2026 年 11 月 5 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-05">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-05" data-share-title="雨梦 · 朝间读物 · 2026年11月5日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-04" aria-label="上一期：11月4日 周三">&larr; 上一期 &middot; 11月4日 周三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-06" aria-label="下一期：11月6日 周五">下一期 &middot; 11月6日 周五 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-04" aria-label="上一期：11月4日 星期三">&larr; 上一期 &middot; 11月4日 星期三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-06" aria-label="下一期：11月6日 星期五">下一期 &middot; 11月6日 星期五 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美国当地 11 月 5 日收盘（北京时间 11 月 6 日凌晨出炉）。</p>
 </div>
 
@@ -15780,7 +16052,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 004 期 · 2026 年 11 月 4 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-04">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-04" data-share-title="雨梦 · 朝间读物 · 2026年11月4日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-03" aria-label="上一期：11月3日 周二">&larr; 上一期 &middot; 11月3日 周二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-05" aria-label="下一期：11月5日 周四">下一期 &middot; 11月5日 周四 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-03" aria-label="上一期：11月3日 星期二">&larr; 上一期 &middot; 11月3日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-05" aria-label="下一期：11月5日 星期四">下一期 &middot; 11月5日 星期四 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美国当地 11 月 4 日收盘（北京时间 11 月 5 日凌晨出炉）。</p>
 </div>
 
@@ -16258,7 +16530,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 003 期 · 2026 年 11 月 3 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-03">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-03" data-share-title="雨梦 · 朝间读物 · 2026年11月3日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-02" aria-label="上一期：11月2日 周一">&larr; 上一期 &middot; 11月2日 周一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-04" aria-label="下一期：11月4日 周三">下一期 &middot; 11月4日 周三 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-02" aria-label="上一期：11月2日 星期一">&larr; 上一期 &middot; 11月2日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-04" aria-label="下一期：11月4日 星期三">下一期 &middot; 11月4日 星期三 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美国当地 11 月 3 日收盘（北京时间 11 月 4 日凌晨出炉）。</p>
 </div>
 
@@ -16808,7 +17080,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 002 期 · 2026 年 11 月 2 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-02">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-02" data-share-title="雨梦 · 朝间读物 · 2026年11月2日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-01" aria-label="上一期：11月1日 周日">&larr; 上一期 &middot; 11月1日 周日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-03" aria-label="下一期：11月3日 周二">下一期 &middot; 11月3日 周二 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-01" aria-label="上一期：11月1日 星期日">&larr; 上一期 &middot; 11月1日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-03" aria-label="下一期：11月3日 星期二">下一期 &middot; 11月3日 星期二 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美东时间 10 月 30 日收盘。</p>
 </div>
 
@@ -17261,7 +17533,7 @@ git commit -m "改首页之前"</pre>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 001 期 · 2026 年 11 月 1 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
 <div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-01" data-share-title="雨梦 · 朝间读物 · 2026年11月1日" aria-label="分享本期简报">↗ 分享</button></div>
-<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev is-disabled" type="button" disabled aria-disabled="true">&larr; 上一期 &middot; 已是第一期</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-02" aria-label="下一期：11月2日 周一">下一期 &middot; 11月2日 周一 &rarr;</button></nav>
+<nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev is-disabled" type="button" disabled aria-disabled="true">&larr; 上一期 &middot; 已是第一期</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-02" aria-label="下一期：11月2日 星期一">下一期 &middot; 11月2日 星期一 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；A 股、美股、黄金为 10 月 30 日最近交易日收盘数据。</p>
 </div>
 
@@ -19794,6 +20066,19 @@ asyncio.run(main())</code></pre>
     { body: document.getElementById('tut-b'), btn: document.getElementById('tut-open-b') },
     { body: document.getElementById('tut-c'), btn: document.getElementById('tut-open-c') }
   ];
+  /* Wrap every bare tutorial table in .tut-table-wrap so tables scroll inside the card on mobile */
+  panels.forEach(function (p) {
+    if (!p.body) { return; }
+    var tables = p.body.querySelectorAll('table');
+    for (var ti = 0; ti < tables.length; ti++) {
+      var tbl = tables[ti];
+      if (tbl.parentNode && tbl.parentNode.classList && tbl.parentNode.classList.contains('tut-table-wrap')) { continue; }
+      var wrap = document.createElement('div');
+      wrap.className = 'tut-table-wrap';
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    }
+  });
   panels.forEach(function (p) {
     if (p.btn && p.body) {
       p.btn.addEventListener('click', function () {
@@ -19804,6 +20089,11 @@ asyncio.run(main())</code></pre>
         });
         p.body.hidden = !willShow;
         p.btn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+        if (willShow) {
+          window.requestAnimationFrame(function () {
+            p.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
       });
     }
   });
@@ -19814,11 +20104,12 @@ asyncio.run(main())</code></pre>
 
     <footer>
       <div class="f-title">雨梦 · 朝间读物（公开版）</div>
-      <p>每日 11:00（北京时间）刊发 · 鞍山 / 卡尔加里 / 沈阳 / 京都 / 海斯五城天气与新闻、金融市场、体育、月相卦象与娱乐资讯<br />本期 <span id="footer-issue-date">2026 年 11 月 16 日（星期一）</span>，天气与榜单数据截至当日 <span id="footer-cutoff">11:00</span> 前后。</p>
+      <p>每日 11:00（北京时间）刊发 · 鞍山 / 卡尔加里 / 沈阳 / 京都 / 海斯五城天气与新闻、金融市场、体育、月相卦象与娱乐资讯<span id="footer-issue-line"><br />本期 <span id="footer-issue-date"></span>，天气与榜单数据截至当日 <span id="footer-cutoff">11:00</span> 前后。</span></p>
     </footer>
 
     <nav id="fab-menu" aria-label="快捷功能菜单" hidden>
       <button class="fab-item" type="button" data-fab="top" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span>回到顶部</span></button>
+      <button class="fab-item" type="button" data-fab="latest" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span>最新简报</span></button>
       <button class="fab-item" type="button" data-fab="archive" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>往期归档</span></button>
       <button class="fab-item" type="button" data-fab="collections" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>合集</span></button>
       <button class="fab-item" type="button" data-fab="search" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>搜索简报</span></button>
@@ -19826,6 +20117,9 @@ asyncio.run(main())</code></pre>
       <button class="fab-item" type="button" data-fab="breaking" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>号外合集</span></button>
       <button class="fab-item" type="button" data-fab="anime" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>每日一漫</span></button>
       <button class="fab-item" type="button" data-fab="agent" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg><span>Agent 合集</span></button>
+      <button class="fab-item" type="button" data-fab="about" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>关于</span></button>
+      <button class="fab-item" type="button" data-fab="tutorial" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Antigravity 教程</span></button>
+      <button class="fab-item" type="button" data-fab="theme" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="fab-theme-label">深色模式</span></button>
     </nav>
     <button id="back-to-top" type="button" aria-label="打开快捷功能菜单" title="快捷功能" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
 
@@ -20071,6 +20365,16 @@ asyncio.run(main())</code></pre>
           var latestHead = latestBox.querySelector('.issue-head');
           var stray = latestHead ? latestHead.querySelector('.tab-btn.back-archive') : null;
           if (stray && stray.parentNode) { stray.parentNode.removeChild(stray); }
+          if (latestHead) {
+            var origBtn = document.createElement('button');
+            origBtn.className = 'tab-btn back-archive latest-origin-back';
+            origBtn.setAttribute('type', 'button');
+            origBtn.textContent = '← 返回合集';
+            origBtn.hidden = true;
+            var latestTools = latestHead.querySelector('.issue-tools');
+            if (latestTools) { latestHead.insertBefore(origBtn, latestTools); }
+            else { latestHead.appendChild(origBtn); }
+          }
           var latestNav = latestBox.querySelector('.issue-nav');
           var navBack = latestNav ? latestNav.querySelector('.issue-nav-btn.to-archive.back-archive') : null;
           if (navBack && navBack.parentNode) { navBack.parentNode.removeChild(navBack); }
@@ -20121,10 +20425,15 @@ asyncio.run(main())</code></pre>
         window.settleScroll = function (key) {
           var y = window.__scrollMemory[key];
           window.__scrollView = key;
+          if (window.__skipNextSettleScroll) { window.__skipNextSettleScroll = false; return; }
           if (typeof y === 'number') { window.scrollTo(0, y); }
           else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
         };
-        function showLatest() {
+        function showLatest(fromOrigin) {
+          if (!fromOrigin) {
+            issueOrigin = 'archive';
+            applyBackLabels();
+          }
           rememberScroll();
           hideAll(); viewLatest.hidden = false; setTabs(true);
           settleScroll('view-latest');
@@ -20135,14 +20444,14 @@ asyncio.run(main())</code></pre>
           settleScroll('view-archive');
         }
         function showIssue(date) {
-          if (date === '2026-11-30') { showLatest(); return; }
+          if (date === '2026-11-30') { showLatest(issueOrigin !== 'archive'); return; }
           var p = document.getElementById('view-' + date);
           if (!p) { showArchive(); return; }
           rememberScroll();
           hideAll(); p.hidden = false; setTabs(false);
           settleScroll('view-' + date);
         }
-        tabLatest.addEventListener('click', showLatest);
+        tabLatest.addEventListener('click', function () { showLatest(false); });
         tabArchive.addEventListener('click', showArchive);
 
         var archItems = document.querySelectorAll('.arch-item');
@@ -20157,30 +20466,16 @@ asyncio.run(main())</code></pre>
             showIssue(this.getAttribute('data-open-date'));
           });
         }
-        /* Back button follows the source (2026-11-11): the top
-           back button of an issue opened from 合集 reads
-           「← 返回合集」 and returns to the collections view; from
-           本周回顾 it reads 「← 返回本周回顾」 and returns there;
-           from 每日一漫 it reads 「← 返回每日一漫」 and
-           returns there; from Agent 合集 it reads 「← 返回 Agent 合集」
-           and returns there; opened any other way (archive list,
-           prev/next paging, a deep link) it stays 「← 返回归档」.
-           The latest issue's head carries no top back button at all
-           (2026-11-12): 最新简报 is the landing view, so even when a
-           collections / weekly / 每日一漫 entry opens the
-           latest issue, the way back is the tabs row at the top.
-           Paging with 上一期 / 下一期 never changes the origin —
-           only an archive-list click (that was not itself triggered
-           by a collections / weekly entry — those flag the origin
-           first via window.__setIssueOrigin, and the flag is consumed
-           by that very click) resets it to 归档.
-           The bottom 返回归档 button in the issue nav is untouched
-           and always returns to the archive, as before. */
         var issueOrigin = 'archive';
         var backLabels = { archive: '← 返回归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
-          for (var b = 0; b < tops.length; b++) { tops[b].textContent = backLabels[issueOrigin]; }
+          for (var b = 0; b < tops.length; b++) {
+            tops[b].textContent = backLabels[issueOrigin];
+            if (tops[b].classList.contains('latest-origin-back')) {
+              tops[b].hidden = (issueOrigin === 'archive');
+            }
+          }
         }
         window.__setIssueOrigin = function (src) {
           issueOrigin = (src === 'collections' || src === 'weekly' || src === 'anime' || src === 'agent') ? src : 'archive';
@@ -20439,37 +20734,52 @@ asyncio.run(main())</code></pre>
             pill.setAttribute('aria-hidden', 'true');
             scroller.insertBefore(pill, scroller.firstChild);
             var state = { nav: nav, scroller: scroller, links: links, targets: [], refs: [], clickedAt: 0, pill: pill, placed: false, activeLink: null };
-            for (var i = 0; i < links.length; i++) {
-              (function (link) {
-                var id = link.getAttribute('href').slice(1);
-                var target = document.getElementById(id);
-                state.targets.push(target);
-                /* The element whose top the scrollspy watches for
-                   this link: the section itself — except for a
-                   section that opens a category group, where the
-                   group's divider head is the first part of that
-                   section to reach the top of the viewport. Counting
-                   such a section from its divider's top keeps the
-                   highlight from sitting on the previous section
-                   while the divider and the section's heading are
-                   already what the reader sees at the top. */
-                var ref = target;
-                if (target && target.parentNode &&
-                    target.parentNode.classList &&
-                    target.parentNode.classList.contains('cat-body')) {
-                  var firstSec = target.parentNode.querySelector('section.blk');
-                  if (firstSec === target && target.parentNode.parentNode) {
-                    ref = target.parentNode.parentNode;
-                  }
+            function resolveRef(target) {
+              var ref = target;
+              if (target && target.parentNode &&
+                  target.parentNode.classList &&
+                  target.parentNode.classList.contains('cat-body')) {
+                var firstSec = target.parentNode.querySelector('section.blk');
+                if (firstSec === target && target.parentNode.parentNode) {
+                  ref = target.parentNode.parentNode;
                 }
-                state.refs.push(ref);
-                link.addEventListener('click', function () {
-                  state.clickedAt = Date.now();
-                  setActive(state, link);
-                  centerLink(scroller, link);
-                });
-              })(links[i]);
+              }
+              return ref;
             }
+            function bindLinks() {
+              for (var i = 0; i < links.length; i++) {
+                (function (link) {
+                  var id = (link.getAttribute('href') || '').slice(1);
+                  var target = id ? document.getElementById(id) : null;
+                  state.targets.push(target);
+                  state.refs.push(resolveRef(target));
+                  link.addEventListener('click', function () {
+                    state.clickedAt = Date.now();
+                    setActive(state, link);
+                    centerLink(scroller, link);
+                  });
+                })(links[i]);
+              }
+            }
+            bindLinks();
+            state.refresh = function () {
+              links = scroller.querySelectorAll('a');
+              state.links = links;
+              state.targets = [];
+              state.refs = [];
+              for (var i = 0; i < links.length; i++) {
+                links[i].classList.remove('active');
+                var id = (links[i].getAttribute('href') || '').slice(1);
+                var target = id ? document.getElementById(id) : null;
+                state.targets.push(target);
+                state.refs.push(resolveRef(target));
+              }
+              state.activeLink = null;
+              state.placed = false;
+              scroller.scrollLeft = 0;
+              fitEndPadding(scroller, links);
+              updateFade(scroller);
+            };
             /* Scroll-end snap: when the strip stops scrolling (~130ms
                with no scroll event), settle it on the nearest link
                start, so the left edge always shows a complete section
@@ -20848,7 +21158,7 @@ asyncio.run(main())</code></pre>
             var line = readLine(st.nav);
             for (var i = 0; i < st.refs.length; i++) {
               var t = st.refs[i];
-              if (t && t.getBoundingClientRect().top <= line) { current = i; }
+              if (t && t.isConnected && t.getClientRects().length && t.getBoundingClientRect().top <= line) { current = i; }
             }
             if (atBottom) { current = st.links.length - 1; }
             var link = st.links[current];
@@ -20914,6 +21224,17 @@ asyncio.run(main())</code></pre>
           document.fonts.addEventListener('loadingdone', settleAllBars);
           if (document.fonts.ready && document.fonts.ready.then) { document.fonts.ready.then(settleAllBars); }
         }
+        window.refreshSecnavSpy = function () {
+          for (var s = 0; s < states.length; s++) {
+            if (states[s].refresh) { states[s].refresh(); }
+          }
+          spy();
+          reseatPills();
+        };
+        window.syncSecnavSpy = function () {
+          spy();
+          reseatPills();
+        };
         window.addEventListener('load', reseatPills);
         spy();
       })();
@@ -20926,13 +21247,12 @@ asyncio.run(main())</code></pre>
          restores the reader's previous scroll position instead of
          forcing the page back to the top. */
       (function () {
-        window.addEventListener('load', function () { window.scrollTo(0, 0); });
+        window.addEventListener('load', function () {
+          if (!window.location.hash) { window.scrollTo(0, 0); }
+        });
         window.addEventListener('pageshow', function (e) {
           if (e.persisted) { return; }
-          if (window.location.hash) {
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-          }
-          window.scrollTo(0, 0);
+          if (!window.location.hash) { window.scrollTo(0, 0); }
         });
       })();
     </script>
@@ -20962,15 +21282,19 @@ asyncio.run(main())</code></pre>
             themeBtns[t].setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
             themeBtns[t].title = dark ? '切换到浅色模式' : '切换到深色模式';
           }
+          var fabLbl = document.getElementById('fab-theme-label');
+          if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
         }
+        function toggleSiteTheme() {
+          var dark = effectiveTheme() !== 'dark';
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (e) {}
+          paintThemeBtn();
+        }
+        window.toggleSiteTheme = toggleSiteTheme;
         for (var t = 0; t < themeBtns.length; t++) {
-          themeBtns[t].addEventListener('click', function () {
-            var dark = effectiveTheme() !== 'dark';
-            root.classList.toggle('dark', dark);
-            root.classList.toggle('light', !dark);
-            try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (e) {}
-            paintThemeBtn();
-          });
+          themeBtns[t].addEventListener('click', toggleSiteTheme);
         }
         paintThemeBtn();
 
@@ -21076,15 +21400,10 @@ asyncio.run(main())</code></pre>
           });
         }
 
-        /* ---------- #YYYY-MM-DD deep link (makes copied links land) ---------- */
-        var m = window.location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);
-        var deepDate = m ? m[1] : null;
-        if (deepDate) {
-          window.addEventListener('load', function () {
-            var target = document.querySelector('.arch-item[data-open-date="' + deepDate + '"]');
-            if (target) { target.click(); }
-          });
-        }
+        /* ---------- deep links & history routing ---------- */
+        /* Handled by the unified router in #mint-arch-shell (supports
+           #YYYY-MM-DD, section anchors, #brk-*, #tutorial/#about/etc.
+           and browser Back/Forward via pushState + popstate). */
       })();
     </script>
     <script>
@@ -21123,15 +21442,61 @@ asyncio.run(main())</code></pre>
             var text = norm(sec.textContent);
             if (!text) { continue; }
             index.push({
+              type: 'issue', sortKey: date,
               date: date, name: name, id: sec.id,
               text: text, lower: text.toLowerCase()
             });
           }
         }
-        /* newest issue first, section order preserved within an issue */
+        /* Index all Breaking News articles (#breaking-detail .brk-item[id]) */
+        var brkItems = document.querySelectorAll('#breaking-detail .brk-item[id]');
+        for (var bi = 0; bi < brkItems.length; bi++) {
+          var brk = brkItems[bi];
+          var bh = brk.querySelector('h2, h3, .brk-title');
+          var bname = bh ? norm(bh.textContent) : brk.id;
+          var bdm = brk.id.match(/(\d{4}-\d{2}-\d{2})/);
+          var bdate = bdm ? bdm[1] : '2026-11-01';
+          var btext = norm(brk.textContent);
+          if (!btext) { continue; }
+          index.push({
+            type: 'breaking', sortKey: bdate,
+            date: '号外 · ' + bdate.slice(5), name: bname, id: brk.id,
+            text: btext, lower: btext.toLowerCase()
+          });
+        }
+        /* Index Antigravity Tutorial A / B / C sections */
+        var tutVers = [
+          { ver: 'a', id: 'tut-a', label: '教程 A 版' },
+          { ver: 'b', id: 'tut-b', label: '教程 B 版' },
+          { ver: 'c', id: 'tut-c', label: '教程 C 版' }
+        ];
+        for (var tv = 0; tv < tutVers.length; tv++) {
+          var tBox = document.getElementById(tutVers[tv].id);
+          if (!tBox) { continue; }
+          var tHeads = tBox.querySelectorAll('h2');
+          for (var th = 0; th < tHeads.length; th++) {
+            var hEl = tHeads[th];
+            if (!hEl.id) { hEl.id = 'tut-sec-' + tutVers[tv].ver + '-' + th; }
+            var chunks = [norm(hEl.textContent)];
+            var sib = hEl.nextElementSibling;
+            while (sib && sib.tagName !== 'H2') {
+              chunks.push(norm(sib.textContent));
+              sib = sib.nextElementSibling;
+            }
+            var tText = chunks.join(' ').trim();
+            if (!tText) { continue; }
+            index.push({
+              type: 'tutorial', sortKey: '0000-tut-' + tutVers[tv].ver,
+              date: tutVers[tv].label, name: norm(hEl.textContent), id: hEl.id,
+              tutVer: tutVers[tv].ver, tutBoxId: tutVers[tv].id,
+              text: tText, lower: tText.toLowerCase()
+            });
+          }
+        }
+        /* newest issue/breaking first, then tutorial sections */
         index.sort(function (a, b) {
-          if (a.date === b.date) { return 0; }
-          return a.date < b.date ? 1 : -1;
+          if (a.sortKey === b.sortKey) { return 0; }
+          return a.sortKey < b.sortKey ? 1 : -1;
         });
 
         function esc(s) {
@@ -21297,41 +21662,36 @@ asyncio.run(main())</code></pre>
            issues clears the search (see the listener below) and that
            clearing must not wipe the fresh highlights. */
         function goTo(entry) {
-          /* The archive click below bubbles to the document listener
-             that clears the search on every issue switch — and that
-             clearing also empties lastQuery, which applyHits reads.
-             Applying the highlights after the click (the old order)
-             therefore found an empty query and highlighted nothing.
-             Keep the query aside and restore it once the click has
-             run, so the target section really gets its marks. The
-             marks then stay until the next search or issue switch.
-             The query now also travels as an explicit argument (no
-             reliance on the shared lastQuery surviving the click),
-             and the marks are re-applied twice after the jump —
-             just after the scroll lands and again at ~1.4s — under
-             a generation token: any clear or re-render that lands
-             after the first application (a late issue-switch clear,
-             a panel rebuild) is painted over, while the reader's
-             own next search or issue switch bumps the token and
-             retires the re-applications, so nothing stale can
-             reappear. Reviewers in a real browser still saw no
-             in-page highlight with the single-shot application;
-             the marks must not depend on one synchronous pass
-             surviving everything the navigation sets in motion. */
           var q = lastQuery;
           hidePanel();
           input.blur();
-          var arch = document.querySelector('.arch-item[data-open-date="' + entry.date + '"]');
-          if (arch) { arch.click(); }
+          if (entry.type === 'breaking') {
+            var tb = document.getElementById('tab-breaking');
+            if (tb) { tb.click(); }
+            var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
+            if (row) { row.click(); }
+          } else if (entry.type === 'tutorial') {
+            var tt = document.getElementById('tab-tutorial');
+            if (tt) { tt.click(); }
+            var tBox = document.getElementById(entry.tutBoxId);
+            if (tBox && tBox.hidden) {
+              var tBtn = document.getElementById('tut-open-' + entry.tutVer);
+              if (tBtn) { tBtn.click(); }
+            }
+          } else {
+            var arch = document.querySelector('.arch-item[data-open-date="' + entry.date + '"]');
+            if (arch) { arch.click(); }
+          }
           lastQuery = q;
           var token = ++hitToken; /* after the click's clearing bumped it */
-          applyHits(entry, q);
+          var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
+          applyHits(hitTarget, q);
           var delays = [450, 1400];
           for (var d = 0; d < delays.length; d++) {
             (function (delay) {
               window.setTimeout(function () {
                 if (token !== hitToken) { return; }
-                applyHits(entry, q);
+                applyHits(hitTarget, q);
               }, delay);
             })(delays[d]);
           }
@@ -21740,28 +22100,48 @@ asyncio.run(main())</code></pre>
          最新简报 tab, and #YYYY-MM-DD deep links). */
       (function () {
         var el = document.getElementById('footer-issue-date');
+        var line = document.getElementById('footer-issue-line');
         if (!el) { return; }
         var cut = document.getElementById('footer-cutoff');
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
+        var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
+        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : '2026-11-30';
         function fmt(ds) {
           var p = ds.split('-');
           var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
           if (isNaN(d.getTime())) { return; }
           el.textContent = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[d.getDay()] + '）';
-          if (cut) { cut.textContent = ds >= '2026-11-11' ? '11:00' : (ds >= '2026-11-11' ? '11:00' : ds === '2026-11-08' ? '17:00' : '08:10'); }
+          if (cut) { cut.textContent = ds >= '2026-11-11' ? '11:00' : (ds === '2026-11-08' ? '17:00' : '08:10'); }
         }
-        document.addEventListener('click', function (e) {
-          var t = e.target;
-          if (!t.closest) { return; }
-          var item = t.closest('[data-open-date]') || t.closest('[data-nav-date]');
-          if (item) {
-            fmt(item.getAttribute('data-open-date') || item.getAttribute('data-nav-date'));
-            return;
+        function syncFooter() {
+          var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
+          var active = null;
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden) { active = panels[i]; break; }
           }
-          if (t.closest('#tab-latest')) { fmt('2026-11-30'); }
-        });
-        var m = window.location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);
-        if (m) { fmt(m[1]); } else { fmt('2026-11-30'); }
+          if (!active) { return; }
+          if (active.id === 'view-latest') {
+            if (line) { line.hidden = false; }
+            fmt(LATEST);
+          } else {
+            var m = active.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+            if (m) {
+              if (line) { line.hidden = false; }
+              fmt(m[1]);
+            } else if (line) {
+              line.hidden = true;
+            }
+          }
+        }
+        window.syncFooterDate = syncFooter;
+        if (window.MutationObserver) {
+          var fmo = new MutationObserver(syncFooter);
+          var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) {
+            fmo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
+          }
+        }
+        syncFooter();
       })();
     </script>
     <script>
@@ -21939,8 +22319,8 @@ asyncio.run(main())</code></pre>
           var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
           if (isNaN(dt.getTime())) { return; }
           var label = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[dt.getDay()] + '）';
-          var html = '本期：<b class="nw">' + label + '</b>';
-          if (lunar[ds]) { html += ' · <span class="nw">农历丙午年' + lunar[ds] + '</span>'; }
+          var html = '<span>本期：<b class="nw">' + label + '</b></span>';
+          if (lunar[ds]) { html += '<span class="mast-sep"> · </span><span class="nw">农历丙午年' + lunar[ds] + '</span>'; }
           sub.innerHTML = html;
           upd.textContent = '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + (ds >= '2026-11-11' ? '11:00' : ds === '2026-11-08' ? '17:00' : '08:10') + ' 前后';
         }
@@ -22282,10 +22662,41 @@ asyncio.run(main())</code></pre>
               subHead(collRoot, grp.h, grp.note + ' · 共 ' + rows.length + ' 条');
               var list = document.createElement('div');
               list.className = 'coll-list';
+              var LIMIT_SHOW = 5;
+              var extras = [];
               for (var r = 0; r < rows.length; r++) {
-                list.appendChild(makeRow(rows[r].ds, grp.sec || grp.key, rows[r].v.title, rows[r].v.sub, 'collections'));
+                var rowEl = makeRow(rows[r].ds, grp.sec || grp.key, rows[r].v.title, rows[r].v.sub, 'collections');
+                if (r >= LIMIT_SHOW) {
+                  rowEl.hidden = true;
+                  rowEl.classList.add('coll-extra-row');
+                  extras.push(rowEl);
+                }
+                list.appendChild(rowEl);
               }
               collRoot.appendChild(list);
+              if (extras.length) {
+                var moreBtn = document.createElement('button');
+                moreBtn.type = 'button';
+                moreBtn.className = 'coll-more-btn';
+                moreBtn.setAttribute('aria-expanded', 'false');
+                var expandTxt = '展开其余 ' + extras.length + ' 条（共 ' + rows.length + ' 条） ↓';
+                var collapseTxt = '收起至前 ' + LIMIT_SHOW + ' 条 ↑';
+                moreBtn.textContent = expandTxt;
+                moreBtn.addEventListener('click', function () {
+                  var expanded = moreBtn.getAttribute('aria-expanded') === 'true';
+                  if (expanded) {
+                    if (openCollDetail && extras.indexOf(openCollDetail.btn) !== -1) { closeCollDetail(); }
+                    for (var k = 0; k < extras.length; k++) { extras[k].hidden = true; }
+                    moreBtn.setAttribute('aria-expanded', 'false');
+                    moreBtn.textContent = expandTxt;
+                  } else {
+                    for (var k = 0; k < extras.length; k++) { extras[k].hidden = false; }
+                    moreBtn.setAttribute('aria-expanded', 'true');
+                    moreBtn.textContent = collapseTxt;
+                  }
+                });
+                collRoot.appendChild(moreBtn);
+              }
             })(groups[g]);
           }
         }
@@ -22801,15 +23212,18 @@ asyncio.run(main())</code></pre>
           anime: function () { clickTab('tab-anime'); },
           agent: function () { clickTab('tab-agent'); },
           about: function () { clickTab('tab-about'); },
+          tutorial: function () { clickTab('tab-tutorial'); },
+          theme: function () { if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); } },
           search: function () {
+            var input = document.getElementById('site-search-input');
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            window.setTimeout(function () {
-              var input = document.getElementById('site-search-input');
-              if (input) {
-                try { input.focus({ preventScroll: true }); }
-                catch (e) { input.focus(); }
-              }
-            }, 480);
+            if (input) {
+              input.focus();
+              window.setTimeout(function () {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                input.focus();
+              }, 420);
+            }
           }
         };
         var items = menu.querySelectorAll('.fab-item');
@@ -22992,14 +23406,14 @@ asyncio.run(main())</code></pre>
             li.setAttribute('data-li-clean', '1');
 
             firstEl.classList.add('li-head');
-            // Clean leading colon right after <b>title</b>
+            // Clean leading colon or em-dash right after <b>title</b>
             var nextNode = firstEl.nextSibling;
             if (nextNode && nextNode.nodeType === 3) {
-              nextNode.nodeValue = nextNode.nodeValue.replace(/^[：:]\s*/, '');
+              nextNode.nodeValue = nextNode.nodeValue.replace(/^(?:[：:]|——)\s*/, '');
             }
 
             // Separate trailing （来源：...） and ——commentary cleanly via innerHTML safe split
-            var restHtml = li.innerHTML.slice(firstEl.outerHTML.length).replace(/^\s*[：:]\s*/, '');
+            var restHtml = li.innerHTML.slice(firstEl.outerHTML.length).replace(/^\s*(?:[：:]|——)\s*/, '');
             var srcPart = '';
             var takePart = '';
 
@@ -23028,7 +23442,7 @@ asyncio.run(main())</code></pre>
                 var leadParen = restHtml.slice(0, endIdx + 1);
                 if (leadParen.indexOf('<a ') !== -1) {
                   srcPart = leadParen;
-                  restHtml = restHtml.slice(endIdx + 1).replace(/^\s*[：:]\s*/, '').trim();
+                  restHtml = restHtml.slice(endIdx + 1).replace(/^\s*(?:[：:]|——)\s*/, '').trim();
                 }
               }
             }
@@ -23046,7 +23460,11 @@ asyncio.run(main())</code></pre>
               }
             }
 
-            var out = firstEl.outerHTML + '<span class="li-body">' + restHtml + '</span>';
+            restHtml = restHtml.replace(/^\s*(?:[：:]|——)\s*/, '').trim();
+            var out = firstEl.outerHTML;
+            if (restHtml.replace(/<[^>]+>/g, '').trim()) {
+              out += '<span class="li-body">' + restHtml + '</span>';
+            }
             if (takePart) out += '<span class="li-take">' + takePart + '</span>';
             if (srcPart) out += '<span class="li-src">' + srcPart + '</span>';
             li.innerHTML = out;
@@ -23152,13 +23570,28 @@ asyncio.run(main())</code></pre>
 
           var cur = 0;
           var offset = 120;
-          for (var i = 0; i < activeSecs.length; i++) {
-            if (!activeSecs[i]) continue;
-            var r = activeSecs[i].getBoundingClientRect();
-            if (r.top <= offset) cur = i;
+          if (docH > 0 && window.scrollY >= docH - 60) {
+            cur = activeSecs.length - 1;
+          } else {
+            for (var i = 0; i < activeSecs.length; i++) {
+              if (!activeSecs[i]) continue;
+              var r = activeSecs[i].getBoundingClientRect();
+              if (r.top <= offset) cur = i;
+            }
           }
           for (var j = 0; j < activeLinks.length; j++) {
             activeLinks[j].classList.toggle('is-active', j === cur);
+          }
+          var activeLink = activeLinks[cur];
+          if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
+            var rRect = rail.getBoundingClientRect();
+            var lRect = activeLink.getBoundingClientRect();
+            var pad = 44;
+            if (lRect.top < rRect.top + pad) {
+              rail.scrollTop += (lRect.top - (rRect.top + pad));
+            } else if (lRect.bottom > rRect.bottom - pad) {
+              rail.scrollTop += (lRect.bottom - (rRect.bottom - pad));
+            }
           }
         }
 
@@ -23183,10 +23616,383 @@ asyncio.run(main())</code></pre>
               hdr.className = 'arch-month-head';
               hdr.innerHTML = '<span>' + parts[0] + ' 年 ' + parseInt(parts[1], 10) + ' 月</span>' +
                               '<span class="arch-month-count">共 ' + counts[ym] + ' 期</span>';
-              archList.parentNode.insertBefore(hdr, archList);
+              archList.insertBefore(hdr, btn);
             }
           });
         }
+
+        /* 6) Creative Editorial Moon Phase Renderer (pure SVG, non-watch-dial) */
+        var moonUid = 0;
+        function buildMoonSvg(illum, trend, uid) {
+          var f = Math.max(0, Math.min(1, illum / 100));
+          var isFull = trend === 'full' || f >= 0.995;
+          var isNew = trend === 'new' || f <= 0.005;
+          var waxing = trend === 'waxing';
+          var cx = 50, cy = 50, R = 34;
+          var topY = cy - R, botY = cy + R;
+          var rx = +(R * Math.abs(1 - 2 * f)).toFixed(3);
+          var litPath = '';
+          var termArc = '';
+
+          if (isFull) {
+            litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 1 1 ' + cx + ',' + botY + ' A ' + R + ',' + R + ' 0 1 1 ' + cx + ',' + topY + ' Z';
+          } else if (!isNew) {
+            var outerSweep = waxing ? 1 : 0;
+            var isQuarter = Math.abs(f - 0.5) < 0.003;
+            if (isQuarter) {
+              litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 0 ' + outerSweep + ' ' + cx + ',' + botY + ' L ' + cx + ',' + topY + ' Z';
+              termArc = 'M ' + cx + ',' + topY + ' L ' + cx + ',' + botY;
+            } else {
+              var termSweep = waxing ? (f < 0.5 ? 0 : 1) : (f < 0.5 ? 1 : 0);
+              litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 0 ' + outerSweep + ' ' + cx + ',' + botY + ' A ' + rx + ',' + R + ' 0 0 ' + termSweep + ' ' + cx + ',' + topY + ' Z';
+              termArc = 'M ' + cx + ',' + botY + ' A ' + rx + ',' + R + ' 0 0 ' + termSweep + ' ' + cx + ',' + topY;
+            }
+          }
+
+          var gLit = 'moon-lit-g-' + uid;
+          var gDark = 'moon-dark-g-' + uid;
+          var cLit = 'moon-lit-c-' + uid;
+
+          var svg = '<svg viewBox="0 0 100 100" role="img" aria-label="月相示意：照亮 ' + illum + '%">' +
+            '<defs>' +
+              '<radialGradient id="' + gLit + '" cx="38%" cy="34%" r="68%">' +
+                '<stop offset="0%" stop-color="#FFFDF7"/>' +
+                '<stop offset="68%" stop-color="#F2E9D4"/>' +
+                '<stop offset="100%" stop-color="#DDD0B3"/>' +
+              '</radialGradient>' +
+              '<radialGradient id="' + gDark + '" cx="60%" cy="62%" r="72%">' +
+                '<stop offset="0%" stop-color="#2B313D"/>' +
+                '<stop offset="100%" stop-color="#191D26"/>' +
+              '</radialGradient>' +
+              (litPath ? '<clipPath id="' + cLit + '"><path d="' + litPath + '"/></clipPath>' : '') +
+            '</defs>' +
+            /* Minimal astronomical coordinate frame (hairline compass ring + axis ticks) */
+            '<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="0.7" stroke-dasharray="2 3"/>' +
+            '<circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="0.6"/>' +
+            '<line x1="50" y1="1.5" x2="50" y2="6.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="50" y1="93.5" x2="50" y2="98.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="1.5" y1="50" x2="6.5" y2="50" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="93.5" y1="50" x2="98.5" y2="50" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            /* Unlit lunar sphere with subtle earthshine */
+            '<circle cx="50" cy="50" r="' + R + '" fill="url(#' + gDark + ')"/>' +
+            /* Subtle earthshine limb */
+            '<circle cx="50" cy="50" r="' + (R - 0.5) + '" fill="none" stroke="#9A742B" stroke-opacity="0.22" stroke-width="0.6"/>';
+
+          if (litPath) {
+            svg += '<path d="' + litPath + '" fill="url(#' + gLit + ')"/>' +
+              /* Delicate ink-wash lunar maria clipped strictly to lit region */
+              '<g clip-path="url(#' + cLit + ')" opacity="0.11" fill="#6F6554">' +
+                '<path d="M 33,38 C 35,30 46,28 51,34 C 54,38 50,45 43,46 C 36,47 31,44 33,38 Z"/>' +
+                '<path d="M 52,37 C 56,33 64,36 65,43 C 66,48 61,51 56,49 C 51,47 49,41 52,37 Z"/>' +
+                '<path d="M 56,52 C 61,50 68,53 67,59 C 66,64 60,65 56,61 C 53,58 53,53 56,52 Z"/>' +
+                '<path d="M 29,48 C 33,46 39,50 39,58 C 39,64 34,67 30,63 C 26,59 26,50 29,48 Z"/>' +
+                '<circle cx="48" cy="66" r="3.6" opacity="0.65"/>' +
+              '</g>';
+          }
+          if (termArc) {
+            svg += '<path d="' + termArc + '" fill="none" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.85"/>';
+          }
+          /* Crisp final rim */
+          svg += '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="#9A742B" stroke-opacity="0.38" stroke-width="0.8"/>' +
+            '</svg>';
+          return svg;
+        }
+
+        function microMoonGlyph(kind) {
+          var s = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">';
+          if (kind === 'new') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>';
+          } else if (kind === 'first') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>' +
+                 '<path d="M 6,1.4 A 4.6,4.6 0 0 1 6,10.6 Z" fill="#F2E9D4"/>';
+          } else if (kind === 'full') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#F2E9D4" stroke="#9A742B" stroke-opacity="0.65" stroke-width="0.9"/>';
+          } else {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>' +
+                 '<path d="M 6,1.4 A 4.6,4.6 0 0 0 6,10.6 Z" fill="#F2E9D4"/>';
+          }
+          return s + '</svg>';
+        }
+
+        function inferTrend(phase, illum, age, explicit) {
+          if (explicit === 'waxing' || explicit === 'waning' || explicit === 'full' || explicit === 'new') return explicit;
+          var p = phase || '';
+          if (illum <= 0.8 || /新月|朔/.test(p)) return 'new';
+          if (illum >= 99.2 || /满月|望月/.test(p)) return 'full';
+          if (/盈|上弦|娥眉|峨眉/.test(p)) return 'waxing';
+          if (/亏|下弦|残月|晦/.test(p)) return 'waning';
+          if (!isNaN(age)) return age <= 14.8 ? 'waxing' : 'waning';
+          return 'waxing';
+        }
+
+        function computeCyclePct(illum, trend, age) {
+          if (!isNaN(age) && age >= 0 && age <= 30) {
+            return Math.max(0, Math.min(100, (age / 29.53) * 100));
+          }
+          var f = Math.max(0, Math.min(1, illum / 100));
+          if (trend === 'new') return f < 0.01 ? 0 : 2;
+          if (trend === 'full') return 50;
+          var alpha = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * f))) / Math.PI;
+          var p = trend === 'waxing' ? (0.5 * alpha) : (1 - 0.5 * alpha);
+          return Math.max(0, Math.min(100, p * 100));
+        }
+
+        function populateMoonPlate(el) {
+          if (!el || el.getAttribute('data-moon-rendered')) return;
+          var illum = parseFloat(el.getAttribute('data-illum'));
+          if (isNaN(illum)) return;
+          var phase = (el.getAttribute('data-phase') || '').trim() || '月相';
+          var age = parseFloat(el.getAttribute('data-age'));
+          var trend = inferTrend(phase, illum, age, (el.getAttribute('data-trend') || '').trim().toLowerCase());
+          var rise = (el.getAttribute('data-rise') || '').trim();
+          var transit = (el.getAttribute('data-transit') || '').trim();
+          var mset = (el.getAttribute('data-set') || '').trim();
+          var cyclePct = computeCyclePct(illum, trend, age);
+          var trendLabel = trend === 'waxing' ? '盈 · 渐盈' : (trend === 'waning' ? '亏 · 渐亏' : (trend === 'full' ? '望 · 满月' : '朔 · 新月'));
+
+          var icoRise = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5h9"/><path d="M6 8V2.5"/><path d="M3.5 5 6 2.5 8.5 5"/></svg>';
+          var icoTop = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5a4.5 4.5 0 0 1 9 0"/><circle cx="6" cy="3" r="1.2" fill="currentColor" stroke="none"/></svg>';
+          var icoSet = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5h9"/><path d="M6 2.5V8"/><path d="M3.5 5.5 6 8l2.5-2.5"/></svg>';
+          var timesHtml = '';
+          if (rise) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoRise + '月出</span><span class="moon-time-val">' + rise + '</span></span>';
+          if (transit) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoTop + '上中天</span><span class="moon-time-val">' + transit + '</span></span>';
+          if (mset) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoSet + '月落</span><span class="moon-time-val">' + mset + '</span></span>';
+
+          var uid = ++moonUid;
+          el.setAttribute('data-moon-rendered', '1');
+          el.innerHTML =
+            '<div class="moon-stage">' +
+              '<div class="moon-visual">' + buildMoonSvg(illum, trend, uid) + '</div>' +
+              '<div class="moon-meta">' +
+                '<div class="moon-eyebrow">' +
+                  '<span class="moon-trend">' + trendLabel + '</span>' +
+                  (!isNaN(age) ? '<span class="moon-age">月龄 ' + age + ' 天</span>' : '') +
+                '</div>' +
+                '<div class="moon-headline">' +
+                  '<span class="moon-phase-name">' + phase + '</span>' +
+                  '<span class="moon-illum-wrap"><span class="moon-illum-val">' + illum + '%</span><span class="moon-illum-lbl">照亮</span></span>' +
+                '</div>' +
+                (timesHtml ? '<div class="moon-times">' + timesHtml + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="moon-cycle" aria-label="朔望月周期位置">' +
+              '<div class="moon-cycle-track">' +
+                '<div class="moon-cycle-rail"><div class="moon-cycle-fill" style="width:' + cyclePct.toFixed(1) + '%"></div></div>' +
+                '<div class="moon-cycle-stops">' +
+                  '<span class="moon-stop-dot" title="朔（新月）">' + microMoonGlyph('new') + '</span>' +
+                  '<span class="moon-stop-dot" title="上弦月">' + microMoonGlyph('first') + '</span>' +
+                  '<span class="moon-stop-dot" title="望（满月）">' + microMoonGlyph('full') + '</span>' +
+                  '<span class="moon-stop-dot" title="下弦月">' + microMoonGlyph('last') + '</span>' +
+                  '<span class="moon-stop-dot" title="晦">' + microMoonGlyph('new') + '</span>' +
+                '</div>' +
+                '<span class="moon-cycle-beacon" style="left:calc(7px + (100% - 14px) * ' + (cyclePct / 100).toFixed(4) + ')" title="今日月相位置"></span>' +
+              '</div>' +
+              '<div class="moon-cycle-labels"><span>朔</span><span>上弦</span><span>望</span><span>下弦</span><span>晦</span></div>' +
+            '</div>';
+        }
+
+        function renderMoonPlates() {
+          /* First render any explicit declarative .moon-plate (030 template & 031+ issues) */
+          var plates = document.querySelectorAll('.moon-plate');
+          for (var i = 0; i < plates.length; i++) {
+            populateMoonPlate(plates[i]);
+          }
+          /* Auto-enhance existing issues (001-029) & fallback if an issue omits .moon-plate */
+          var astroSecs = document.querySelectorAll('section[id$="-astro"]');
+          for (var j = 0; j < astroSecs.length; j++) {
+            var card = astroSecs[j].querySelector('.astro-grid > article.astro');
+            if (!card || card.querySelector('.moon-plate')) continue;
+            var h3 = card.querySelector('h3');
+            var raw = (card.textContent || '').replace(/\s+/g, ' ');
+            var rawNoHead = h3 ? raw.replace(h3.textContent || '', '') : raw;
+            var illumM = rawNoHead.match(/(?:月照|照亮)(?:比例)?(?:约)?\s*([\d.]+)%/);
+            if (!illumM) continue;
+            var phaseM = rawNoHead.match(/(?:月相[：:\s]+)([^，。；\s（(]+)/) ||
+                         rawNoHead.match(/(新月|娥眉月|峨眉月|上弦月|盈凸月|满月|亏凸月|下弦月|残月)/);
+            var ageM = rawNoHead.match(/月龄(?:约)?\s*([\d.]+)\s*天/);
+            var riseM = rawNoHead.match(/月出\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var setM = rawNoHead.match(/月落\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var transM = rawNoHead.match(/上中天\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+
+            var plate = document.createElement('div');
+            plate.className = 'moon-plate';
+            plate.setAttribute('data-illum', illumM[1]);
+            plate.setAttribute('data-phase', phaseM ? phaseM[1] : '月相');
+            if (ageM) plate.setAttribute('data-age', ageM[1]);
+            if (riseM) plate.setAttribute('data-rise', riseM[1]);
+            if (transM) plate.setAttribute('data-transit', transM[1]);
+            if (setM) plate.setAttribute('data-set', setM[1]);
+            if (h3 && h3.parentNode === card) {
+              card.insertBefore(plate, h3.nextSibling);
+            } else {
+              card.insertBefore(plate, card.firstChild);
+            }
+            populateMoonPlate(plate);
+          }
+        }
+        window.renderMoonPlates = renderMoonPlates;
+
+        /* 7) Top Tabs Strip: auto-center active pill & lift right fade at end */
+        function initTabsStrip() {
+          var tabsScroll = document.querySelector('.tabs-scroll');
+          if (!tabsScroll) return;
+          function updateEnd() {
+            var end = tabsScroll.scrollLeft + tabsScroll.clientWidth >= tabsScroll.scrollWidth - 4;
+            tabsScroll.classList.toggle('at-end', end);
+          }
+          function centerActive(instant) {
+            var active = tabsScroll.querySelector('.tab-btn[aria-selected="true"]');
+            if (!active) { updateEnd(); return; }
+            var maxScroll = Math.max(0, tabsScroll.scrollWidth - tabsScroll.clientWidth);
+            if (maxScroll <= 2) { updateEnd(); return; }
+            var target = Math.max(0, Math.min(maxScroll, active.offsetLeft - (tabsScroll.clientWidth - active.offsetWidth) / 2));
+            if (instant) {
+              tabsScroll.scrollLeft = target;
+              updateEnd();
+            } else {
+              try { tabsScroll.scrollTo({ left: target, behavior: 'smooth' }); }
+              catch (e) { tabsScroll.scrollLeft = target; }
+              updateEnd();
+              setTimeout(updateEnd, 280);
+            }
+          }
+          tabsScroll.addEventListener('scroll', updateEnd, { passive: true });
+          window.addEventListener('resize', updateEnd);
+          var btns = tabsScroll.querySelectorAll('.tab-btn');
+          var tmo = new MutationObserver(function () { centerActive(false); });
+          for (var i = 0; i < btns.length; i++) {
+            tmo.observe(btns[i], { attributes: true, attributeFilter: ['aria-selected'] });
+          }
+          centerActive(true);
+          window.syncTabsStrip = function () { centerActive(false); };
+        }
+
+        /* 8) Unified History pushState + popstate/hashchange + Deep-Link Router */
+        var suppressHistory = false;
+        var lastRecordedHash = '';
+        var pushTimer = null;
+        var TAB_HASH_MAP = {
+          latest: 'tab-latest',
+          archive: 'tab-archive',
+          collections: 'tab-collections',
+          weekly: 'tab-weekly',
+          breaking: 'tab-breaking',
+          anime: 'tab-anime',
+          agent: 'tab-agent',
+          about: 'tab-about',
+          tutorial: 'tab-tutorial'
+        };
+
+        function getCurrentCanonicalHash() {
+          var panel = getVisiblePanel();
+          if (!panel || !panel.id) return '#latest';
+          if (panel.id === 'view-latest') return '#latest';
+          if (panel.id === 'view-breaking') {
+            var bd = document.getElementById('breaking-detail');
+            if (bd && !bd.hidden) {
+              var openBrk = bd.querySelector('.brk-item:not([hidden])');
+              if (openBrk && openBrk.id) return '#' + openBrk.id;
+            }
+            return '#breaking';
+          }
+          var mDate = panel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+          if (mDate) return '#' + mDate[1];
+          var slug = panel.id.replace(/^view-/, '');
+          return '#' + slug;
+        }
+
+        function scheduleHistorySync() {
+          if (suppressHistory) return;
+          if (pushTimer) clearTimeout(pushTimer);
+          pushTimer = setTimeout(function () {
+            pushTimer = null;
+            if (suppressHistory) return;
+            var nextHash = getCurrentCanonicalHash();
+            if (nextHash === lastRecordedHash) return;
+            lastRecordedHash = nextHash;
+            if (window.location.hash !== nextHash) {
+              try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
+            }
+          }, 0);
+        }
+
+        function applyRouteHash(rawHash, isInitial) {
+          var h = (rawHash || '').trim();
+          var id = h.replace(/^#/, '');
+          suppressHistory = true;
+          try {
+            if (!id || id === 'latest') {
+              var vp = getVisiblePanel();
+              if (!vp || vp.id !== 'view-latest') {
+                var tl = document.getElementById('tab-latest');
+                if (tl) tl.click();
+              }
+            } else if (TAB_HASH_MAP[id]) {
+              var tb = document.getElementById(TAB_HASH_MAP[id]);
+              if (tb) tb.click();
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(id)) {
+              var archBtn = document.querySelector('.arch-item[data-open-date="' + id + '"]');
+              if (archBtn) {
+                archBtn.click();
+              } else {
+                var tl2 = document.getElementById('tab-latest');
+                if (tl2) tl2.click();
+              }
+            } else if (/^brk-[a-z0-9-]+$/i.test(id)) {
+              var tBrk = document.getElementById('tab-breaking');
+              if (tBrk) tBrk.click();
+              var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+              if (brkRow) brkRow.click();
+            } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
+              var tTut = document.getElementById('tab-tutorial');
+              if (tTut) tTut.click();
+              var vm = id.match(/^tut-(?:sec-)?([abc])/i);
+              if (vm) {
+                var vKey = vm[1].toLowerCase();
+                var vBody = document.getElementById('tut-' + vKey);
+                var vOpen = document.getElementById('tut-open-' + vKey);
+                if (vBody && vBody.hidden && vOpen) vOpen.click();
+              }
+              var tutTarget = document.getElementById(id);
+              if (tutTarget) {
+                setTimeout(function () {
+                  tutTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+                }, 60);
+              }
+            } else {
+              var targetEl = document.getElementById(id);
+              if (targetEl) {
+                var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
+                if (ownerPanel && ownerPanel.hidden) {
+                  window.__skipNextSettleScroll = true;
+                  var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+                  if (dm) {
+                    var ab = document.querySelector('.arch-item[data-open-date="' + dm[1] + '"]');
+                    if (ab) ab.click();
+                  } else if (ownerPanel.id === 'view-latest') {
+                    var tl3 = document.getElementById('tab-latest');
+                    if (tl3) tl3.click();
+                  } else {
+                    var pSlug = ownerPanel.id.replace(/^view-/, '');
+                    if (TAB_HASH_MAP[pSlug]) {
+                      var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
+                      if (tb2) tb2.click();
+                    }
+                  }
+                }
+                setTimeout(function () {
+                  targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+                  updateScroll();
+                  if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+                }, isInitial ? 80 : 40);
+              }
+            }
+            lastRecordedHash = getCurrentCanonicalHash();
+          } finally {
+            setTimeout(function () { suppressHistory = false; }, 60);
+          }
+        }
+        window.applyRouteHash = applyRouteHash;
 
         var ticking = false;
         window.addEventListener('scroll', function () {
@@ -23196,17 +24002,43 @@ asyncio.run(main())</code></pre>
           }
         }, { passive: true });
 
-        var mo = new MutationObserver(function () { buildRail(); });
+        var mo = new MutationObserver(function () {
+          buildRail();
+          if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+          scheduleHistorySync();
+        });
         var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
         for (var i = 0; i < panels.length; i++) {
           mo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
         }
+        var brkDetail = document.getElementById('breaking-detail');
+        if (brkDetail) {
+          mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+          var brkArticles = brkDetail.querySelectorAll('.brk-item');
+          for (var b = 0; b < brkArticles.length; b++) {
+            mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+          }
+        }
 
         reorderAllIssues();
+        if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
         enhanceScannability();
         injectReaderHints();
         enhanceArchive();
+        renderMoonPlates();
+        initTabsStrip();
         buildRail();
+
+        lastRecordedHash = getCurrentCanonicalHash();
+        if (window.location.hash && window.location.hash !== '#') {
+          applyRouteHash(window.location.hash, true);
+        }
+        window.addEventListener('popstate', function () {
+          applyRouteHash(window.location.hash, false);
+        });
+        window.addEventListener('hashchange', function () {
+          applyRouteHash(window.location.hash, false);
+        });
 
         window.__mintShell = { rebuild: buildRail, update: updateScroll };
       })();
