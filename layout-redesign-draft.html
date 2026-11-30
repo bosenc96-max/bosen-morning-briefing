@@ -819,21 +819,22 @@
       .fin .gold-big small { font-size: 13px; color: var(--ink-3); font-weight: 600; }
 
       /* =========================================================================
-         LANGUAGE B: MINIMAL PAPER BROADSHEET (§2 News, §3, §4, §5, §7, §8)
-         Open paper surfaces + crisp ink rules + vermilion mono indices (no box fatigue)
+         LANGUAGE B (Plan A): UNIFIED MUJI PAPER BROADSHEET (§2 News, §3, §4, §5, §7, §8)
+         One clean white paper sheet per whole column/module + 01/02/03 dashed rows inside
          ========================================================================= */
       .news-grid {
-        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 24px;
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;
       }
       .news-grid > .news-col:nth-child(-n+3) { grid-column: span 2; }
       .news-grid > .news-col:nth-child(n+4) { grid-column: span 3; }
       .news-col {
-        background: transparent; border: none; box-shadow: none;
-        border-top: 2px solid var(--ink); padding: 14px 0 4px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-top: 2px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px 22px;
       }
       .news-col h3 {
         font-family: var(--serif); font-size: 17.5px; font-weight: 900;
-        margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--ink);
+        margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--ink);
       }
       .news-col .col-note { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
       .news-item { padding: 10px 0 2px; }
@@ -846,11 +847,12 @@
       .life { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
       .life-t { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: var(--accent); letter-spacing: .05em; }
 
-      /* §3 Headlines & §4 Highlights: open broadsheet columns */
-      .hl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; }
+      /* §3 Headlines & §4 Highlights: one crisp paper sheet per column */
+      .hl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
       .hl {
-        background: transparent; border: none; box-shadow: none;
-        border-top: 2px solid var(--ink); padding: 14px 0 4px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-top: 2px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px 22px;
       }
       .hl h3 {
         font-family: var(--serif); font-size: 16.5px; font-weight: 900;
@@ -859,10 +861,11 @@
       .hl p, .hl .cal { font-size: 14px; line-height: 1.85; color: var(--ink-2); margin: 0 0 10px; }
       .hl p b, .hl li b { color: var(--ink); }
 
-      /* §5 Events & §8 Gossip: clean open paper stream */
+      /* §5 Events & §8 Gossip: one crisp paper sheet per section */
       .mod[data-mod="events"], .mod[data-mod="gossip"] {
-        background: transparent; border: none; box-shadow: none;
-        border-top: 1px solid var(--line-strong); padding: 14px 0 0;
+        background: var(--surface); border: 1px solid var(--line);
+        border-top: 2px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px 22px;
       }
       .gos-item {
         background: transparent; border: none; box-shadow: none;
@@ -878,10 +881,11 @@
         background: var(--gold-soft); border-radius: 4px; padding: 1px 6px; margin-left: 6px;
       }
 
-      /* §7 Sports: clean broadsheet columns */
+      /* §7 Sports: one crisp paper sheet per league/block */
       .sport {
-        background: transparent; border: none; box-shadow: none;
-        border-top: 2px solid var(--ink); padding: 14px 0 6px; margin-bottom: 18px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-top: 2px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 16px;
       }
       .sport h3 {
         font-family: var(--serif); font-size: 17px; font-weight: 900;
@@ -1401,7 +1405,7 @@
         .wx-grid, .news-grid { grid-template-columns: 1fr; gap: 14px; }
         .wx-grid > .wx:nth-child(5), .news-grid > .news-col:nth-child(5) { grid-column: auto; }
         section.blk { margin-bottom: 34px; }
-        .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city { padding: 18px 16px; }
+        .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city, .news-col, .hl, .sport, .mod[data-mod="events"], .mod[data-mod="gossip"] { padding: 18px 16px; }
         .tarot { padding: 24px 18px 20px; }
         .quote-card { padding: 24px 12px; }
         .quote-card .q { font-size: 20px; }
@@ -22836,12 +22840,13 @@ asyncio.run(main())</code></pre>
 
         var LOGICAL_CHAPTERS = [
           { name: '晨间本地与日程', suffixes: ['-weather', '-news', '-events', '-campus'] },
-          { name: '天下大事与金融', suffixes: ['-headlines', '-highlights', '-finance'] },
-          { name: '体育文娱与漫音', suffixes: ['-sports', '-gossip', '-song', '-anime', '-flashnews'] },
-          { name: '健康与三餐', suffixes: ['-wellness', '-meal'] },
-          { name: 'AI 与每日学习', suffixes: ['-english', '-ai', '-agent'] },
+          { name: '天下大事与财经', suffixes: ['-headlines', '-highlights', '-finance'] },
+          { name: '体育与文娱', suffixes: ['-sports', '-gossip'] },
+          { name: '日常健康', suffixes: ['-wellness', '-meal'] },
+          { name: '每日充电', suffixes: ['-english', '-ai', '-agent'] },
           { name: '人文书房', suffixes: ['-history', '-quote', '-poem', '-reading'] },
-          { name: '星空与占卜', suffixes: ['-astronomy', '-astro', '-tarot'] }
+          { name: '观星与占卜', suffixes: ['-astronomy', '-astro', '-tarot'] },
+          { name: '曲漫与新番', suffixes: ['-song', '-anime', '-flashnews'] }
         ];
 
         var HINTS = {
@@ -22855,7 +22860,7 @@ asyncio.run(main())</code></pre>
           '-flashnews': '只收 48 小时内官方确认的新动画动态（无消息也会注明）。'
         };
 
-        var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四'];
+        var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四'];
 
         function getSuffix(id) {
           var idx = id.indexOf('-');
