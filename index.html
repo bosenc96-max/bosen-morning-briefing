@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
     <meta property="og:title" content="雨梦 · 朝间读物" />
@@ -250,17 +250,22 @@
       .mast-colophon > summary {
         list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
         color: var(--ink-3); font-size: 12px; letter-spacing: .03em; user-select: none;
-        padding: 2px 0;
+        padding: 8px 12px 8px 0;
       }
       .mast-colophon > summary::-webkit-details-marker { display: none; }
       .mast-colophon > summary::before {
         content: "+"; display: inline-flex; align-items: center; justify-content: center;
-        width: 15px; height: 15px; border-radius: 3px;
+        width: 26px; height: 26px; border-radius: 6px;
         border: 1px solid var(--line-strong); color: var(--mint);
-        font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 1;
+        font-family: var(--mono); font-size: 15px; font-weight: 700; line-height: 1;
       }
       .mast-colophon[open] > summary::before { content: "−"; }
       .mast-colophon > summary:hover { color: var(--ink); }
+      /* Batch 1 (2026-12-01): skip link (O4) + stale-issue banner (D1) */
+      .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; text-decoration: none; transition: top .15s ease; }
+      .skip-link:focus { top: 12px; }
+      #stale-banner { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-left: 4px solid var(--mint); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
+      #stale-banner[hidden] { display: none; }
       .mast-colophon-body {
         margin-top: 8px; padding: 10px 14px;
         background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
@@ -374,10 +379,11 @@
       .search-result .sr-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
       .search-result .sr-date { font-size: 12px; font-weight: 700; color: var(--accent); font-family: var(--mono); white-space: nowrap; }
       .search-result .sr-sec { font-size: 13px; font-weight: 700; color: var(--ink); }
-      .search-result .sr-snippet { display: block; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); overflow-wrap: anywhere; }
+      .search-result .sr-snippet { display: block; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); overflow-wrap: break-word; }
       .search-result mark { background: var(--gold-soft); color: var(--gold); border-radius: 2px; padding: 0 2px; }
       .search-empty { padding: 16px 10px; font-size: 13.5px; color: var(--ink-3); text-align: center; }
       .search-more { padding: 8px 10px; font-size: 12px; color: var(--ink-3); text-align: center; }
+      .search-more-btn { display: block; width: 100%; margin: 4px 0 2px; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--mint); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
       mark.sr-hit { background: #ffe066; color: #191c1e; border-radius: 2px; padding: 0 2px; box-shadow: 0 0 0 1px rgba(201, 162, 0, .45); }
 
       /* Mobile: scrollable tab strip on row 1 + always-visible search bar & global theme button on row 2 */
@@ -390,7 +396,7 @@
         .tabs-scroll {
           flex: none; width: 100%;
           flex-wrap: nowrap; gap: 6px;
-          overflow-x: auto; scrollbar-width: none;
+          overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;
           -webkit-overflow-scrolling: touch;
           padding-right: 16px;
         }
@@ -399,7 +405,7 @@
         .site-search { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 0; }
         .site-search input[type="search"] { padding: 8px 14px 8px 34px; font-size: 14px; }
         .site-search-panel {
-          position: absolute; top: calc(100% + 6px); left: 0; right: -44px;
+          position: absolute; top: calc(100% + 6px); left: 0; right: 0;
           width: auto; max-width: calc(100vw - 32px); max-height: min(60vh, 460px);
         }
       }
@@ -559,10 +565,10 @@
         position: relative; flex: 1 1 auto; min-width: 0;
         display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
         overflow-x: auto; overflow-y: hidden;
-        padding: 7px 10px 8px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-        overscroll-behavior-x: contain; scroll-snap-type: none;
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
-        mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+        padding: 7px 14px 8px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain; scroll-snap-type: none; scroll-behavior: smooth;
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
       }
       .secnav-scroll::-webkit-scrollbar { display: none; }
       .secnav-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
@@ -706,10 +712,9 @@
 
       /* §1 Five-City Weather: Balanced 3+2 desktop grid */
       .wx-grid {
-        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; align-items: start;
       }
-      .wx-grid > .wx:nth-child(-n+3) { grid-column: span 2; }
-      .wx-grid > .wx:nth-child(n+4) { grid-column: span 3; }
+      .wx-grid > .wx { flex: 1 1 calc((100% - 32px) / 3); max-width: calc((100% - 32px) / 3); min-width: 0; }
       .wx {
         background: var(--surface); border: 1px solid var(--line);
         border-top: 2px solid var(--mint);
@@ -850,10 +855,9 @@
          One clean white paper sheet per whole column/module + 01/02/03 dashed rows inside
          ========================================================================= */
       .news-grid {
-        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; align-items: start;
       }
-      .news-grid > .news-col:nth-child(-n+3) { grid-column: span 2; }
-      .news-grid > .news-col:nth-child(n+4) { grid-column: span 3; }
+      .news-grid > .news-col { flex: 1 1 calc((100% - 32px) / 3); max-width: calc((100% - 32px) / 3); min-width: 0; }
       .news-col {
         background: var(--surface); border: 1px solid var(--line);
         border-top: 2px solid var(--ink); border-radius: var(--radius);
@@ -1456,6 +1460,7 @@
       .coll-item .coll-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
       .coll-item .coll-title { font-family: var(--serif); font-weight: 900; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
       .coll-item .coll-sub { font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+      .coll-item .coll-syn { font-size: 13px; line-height: 1.65; color: var(--ink-2); margin-top: 2px; }
       .coll-item .coll-date { font-family: var(--mono); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
       .coll-item .coll-go { flex: 0 0 auto; color: var(--mint); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
       .coll-detail {
@@ -1608,9 +1613,12 @@
         font-size: 12.5px; color: var(--ink-3); line-height: 1.8;
       }
       footer .f-title { font-family: var(--serif); font-weight: 900; color: var(--ink); font-size: 15px; letter-spacing: .14em; margin-bottom: 4px; }
+      .footer-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+      .footer-links button, .footer-links a { appearance: none; background: none; border: 0; padding: 4px 0; color: var(--mint); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
+      .footer-links button:hover, .footer-links a:hover { text-decoration: underline; }
 
       #back-to-top {
-        position: fixed; right: 20px; bottom: 24px; z-index: 50;
+        position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50;
         width: 42px; height: 42px; border-radius: 50%;
         border: 1px solid var(--line-strong); background: var(--surface);
         color: var(--ink-2); font-size: 17px; box-shadow: var(--shadow-hover); cursor: pointer;
@@ -1619,12 +1627,12 @@
         transition: opacity .22s ease, visibility .22s ease, border-color .16s ease, color .16s ease;
       }
       #back-to-top svg { display: block; }
-      #back-to-top.visible { opacity: .78; visibility: visible; pointer-events: auto; }
+      #back-to-top.visible { opacity: .55; visibility: visible; pointer-events: auto; }
       #back-to-top:hover { opacity: 1; color: var(--mint); border-color: var(--mint); }
 
       #fab-menu {
-        position: fixed; right: 20px; bottom: 74px; z-index: 55;
-        width: 214px; max-width: calc(100vw - 36px); max-height: calc(100dvh - 96px);
+        position: fixed; right: 20px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 55;
+        width: 214px; max-width: calc(100vw - 36px); max-height: min(60vh, calc(100dvh - 96px));
         overflow-y: auto; overscroll-behavior: contain;
         background: var(--surface); border: 1px solid var(--line-strong);
         border-radius: var(--radius); box-shadow: var(--shadow-hover);
@@ -1645,11 +1653,13 @@
       @media (min-width: 1000px) {
         .hl-grid:has(> .hl:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
       }
+      @media (min-width: 900px) and (max-width: 1279px) {
+        .wx-grid, .news-grid { gap: 14px; }
+        .wx-grid > .wx, .news-grid > .news-col { flex-basis: calc((100% - 14px) / 2); max-width: calc((100% - 14px) / 2); }
+      }
       @media (max-width: 899px) {
-        .wx-grid, .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-        .wx-grid > .wx:nth-child(-n+3), .wx-grid > .wx:nth-child(n+4),
-        .news-grid > .news-col:nth-child(-n+3), .news-grid > .news-col:nth-child(n+4) { grid-column: auto; }
-        .wx-grid > .wx:nth-child(5), .news-grid > .news-col:nth-child(5) { grid-column: 1 / -1; }
+        .wx-grid, .news-grid { gap: 14px; }
+        .wx-grid > .wx, .news-grid > .news-col { flex-basis: calc((100% - 14px) / 2); max-width: calc((100% - 14px) / 2); }
       }
       @media (max-width: 860px) {
         .hl-grid, .fin-grid, .astro-grid, .price-city-grid, .price-rows--cols, .strip { grid-template-columns: 1fr; }
@@ -1664,8 +1674,8 @@
         #view-about .comic-day, #view-about .mutual-grid { grid-template-columns: 1fr; gap: 22px; }
       }
       @media (max-width: 640px) {
-        .wx-grid, .news-grid { grid-template-columns: 1fr; gap: 14px; }
-        .wx-grid > .wx:nth-child(5), .news-grid > .news-col:nth-child(5) { grid-column: auto; }
+        .wx-grid, .news-grid { gap: 14px; }
+        .wx-grid > .wx, .news-grid > .news-col { flex-basis: 100%; max-width: 100%; }
         section.blk { margin-bottom: 34px; }
         .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city, .news-col, .hl, .sport, .mod[data-mod="events"], .mod[data-mod="gossip"], .hist, .well { padding: 18px 16px; }
         .tarot { padding: 24px 18px 20px; }
@@ -1692,8 +1702,8 @@
         .brk-row { align-items: flex-start; flex-wrap: wrap; }
         .brk-row .coll-line { flex-direction: column; align-items: flex-start; gap: 2px; }
         .brk-row .coll-go { flex: 0 0 100%; text-align: right; }
-        #back-to-top { right: 14px; bottom: 18px; }
-        #fab-menu { right: 14px; bottom: 68px; width: min(220px, calc(100vw - 28px)); }
+        #back-to-top { right: 14px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+        #fab-menu { right: 14px; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); width: min(220px, calc(100vw - 28px)); }
       }
 
       /* ---------- 100-Point Financial Ledger & First-Time Reader Clarity ---------- */
@@ -1856,6 +1866,7 @@
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#main">跳到正文</a>
     <div id="read-progress" aria-hidden="true"></div>
     <header class="masthead">
       <div class="mast-date">
@@ -1877,6 +1888,8 @@
       </details>
     </header>
 
+    <div id="stale-banner" role="status" hidden></div>
+
     <div class="tabs">
       <div class="tabs-scroll" role="tablist" aria-label="简报视图">
         <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">最新简报</button>
@@ -1892,7 +1905,7 @@
       <div class="tabs-actions">
         <div class="site-search" role="search">
           <span class="site-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input type="search" id="site-search-input" placeholder="搜索简报…" aria-label="搜索简报" autocomplete="off" />
+          <input type="search" id="site-search-input" placeholder="搜索简报、城市、栏目…" aria-label="搜索简报、城市、栏目" autocomplete="off" />
           <div class="site-search-panel" id="site-search-panel" role="listbox" aria-label="搜索结果" hidden></div>
         </div>
         <button class="theme-toggle" id="global-theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
@@ -1900,16 +1913,16 @@
       <span class="upd" id="mast-upd">本期数据截至 11 月 30 日 11:00 前后</span>
     </div>
 
-    <main class="wrap">
+    <main class="wrap" id="main" tabindex="-1">
       <!-- ================= 最新简报 ================= -->
             <div id="view-2026-11-21" class="issue-panel" role="tabpanel" hidden>
 <div class="issue-head">
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月21日</span> · <span class="nw">星期六</span> · <span class="nw">农历十月十三</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-21">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-21" data-share-title="雨梦 · 朝间读物 · 2026年11月21日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-21">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-21" data-share-title="雨梦 · 朝间读物 · 2026年11月21日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1121-weather">五城天气</a><a href="#d1121-news">五城近期新闻与民生</a><a href="#d1121-headlines">今日要闻</a><a href="#d1121-highlights">今日看点</a><a href="#d1121-events">今日活动预告</a><a href="#d1121-finance">金融市场早报</a><a href="#d1121-sports">体育速递</a><a href="#d1121-gossip">娱乐圈八卦</a><a href="#d1121-astro">月相与当日一卦</a><a href="#d1121-tarot">今日塔罗（西方占卜）</a><a href="#d1121-history">历史上的今天</a><a href="#d1121-wellness">每日养生小技巧</a><a href="#d1121-meal">健身减脂餐</a><a href="#d1121-english">每日英语</a><a href="#d1121-quote">每日金句</a><a href="#d1121-poem">每日一诗</a><a href="#d1121-reading">每日阅读</a><a href="#d1121-ai">AI 每日一招</a><a href="#d1121-agent">Agent 每日一课</a><a href="#d1121-astronomy">天文知识</a><a href="#d1121-campus">校园日历</a><a href="#d1121-song">每日一曲</a><a href="#d1121-anime">每日一漫</a><a href="#d1121-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 21 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 20 日（周五）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、国内金价为 11 月 20 日周五收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 20 日 6.7131（周六无新中间价）。</p>
@@ -2432,9 +2445,9 @@
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月22日</span> · <span class="nw">星期日</span> · <span class="nw">农历十月十四</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-22">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-22" data-share-title="雨梦 · 朝间读物 · 2026年11月22日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-22">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-22" data-share-title="雨梦 · 朝间读物 · 2026年11月22日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1122-weather">五城天气</a><a href="#d1122-news">五城近期新闻与民生</a><a href="#d1122-headlines">今日要闻</a><a href="#d1122-highlights">今日看点</a><a href="#d1122-events">今日活动预告</a><a href="#d1122-finance">金融市场早报</a><a href="#d1122-sports">体育速递</a><a href="#d1122-gossip">娱乐圈八卦</a><a href="#d1122-astro">月相与当日一卦</a><a href="#d1122-tarot">今日塔罗（西方占卜）</a><a href="#d1122-history">历史上的今天</a><a href="#d1122-wellness">每日养生小技巧</a><a href="#d1122-meal">健身减脂餐</a><a href="#d1122-english">每日英语</a><a href="#d1122-quote">每日金句</a><a href="#d1122-poem">每日一诗</a><a href="#d1122-reading">每日阅读</a><a href="#d1122-ai">AI 每日一招</a><a href="#d1122-agent">Agent 每日一课</a><a href="#d1122-astronomy">天文知识</a><a href="#d1122-campus">校园日历</a><a href="#d1122-song">每日一曲</a><a href="#d1122-anime">每日一漫</a><a href="#d1122-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 22 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 21 日（周六）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、国内金价为 11 月 20 日周五收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 20 日 6.7131（周日无新中间价）。</p>
@@ -2900,7 +2913,7 @@
 <p>解决办法就是 CLAUDE.md：项目根目录下的一个 Markdown 文件，Claude Code 每次开新会话都会自动把它读进上下文。官方文档的说法是，它是“每次会话都能看到的持久上下文”。你把“每次都要告诉它”的东西写进去，新会话一进来就知道，不用再教。</p>
 <p>怎么写？不用手写——在项目文件夹里运行 <code>claude</code>，进会话后敲 <code>/init</code>。Claude 会把代码库读一遍，写一份 CLAUDE.md 草稿，再问你要不要创建；按 Enter 同意就行（写文件要过权限那一关，第 3 课讲过，按 <code>Shift+Tab</code> 可以放行）。如果项目里已经有一份 CLAUDE.md，<code>/init</code> 不会悄悄盖掉它，而是帮你看看哪里可以改得更好。</p>
 <p>生成只是起草，定稿是你自己：打开它读一遍，删掉它从代码里就能看出来的废话（比如目录结构、依赖清单），只留它猜不到的东西。一份好用的 CLAUDE.md 一般就三样东西：</p>
-<pre style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0 0 10px;white-space:pre-wrap;"># 我的项目
+<pre style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0 0 10px;"># 我的项目
 ## 项目说明
 一句话：这个项目是干什么的。
 ## 命令
@@ -2989,9 +3002,9 @@
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月23日</span> · <span class="nw">星期一</span> · <span class="nw">农历十月十五</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-23">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-23" data-share-title="雨梦 · 朝间读物 · 2026年11月23日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-23">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-23" data-share-title="雨梦 · 朝间读物 · 2026年11月23日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1123-weather">五城天气</a><a href="#d1123-news">五城近期新闻与民生</a><a href="#d1123-headlines">今日要闻</a><a href="#d1123-highlights">今日看点</a><a href="#d1123-events">今日活动预告</a><a href="#d1123-finance">金融市场早报</a><a href="#d1123-sports">体育速递</a><a href="#d1123-gossip">娱乐圈八卦</a><a href="#d1123-astro">月相与当日一卦</a><a href="#d1123-tarot">今日塔罗（西方占卜）</a><a href="#d1123-history">历史上的今天</a><a href="#d1123-wellness">每日养生小技巧</a><a href="#d1123-meal">健身减脂餐</a><a href="#d1123-english">每日英语</a><a href="#d1123-quote">每日金句</a><a href="#d1123-poem">每日一诗</a><a href="#d1123-reading">每日阅读</a><a href="#d1123-ai">AI 每日一招</a><a href="#d1123-agent">Agent 每日一课</a><a href="#d1123-astronomy">天文知识</a><a href="#d1123-campus">校园日历</a><a href="#d1123-song">每日一曲</a><a href="#d1123-anime">每日一漫</a><a href="#d1123-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 23 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 22 日（周日）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、国内金价为 11 月 20 日周五收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 23 日 6.7120。</p>
@@ -3512,12 +3525,12 @@
 <p>拍快照用的是 Git，第 2 课装 Claude Code 时它已经在你电脑上了（Windows 上官方推荐装 Git for Windows）。就四个动作：</p>
 <p>第一步，先看现在干不干净。在项目文件夹里跑 <code>git status</code>：它会告诉你哪些文件被改过、哪些还没存盘。如果输出说“工作区干净”，说明当前代码就是最新存过的样子，可以直接拍；如果已经有一堆没存的改动，先别急着让它动手——先把这堆改动存了再说，不然一会儿分不清哪些是你改的、哪些是它改的。</p>
 <p>第二步，拍快照。两条命令连着跑：</p>
-<pre style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0 0 10px;white-space:pre-wrap;">git add .
+<pre style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0 0 10px;">git add .
 git commit -m "改首页之前"</pre>
 <p><code>git add .</code> 是把当前所有改动放进“暂存区”，相当于先把要存的东西装进箱子；<code>git commit</code> 是把箱子封存、贴上标签存起来，<code>-m</code> 后面那句话就是标签——写清楚这版是什么时候、为什么存的，比如“改首页之前”“加搜索功能之前”，别写“改动”“更新”这种过两天自己都看不懂的标签。存完跑 <code>git log --oneline</code> 看一眼：列表里多了一行，就是你的快照，前面那串短码是它的编号。</p>
 <p>第三步，放手让它改。回到 Claude Code 里（第 2 课讲过的 <code>claude</code> 进会话），该怎么吩咐就怎么吩咐，权限模式照第 3 课的来——刚上手多让它问几句，熟了再放宽。</p>
 <p>第四步，改完先验、再决定留不留。跑 <code>git diff</code> 看它到底改了什么：红的是删掉的、绿的是加上的，一行一行对——这一步就是工作台周要讲的“验收”，今天先养成习惯：不看 diff 不点头。看完觉得不对，退回去：</p>
-<pre style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0 0 10px;white-space:pre-wrap;">git restore 文件名</pre>
+<pre style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.6;margin:0 0 10px;">git restore 文件名</pre>
 <p>只退这一个文件；想把所有改动一次退干净，跑 <code>git restore .</code>。老写法是 <code>git checkout -- 文件名</code>，效果一样，新版 Git 推荐用 <code>restore</code>，语义更清楚。退完再跑 <code>git status</code> 确认：工作区干净了，就是回到快照那一版了。</p>
 <p>还有一个前提：如果 <code>git status</code> 告诉你“这不是一个 Git 仓库”，说明项目还没进 Git，先跑 <code>git init</code> 建一个仓库，再按上面四步走——<code>init</code> 一次就够，以后这个文件夹就是 Git 仓库了。</p>
 <p><b>小技巧：</b>每次让 Claude Code 动手改文件之前，都先 commit 一次——快照越勤，回退的代价越小；快照名字写清楚“改什么之前”，别写“改动前快照”这种过两天就分不清的标签。</p>
@@ -3595,9 +3608,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月24日</span> · <span class="nw">星期二</span> · <span class="nw">农历十月十六</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-24">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-24" data-share-title="雨梦 · 朝间读物 · 2026年11月24日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-24">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-24" data-share-title="雨梦 · 朝间读物 · 2026年11月24日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1124-weather">五城天气</a><a href="#d1124-news">五城近期新闻与民生</a><a href="#d1124-headlines">今日要闻</a><a href="#d1124-highlights">今日看点</a><a href="#d1124-events">今日活动预告</a><a href="#d1124-finance">金融市场早报</a><a href="#d1124-sports">体育速递</a><a href="#d1124-gossip">娱乐圈八卦</a><a href="#d1124-astro">月相与当日一卦</a><a href="#d1124-tarot">今日塔罗（西方占卜）</a><a href="#d1124-history">历史上的今天</a><a href="#d1124-wellness">每日养生小技巧</a><a href="#d1124-meal">健身减脂餐</a><a href="#d1124-english">每日英语</a><a href="#d1124-quote">每日金句</a><a href="#d1124-poem">每日一诗</a><a href="#d1124-reading">每日阅读</a><a href="#d1124-ai">AI 每日一招</a><a href="#d1124-agent">Agent 每日一课</a><a href="#d1124-astronomy">天文知识</a><a href="#d1124-campus">校园日历</a><a href="#d1124-song">每日一曲</a><a href="#d1124-anime">每日一漫</a><a href="#d1124-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 24 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 23 日（周一）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、国内金价为 11 月 23 日周一收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 24 日 6.7111。</p>
@@ -4134,9 +4147,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月25日</span> · <span class="nw">星期三</span> · <span class="nw">农历十月十七</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-25">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-25" data-share-title="雨梦 · 朝间读物 · 2026年11月25日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-25">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-25" data-share-title="雨梦 · 朝间读物 · 2026年11月25日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1125-weather">五城天气</a><a href="#d1125-news">五城近期新闻与民生</a><a href="#d1125-headlines">今日要闻</a><a href="#d1125-highlights">今日看点</a><a href="#d1125-events">今日活动预告</a><a href="#d1125-finance">金融市场早报</a><a href="#d1125-sports">体育速递</a><a href="#d1125-gossip">娱乐圈八卦</a><a href="#d1125-astro">月相与当日一卦</a><a href="#d1125-tarot">今日塔罗（西方占卜）</a><a href="#d1125-history">历史上的今天</a><a href="#d1125-wellness">每日养生小技巧</a><a href="#d1125-meal">健身减脂餐</a><a href="#d1125-english">每日英语</a><a href="#d1125-quote">每日金句</a><a href="#d1125-poem">每日一诗</a><a href="#d1125-reading">每日阅读</a><a href="#d1125-ai">AI 每日一招</a><a href="#d1125-agent">Agent 每日一课</a><a href="#d1125-astronomy">天文知识</a><a href="#d1125-campus">校园日历</a><a href="#d1125-song">每日一曲</a><a href="#d1125-anime">每日一漫</a><a href="#d1125-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 25 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 24 日（周二）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、国内金价为 11 月 24 日周二收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 25 日 6.7088。</p>
@@ -4666,9 +4679,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月26日</span> · <span class="nw">星期四</span> · <span class="nw">农历十月十八</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-26">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-26" data-share-title="雨梦 · 朝间读物 · 2026年11月26日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-26">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-26" data-share-title="雨梦 · 朝间读物 · 2026年11月26日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1126-weather">五城天气</a><a href="#d1126-news">五城近期新闻与民生</a><a href="#d1126-headlines">今日要闻</a><a href="#d1126-highlights">今日看点</a><a href="#d1126-events">今日活动预告</a><a href="#d1126-finance">金融市场早报</a><a href="#d1126-sports">体育速递</a><a href="#d1126-gossip">娱乐圈八卦</a><a href="#d1126-astro">月相与当日一卦</a><a href="#d1126-tarot">今日塔罗（西方占卜）</a><a href="#d1126-history">历史上的今天</a><a href="#d1126-wellness">每日养生小技巧</a><a href="#d1126-meal">健身减脂餐</a><a href="#d1126-english">每日英语</a><a href="#d1126-quote">每日金句</a><a href="#d1126-poem">每日一诗</a><a href="#d1126-reading">每日阅读</a><a href="#d1126-ai">AI 每日一招</a><a href="#d1126-agent">Agent 每日一课</a><a href="#d1126-astronomy">天文知识</a><a href="#d1126-campus">校园日历</a><a href="#d1126-song">每日一曲</a><a href="#d1126-anime">每日一漫</a><a href="#d1126-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 26 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 25 日（周三）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、国内金价为 11 月 25 日周三收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 26 日 6.7096。</p>
@@ -5209,9 +5222,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月27日</span> · <span class="nw">星期五</span> · <span class="nw">农历十月十九</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-27">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-27" data-share-title="雨梦 · 朝间读物 · 2026年11月27日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-27">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-27" data-share-title="雨梦 · 朝间读物 · 2026年11月27日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1127-weather">五城天气</a><a href="#d1127-news">五城近期新闻与民生</a><a href="#d1127-headlines">今日要闻</a><a href="#d1127-highlights">今日看点</a><a href="#d1127-events">今日活动预告</a><a href="#d1127-finance">金融市场早报</a><a href="#d1127-sports">体育速递</a><a href="#d1127-gossip">娱乐圈八卦</a><a href="#d1127-astro">月相与当日一卦</a><a href="#d1127-tarot">今日塔罗（西方占卜）</a><a href="#d1127-history">历史上的今天</a><a href="#d1127-wellness">每日养生小技巧</a><a href="#d1127-meal">健身减脂餐</a><a href="#d1127-english">每日英语</a><a href="#d1127-quote">每日金句</a><a href="#d1127-poem">每日一诗</a><a href="#d1127-reading">每日阅读</a><a href="#d1127-ai">AI 每日一招</a><a href="#d1127-agent">Agent 每日一课</a><a href="#d1127-astronomy">天文知识</a><a href="#d1127-campus">校园日历</a><a href="#d1127-song">每日一曲</a><a href="#d1127-anime">每日一漫</a><a href="#d1127-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 27 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 26 日（周四）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、国内金价为 11 月 26 日周四收盘数据，美股为 11 月 25 日周三收盘数据（11 月 26 日感恩节休市），国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 27 日 6.7075。</p>
@@ -5755,7 +5768,7 @@ git commit -m "改首页之前"</pre>
     <div class="issue-date serif"><span class="nw">2026年11月28日</span> · <span class="nw">星期六</span> · <span class="nw">农历十月二十</span></div>
   </div>
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-28">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-28" data-share-title="雨梦 · 朝间读物 · 2026年11月28日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-28">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-28" data-share-title="雨梦 · 朝间读物 · 2026年11月28日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1128-weather">五城天气</a><a href="#d1128-news">五城近期新闻与民生</a><a href="#d1128-headlines">今日要闻</a><a href="#d1128-highlights">今日看点</a><a href="#d1128-events">今日活动预告</a><a href="#d1128-finance">金融市场早报</a><a href="#d1128-sports">体育速递</a><a href="#d1128-gossip">娱乐圈八卦</a><a href="#d1128-astro">月相与当日一卦</a><a href="#d1128-tarot">今日塔罗（西方占卜）</a><a href="#d1128-history">历史上的今天</a><a href="#d1128-wellness">每日养生小技巧</a><a href="#d1128-meal">健身减脂餐</a><a href="#d1128-english">每日英语</a><a href="#d1128-quote">每日金句</a><a href="#d1128-poem">每日一诗</a><a href="#d1128-reading">每日阅读</a><a href="#d1128-ai">AI 每日一招</a><a href="#d1128-agent">Agent 每日一课</a><a href="#d1128-astronomy">天文知识</a><a href="#d1128-campus">校园日历</a><a href="#d1128-song">每日一曲</a><a href="#d1128-anime">每日一漫</a><a href="#d1128-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 28 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 27 日（周五）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、国内金价为 11 月 27 日周五收盘数据，美股为 11 月 27 日周五收盘数据（感恩节后缩短交易日，美东 13:00 收盘），国际现货金为当日 LBMA 下午定盘价；人民币中间价沿用 11 月 27 日 6.7075（周六无新中间价）。</p>
@@ -6298,7 +6311,7 @@ git commit -m "改首页之前"</pre>
     <div class="issue-date serif"><span class="nw">2026年11月29日</span> · <span class="nw">星期日</span> · <span class="nw">农历十月廿一</span></div>
   </div>
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-29">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-29" data-share-title="雨梦 · 朝间读物 · 2026年11月29日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-29">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-29" data-share-title="雨梦 · 朝间读物 · 2026年11月29日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1129-weather">五城天气</a><a href="#d1129-news">五城近期新闻与民生</a><a href="#d1129-headlines">今日要闻</a><a href="#d1129-highlights">今日看点</a><a href="#d1129-events">今日活动预告</a><a href="#d1129-finance">金融市场早报</a><a href="#d1129-sports">体育速递</a><a href="#d1129-gossip">娱乐圈八卦</a><a href="#d1129-astro">月相与当日一卦</a><a href="#d1129-tarot">今日塔罗（西方占卜）</a><a href="#d1129-history">历史上的今天</a><a href="#d1129-wellness">每日养生小技巧</a><a href="#d1129-meal">健身减脂餐</a><a href="#d1129-english">每日英语</a><a href="#d1129-quote">每日金句</a><a href="#d1129-poem">每日一诗</a><a href="#d1129-reading">每日阅读</a><a href="#d1129-ai">AI 每日一招</a><a href="#d1129-agent">Agent 每日一课</a><a href="#d1129-astronomy">天文知识</a><a href="#d1129-campus">校园日历</a><a href="#d1129-song">每日一曲</a><a href="#d1129-anime">每日一漫</a><a href="#d1129-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 29 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 28 日（周六）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、国内金价为 11 月 27 日周五收盘数据，美股为 11 月 27 日周五收盘数据（感恩节后缩短交易日，美东 13:00 收盘），国际现货金为当日收盘价；人民币中间价沿用 11 月 27 日 6.7075（周日无新中间价）。</p>
@@ -6854,7 +6867,7 @@ git commit -m "改首页之前"</pre>
     <div class="issue-date serif"><span class="nw">2026年11月30日</span> · <span class="nw">星期一</span> · <span class="nw">农历十月廿二</span></div>
   </div>
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-30">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-30" data-share-title="雨梦 · 朝间读物 · 2026年11月30日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-30">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-30" data-share-title="雨梦 · 朝间读物 · 2026年11月30日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1130-weather">五城天气</a><a href="#d1130-news">五城近期新闻与民生</a><a href="#d1130-headlines">今日要闻</a><a href="#d1130-highlights">今日看点</a><a href="#d1130-events">今日活动预告</a><a href="#d1130-finance">金融市场早报</a><a href="#d1130-sports">体育速递</a><a href="#d1130-gossip">娱乐圈八卦</a><a href="#d1130-astro">月相与当日一卦</a><a href="#d1130-tarot">今日塔罗（西方占卜）</a><a href="#d1130-history">历史上的今天</a><a href="#d1130-wellness">每日养生小技巧</a><a href="#d1130-meal">健身减脂餐</a><a href="#d1130-english">每日英语</a><a href="#d1130-quote">每日金句</a><a href="#d1130-poem">每日一诗</a><a href="#d1130-reading">每日阅读</a><a href="#d1130-ai">AI 每日一招</a><a href="#d1130-agent">Agent 每日一课</a><a href="#d1130-astronomy">天文知识</a><a href="#d1130-campus">校园日历</a><a href="#d1130-song">每日一曲</a><a href="#d1130-anime">每日一漫</a><a href="#d1130-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 30 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 29 日（周日）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 11 月 30 日上午盘中数据，国内金价为 11 月 30 日北京时间 8 时报价，美股为 11 月 27 日周五收盘数据（感恩节后缩短交易日），国际现货金为当日早盘报价；人民币中间价为 11 月 30 日 6.7080。</p>
@@ -7535,7 +7548,7 @@ git commit -m "改首页之前"</pre>
     <div class="issue-date serif"><span class="nw">2026年12月01日</span> · <span class="nw">星期二</span> · <span class="nw">农历十月廿三</span></div>
   </div>
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-12-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-12-01" data-share-title="雨梦 · 朝间读物 · 2026年12月01日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-12-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-12-01" data-share-title="雨梦 · 朝间读物 · 2026年12月01日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1201-weather">五城天气</a><a href="#d1201-news">五城近期新闻与民生</a><a href="#d1201-headlines">今日要闻</a><a href="#d1201-highlights">今日看点</a><a href="#d1201-events">今日活动预告</a><a href="#d1201-finance">金融市场早报</a><a href="#d1201-sports">体育速递</a><a href="#d1201-gossip">娱乐圈八卦</a><a href="#d1201-astro">月相与当日一卦</a><a href="#d1201-tarot">今日塔罗（西方占卜）</a><a href="#d1201-history">历史上的今天</a><a href="#d1201-wellness">每日养生小技巧</a><a href="#d1201-meal">健身减脂餐</a><a href="#d1201-english">每日英语</a><a href="#d1201-quote">每日金句</a><a href="#d1201-poem">每日一诗</a><a href="#d1201-reading">每日阅读</a><a href="#d1201-ai">AI 每日一招</a><a href="#d1201-agent">Agent 每日一课</a><a href="#d1201-astronomy">天文知识</a><a href="#d1201-campus">校园日历</a><a href="#d1201-song">每日一曲</a><a href="#d1201-anime">每日一漫</a><a href="#d1201-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 12 月 1 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 11 月 30 日（星期一）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 12 月 1 日上午早盘数据，国内金价为 12 月 1 日上金所及早盘报价，美股为当地 11 月 30 日周一收盘数据，国际现货金为当日早盘报价；人民币中间价为 12 月 1 日 6.7069。</p>
@@ -8082,9 +8095,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月20日</span> · <span class="nw">星期五</span> · <span class="nw">农历十月十二</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-20">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-20" data-share-title="雨梦 · 朝间读物 · 2026年11月20日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-20">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-20" data-share-title="雨梦 · 朝间读物 · 2026年11月20日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1120-weather">五城天气</a><a href="#d1120-news">五城近期新闻与民生</a><a href="#d1120-headlines">今日要闻</a><a href="#d1120-highlights">今日看点</a><a href="#d1120-events">今日活动预告</a><a href="#d1120-finance">金融市场早报</a><a href="#d1120-sports">体育速递</a><a href="#d1120-gossip">娱乐圈八卦</a><a href="#d1120-astro">月相与当日一卦</a><a href="#d1120-tarot">今日塔罗（西方占卜）</a><a href="#d1120-history">历史上的今天</a><a href="#d1120-wellness">每日养生小技巧</a><a href="#d1120-meal">健身减脂餐</a><a href="#d1120-english">每日英语</a><a href="#d1120-quote">每日金句</a><a href="#d1120-poem">每日一诗</a><a href="#d1120-reading">每日阅读</a><a href="#d1120-ai">AI 每日一招</a><a href="#d1120-agent">Agent 每日一课</a><a href="#d1120-astronomy">天文知识</a><a href="#d1120-campus">校园日历</a><a href="#d1120-song">每日一曲</a><a href="#d1120-anime">每日一漫</a><a href="#d1120-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 20 日；卡尔加里与海斯<span class="nw">当地 11 月 19 日</span>（周四）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 11 月 20 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 19 日周四收盘数据；人民币中间价为 11 月 20 日 6.7131。</p>
@@ -8581,9 +8594,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月19日</span> · <span class="nw">星期四</span> · <span class="nw">农历十月十一</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-19">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-19" data-share-title="雨梦 · 朝间读物 · 2026年11月19日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-19">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-19" data-share-title="雨梦 · 朝间读物 · 2026年11月19日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1119-weather">五城天气</a><a href="#d1119-news">五城近期新闻与民生</a><a href="#d1119-headlines">今日要闻</a><a href="#d1119-highlights">今日看点</a><a href="#d1119-events">今日活动预告</a><a href="#d1119-finance">金融市场早报</a><a href="#d1119-sports">体育速递</a><a href="#d1119-gossip">娱乐圈八卦</a><a href="#d1119-astro">月相与当日一卦</a><a href="#d1119-tarot">今日塔罗（西方占卜）</a><a href="#d1119-history">历史上的今天</a><a href="#d1119-wellness">每日养生小技巧</a><a href="#d1119-meal">健身减脂餐</a><a href="#d1119-english">每日英语</a><a href="#d1119-quote">每日金句</a><a href="#d1119-poem">每日一诗</a><a href="#d1119-reading">每日阅读</a><a href="#d1119-ai">AI 每日一招</a><a href="#d1119-agent">Agent 每日一课</a><a href="#d1119-astronomy">天文知识</a><a href="#d1119-campus">校园日历</a><a href="#d1119-song">每日一曲</a><a href="#d1119-anime">每日一漫</a><a href="#d1119-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 19 日；卡尔加里与海斯<span class="nw">当地 11 月 18 日</span>（周三）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 11 月 19 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 18 日周三收盘数据；人民币中间价为 11 月 19 日 6.7128。</p>
@@ -9084,9 +9097,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月18日</span> · <span class="nw">星期三</span> · <span class="nw">农历十月初十</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-18">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-18" data-share-title="雨梦 · 朝间读物 · 2026年11月18日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-18">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-18" data-share-title="雨梦 · 朝间读物 · 2026年11月18日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1118-weather">五城天气</a><a href="#d1118-news">五城近期新闻与民生</a><a href="#d1118-headlines">今日要闻</a><a href="#d1118-highlights">今日看点</a><a href="#d1118-events">今日活动预告</a><a href="#d1118-finance">金融市场早报</a><a href="#d1118-sports">体育速递</a><a href="#d1118-gossip">娱乐圈八卦</a><a href="#d1118-astro">月相与当日一卦</a><a href="#d1118-tarot">今日塔罗（西方占卜）</a><a href="#d1118-history">历史上的今天</a><a href="#d1118-wellness">每日养生小技巧</a><a href="#d1118-meal">健身减脂餐</a><a href="#d1118-english">每日英语</a><a href="#d1118-quote">每日金句</a><a href="#d1118-poem">每日一诗</a><a href="#d1118-reading">每日阅读</a><a href="#d1118-ai">AI 每日一招</a><a href="#d1118-astronomy">天文知识</a><a href="#d1118-campus">校园日历</a><a href="#d1118-song">每日一曲</a><a href="#d1118-anime">每日一漫</a><a href="#d1118-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 18 日；卡尔加里与海斯<span class="nw">当地 11 月 17 日</span>（周二）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 11 月 18 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 17 日周二收盘数据；人民币中间价为 11 月 18 日 6.7118。</p>
@@ -9580,9 +9593,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月17日</span> · <span class="nw">星期二</span> · <span class="nw">农历十月初九</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-17">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-17" data-share-title="雨梦 · 朝间读物 · 2026年11月17日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-17">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-17" data-share-title="雨梦 · 朝间读物 · 2026年11月17日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1117-weather">五城天气</a><a href="#d1117-news">五城近期新闻与民生</a><a href="#d1117-headlines">今日要闻</a><a href="#d1117-highlights">今日看点</a><a href="#d1117-events">今日活动预告</a><a href="#d1117-finance">金融市场早报</a><a href="#d1117-sports">体育速递</a><a href="#d1117-gossip">娱乐圈八卦</a><a href="#d1117-astro">月相与当日一卦</a><a href="#d1117-tarot">今日塔罗（西方占卜）</a><a href="#d1117-history">历史上的今天</a><a href="#d1117-wellness">每日养生小技巧</a><a href="#d1117-meal">健身减脂餐</a><a href="#d1117-english">每日英语</a><a href="#d1117-quote">每日金句</a><a href="#d1117-poem">每日一诗</a><a href="#d1117-reading">每日阅读</a><a href="#d1117-ai">AI 每日一招</a><a href="#d1117-astronomy">天文知识</a><a href="#d1117-campus">校园日历</a><a href="#d1117-song">每日一曲</a><a href="#d1117-anime">每日一漫</a><a href="#d1117-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 17 日；卡尔加里与海斯<span class="nw">当地 11 月 16 日</span>（周一）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 11 月 17 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 16 日周一收盘数据；人民币中间价为 11 月 17 日 6.7132。</p>
@@ -10076,9 +10089,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月16日</span> · <span class="nw">星期一</span> · <span class="nw">农历十月初八</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-16">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-16" data-share-title="雨梦 · 朝间读物 · 2026年11月16日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-16">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-16" data-share-title="雨梦 · 朝间读物 · 2026年11月16日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1116-weather">五城天气</a><a href="#d1116-news">五城近期新闻与民生</a><a href="#d1116-headlines">今日要闻</a><a href="#d1116-highlights">今日看点</a><a href="#d1116-events">今日活动预告</a><a href="#d1116-finance">金融市场早报</a><a href="#d1116-sports">体育速递</a><a href="#d1116-gossip">娱乐圈八卦</a><a href="#d1116-astro">月相与当日一卦</a><a href="#d1116-tarot">今日塔罗（西方占卜）</a><a href="#d1116-history">历史上的今天</a><a href="#d1116-wellness">每日养生小技巧</a><a href="#d1116-meal">健身减脂餐</a><a href="#d1116-english">每日英语</a><a href="#d1116-quote">每日金句</a><a href="#d1116-poem">每日一诗</a><a href="#d1116-reading">每日阅读</a><a href="#d1116-ai">AI 每日一招</a><a href="#d1116-astronomy">天文知识</a><a href="#d1116-campus">校园日历</a><a href="#d1116-song">每日一曲</a><a href="#d1116-anime">每日一漫</a><a href="#d1116-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 16 日；卡尔加里与海斯<span class="nw">当地 11 月 15 日</span>（周日）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股为 11 月 16 日午评（收盘未出）、美股、黄金为 11 月 13 日周五收盘数据；人民币中间价为 11 月 16 日 6.7141。</p>
@@ -10583,9 +10596,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月15日</span> · <span class="nw">星期日</span> · <span class="nw">农历十月初七</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-15">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-15" data-share-title="雨梦 · 朝间读物 · 2026年11月15日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-15">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-15" data-share-title="雨梦 · 朝间读物 · 2026年11月15日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1115-weather">五城天气</a><a href="#d1115-news">五城近期新闻与民生</a><a href="#d1115-headlines">今日要闻</a><a href="#d1115-highlights">今日看点</a><a href="#d1115-events">今日活动预告</a><a href="#d1115-finance">金融市场早报</a><a href="#d1115-sports">体育速递</a><a href="#d1115-gossip">娱乐圈八卦</a><a href="#d1115-astro">月相与当日一卦</a><a href="#d1115-tarot">今日塔罗（西方占卜）</a><a href="#d1115-history">历史上的今天</a><a href="#d1115-wellness">每日养生小技巧</a><a href="#d1115-meal">健身减脂餐</a><a href="#d1115-english">每日英语</a><a href="#d1115-quote">每日金句</a><a href="#d1115-poem">每日一诗</a><a href="#d1115-reading">每日阅读</a><a href="#d1115-ai">AI 每日一招</a><a href="#d1115-astronomy">天文知识</a><a href="#d1115-campus">校园日历</a><a href="#d1115-song">每日一曲</a><a href="#d1115-anime">每日一漫</a><a href="#d1115-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 15 日；卡尔加里与海斯<span class="nw">当地 11 月 14 日</span>（周六）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、黄金为 11 月 13 日周五收盘数据；人民币中间价周末暂停公布，最新为 11 月 13 日 6.7152。</p>
@@ -11096,9 +11109,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月14日</span> · <span class="nw">星期六</span> · <span class="nw">农历十月初六</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-14">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-14" data-share-title="雨梦 · 朝间读物 · 2026年11月14日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-14">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-14" data-share-title="雨梦 · 朝间读物 · 2026年11月14日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1114-weather">五城天气</a><a href="#d1114-news">五城近期新闻与民生</a><a href="#d1114-headlines">今日要闻</a><a href="#d1114-highlights">今日看点</a><a href="#d1114-events">今日活动预告</a><a href="#d1114-finance">金融市场早报</a><a href="#d1114-sports">体育速递</a><a href="#d1114-gossip">娱乐圈八卦</a><a href="#d1114-astro">月相与当日一卦</a><a href="#d1114-tarot">今日塔罗（西方占卜）</a><a href="#d1114-history">历史上的今天</a><a href="#d1114-wellness">每日养生小技巧</a><a href="#d1114-meal">健身减脂餐</a><a href="#d1114-english">每日英语</a><a href="#d1114-quote">每日金句</a><a href="#d1114-poem">每日一诗</a><a href="#d1114-reading">每日阅读</a><a href="#d1114-ai">AI 每日一招</a><a href="#d1114-astronomy">天文知识</a><a href="#d1114-campus">校园日历</a><a href="#d1114-song">每日一曲</a><a href="#d1114-anime">每日一漫</a><a href="#d1114-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 14 日；卡尔加里与海斯<span class="nw">当地 11 月 13 日</span>（周五）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、黄金为 11 月 13 日周五收盘数据；人民币中间价周六暂停公布，最新为 11 月 13 日 6.7152。</p>
@@ -11624,9 +11637,9 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月13日</span> · <span class="nw">星期五</span> · <span class="nw">农历十月初五</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
+  
 </div>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-13">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-13" data-share-title="雨梦 · 朝间读物 · 2026年11月13日" aria-label="分享本期简报">↗ 分享</button></div>
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-13">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-13" data-share-title="雨梦 · 朝间读物 · 2026年11月13日" aria-label="分享本期简报">↗ 分享</button></div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1113-weather">五城天气</a><a href="#d1113-news">五城近期新闻与民生</a><a href="#d1113-headlines">今日要闻</a><a href="#d1113-highlights">今日看点</a><a href="#d1113-events">今日活动预告</a><a href="#d1113-finance">金融市场早报</a><a href="#d1113-sports">体育速递</a><a href="#d1113-gossip">娱乐圈八卦</a><a href="#d1113-astro">月相与当日一卦</a><a href="#d1113-tarot">今日塔罗（西方占卜）</a><a href="#d1113-history">历史上的今天</a><a href="#d1113-wellness">每日养生小技巧</a><a href="#d1113-meal">健身减脂餐</a><a href="#d1113-english">每日英语</a><a href="#d1113-quote">每日金句</a><a href="#d1113-poem">每日一诗</a><a href="#d1113-reading">每日阅读</a><a href="#d1113-ai">AI 每日一招</a><a href="#d1113-astronomy">天文知识</a><a href="#d1113-campus">校园日历</a><a href="#d1113-song">每日一曲</a><a href="#d1113-anime">每日一漫</a><a href="#d1113-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 11 月 13 日；卡尔加里与海斯<span class="nw">当地 11 月 12 日</span>（周四）。简报日期以北京时间为准，卡尔加里与海斯部分按当地日期写，京都部分按当地日期写。天气、榜单为今日 11:00 前后最新数据；A 股、美股、黄金为 11 月 12 日周四收盘数据；今日人民币中间价 11 月 13 日 09:15 已公布。</p>
@@ -12140,8 +12153,8 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月12日</span> · <span class="nw">星期四</span> · <span class="nw">农历十月初四</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-12">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-12" data-share-title="雨梦 · 朝间读物 · 2026年11月12日" aria-label="分享本期简报">↗ 分享</button></div>
+  
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-12">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-12" data-share-title="雨梦 · 朝间读物 · 2026年11月12日" aria-label="分享本期简报">↗ 分享</button></div>
 </div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1112-weather">五城天气</a><a href="#d1112-news">五城近期新闻与民生</a><a href="#d1112-headlines">今日要闻</a><a href="#d1112-highlights">今日看点</a><a href="#d1112-events">今日活动预告</a><a href="#d1112-finance">金融市场早报</a><a href="#d1112-sports">体育速递</a><a href="#d1112-gossip">娱乐圈八卦</a><a href="#d1112-astro">月相与当日一卦</a><a href="#d1112-tarot">今日塔罗（西方占卜）</a><a href="#d1112-history">历史上的今天</a><a href="#d1112-wellness">每日养生小技巧</a><a href="#d1112-meal">健身减脂餐</a><a href="#d1112-english">每日英语</a><a href="#d1112-quote">每日金句</a><a href="#d1112-poem">每日一诗</a><a href="#d1112-reading">每日阅读</a><a href="#d1112-ai">AI 每日一招</a><a href="#d1112-astronomy">天文知识</a><a href="#d1112-campus">校园日历</a><a href="#d1112-song">每日一曲</a><a href="#d1112-anime">每日一漫</a><a href="#d1112-flashnews">新番快讯</a></nav>
@@ -12652,8 +12665,8 @@ git commit -m "改首页之前"</pre>
   <div>
     <div class="issue-date serif"><span class="nw">2026年11月11日</span> · <span class="nw">星期三</span> · <span class="nw">农历十月初三</span></div>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-11">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-11" data-share-title="雨梦 · 朝间读物 · 2026年11月11日" aria-label="分享本期简报">↗ 分享</button></div>
+  
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-11">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-11" data-share-title="雨梦 · 朝间读物 · 2026年11月11日" aria-label="分享本期简报">↗ 分享</button></div>
 </div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1111-weather">五城天气</a><a href="#d1111-news">五城近期新闻与民生</a><a href="#d1111-headlines">今日要闻</a><a href="#d1111-highlights">今日看点</a><a href="#d1111-events">今日活动预告</a><a href="#d1111-finance">金融市场早报</a><a href="#d1111-sports">体育速递</a><a href="#d1111-gossip">娱乐圈八卦</a><a href="#d1111-astro">月相与当日一卦</a><a href="#d1111-tarot">今日塔罗（西方占卜）</a><a href="#d1111-history">历史上的今天</a><a href="#d1111-wellness">每日养生小技巧</a><a href="#d1111-meal">健身减脂餐</a><a href="#d1111-english">每日英语</a><a href="#d1111-quote">每日金句</a><a href="#d1111-poem">每日一诗</a><a href="#d1111-reading">每日阅读</a><a href="#d1111-ai">AI 每日一招</a><a href="#d1111-astronomy">天文知识</a><a href="#d1111-campus">校园日历</a><a href="#d1111-song">每日一曲</a><a href="#d1111-anime">每日一漫</a><a href="#d1111-flashnews">新番快讯</a></nav>
@@ -13148,8 +13161,8 @@ git commit -m "改首页之前"</pre>
     <div class="issue-date serif"><span class="nw">2026年11月10日</span> · <span class="nw">星期二</span> · <span class="nw">农历十月初二</span></div>
     <p class="issue-sub">立冬节气 · 金鸡奖颁奖典礼今晚举行</p>
   </div>
-  <button class="tab-btn back-archive" type="button">← 返回归档</button>
-<div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-10">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-10" data-share-title="雨梦 · 朝间读物 · 2026年11月10日" aria-label="分享本期简报">↗ 分享</button></div>
+  
+<div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-10">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-10" data-share-title="雨梦 · 朝间读物 · 2026年11月10日" aria-label="分享本期简报">↗ 分享</button></div>
 </div>
 
 <nav class="secnav" aria-label="本期栏目"><a href="#d1110-weather">五城天气</a><a href="#d1110-news">五城近期新闻与民生</a><a href="#d1110-headlines">今日要闻</a><a href="#d1110-highlights">今日看点</a><a href="#d1110-events">今日活动预告</a><a href="#d1110-finance">金融市场早报</a><a href="#d1110-sports">体育速递</a><a href="#d1110-gossip">娱乐圈八卦</a><a href="#d1110-astro">月相与当日一卦</a><a href="#d1110-tarot">今日塔罗（西方占卜）</a><a href="#d1110-history">历史上的今天</a><a href="#d1110-wellness">每日养生小技巧</a><a href="#d1110-meal">健身减脂餐</a><a href="#d1110-english">每日英语</a><a href="#d1110-quote">每日金句</a><a href="#d1110-poem">每日一诗</a><a href="#d1110-reading">每日阅读</a><a href="#d1110-ai">AI 每日一招</a><a href="#d1110-astronomy">天文知识</a><a href="#d1110-campus">校园日历</a><a href="#d1110-song">每日一曲</a><a href="#d1110-anime">每日一漫</a><a href="#d1110-flashnews">新番快讯</a></nav>
@@ -13627,9 +13640,9 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月9日</span> · <span class="nw">星期一</span> · <span class="nw">农历十月初一</span></div>
             <p class="issue-sub">新月日 · 全国消防日</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button>
+          
 
-        <div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-09">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-09" data-share-title="雨梦 · 朝间读物 · 2026年11月9日" aria-label="分享本期简报">↗ 分享</button></div>
+        <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-09">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-09" data-share-title="雨梦 · 朝间读物 · 2026年11月9日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
         
 <nav class="secnav" aria-label="本期栏目"><a href="#d1109-weather">五城天气</a><a href="#d1109-news">五城近期新闻与民生</a><a href="#d1109-headlines">今日要闻</a><a href="#d1109-highlights">今日看点</a><a href="#d1109-events">今日活动预告</a><a href="#d1109-finance">金融市场早报</a><a href="#d1109-sports">体育速递</a><a href="#d1109-gossip">娱乐圈八卦</a><a href="#d1109-astro">月相与当日一卦</a><a href="#d1109-tarot">今日塔罗（西方占卜）</a><a href="#d1109-history">历史上的今天</a><a href="#d1109-wellness">每日养生小技巧</a><a href="#d1109-meal">健身减脂餐</a><a href="#d1109-english">每日英语</a><a href="#d1109-quote">每日金句</a><a href="#d1109-poem">每日一诗</a><a href="#d1109-reading">每日阅读</a><a href="#d1109-ai">AI 每日一招</a><a href="#d1109-astronomy">天文知识</a><a href="#d1109-campus">校园日历</a><a href="#d1109-song">每日一曲</a><a href="#d1109-anime">每日一漫</a><a href="#d1109-flashnews">新番快讯</a></nav>
@@ -14213,7 +14226,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月8日</span> · <span class="nw">星期日</span> · <span class="nw">农历九月三十</span></div>
             <p class="issue-sub">立冬次日，寒潮过境</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-08">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-08" data-share-title="雨梦 · 朝间读物 · 2026年11月8日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-08">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-08" data-share-title="雨梦 · 朝间读物 · 2026年11月8日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
 
         
@@ -14704,7 +14717,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月7日</span> · <span class="nw">星期六</span> · <span class="nw">农历九月廿九</span></div>
             <p class="issue-sub">立冬节气</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-07">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-07" data-share-title="雨梦 · 朝间读物 · 2026年11月7日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-07">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-07" data-share-title="雨梦 · 朝间读物 · 2026年11月7日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -15192,7 +15205,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月6日</span> · <span class="nw">星期五</span> · <span class="nw">农历九月廿八</span></div>
             <p class="issue-sub">霜降最后一天 · 晴冷</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-06">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-06" data-share-title="雨梦 · 朝间读物 · 2026年11月6日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-06">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-06" data-share-title="雨梦 · 朝间读物 · 2026年11月6日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -15664,7 +15677,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月5日</span> · <span class="nw">星期四</span> · <span class="nw">农历九月廿七</span></div>
             <p class="issue-sub">霜降节气 · 冷锋过境</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-05">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-05" data-share-title="雨梦 · 朝间读物 · 2026年11月5日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-05">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-05" data-share-title="雨梦 · 朝间读物 · 2026年11月5日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -16133,7 +16146,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月4日</span> · <span class="nw">星期三</span> · <span class="nw">农历九月廿六</span></div>
             <p class="issue-sub">霜降节气 · 降温前回暖</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-04">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-04" data-share-title="雨梦 · 朝间读物 · 2026年11月4日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-04">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-04" data-share-title="雨梦 · 朝间读物 · 2026年11月4日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -16610,7 +16623,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月3日</span> · <span class="nw">星期二</span> · <span class="nw">农历九月廿五</span></div>
             <p class="issue-sub">霜降节气</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-03">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-03" data-share-title="雨梦 · 朝间读物 · 2026年11月3日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-03">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-03" data-share-title="雨梦 · 朝间读物 · 2026年11月3日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -17088,7 +17101,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月2日</span> · <span class="nw">星期一</span> · <span class="nw">农历九月廿四</span></div>
             <p class="issue-sub">霜降节气 · 下弦月</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-02">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-02" data-share-title="雨梦 · 朝间读物 · 2026年11月2日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-02">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-02" data-share-title="雨梦 · 朝间读物 · 2026年11月2日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -17638,7 +17651,7 @@ git commit -m "改首页之前"</pre>
             <div class="issue-date serif"><span class="nw">2026年11月1日</span> · <span class="nw">星期日</span> · <span class="nw">农历九月廿三</span></div>
             <p class="issue-sub">霜降节气</p>
           </div>
-          <button class="tab-btn back-archive" type="button">← 返回归档</button><div class="issue-tools"><button class="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><button class="copy-link-btn" type="button" data-copy-date="2026-11-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-01" data-share-title="雨梦 · 朝间读物 · 2026年11月1日" aria-label="分享本期简报">↗ 分享</button></div>
+          <div class="issue-tools"><button class="copy-link-btn" type="button" data-copy-date="2026-11-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-01" data-share-title="雨梦 · 朝间读物 · 2026年11月1日" aria-label="分享本期简报">↗ 分享</button></div>
         </div>
                 
 
@@ -20659,20 +20672,16 @@ asyncio.run(main())</code></pre>
     <footer>
       <div class="f-title">雨梦 · 朝间读物（公开版）</div>
       <p>每日 11:00（北京时间）刊发 · 鞍山 / 卡尔加里 / 沈阳 / 京都 / 海斯五城天气与新闻、金融市场、体育、月相卦象与娱乐资讯<span id="footer-issue-line"><br />本期 <span id="footer-issue-date"></span>，天气与榜单数据截至当日 <span id="footer-cutoff">11:00</span> 前后。</span></p>
+      <nav class="footer-links" aria-label="页脚快捷入口">
+        <button type="button" id="footer-search-link">搜索简报</button>
+        <button type="button" id="footer-archive-link">往期归档</button>
+        <a href="feed.xml" type="application/rss+xml">RSS 订阅</a>
+      </nav>
     </footer>
 
     <nav id="fab-menu" aria-label="快捷功能菜单" hidden>
       <button class="fab-item" type="button" data-fab="top" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span>回到顶部</span></button>
-      <button class="fab-item" type="button" data-fab="latest" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span>最新简报</span></button>
-      <button class="fab-item" type="button" data-fab="archive" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>往期归档</span></button>
-      <button class="fab-item" type="button" data-fab="collections" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>合集</span></button>
       <button class="fab-item" type="button" data-fab="search" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>搜索简报</span></button>
-      <button class="fab-item" type="button" data-fab="weekly" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>本周回顾</span></button>
-      <button class="fab-item" type="button" data-fab="breaking" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>号外合集</span></button>
-      <button class="fab-item" type="button" data-fab="anime" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>每日一漫</span></button>
-      <button class="fab-item" type="button" data-fab="agent" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg><span>Agent 合集</span></button>
-      <button class="fab-item" type="button" data-fab="about" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>关于</span></button>
-      <button class="fab-item" type="button" data-fab="tutorial" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Antigravity 教程</span></button>
       <button class="fab-item" type="button" data-fab="theme" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="fab-theme-label">深色模式</span></button>
     </nav>
     <button id="back-to-top" type="button" aria-label="打开快捷功能菜单" title="快捷功能" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
@@ -20892,24 +20901,19 @@ asyncio.run(main())</code></pre>
       })();
     </script>
     <script>
-      /* Issue-head back button — guaranteed for every ARCHIVED issue
-         (root-cause fix, 2026-11-11), and guaranteed ABSENT from the
-         latest issue (2026-11-12): 最新简报 is the top-level landing
-         view, not a detail opened from somewhere, so there is nothing
-         to go back to and its head must carry no back button — the
-         reader is already home, one tap on the tabs row away from
-         everywhere else. This guard runs before the view switcher
-         below binds the .back-archive buttons and defines
-         applyBackLabels(). For the archived .issue-panel blocks it
-         adds the button wherever a head omits it (inside .issue-head,
-         after the date block, before the issue tools when they sit
-         inside the head), so it is then wired and relabelled by the
-         existing code exactly like the hand-written ones; panels that
-         already carry the button are left untouched. For #view-latest
-         it does the opposite: any top back button found in its head
-         (e.g. reintroduced by a future build's markup) is removed
-         before it can ever be wired or shown. The bottom 返回归档
-         button in each issue's prev/next nav is removed from
+      /* Issue-head back button (batch 1, 2026-12-01, X13): the
+         always-visible "← 返回归档" head button is gone — it duplicated
+         the bottom prev/next nav's 返回归档 and the archive tab. What
+         stays is the origin-return button: a HIDDEN button in every
+         issue head (latest included), shown only when the reader
+         arrived from a collection / weekly review / anime / agent tab,
+         relabelled by applyBackLabels() to "← 返回合集" etc. and wired
+         to goBack() by the view switcher below. This guard runs before
+         that switcher: it removes any top back button found in
+         #view-latest's head (e.g. reintroduced by a future build's
+         markup), plants the hidden origin button there, and plants
+         one in every archived panel head that lacks it. The bottom
+         返回归档 button in each issue's prev/next nav is removed from
          #view-latest too (2026-11-26: the newest issue is the
          landing page, so a 'back to archive' link under it reads
          as a stray); dated issues keep theirs. */
@@ -20940,9 +20944,10 @@ asyncio.run(main())</code></pre>
           var head = boxes[j].querySelector('.issue-head');
           if (!head || head.querySelector('.tab-btn.back-archive')) { continue; }
           var btn = document.createElement('button');
-          btn.className = 'tab-btn back-archive';
+          btn.className = 'tab-btn back-archive latest-origin-back';
           btn.setAttribute('type', 'button');
-          btn.textContent = '← 返回归档';
+          btn.textContent = '← 返回合集';
+          btn.hidden = true;
           var tools = head.querySelector('.issue-tools');
           if (tools) { head.insertBefore(btn, tools); }
           else { head.appendChild(btn); }
@@ -21007,6 +21012,30 @@ asyncio.run(main())</code></pre>
         }
         tabLatest.addEventListener('click', function () { showLatest(false); });
         tabArchive.addEventListener('click', showArchive);
+
+        /* Keyboard navigation on the tab list (batch 1, 2026-12-01, O3):
+           ArrowRight/ArrowLeft move focus and activate the next/previous
+           tab (wrapping), Home/End jump to the first/last tab. */
+        (function () {
+          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about', 'tab-tutorial'];
+          var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
+          if (!tablist) { return; }
+          tablist.addEventListener('keydown', function (e) {
+            var cur = document.activeElement;
+            if (!cur || cur.getAttribute('role') !== 'tab') { return; }
+            var idx = tabOrder.indexOf(cur.id);
+            if (idx === -1) { return; }
+            var next = -1;
+            if (e.key === 'ArrowRight') { next = (idx + 1) % tabOrder.length; }
+            else if (e.key === 'ArrowLeft') { next = (idx - 1 + tabOrder.length) % tabOrder.length; }
+            else if (e.key === 'Home') { next = 0; }
+            else if (e.key === 'End') { next = tabOrder.length - 1; }
+            else { return; }
+            e.preventDefault();
+            var el = document.getElementById(tabOrder[next]);
+            if (el) { el.focus(); el.click(); }
+          });
+        })();
 
         var archItems = document.querySelectorAll('.arch-item');
         for (var i = 0; i < archItems.length; i++) {
@@ -21821,8 +21850,9 @@ asyncio.run(main())</code></pre>
         var root = document.documentElement;
 
         /* ---------- dark mode toggle ---------- */
-        /* One toggle per issue, in that issue's one-row controls strip;
-           all of them drive the same page theme and stay in sync. */
+        /* One toggle only, in the header tabs row (batch 1, 2026-12-01:
+           the per-issue toggles were removed); it drives the page theme,
+           and the fab menu's theme item calls the same toggleSiteTheme. */
         var themeBtns = document.querySelectorAll('.theme-toggle');
         function effectiveTheme() { return root.classList.contains('dark') ? 'dark' : 'light'; }
         /* Line icons (lucide style, 16px, 1.5 stroke, currentColor):
@@ -21909,11 +21939,48 @@ asyncio.run(main())</code></pre>
           document.body.removeChild(ta);
           return ok;
         }
+        /* Share/copy text (batch 1, 2026-12-01, X12): "雨梦 · 朝间读物 ·
+           第 XXX 期 · 日期 · 头条" + link. The headline is the first
+           item of the issue's 今日要闻 at click time; the issue number
+           comes from the panel's colophon. Shared with the share script
+           below via window.__issueShareText. */
+        function panelOfIssue(btn) {
+          var el = btn;
+          while (el && el !== document.body) {
+            if (el.id === 'view-latest' || (el.classList && el.classList.contains('issue-panel'))) { return el; }
+            el = el.parentNode;
+          }
+          return document.getElementById('view-latest');
+        }
+        function fmtDateCn(ds) {
+          var pp = ds.split('-');
+          return pp[0] + ' 年 ' + Number(pp[1]) + ' 月 ' + Number(pp[2]) + ' 日';
+        }
+        function issueShareText(date) {
+          var btn = document.querySelector('.copy-link-btn[data-copy-date="' + date + '"], .share-btn[data-share-date="' + date + '"]');
+          var panel = btn ? panelOfIssue(btn) : document.getElementById('view-latest');
+          var no = '';
+          var head = '';
+          if (panel) {
+            var col = panel.querySelector('.colophon');
+            var cm = col ? col.textContent.match(/第\s*(\d+)\s*期/) : null;
+            if (cm) { no = '第 ' + cm[1] + ' 期'; }
+            var hb = panel.querySelector('[data-mod="headlines"] .hl li b');
+            if (hb) { head = hb.textContent.replace(/\s+/g, ' ').trim(); }
+          }
+          var line = '雨梦 · 朝间读物' + (no ? ' · ' + no : '') + ' · ' + fmtDateCn(date);
+          if (head) { line += ' · ' + head; }
+          return line;
+        }
+        window.__issueShareText = issueShareText;
+
         var copyBtns = document.querySelectorAll('.copy-link-btn');
         for (var i = 0; i < copyBtns.length; i++) {
           copyBtns[i].addEventListener('click', function () {
             var btn = this;
-            var url = issueUrl(btn.getAttribute('data-copy-date'));
+            var date = btn.getAttribute('data-copy-date');
+            var url = issueUrl(date);
+            var text = (window.__issueShareText ? window.__issueShareText(date) : '雨梦 · 朝间读物') + '\n' + url;
             var done = function (ok) {
               if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
               btn.textContent = ok ? '已复制' : '复制失败';
@@ -21924,10 +21991,10 @@ asyncio.run(main())</code></pre>
               }, 2000));
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(url).then(function () { done(true); },
-                function () { done(fallbackCopy(url)); });
+              navigator.clipboard.writeText(text).then(function () { done(true); },
+                function () { done(fallbackCopy(text)); });
             } else {
-              done(fallbackCopy(url));
+              done(fallbackCopy(text));
             }
           });
         }
@@ -21977,7 +22044,16 @@ asyncio.run(main())</code></pre>
         function norm(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
 
         /* ---------- build the index from the DOM ---------- */
+        /* Batch 1 (2026-12-01, O1): built lazily on the first search,
+           not at parse time — the collections / anime / agent rows and
+           the About sections it now also indexes are rendered by
+           scripts that run after this one, so an eager build would
+           miss them. */
         var index = [];
+        var indexBuilt = false;
+        function buildIndex() {
+          if (indexBuilt) { return; }
+          indexBuilt = true;
         var containers = [];
         var latest = document.getElementById('view-latest');
         if (latest) { containers.push(latest); }
@@ -22047,11 +22123,109 @@ asyncio.run(main())</code></pre>
             });
           }
         }
+        /* Batch 1 (2026-12-01, O1): also index the About page, the
+           seven 合集 groups, the 每日一漫 tab and the Agent 合集 tab.
+           These are rendered at runtime by the collections script, so
+           they are only readable now (first search), not at parse time.
+           Rows and cards without an id get one here so a result can
+           scroll back to them; each 合集 group remembers its
+           "展开其余" button so a hidden row can be revealed first. */
+        var srN = 0;
+        function srId(el, prefix) {
+          if (!el.id) { el.id = prefix + '-' + (srN++); }
+          return el.id;
+        }
+        var aboutBox = document.getElementById('view-about');
+        if (aboutBox) {
+          var aboutSecs = aboutBox.querySelectorAll('section.about, section.brief');
+          for (var ab = 0; ab < aboutSecs.length; ab++) {
+            var aSec = aboutSecs[ab];
+            var aH = aSec.querySelector('h2');
+            var aName = aH ? norm(aH.textContent) : '关于';
+            var aText = norm(aSec.textContent);
+            if (!aText) { continue; }
+            index.push({
+              type: 'about', sortKey: '0000-about-' + ab,
+              date: '关于', name: aName, id: srId(aSec, 'sr-about'),
+              text: aText, lower: aText.toLowerCase()
+            });
+          }
+        }
+        var collRoot = document.getElementById('coll-root');
+        if (collRoot) {
+          var collGroups = [];
+          var curGroup2 = '', lastList = null;
+          var kids = collRoot.children;
+          for (var ck = 0; ck < kids.length; ck++) {
+            var kEl = kids[ck];
+            if (kEl.classList && kEl.classList.contains('coll-h')) {
+              var gh = kEl.querySelector('h3');
+              curGroup2 = gh ? norm(gh.textContent) : '';
+              lastList = null;
+            } else if (kEl.classList && kEl.classList.contains('coll-list')) {
+              lastList = { el: kEl, group: curGroup2, more: null };
+              collGroups.push(lastList);
+            } else if (kEl.classList && kEl.classList.contains('coll-more-btn')) {
+              if (lastList) { lastList.more = kEl; }
+            }
+          }
+          for (var cg = 0; cg < collGroups.length; cg++) {
+            var grp = collGroups[cg];
+            var cRows = grp.el.querySelectorAll('.coll-item');
+            for (var cr = 0; cr < cRows.length; cr++) {
+              var cRow = cRows[cr];
+              var cT = cRow.querySelector('.coll-title');
+              var cName = cT ? norm(cT.textContent) : norm(cRow.textContent);
+              var cText = norm(cRow.textContent);
+              if (!cText) { continue; }
+              var cEntry = {
+                type: 'collection', sortKey: '0000-coll',
+                date: '合集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: srId(cRow, 'sr-coll'),
+                text: cText, lower: cText.toLowerCase()
+              };
+              if (grp.more) { cEntry.moreBtnId = srId(grp.more, 'sr-more'); }
+              index.push(cEntry);
+            }
+          }
+        }
+        var animeRoot = document.getElementById('anime-root');
+        if (animeRoot) {
+          var aRows = animeRoot.querySelectorAll('.coll-item');
+          for (var ar2 = 0; ar2 < aRows.length; ar2++) {
+            var aRow = aRows[ar2];
+            var aT = aRow.querySelector('.coll-title');
+            var aName2 = aT ? norm(aT.textContent) : norm(aRow.textContent);
+            var aText2 = norm(aRow.textContent);
+            if (!aText2) { continue; }
+            index.push({
+              type: 'anime', sortKey: '0000-anime',
+              date: '每日一漫', name: aName2, id: srId(aRow, 'sr-anime'),
+              text: aText2, lower: aText2.toLowerCase()
+            });
+          }
+        }
+        var agentRoot = document.getElementById('agent-root');
+        if (agentRoot) {
+          var gRows = agentRoot.querySelectorAll('.coll-item');
+          for (var gr2 = 0; gr2 < gRows.length; gr2++) {
+            var gRow = gRows[gr2];
+            var gT = gRow.querySelector('.coll-title');
+            var gName = gT ? norm(gT.textContent) : norm(gRow.textContent);
+            var gText = norm(gRow.textContent);
+            if (!gText) { continue; }
+            index.push({
+              type: 'agent', sortKey: '0000-agent',
+              date: 'Agent 合集', name: gName, id: srId(gRow, 'sr-agent'),
+              text: gText, lower: gText.toLowerCase()
+            });
+          }
+        }
         /* newest issue/breaking first, then tutorial sections */
         index.sort(function (a, b) {
           if (a.sortKey === b.sortKey) { return 0; }
           return a.sortKey < b.sortKey ? 1 : -1;
         });
+        }
 
         function esc(s) {
           return s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -22142,8 +22316,13 @@ asyncio.run(main())</code></pre>
         function clearSearch() { hitToken++; input.value = ''; hidePanel(); clearHits(); lastQuery = ''; }
 
         var LIMIT = 30;
+        var shownCount = LIMIT;
         function runSearch() {
           var q = input.value.trim();
+          if (!indexBuilt) { buildIndex(); }
+          /* Batch 1 (2026-12-01, O2): a new query resets paging to the
+             first 30; "加载更多" grows shownCount and re-runs. */
+          if (q !== lastQuery) { shownCount = LIMIT; }
           hitToken++; /* a new query retires any pending re-application */
           lastQuery = q;
           clearHits(); /* a new query retires the previous highlights */
@@ -22160,6 +22339,23 @@ asyncio.run(main())</code></pre>
             }
             if (ok) { matches.push({ entry: index[i], pos: pos }); }
           }
+          /* Batch 1 (2026-12-01, M19): rank by relevance — a result
+             whose title contains every token first, then by date
+             (tutorials by version order A < B < C, so an 入门 query
+             lands on the A 版 instead of the C 版). */
+          matches.sort(function (a, b) {
+            function nameHit(e) {
+              var n = e.name.toLowerCase();
+              for (var ti = 0; ti < toks.length; ti++) { if (n.indexOf(toks[ti]) === -1) { return false; } }
+              return true;
+            }
+            var ah = nameHit(a.entry) ? 0 : 1, bh = nameHit(b.entry) ? 0 : 1;
+            if (ah !== bh) { return ah - bh; }
+            var at = a.entry.type === 'tutorial', bt = b.entry.type === 'tutorial';
+            if (at && bt) { return a.entry.sortKey < b.entry.sortKey ? -1 : 1; }
+            if (a.entry.type === b.entry.type && a.entry.type !== 'issue' && a.entry.type !== 'breaking') { return 0; }
+            return a.entry.sortKey < b.entry.sortKey ? 1 : -1;
+          });
           panel.innerHTML = '';
           var sbar = document.createElement('div');
           sbar.className = 'search-bar';
@@ -22181,7 +22377,7 @@ asyncio.run(main())</code></pre>
             panel.hidden = false;
             return;
           }
-          var shown = Math.min(matches.length, LIMIT);
+          var shown = Math.min(matches.length, shownCount);
           for (var k = 0; k < shown; k++) {
             (function (m) {
               var btn = document.createElement('button');
@@ -22206,9 +22402,11 @@ asyncio.run(main())</code></pre>
             })(matches[k]);
           }
           if (matches.length > shown) {
-            var more = document.createElement('div');
-            more.className = 'search-more';
-            more.textContent = '共 ' + matches.length + ' 条结果，仅显示前 ' + shown + ' 条';
+            var more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'search-more-btn';
+            more.textContent = '加载更多（还剩 ' + (matches.length - shown) + ' 条，共 ' + matches.length + ' 条）';
+            more.addEventListener('click', function () { shownCount += LIMIT; runSearch(); });
             panel.appendChild(more);
           }
           panel.hidden = false;
@@ -22238,6 +22436,18 @@ asyncio.run(main())</code></pre>
               var tBtn = document.getElementById('tut-open-' + entry.tutVer);
               if (tBtn) { tBtn.click(); }
             }
+          } else if (entry.type === 'about' || entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') {
+            /* Batch 1 (2026-12-01, O1): About / 合集 / 每日一漫 /
+               Agent 合集 results open their tab and scroll to the
+               row or section; a hidden 合集 row is revealed first. */
+            var tabId = entry.type === 'about' ? 'tab-about' : entry.type === 'collection' ? 'tab-collections' : entry.type === 'anime' ? 'tab-anime' : 'tab-agent';
+            var tb2 = document.getElementById(tabId);
+            if (tb2) { tb2.click(); }
+            if (entry.type === 'collection' && entry.moreBtnId) {
+              var rowEl = document.getElementById(entry.id);
+              var mb = document.getElementById(entry.moreBtnId);
+              if (mb && rowEl && rowEl.hidden) { mb.click(); }
+            }
           } else {
             var arch = document.querySelector('.arch-item[data-open-date="' + entry.date + '"]');
             if (arch) { arch.click(); }
@@ -22245,15 +22455,20 @@ asyncio.run(main())</code></pre>
           lastQuery = q;
           var token = ++hitToken; /* after the click's clearing bumped it */
           var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
-          applyHits(hitTarget, q);
-          var delays = [450, 1400];
-          for (var d = 0; d < delays.length; d++) {
-            (function (delay) {
-              window.setTimeout(function () {
-                if (token !== hitToken) { return; }
-                applyHits(hitTarget, q);
-              }, delay);
-            })(delays[d]);
+          /* Batch 1 (2026-12-01, O1): no in-page highlight for About
+             results — the About view holds the avatar as a huge base64
+             data URI, and rewriting its HTML would be slow and risky. */
+          if (entry.type !== 'about') {
+            applyHits(hitTarget, q);
+            var delays = [450, 1400];
+            for (var d = 0; d < delays.length; d++) {
+              (function (delay) {
+                window.setTimeout(function () {
+                  if (token !== hitToken) { return; }
+                  applyHits(hitTarget, q);
+                }, delay);
+              })(delays[d]);
+            }
           }
           window.setTimeout(function () {
             var el = document.getElementById(entry.id);
@@ -22340,6 +22555,7 @@ asyncio.run(main())</code></pre>
             var date = btn.getAttribute('data-share-date');
             var title = btn.getAttribute('data-share-title');
             var url = issueUrl(date);
+            var text = window.__issueShareText ? window.__issueShareText(date) : title;
             function flash(label) {
               if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
               btn.textContent = label;
@@ -22351,13 +22567,14 @@ asyncio.run(main())</code></pre>
             }
             function copyFallback() {
               var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25'); };
+              var full = text + '\n' + url;
               if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(function () { done(true); },
-                  function () { done(fallbackCopy(url)); });
-              } else { done(fallbackCopy(url)); }
+                navigator.clipboard.writeText(full).then(function () { done(true); },
+                  function () { done(fallbackCopy(full)); });
+              } else { done(fallbackCopy(full)); }
             }
             if (navigator.share) {
-              navigator.share({ title: title, text: title, url: url }).then(
+              navigator.share({ title: title, text: text, url: url }).then(
                 function () { flash('\u5df2\u5206\u4eab'); },
                 function (err) {
                   if (err && err.name === 'AbortError') { return; }
@@ -22704,6 +22921,27 @@ asyncio.run(main())</code></pre>
         }
         syncFooter();
       })();
+      /* Footer quick links (batch 1, 2026-12-01, D45): search focuses
+         the header search box, archive opens the archive tab, RSS is
+         a plain link to feed.xml. */
+      (function () {
+        var s = document.getElementById('footer-search-link');
+        if (s) {
+          s.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            var inp = document.getElementById('site-search-input');
+            if (inp) { inp.focus(); }
+          });
+        }
+        var a = document.getElementById('footer-archive-link');
+        if (a) {
+          a.addEventListener('click', function () {
+            var t = document.getElementById('tab-archive');
+            if (t) { t.click(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+      })();
     </script>
     <script>
       /* Archive date quick-jump, Chinese selects 2026-11-09c (additive):
@@ -22726,11 +22964,39 @@ asyncio.run(main())</code></pre>
           o.value = val; o.textContent = label;
           sel.appendChild(o);
         }
-        addOpt(ySel, '2026', '2026年');
-        for (var m = 1; m <= 12; m++) { addOpt(mSel, String(m), m + '月'); }
-        for (var d = 1; d <= 31; d++) { addOpt(dSel, String(d), d + '日'); }
-        ySel.value = '2026';
-        mSel.value = '11';
+        /* Batch 1 (2026-12-01, D19): options come from the issues
+           actually on the page — no empty year/month/day combos. */
+        var archDates = [];
+        var archItems = document.querySelectorAll('.arch-item[data-open-date]');
+        for (var ai = 0; ai < archItems.length; ai++) { archDates.push(archItems[ai].getAttribute('data-open-date')); }
+        archDates.sort();
+        var byYear = {};
+        for (var aj = 0; aj < archDates.length; aj++) {
+          var pp = archDates[aj].split('-');
+          var yy = pp[0], mm = Number(pp[1]), dd = Number(pp[2]);
+          if (!byYear[yy]) { byYear[yy] = {}; }
+          if (!byYear[yy][mm]) { byYear[yy][mm] = []; }
+          byYear[yy][mm].push(dd);
+        }
+        function fillMonths(y) {
+          mSel.innerHTML = '';
+          var months = byYear[y] ? Object.keys(byYear[y]).map(Number).sort(function (a, b) { return a - b; }) : [];
+          for (var mi = 0; mi < months.length; mi++) { addOpt(mSel, String(months[mi]), months[mi] + '月'); }
+        }
+        function fillDays(y, m) {
+          dSel.innerHTML = '';
+          var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
+          for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
+        }
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-01';
+        var lp2 = latestDs.split('-');
+        ySel.innerHTML = '';
+        for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }
+        ySel.value = lp2[0];
+        fillMonths(lp2[0]);
+        mSel.value = String(Number(lp2[1]));
+        fillDays(lp2[0], Number(lp2[1]));
+        dSel.value = String(Number(lp2[2]));
         function pad(n) { return ('0' + n).slice(-2); }
         function onPick() {
           if (!ySel.value || !mSel.value || !dSel.value) {
@@ -22750,8 +23016,18 @@ asyncio.run(main())</code></pre>
             note.hidden = false;
           }
         }
-        ySel.addEventListener('change', onPick);
-        mSel.addEventListener('change', onPick);
+        ySel.addEventListener('change', function () {
+          fillMonths(ySel.value);
+          if (mSel.options.length) { mSel.value = mSel.options[0].value; }
+          fillDays(ySel.value, Number(mSel.value));
+          if (dSel.options.length) { dSel.value = dSel.options[0].value; }
+          onPick();
+        });
+        mSel.addEventListener('change', function () {
+          fillDays(ySel.value, Number(mSel.value));
+          if (dSel.options.length) { dSel.value = dSel.options[0].value; }
+          onPick();
+        });
         dSel.addEventListener('change', onPick);
       })();
     </script>
@@ -22899,6 +23175,36 @@ asyncio.run(main())</code></pre>
         var m = window.location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);
         if (m) { setIssue(m[1]); }
       })();
+      /* Stale-issue banner (batch 1, 2026-12-01, D1): when the newest
+         issue on the page is older than today (Beijing), say so above
+         the tabs instead of silently showing yesterday's issue. The
+         issue number is read from the latest issue's colophon; the
+         copy is the agreed line, with the date shown when the gap is
+         more than one day so "昨日" never goes stale. */
+      (function () {
+        var banner = document.getElementById('stale-banner');
+        if (!banner) { return; }
+        var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
+        if (!latestBtn) { return; }
+        var LATEST = latestBtn.getAttribute('data-copy-date');
+        var col = document.querySelector('#view-latest .colophon');
+        var cm = col ? col.textContent.match(/第\s*(\d+)\s*期/) : null;
+        var label = cm ? '第 ' + cm[1] + ' 期' : '最新一期';
+        var now = new Date();
+        var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+        function dsOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+        var today = dsOf(bj);
+        if (LATEST >= today) { banner.hidden = true; return; }
+        var lp = LATEST.split('-');
+        var tp = today.split('-');
+        var gap = Math.round((new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])) - new Date(Number(lp[0]), Number(lp[1]) - 1, Number(lp[2]))) / 86400000);
+        if (gap === 1) {
+          banner.textContent = '今日刊尚未发布，当前展示昨日' + label + '｜每日 11:00 截稿后更新';
+        } else {
+          banner.textContent = '今日刊尚未发布，当前展示' + label + '（' + Number(lp[1]) + ' 月 ' + Number(lp[2]) + ' 日）｜每日 11:00 截稿后更新';
+        }
+        banner.hidden = false;
+      })();
     </script>
     <script>
       /* 合集 / 本周回顾 / 每日一漫 / 随便看看 2026-11-09 (additive):
@@ -22910,13 +23216,12 @@ asyncio.run(main())</code></pre>
          每日一漫 / 每日金句 / 今日要闻， the latest issue included —
          so an issue added by the daily update appears in both
          automatically; nothing is copied or maintained by hand.
-         The weekly review lists every complete Monday–Sunday
-         week whose seven issues are all on this page (the first
-         edition covers 2026-11-02 – 2026-11-08), newest week
-         shown by default, with a picker at the top of the view
-         to switch to any earlier week; a week still in progress
-         is skipped and a newly completed week joins the picker
-         automatically. Opening an entry reuses the
+         The weekly review lists every Monday–Sunday week with
+         issues on this page — complete weeks, plus the first partial
+         week (from the first issue) and the current week in progress
+         — newest week shown by default, with a picker at the top of
+         the view to switch to any earlier week; a newly published
+         issue joins the current week automatically. Opening an entry reuses the
          archive mechanism —
          it clicks that issue's .arch-item, then scrolls to the
          section — so the masthead / footer / search scripts follow
@@ -23038,11 +23343,48 @@ asyncio.run(main())</code></pre>
             if (um) { entry.anime.sub = '出品 · ' + um[1].replace(/\s+/g, ' ').trim() + ' ｜ 原作 · ' + um[2].replace(/\s+/g, ''); }
             else if (uo) { entry.anime.sub = '出品 · ' + uo[1].replace(/\s+/g, ' ').trim() + ' ｜ 原创'; }
             else { entry.anime.sub = ''; }
+            /* The one-line synopsis shown under the title in the 每日一漫
+               tab (batch 1, 2026-12-01, M39): prefer the 推荐理由
+               paragraph (label stripped), else the first body paragraph
+               after the title that is not the theme / credit / pilgrimage
+               note. */
+            var asec2 = sectionFor(box, 'anime');
+            var aps = asec2 ? asec2.querySelectorAll('p:not(.ttl):not(.ttl-link)') : [];
+            var syn = '';
+            for (var ap = 0; ap < aps.length; ap++) {
+              var pt = text(aps[ap]);
+              if (!pt) { continue; }
+              if (pt.indexOf('推荐理由') === 0) { syn = pt.replace(/^推荐理由[：:]\s*/, ''); break; }
+            }
+            if (!syn) {
+              for (var ap2 = 0; ap2 < aps.length; ap2++) {
+                var pt2 = text(aps[ap2]);
+                if (!pt2) { continue; }
+                if (pt2.indexOf('本周主题') === 0 || pt2.indexOf('圣地巡礼') === 0 || pt2.indexOf('出品 ·') !== -1) { continue; }
+                syn = pt2;
+                break;
+              }
+            }
+            if (syn) { entry.anime.syn = syn.replace(/^(推荐理由|理由)[：:]\s*/, ''); }
           }
           entry.english = ttlTextOf(sectionFor(box, 'english'), '今日英语：');
           entry.poem = ttlOf(sectionFor(box, 'poem'));
           entry.ai = ttlTextOf(sectionFor(box, 'ai'), '今日一招：');
           entry.agent = ttlTextOf(sectionFor(box, 'agent'), '今日一课：');
+          if (entry.agent) {
+            /* The lesson's tool (Claude Code / Muse Code / Codex …):
+               first tool name mentioned in the section text. Used to
+               tell repeated lesson titles apart in the Agent 合集. */
+            var agentSec = sectionFor(box, 'agent');
+            var agentTxt = agentSec ? text(agentSec) : '';
+            var agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
+            var agentBest = -1, agentBestTool = '';
+            for (var at2 = 0; at2 < agentTools.length; at2++) {
+              var atp = agentTxt.indexOf(agentTools[at2]);
+              if (atp !== -1 && (agentBest === -1 || atp < agentBest)) { agentBest = atp; agentBestTool = agentTools[at2]; }
+            }
+            if (agentBestTool) { entry.agent.tool = agentBestTool; }
+          }
           entry.astronomy = ttlTextOf(sectionFor(box, 'astronomy'), '今日主题：');
           var qsec = sectionFor(box, 'quote');
           if (qsec) {
@@ -23152,7 +23494,7 @@ asyncio.run(main())</code></pre>
           btn.setAttribute('aria-expanded', 'true');
           openCollDetail = { btn: btn, box: box };
         }
-        function makeRow(ds, key, title, sub, origin) {
+        function makeRow(ds, key, title, sub, origin, syn) {
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'coll-item';
@@ -23171,6 +23513,12 @@ asyncio.run(main())</code></pre>
             line.appendChild(s);
           }
           main.appendChild(line);
+          if (syn) {
+            var sy = document.createElement('span');
+            sy.className = 'coll-syn';
+            sy.textContent = syn;
+            main.appendChild(sy);
+          }
           var dt = document.createElement('span');
           dt.className = 'coll-date';
           dt.textContent = fmtTitle(ds);
@@ -23289,7 +23637,7 @@ asyncio.run(main())</code></pre>
           var alist = document.createElement('div');
           alist.className = 'coll-list';
           for (var ar = 0; ar < arows.length; ar++) {
-            alist.appendChild(makeRow(arows[ar].ds, 'anime', arows[ar].v.title, arows[ar].v.sub, 'anime'));
+            alist.appendChild(makeRow(arows[ar].ds, 'anime', arows[ar].v.title, arows[ar].v.sub, 'anime', arows[ar].v.syn || ''));
           }
           animeRoot.appendChild(alist);
         }
@@ -23308,7 +23656,7 @@ asyncio.run(main())</code></pre>
         var agentRoot = document.getElementById('agent-root');
         if (agentRoot) {
           var grows = [];
-          for (var gi2 = dates.length - 1; gi2 >= 0; gi2--) {
+          for (var gi2 = 0; gi2 < dates.length; gi2++) {
             var ge = data[dates[gi2]];
             if (ge && ge.agent) { grows.push({ ds: dates[gi2], v: ge.agent }); }
           }
@@ -23316,20 +23664,39 @@ asyncio.run(main())</code></pre>
           if (gcount) { gcount.textContent = '共 ' + grows.length + ' 条'; }
           var glist = document.createElement('div');
           glist.className = 'coll-list';
+          /* Batch 1 (2026-12-01, D43): oldest first (11 月 19 日第 1 课
+             at the top), and repeated lesson titles get their tool
+             appended so the two "装上它，跑第一个任务" / "每天用的那
+             几个命令" rows can be told apart. */
+          var seenTitles = {};
           for (var gr = 0; gr < grows.length; gr++) {
-            glist.appendChild(makeRow(grows[gr].ds, 'agent', grows[gr].v.title, grows[gr].v.sub, 'agent'));
+            var rowEl = makeRow(grows[gr].ds, 'agent', grows[gr].v.title, grows[gr].v.sub, 'agent');
+            var t = grows[gr].v.title;
+            var tool = grows[gr].v.tool || '';
+            if (seenTitles[t]) {
+              var prev = seenTitles[t];
+              if (tool && prev.tool) {
+                var prevTitle = prev.el.querySelector('.coll-title');
+                if (prevTitle && prevTitle.textContent.slice(-1) !== '）') { prevTitle.textContent = prev.t + '（' + prev.tool + '）'; }
+                var curTitle = rowEl.querySelector('.coll-title');
+                if (curTitle) { curTitle.textContent = t + '（' + tool + '）'; }
+              }
+            } else {
+              seenTitles[t] = { el: rowEl, t: t, tool: tool };
+            }
+            glist.appendChild(rowEl);
           }
           agentRoot.appendChild(glist);
         }
 
         /* ---------- weekly review ---------- */
-        /* Every complete Monday–Sunday week whose seven issues are
-           all on this page, oldest first: start from the Monday of
-           the newest issue's week and step back whole weeks,
-           collecting each full Mon–Sun span. The first complete
-           edition covers 2026-11-02 – 2026-11-08; a week still in
-           progress is skipped, and a newly completed week appears
-           here automatically on the next daily update. */
+        /* Every Monday–Sunday week with issues on this page, oldest
+           first: start from the Monday of the newest issue's week and
+           step back whole weeks. A week counts when every day inside
+           the archive span has an issue — so the first partial week
+           (from the first issue, 2026-11-01) and the current week in
+           progress both appear, and a newly published issue joins the
+           current week automatically on the next daily update. */
         function dsOf(dt) {
           return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
         }
@@ -23338,6 +23705,7 @@ asyncio.run(main())</code></pre>
           var have = {};
           for (var i = 0; i < dates.length; i++) { have[dates[i]] = true; }
           var out = [];
+          var first = parseDate(dates[0]);
           var latest = parseDate(dates[dates.length - 1]);
           var dow = (latest.getDay() + 6) % 7; /* Monday = 0 */
           var monday = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - dow);
@@ -23346,19 +23714,25 @@ asyncio.run(main())</code></pre>
             var sundayDs = dsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6));
             if (sundayDs < dates[0]) { break; } /* whole span predates the first issue */
             var span = [];
-            var full = true;
+            var ok = true;
             for (var k = 0; k < 7; k++) {
-              var dayDs = dsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + k));
-              if (!have[dayDs]) { full = false; break; }
+              var day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
+              if (day < first || day > latest) { continue; } /* outside the archive span: not a gap */
+              var dayDs = dsOf(day);
+              if (!have[dayDs]) { ok = false; break; }
               span.push(dayDs);
             }
-            if (full) { out.unshift(span); }
+            if (ok && span.length) { out.unshift(span); }
           }
           return out;
         }
         /* "11 月 2–8 日" within one month; full dates across a
            month or year boundary. */
         function weekLabel(span) {
+          if (span.length === 1) {
+            var only = span[0].split('-');
+            return Number(only[1]) + ' 月 ' + Number(only[2]) + ' 日';
+          }
           var a = span[0].split('-');
           var b = span[span.length - 1].split('-');
           if (a[0] === b[0] && a[1] === b[1]) {
@@ -23376,8 +23750,12 @@ asyncio.run(main())</code></pre>
         function renderWeek(week, isLatest) {
           closeCollDetail(); /* a detail opened under the old week dies with its rows; drop the stale reference */
           if (wkRange) {
-            wkRange.textContent = fmtDayW(week[0]) + ' – ' + fmtDayW(week[week.length - 1]) +
-              (isLatest ? ' · 最近一个完整周，新一周完成时自动更新' : ' · 往期回顾');
+            var rangeTxt = week.length === 1 ? fmtDayW(week[0]) : fmtDayW(week[0]) + ' – ' + fmtDayW(week[week.length - 1]);
+            var rangeNote = ' · 往期回顾';
+            if (isLatest) {
+              rangeNote = week.length < 7 ? ' · 本周进行中（已发布 ' + week.length + ' 期），新一期发布后自动更新' : ' · 最近一个完整周，新一周完成时自动更新';
+            }
+            wkRange.textContent = rangeTxt + rangeNote;
           }
           while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); }
           subHead(wkRoot, '本周大新闻', '各期「今日要闻」标题汇总');
@@ -23413,7 +23791,7 @@ asyncio.run(main())</code></pre>
               wkRoot.appendChild(day);
             })(week[w]);
           }
-          subHead(wkRoot, '7 金句', '各期「每日金句」');
+          subHead(wkRoot, week.length + ' 金句', '各期「每日金句」');
           var qlist = document.createElement('div');
           qlist.className = 'coll-list';
           for (var qi = week.length - 1; qi >= 0; qi--) {
@@ -23421,7 +23799,7 @@ asyncio.run(main())</code></pre>
             if (qe && qe.quote) { qlist.appendChild(makeRow(week[qi], 'quote', qe.quote.q, qe.quote.from, 'weekly')); }
           }
           wkRoot.appendChild(qlist);
-          subHead(wkRoot, '7 一诗', '各期「每日一诗」');
+          subHead(wkRoot, week.length + ' 一诗', '各期「每日一诗」');
           var plist = document.createElement('div');
           plist.className = 'coll-list';
           for (var pli = week.length - 1; pli >= 0; pli--) {
@@ -23430,8 +23808,8 @@ asyncio.run(main())</code></pre>
           }
           wkRoot.appendChild(plist);
           var kinds = [
-            { key: 'song', h: '7 一曲' },
-            { key: 'anime', h: '7 一漫' }
+            { key: 'song', h: week.length + ' 一曲' },
+            { key: 'anime', h: week.length + ' 一漫' }
           ];
           for (var kg = 0; kg < kinds.length; kg++) {
             (function (k2) {
@@ -24557,11 +24935,20 @@ asyncio.run(main())</code></pre>
         window.applyRouteHash = applyRouteHash;
 
         var ticking = false;
+        var railEndTimer = null;
         window.addEventListener('scroll', function () {
           if (!ticking) {
             ticking = true;
             window.requestAnimationFrame(function () { ticking = false; updateScroll(); });
           }
+          /* Scroll-end re-check (batch 1, 2026-12-01, D12): a smooth
+             anchor jump's last frame can move a section across the
+             120px line after the final scroll event, leaving the rail
+             highlight one section behind; one re-evaluation once the
+             page has been still ~160ms keeps the resting highlight
+             exact (mirrors the section-nav spy's endTimer). */
+          if (railEndTimer) { clearTimeout(railEndTimer); }
+          railEndTimer = setTimeout(function () { railEndTimer = null; updateScroll(); }, 160);
         }, { passive: true });
 
         var mo = new MutationObserver(function () {
