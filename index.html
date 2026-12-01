@@ -86,6 +86,7 @@
         --shell-w: 1160px;
         --read-w: 820px;
         --rail-w: 224px;
+        --tabs-h: 59px;
         --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
         --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -435,8 +436,8 @@
           grid-column: 1;
           grid-row: 1 / span 10;
           position: sticky;
-          top: 20px;
-          max-height: calc(100vh - 40px);
+          top: calc(var(--tabs-h) + 16px);
+          max-height: calc(100vh - var(--tabs-h) - 32px);
           overflow-y: auto;
           overscroll-behavior: contain;
           padding: 4px 14px 20px 14px;
@@ -495,6 +496,19 @@
         flex: 0 0 18px; font-variant-numeric: tabular-nums;
       }
       .mint-rail-link.is-active .mint-rail-no { color: var(--mint); }
+
+      /* Global rail: short-page locator mode + h3 sub-item indent */
+      .mint-rail-locator { font-size: 13px; color: var(--ink-2); line-height: 1.7; padding: 10px 2px 4px; }
+      .mint-rail-short .mint-rail-bar { display: none; }
+      .mint-rail-link-sub { opacity: .85; }
+      .mint-rail-link-sub span:last-child { padding-left: 10px; }
+      /* Mobile directory panel (opened from the fab menu) */
+      #rail-toc-panel {
+        position: fixed; right: 16px; bottom: 76px; z-index: 80;
+        width: min(320px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto;
+      }
+      #rail-toc-panel[hidden] { display: none; }
+      @media (min-width: 861px) { .fab-item[data-fab="toc"] { display: none !important; } }
 
       /* ---------- issue header & inline toolbar ---------- */
       .issue-panel[hidden] { display: none; }
@@ -21122,9 +21136,11 @@ asyncio.run(main())</code></pre>
 
     <nav id="fab-menu" aria-label="快捷功能菜单" hidden>
       <button class="fab-item" type="button" data-fab="top" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span>回到顶部</span></button>
+      <button class="fab-item" type="button" data-fab="toc" role="menuitem" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="2.4" cy="3.4" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="8" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="12.6" r="1" fill="currentColor" stroke="none" /><path d="M6 3.4h7.6M6 8h7.6M6 12.6h7.6" /></svg><span>本页目录</span></button>
       <button class="fab-item" type="button" data-fab="search" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>搜索简报</span></button>
       <button class="fab-item" type="button" data-fab="theme" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="fab-theme-label">深色模式</span></button>
     </nav>
+    <div id="rail-toc-panel" class="toc-panel" role="menu" aria-label="本页目录" hidden></div>
     <button id="back-to-top" type="button" aria-label="打开快捷功能菜单" title="快捷功能" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
 
     <script>
@@ -24586,6 +24602,7 @@ asyncio.run(main())</code></pre>
           about: function () { clickTab('tab-about'); },
           tutorial: function () { clickTab('tab-tutorial'); },
           theme: function () { if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); } },
+          toc: function () { if (typeof window.openRailTocPanel === 'function') { window.openRailTocPanel(); } },
           search: function () {
             var input = document.getElementById('site-search-input');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -24893,45 +24910,232 @@ asyncio.run(main())</code></pre>
           return null;
         }
 
-        function buildRail() {
-          var panel = getVisiblePanel();
-          var isIssue = panel && (panel.id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(panel.id));
-          if (!isIssue) {
-            wrap.classList.remove('has-rail');
-            rail.innerHTML = '';
-            activeLinks = [];
-            activeSecs = [];
-            return;
+        function getVisiblePanel() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
           }
-          wrap.classList.add('has-rail');
+          return null;
+        }
+
+        /* Assign a stable anchor id to an element that lacks one, so the
+           rail can link to it. Ids are deterministic per view + index. */
+        function ensureAnchorId(el, prefix, idx) {
+          if (!el) return null;
+          if (!el.id) el.id = prefix + '-' + idx;
+          return el.id;
+        }
+
+        function extractIssueAnchors(panel) {
           var groups = panel.querySelectorAll('.cat-group');
-          var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
-                    '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
-          var idx = 0;
+          var out = [];
+          var total = 0;
           for (var g = 0; g < groups.length; g++) {
             var gTitle = groups[g].querySelector('.cat-name');
             var gName = gTitle ? gTitle.textContent.trim() : '';
             var secs = groups[g].querySelectorAll('section.blk[id]');
             if (!secs.length) continue;
-            out += '<div class="mint-rail-grp">';
-            if (gName) out += '<div class="mint-rail-grp-title">' + gName + '</div>';
+            var items = [];
             for (var s = 0; s < secs.length; s++) {
-              idx++;
               var h2 = secs[s].querySelector('.blk-head h2');
-              var label = h2 ? h2.textContent.trim() : secs[s].id;
+              items.push({ id: secs[s].id, label: h2 ? h2.textContent.trim() : secs[s].id, level: 1 });
+            }
+            total += items.length;
+            out.push({ name: gName, items: items });
+          }
+          return total ? { title: '本期目录', groups: out, total: total } : null;
+        }
+
+        function extractArchiveAnchors(panel) {
+          var heads = panel.querySelectorAll('.arch-month-head');
+          if (!heads.length) return null;
+          var items = [];
+          for (var i = 0; i < heads.length; i++) {
+            var id = ensureAnchorId(heads[i], 'arch-month', i);
+            items.push({ id: id, label: heads[i].textContent.trim().replace(/\s+/g, ' '), level: 1 });
+          }
+          return { title: '往期归档', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractBreakingAnchors(panel) {
+          var arts = panel.querySelectorAll('.brk-item[id]');
+          if (!arts.length) return null;
+          var items = [];
+          for (var i = 0; i < arts.length; i++) {
+            var h3 = arts[i].querySelector('h3');
+            items.push({ id: arts[i].id, label: h3 ? h3.textContent.trim() : arts[i].id, level: 1 });
+          }
+          return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractAboutAnchors(panel) {
+          var h2s = panel.querySelectorAll('h2');
+          if (!h2s.length) return null;
+          var items = [];
+          for (var i = 0; i < h2s.length; i++) {
+            var id = ensureAnchorId(h2s[i], 'about-h2', i);
+            items.push({ id: id, label: h2s[i].textContent.trim(), level: 1 });
+          }
+          return { title: '关于', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractTutorialAnchors(panel) {
+          var heads = panel.querySelectorAll('.tut-body h2, .tut-body h3');
+          var items = [];
+          var n = 0;
+          for (var i = 0; i < heads.length; i++) {
+            var h = heads[i];
+            if (h.offsetParent === null) continue;
+            var id = ensureAnchorId(h, 'tut-h', n);
+            items.push({ id: id, label: h.textContent.trim(), level: h.tagName === 'H3' ? 2 : 1 });
+            n++;
+          }
+          if (!items.length) return null;
+          return { title: 'Antigravity 教程', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractHeadingsAnchors(panel, title, prefix) {
+          var heads = panel.querySelectorAll('h2, h3');
+          var items = [];
+          var n = 0;
+          for (var i = 0; i < heads.length; i++) {
+            var h = heads[i];
+            if (h.offsetParent === null) continue;
+            var id = ensureAnchorId(h, prefix, n);
+            items.push({ id: id, label: h.textContent.trim(), level: h.tagName === 'H3' ? 2 : 1 });
+            n++;
+          }
+          if (!items.length) return null;
+          return { title: title, groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        var railData = null;
+        var railViewId = '';
+
+        function clearRail() {
+          wrap.classList.remove('has-rail');
+          rail.classList.remove('mint-rail-short');
+          rail.innerHTML = '';
+          activeLinks = [];
+          activeSecs = [];
+          pctEl = null;
+          barEl = null;
+          railData = null;
+          railViewId = '';
+          syncTocFab();
+        }
+
+        function rebuildMintRail() {
+          var panel = getVisiblePanel();
+          if (!panel) { clearRail(); return; }
+          var id = panel.id;
+          railViewId = id;
+          var data = null;
+          if (id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id)) data = extractIssueAnchors(panel);
+          else if (id === 'view-archive') data = extractArchiveAnchors(panel);
+          else if (id === 'view-breaking') data = extractBreakingAnchors(panel);
+          else if (id === 'view-about') data = extractAboutAnchors(panel);
+          else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
+          else if (id === 'view-collections') data = extractHeadingsAnchors(panel, '合集', 'coll-h');
+          else if (id === 'view-weekly') data = extractHeadingsAnchors(panel, '本周回顾', 'weekly-h');
+          else if (id === 'view-anime') data = extractHeadingsAnchors(panel, '每日一漫', 'anime-h');
+          else if (id === 'view-agent') data = extractHeadingsAnchors(panel, 'Agent 合集', 'agent-h');
+          railData = data;
+          syncTocFab();
+          if (!data || !data.total) { clearRail(); return; }
+          var shortPage = data.total < 2 || panel.scrollHeight < window.innerHeight * 1.3;
+          if (shortPage) {
+            wrap.classList.add('has-rail');
+            rail.classList.add('mint-rail-short');
+            rail.innerHTML = '<div class="mint-rail-head"><span>INDEX · 目录</span></div>' +
+              '<div class="mint-rail-locator">本页：' + data.title + '（共 ' + data.total + ' 节）</div>' +
+              '<a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回顶部</span></a>';
+            var topLink = rail.querySelector('[data-rail-top]');
+            if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            activeLinks = [];
+            activeSecs = [];
+            pctEl = null;
+            barEl = null;
+            return;
+          }
+          rail.classList.remove('mint-rail-short');
+          wrap.classList.add('has-rail');
+          var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
+                    '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
+          var idx = 0;
+          for (var g = 0; g < data.groups.length; g++) {
+            var grp = data.groups[g];
+            if (!grp.items.length) continue;
+            out += '<div class="mint-rail-grp">';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + grp.name + '</div>';
+            for (var s = 0; s < grp.items.length; s++) {
+              idx++;
+              var it = grp.items[s];
               var no = idx < 10 ? '0' + idx : String(idx);
-              out += '<a class="mint-rail-link" href="#' + secs[s].id + '" data-sec="' + secs[s].id + '">' +
-                     '<span class="mint-rail-no">' + no + '</span><span>' + label + '</span></a>';
+              var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + it.id + '" data-sec="' + it.id + '">' +
+                     '<span class="mint-rail-no">' + no + '</span><span>' + it.label + '</span></a>';
             }
             out += '</div>';
           }
           rail.innerHTML = out;
           pctEl = document.getElementById('mint-rail-pct');
           barEl = document.getElementById('mint-rail-fill');
-          activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link'));
+          activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
           activeSecs = activeLinks.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
           updateScroll();
         }
+
+        /* Mobile: the 目录 entry in the fab menu. Issue views already have
+           their per-secnav 目录 button, so the fab entry only shows for
+           non-issue views with 3+ anchors. */
+        function syncTocFab() {
+          var btn = document.querySelector('.fab-item[data-fab="toc"]');
+          if (!btn) return;
+          var isIssue = railViewId === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(railViewId);
+          var show = !!(railData && railData.total >= 3 && !isIssue);
+          btn.hidden = !show;
+          if (!show) {
+            var p = document.getElementById('rail-toc-panel');
+            if (p) p.hidden = true;
+          }
+        }
+
+        window.openRailTocPanel = function () {
+          var p = document.getElementById('rail-toc-panel');
+          if (!p) return;
+          if (!p.hidden) { p.hidden = true; return; }
+          if (!railData || !railData.total) { p.hidden = true; return; }
+          var out = '<div class="mint-rail-head"><span>' + railData.title + '</span></div>';
+          var idx = 0;
+          for (var g = 0; g < railData.groups.length; g++) {
+            var grp = railData.groups[g];
+            for (var s = 0; s < grp.items.length; s++) {
+              idx++;
+              var it = grp.items[s];
+              out += '<a class="mint-rail-link" href="#' + it.id + '" data-toc-sec="' + it.id + '">' +
+                     '<span class="mint-rail-no">' + (idx < 10 ? '0' + idx : String(idx)) + '</span><span>' + it.label + '</span></a>';
+            }
+          }
+          p.innerHTML = out;
+          p.hidden = false;
+          var links = p.querySelectorAll('[data-toc-sec]');
+          for (var i = 0; i < links.length; i++) {
+            links[i].addEventListener('click', function (e) {
+              e.preventDefault();
+              var t = document.getElementById(this.getAttribute('data-toc-sec'));
+              p.hidden = true;
+              if (t) {
+                window.setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+              }
+            });
+          }
+        };
+
+        document.addEventListener('click', function (e) {
+          var p = document.getElementById('rail-toc-panel');
+          if (p && !p.hidden && !p.contains(e.target)) { p.hidden = true; }
+        });
 
         function updateScroll() {
           if (!activeSecs.length) return;
@@ -25384,13 +25588,31 @@ asyncio.run(main())</code></pre>
         }, { passive: true });
 
         var mo = new MutationObserver(function () {
-          buildRail();
+          rebuildMintRail();
           if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
           scheduleHistorySync();
         });
+        /* JS-generated views (collections / weekly / anime / agent) build
+           their content after the tab switch; re-run the rail build when
+           a panel gains children, debounced. */
+        var railChildTimer = null;
+        var moChild = new MutationObserver(function () {
+          if (railChildTimer) { clearTimeout(railChildTimer); }
+          railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
+        });
+        var railPanels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+        for (var ci = 0; ci < railPanels.length; ci++) {
+          moChild.observe(railPanels[ci], { childList: true, subtree: true });
+        }
         var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
         for (var i = 0; i < panels.length; i++) {
           mo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
+        }
+        /* Tutorial A/B/C version bodies toggle hidden on switch; the rail
+           must rebuild then too (the panel itself does not change). */
+        var tutBodies = document.querySelectorAll('.tut-body');
+        for (var ti = 0; ti < tutBodies.length; ti++) {
+          mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
         }
         var brkDetail = document.getElementById('breaking-detail');
         if (brkDetail) {
@@ -25408,7 +25630,7 @@ asyncio.run(main())</code></pre>
         enhanceArchive();
         renderMoonPlates();
         initTabsStrip();
-        buildRail();
+        rebuildMintRail();
 
         lastRecordedHash = getCurrentCanonicalHash();
         if (window.location.hash && window.location.hash !== '#') {
@@ -25421,7 +25643,7 @@ asyncio.run(main())</code></pre>
           applyRouteHash(window.location.hash, false);
         });
 
-        window.__mintShell = { rebuild: buildRail, update: updateScroll };
+        window.__mintShell = { rebuild: rebuildMintRail, update: updateScroll };
       })();
     </script>
     <script>
