@@ -1,39 +1,40 @@
-# 交接：lemon 与 Antigravity 共同写网站
+# 交接：lemon 与 Antigravity 的分工（Mint 写初稿，lemon 审）
 
-最后更新：2026-11-29。
+最后更新：2026-12-01（整份按 2026-11-30 12:44 新分工重写；轮班方案已废止）。
 
-本文是 lemon 与 Antigravity（小森号）共同写网站的交接文件。Antigravity 每次写稿前，先读本文件＋briefing-memory/README.md＋WORKFLOW.md。
+本文是 lemon 与 Antigravity（小森号，Mint）共同写网站的交接文件。Antigravity 每次写稿前，先读本文件＋briefing-memory/README.md＋WORKFLOW.md。
 
 ## 一、角色
 
-- lemon：主笔、负责人、调度。写稿、审稿、改稿、调度、发布都由 lemon 把关。Antigravity 写的东西出了问题，责任在 lemon。
-- Antigravity（小森号）：主笔（写初稿），和 lemon 一起写网站，轮班写初稿。只写不审。
-- 审稿规则（铁律）：同品牌不互审。大森和小森都是 Gemini，大森不能审小森写的稿。谁写，审稿人就不能是同品牌的。Antigravity 写初稿，审稿人只能是 lemon（Muse，不同品牌）。lemon 自己写稿时，审稿人可以是大森（Gemini）或 ChatGPT。ChatGPT 12 月 12 日到期后，审稿人只剩 lemon 和大森。
-- 大森（Dasen）：备份。不审小森的稿（同品牌），但可以审 lemon 的稿；小森出问题时可以顶上写稿。免费到 2028 年，留着当备份。
+- lemon：主编、唯一审稿人、负责人、调度。只审只核对，不写稿、不改稿；审稿、核对、发布都由 lemon 把关。Antigravity 写的东西出了问题，责任在 lemon。
+- Antigravity（小森号，Mint）：初稿撰写人。写初稿＋审后修改；只写不审。每天上午在项目仓库里读记忆文件、核检查表、对 11:00 的数据，先把当天简报的初稿搭起来，再交给 lemon 审。
+- 审稿规则（铁律）：同品牌不互审。大森和小森都是 Gemini，大森不审小森的稿。日报由 lemon 独审，外部审稿已停；唯一例外是每周一期交叉复审，不走 11 点任务（2026 年 12 月 12 日前由 ChatGPT（Orange），2026 年 12 月 13 日起由 Dasen）。
+- 大森（Dasen）：备份，不主动用。11 点任务别找大森；不审小森的稿，不顶上写稿。免费到 2028 年，留着当备份。
+- ChatGPT（Orange）：只负责每周一期交叉复审，2026 年 12 月 12 日前；Plus 2026-12-12 到期不续，之后不再参与审稿。
 - Bosen：最终拍板。推送前必须他说可以。
 
-## 二、轮班方案
+## 二、每天流程
 
-- 每天：Antigravity 写初稿（24 节），lemon 审稿、改稿、定稿。lemon 每天都要过一遍。
-- 轮班的意思：初稿的活儿两人轮着干。Antigravity 写初稿的日子，lemon 只负责审和改；lemon 自己写的日子，Antigravity 待命，也可以帮忙查资料、核对数字。
+- 每天：Mint 写初稿（24 节），lemon 审稿、写审改方案，Mint 按方案改，lemon 逐条核对，通过了才发刊。lemon 每天都要过一遍。
+- 没有轮班：初稿的活儿固定由 Mint 写，lemon 固定审。不存在“lemon 自己写的日子”。
 - 调度是 lemon 的活儿：派活、盯进度、送审、发版、更新记忆，都由 lemon 来。Antigravity 没有办法直接调度 lemon（它够不着 lemon 的工具和定时任务），它只管在自己的工作区里把初稿写好。写好了，lemon 来取、来审、来发。
 - 不管谁写初稿，发表前必须过 lemon 这一关，再等 Bosen 说可以。发表的决定权永远不在 Antigravity 手里。
-- 号外和教程也一样：Antigravity 可以写初稿，lemon 审，Bosen 拍板。
+- 号外和教程也一样：Antigravity 可以写初稿，lemon 审，Bosen 拍板。号外由 lemon 本人审，审完再发。
 
 ## 三、教学计划（怎么教好）
 
 - 教材：briefing-memory/ 里的 README、WORKFLOW、TEACHING、checklist、norepeat-index、syllabus。写稿前通读，写完逐条自查。TEACHING.md 是用 29 期已发期数当教材的学习方法，先按它学，再写稿。
-- 练：每天写初稿就是练。每写一次，lemon 逐条对照检查表批改，错的地方写清楚为什么错、应该怎么写。
+- 练：每天写初稿就是练。每写一次，lemon 逐条对照检查表审查核对、写出审改方案，错的地方写清楚为什么错、应该怎么写。
 - 考：每周复盘一次。lemon 把本周 Antigravity 犯的错汇总，写进 README「教训」一节，下周不再犯。
 - 目标：Antigravity 的初稿要达到「lemon 改动越少越好」。改动少了，说明教好了。
-- 第一次练：2026-11-30 第 030 期。Antigravity 按记忆文件写第一期正式初稿，lemon 逐条批改，改完把错的地方记进 README 教训。
+- 第一次练：2026-11-30 第 030 期。Antigravity 按记忆文件写第一期正式初稿，lemon 逐条审查核对，改完把错的地方记进 README 教训。
 
 ## 四、质量关口（铁律）
 
-- Antigravity 的初稿必须经过 lemon 人工审稿。审稿标准就是 642 项大检查表，一条都不能省。
+- Antigravity 的初稿必须经过 lemon 人工审稿。审稿标准就是 551 项大检查表，一条都不能省。
 - 审稿没过，绝不发布。宁可晚发，不发错稿。
 - 推送前 lemon 先报备，等 Bosen 说可以再推。
-- 审稿人（Dasen/Orange）的意见也要 lemon 逐条核实原文再决定改不改，不能照单全收。
+- 交叉复审人（ChatGPT（Orange）/ Dasen）的意见也要 lemon 逐条核实原文再决定改不改，不能照单全收。
 
 ## 五、责任
 
