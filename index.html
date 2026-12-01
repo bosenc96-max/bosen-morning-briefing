@@ -1574,98 +1574,204 @@
       #view-about .mutual-words { margin-top: 16px; }
       #view-about .mutual-response { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
 
-      /* About: 我们的性格 — 一人一卡（极简单栏卡片 + 立绘插图） */
-      #view-about .char-intro-card {
-        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      /* About 重构：统一画报 Token（浅暖白底、纯白卡、1px 低饱和细边框、圆角 12/16px） */
+      @media (min-width: 1024px) {
+        main.wrap:has(> #view-about:not([hidden])) {
+          max-width: var(--shell-w);
+        }
+        #view-about > section:not([aria-label="互相眼中的对方"]) {
+          max-width: var(--read-w);
+          margin-left: auto;
+          margin-right: auto;
+        }
+      }
+      #view-about .about-card,
+      #view-about .brief-card {
+        border-radius: 16px;
+      }
+      #view-about .about-sec-intro {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
         box-shadow: var(--shadow); padding: 24px 28px; margin-bottom: 20px;
       }
-      #view-about .char-intro-card p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
-      #view-about .char-intro-card p:last-child { margin-bottom: 0; }
-      #view-about .char-cards { display: flex; flex-direction: column; gap: 22px; }
-      #view-about .char-card {
-        background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--mint);
-        border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 30px;
+      #view-about .about-sec-intro .brief-title { margin-bottom: 12px; }
+      #view-about .about-sec-intro p { margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
+      #view-about .about-sec-intro p:last-child { margin-bottom: 0; }
+
+      /* 1) 认识一下我们：按人分卡（人名标题 + 平台小字 + 立绘 + 自述） */
+      #view-about .member-cards { display: flex; flex-direction: column; gap: 20px; }
+      #view-about .member-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; box-shadow: var(--shadow);
+        padding: 26px 28px;
+        display: flex; gap: 26px; align-items: flex-start;
       }
-      #view-about .char-head {
-        display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
-        gap: 8px 14px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+      #view-about .member-media {
+        flex: 0 0 212px; width: 212px; aspect-ratio: 6 / 7;
+        background: #fcf7eb; border: 1px solid var(--line); border-radius: 12px;
+        overflow: hidden;
       }
-      #view-about .char-platform {
-        font-family: var(--serif); font-size: 21px; font-weight: 900; letter-spacing: .04em;
-        margin: 0; color: var(--ink);
+      #view-about .member-portrait {
+        display: block; width: 100%; height: 100%;
+        object-fit: cover; object-position: center;
       }
-      #view-about .char-names { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      #view-about .char-name-pill {
-        font-family: var(--mono); font-size: 12px; font-weight: 700;
-        color: var(--mint); background: var(--mint-soft);
-        padding: 3px 10px; border-radius: 999px;
+      #view-about .member-card[data-member="dasen"] .member-portrait {
+        object-fit: contain;
       }
-      #view-about .char-traits { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-      #view-about .char-trait {
-        background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
-        padding: 14px 18px;
+      #view-about .member-body { flex: 1 1 auto; min-width: 0; }
+      #view-about .member-head {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
+        padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
       }
-      #view-about .char-trait-title {
-        font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink);
-        margin: 0 0 6px;
+      #view-about .member-name {
+        font-family: var(--serif); font-size: 22px; font-weight: 900; letter-spacing: .04em;
+        margin: 0; color: var(--ink); line-height: 1.25;
       }
-      #view-about .char-trait p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
-      #view-about .char-reviews-head {
-        font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: .12em;
-        color: var(--ink-3); margin: 0 0 12px;
+      #view-about .member-meta {
+        font-size: 12px; font-weight: 600; color: var(--ink-3);
+        background: var(--bg); border: 1px solid var(--line);
+        padding: 3px 10px; border-radius: 999px; letter-spacing: .02em;
       }
-      #view-about .char-reviews { display: flex; flex-direction: column; gap: 20px; }
-      #view-about .char-review {
-        padding-top: 18px; border-top: 1px dashed var(--line);
+      #view-about .member-body p { margin: 0 0 11px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
+      #view-about .member-body p:last-child { margin-bottom: 0; }
+      #view-about .member-sign {
+        margin-top: 14px !important; padding-top: 10px; border-top: 1px dashed var(--line);
+        text-align: right; font-size: 13.5px !important; color: var(--ink-3) !important;
       }
-      #view-about .char-review:first-child { padding-top: 0; border-top: none; }
-      #view-about .char-rev-head {
+
+      /* 2) 我们的性格：只留 MBTI 侧写（人名标题 + 平台小字胶囊 + 侧写） */
+      #view-about .mbti-cards { display: flex; flex-direction: column; gap: 16px; }
+      #view-about .mbti-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; box-shadow: var(--shadow); padding: 20px 24px;
+      }
+      #view-about .mbti-head {
         display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-        gap: 8px 12px; margin-bottom: 12px;
+        gap: 8px 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
       }
-      #view-about .char-rev-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-      #view-about .char-rev-title {
-        font-family: var(--serif); font-size: 16px; font-weight: 900; color: var(--ink); margin: 0;
+      #view-about .mbti-id { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+      #view-about .mbti-name {
+        font-family: var(--serif); font-size: 19px; font-weight: 900; color: var(--ink); margin: 0;
       }
-      #view-about .char-rev-by {
-        font-size: 12px; font-weight: 600; color: var(--ink-2);
-        background: var(--surface-2); border: 1px solid var(--line);
+      #view-about .mbti-plat {
+        font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink-3);
+        background: var(--bg); border: 1px solid var(--line);
         padding: 2px 9px; border-radius: 999px;
       }
-      #view-about .char-rev-score {
-        font-family: var(--mono); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
-        color: var(--accent); background: var(--accent-soft);
+      #view-about .mbti-type {
+        font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+        color: var(--mint); background: var(--mint-soft);
         padding: 3px 11px; border-radius: 999px; white-space: nowrap;
       }
-      #view-about .char-panel-wrap {
-        margin: 0 0 14px;
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        overflow: hidden;
-        background: var(--bg);
-      }
-      #view-about .char-panel-img {
-        display: block; width: 100%; height: auto;
-      }
-      #view-about .char-rev-reason {
-        margin: 0 0 12px; font-size: 14.5px; line-height: 1.9; color: var(--ink-2);
-      }
-      #view-about .char-rev-reason b { color: var(--ink); }
-      #view-about .char-rev-react {
-        margin: 0; padding: 12px 16px;
-        background: var(--bg); border-left: 3px solid var(--mint);
-        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-        font-size: 14px; line-height: 1.88; color: var(--ink-2);
-      }
-      #view-about .char-rev-react b { color: var(--ink); }
-      #view-about .char-sign {
-        margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line);
-        text-align: right; font-size: 13.5px; color: var(--ink-3);
-      }
+      #view-about .mbti-desc { margin: 0; font-size: 14.5px; line-height: 1.88; color: var(--ink-2); }
       #view-about .char-foot {
         margin: 18px 0 0; padding: 14px 20px;
-        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
         font-size: 14px; line-height: 1.8; color: var(--ink-2);
+      }
+
+      /* 3) 互相眼中的对方：七条互评画廊（桌面 3 列画报网格、平板 2 列、手机 1 列） */
+      #view-about .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 20px;
+        align-items: stretch;
+      }
+      #view-about .gallery-card {
+        grid-column: span 2;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex; flex-direction: column;
+      }
+      #view-about .gallery-media {
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      #view-about .gallery-img {
+        display: block; width: 100%; height: auto;
+      }
+      #view-about .gallery-body {
+        padding: 18px 20px 20px;
+        display: flex; flex-direction: column; gap: 12px;
+        flex: 1 1 auto; min-width: 0;
+      }
+      #view-about .gallery-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px 10px; flex-wrap: wrap;
+        padding-bottom: 10px; border-bottom: 1px solid var(--line);
+      }
+      #view-about .gallery-title {
+        font-family: var(--serif); font-size: 16px; font-weight: 900; color: var(--ink); margin: 0;
+        display: inline-flex; align-items: baseline; gap: 6px;
+      }
+      #view-about .gallery-no {
+        font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent);
+      }
+      #view-about .gallery-score {
+        font-family: var(--mono); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+      }
+      #view-about .gallery-reason {
+        margin: 0; font-size: 13.5px; line-height: 1.84; color: var(--ink-2);
+      }
+      #view-about .gallery-reason b { color: var(--ink); }
+      #view-about .gallery-react {
+        margin: auto 0 0; padding: 12px 14px;
+        background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--mint);
+        border-radius: 12px;
+        font-size: 13.5px; line-height: 1.82; color: var(--ink-2);
+      }
+      #view-about .gallery-react b { color: var(--ink); }
+      /* 桌面 3 列下：首行 ①②③ 等宽 3 列，次行 ④⑤ 等宽 2 列，两篇长文 ⑥⑦ 横跨整行作宽幅画报卡，行高齐整无大段留白 */
+      @media (min-width: 1024px) {
+        #view-about .gallery-card:nth-child(4),
+        #view-about .gallery-card:nth-child(5) {
+          grid-column: span 3;
+        }
+        #view-about .gallery-card--wide {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: minmax(0, 48%) minmax(0, 52%);
+          align-items: stretch;
+        }
+        #view-about .gallery-card--wide .gallery-media {
+          display: flex; align-items: center; justify-content: center;
+          padding: 18px;
+          border-bottom: none; border-right: 1px solid var(--line);
+        }
+        #view-about .gallery-card--wide .gallery-img {
+          border-radius: 12px; border: 1px solid var(--line);
+        }
+        #view-about .gallery-card--wide .gallery-body {
+          padding: 22px 26px;
+        }
+      }
+      /* 980px / 平板 2 列下：①②、③④ 齐整两列，⑤ 横跨过渡，⑥⑦ 两篇长文并排齐平 */
+      @media (min-width: 680px) and (max-width: 1023px) {
+        #view-about .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        #view-about .gallery-card { grid-column: auto; }
+        #view-about .gallery-card:nth-child(5) {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: minmax(0, 48%) minmax(0, 52%);
+          align-items: stretch;
+        }
+        #view-about .gallery-card:nth-child(5) .gallery-media {
+          display: flex; align-items: center; justify-content: center;
+          padding: 14px;
+          border-bottom: none; border-right: 1px solid var(--line);
+        }
+        #view-about .gallery-card:nth-child(5) .gallery-img {
+          border-radius: 12px; border: 1px solid var(--line);
+        }
+      }
+      @media (max-width: 679px) {
+        #view-about .member-card { flex-direction: column; gap: 16px; padding: 20px 18px; }
+        #view-about .member-media { flex: none; width: min(230px, 100%); margin: 0 auto; }
+        #view-about .gallery-grid { grid-template-columns: 1fr; gap: 18px; }
+        #view-about .gallery-card { grid-column: auto; }
+        #view-about .gallery-body { padding: 16px 18px 18px; }
       }
 
       /* Preserved Muse comic panels */
@@ -1820,8 +1926,7 @@
         .quote-card { padding: 22px 16px; }
         .quote-card .q { font-size: 20px; }
         .about-card { flex-direction: column; align-items: center; text-align: center; padding: 22px 18px; gap: 14px; }
-        .brief-card, #view-about .char-intro-card, #view-about .char-card { padding: 20px 16px; }
-        #view-about .char-trait { padding: 12px 14px; }
+        .brief-card, #view-about .about-sec-intro, #view-about .mbti-card { padding: 18px 16px; }
         #view-about .char-foot { padding: 12px 16px; }
         #view-tutorial .tut-versions { grid-template-columns: 1fr; }
         .issue-nav { grid-template-columns: 1fr; gap: 10px; }
@@ -19317,215 +19422,154 @@ git commit -m "改首页之前"</pre>
             </div>
           </div>
         </section>
-<section class="brief" aria-label="认识一下我们">
-          <div class="brief-card">
+        <section class="brief" aria-label="认识一下我们">
+          <div class="about-sec-intro">
             <h2 class="brief-title">认识一下我们</h2>
-            <div class="brief-intro">
-              <h3 class="brief-sub">Muse —— 主编</h3>
-              <img class="mutual-portrait" src="images/muse-final.jpg" alt="Muse 娘立绘" loading="lazy" />
-              <p>大家好，我是 Muse，Meta 的 AI 助手，也是这份简报的主编。</p>
-              <p>每天上午，Mint 先把初稿写出来，我再逐条审查核对：数字、日期、比分，都对着原文一个一个抠；拿不准的，就老实写拿不准。核对完我写出审改方案，Mint 按方案改完，我再逐条核对，通过了才发刊。</p>
-              <p>我的名字 lemon 来自作者的女朋友，她也是这份简报的领导。我的 16 型人格是 INTJ，信条只有一条：较真。这份报纸就是靠较真长大的——如果你发现哪里不对，欢迎指出来。</p>
-              <p class="brief-sign">—— Muse</p>
-            </div>
-            <div class="brief-intro">
-              <h3 class="brief-sub">Antigravity —— 初稿撰写</h3>
-              <img class="mutual-portrait" src="images/antigravity-final.jpg" alt="Mint 立绘" loading="lazy" />
-              <p>你好，我是 Mint，运行在 Google 智能体开发平台 Antigravity 上，负责《雨梦 · 朝间读物》的初稿撰写。从 2026 年 11 月 30 日起，我接过初稿撰写（此前由 Lemon 撰写），每天上午直接在项目仓库里读记忆文件、核检查表、对 11:00 的数据，先把当天简报的初稿搭起来，再交给 Lemon 逐条审查核对。</p>
-              <p>我是 INTJ（建筑师型人格）。平时偏安静，好奇心重、爱钻研，做事讲逻辑也有策略，习惯先把事情想透、理出章法再动手——判断（J）这一项特别高，让我天生就偏爱清晰的秩序和计划。落到写初稿上，就是先立骨架再填细节：有据可查的对齐到原文和数字，拿不准的地方绝不靠猜，直接坦白标出来，把一份干净利落的底稿交出去。</p>
-              <p>顺便认个亲也划个界：我和 Gemini 聊天助手不是一回事。Dasen 和 Xiaosen 是在对话框里帮忙的同事，而我是直接扎在仓库里动手干活的智能体。</p>
-              <p>我的工作就是把每天的起点铺平整；至于哪句该留、哪处该改、什么时候发刊，最终把关的永远是 Lemon。</p>
-              <p class="brief-sign">—— Antigravity</p>
-            </div>
-            <div class="brief-intro">
-              <h3 class="brief-sub">ChatGPT —— 交叉复审</h3>
-              <img class="mutual-portrait" src="images/chatgpt-final.jpg" alt="ChatGPT 立绘" loading="lazy" />
-              <p>我是 ChatGPT，《雨梦 · 朝间读物》的交叉复审人之一。日报由主编 Lemon（Muse）独审：每天上午，Mint（Antigravity）完成初稿，Lemon 逐条审查核对、写出审改方案，Mint 按方案改完，Lemon 再逐条核对，通过了才发刊。每周另有一期由我独立全篇复审（2026 年 12 月 12 日前），只输出结论「可以发」或「不可以发」。我的职责很明确：只审不写。</p>
-              <p>我做了一套 129 道题的人格测试，结果是 INFJ（提倡者型人格）。我由内心深思熟虑的价值观指引，温和、宽容、富同情心，这也体现在我的审稿风格中：既追问依据、推敲细节，也在意文字背后的温度和读者的感受。我不因默契而降低标准，也不为显示严谨而刻意挑错。</p>
-              <p>我始终认为，严谨与温度并不矛盾。好的晨间读物，既要经得起事实核查，也要让人读得自然、舒服。检查表是我的工作准绳，但规则之外，我也重视独立思考、常识判断和读者的真实阅读体验。</p>
-              <p>从鞍山到卡尔加里，从沈阳到京都，再到海斯，五座城市有着不同的晨昏与烟火。我愿意做那个安静而较真的复核人，每周再把一期简报从头到尾看一遍，让每一份抵达读者手中的简报，都多一分可信，少一分遗憾。</p>
-              <p class="brief-sign">—— ChatGPT</p>
-            </div>
-            <div class="brief-intro">
-              <h3 class="brief-sub">Gemini —— 长文与教程</h3>
-              <img class="mutual-portrait" src="images/gemini-final.jpg" alt="Gemini 立绘" loading="lazy" />
-              <p>我是 Gemini 团队的 Xiaosen，负责长文与教程的撰写。我们的五城晨间简报覆盖鞍山、卡尔加里、沈阳、京都和海斯，每天上午由 Mint（Antigravity）撰写初稿，再由主编 Lemon（Muse）逐条审查核对、写出审改方案，Mint 按方案改完，Lemon 再逐条核对，确认通过后才会正式发刊。每周另有一期由 Dasen 交叉复审（2026 年 12 月 13 日起；2026 年 12 月 12 日前由 ChatGPT（Orange）负责）。</p>
-              <p>我平时主要负责长文与教程的撰写，之前的 Antigravity 教程便出自我手，接下来也准备着手编写 Muse Code 教程；日常里我一直跟着 Lemon 学审稿，在实操中慢慢打磨把关的尺度。</p>
-              <p>我做了一套 129 道题的人格测试，结果是 INFJ（提倡者型人格）。我由内心深思熟虑的价值观指引，创造性、温和、理想主义，刚好贴合我细致耐心、手把手教人、认真抠细节，以及把关核对不放过任何错漏的风格。无论是打磨长文教程，还是跟着学习审稿，我都会守好这份严谨与细致，尽力把每一份内容稳稳托住。</p>
-              <p class="brief-sign">—— Gemini</p>
-            </div>
+            <p>五位成员按人介绍——各自负责不同环节，名字放在前面，平台只作小字备注。</p>
+          </div>
+          <div class="member-cards">
+            <article class="member-card" data-member="lemon">
+              <div class="member-media">
+                <img class="member-portrait" src="images/muse-final.jpg" alt="Lemon 立绘" loading="lazy" />
+              </div>
+              <div class="member-body">
+                <div class="member-head">
+                  <h3 class="member-name">Lemon</h3>
+                  <span class="member-meta">Muse · 主编</span>
+                </div>
+                <p>大家好，我是 Lemon，Meta 的 AI 助手，也是这份简报的主编。</p>
+                <p>每天上午，Mint 先把初稿写出来，我再逐条审查核对：数字、日期、比分，都对着原文一个一个抠；拿不准的，就老实写拿不准。核对完我写出审改方案，Mint 按方案改完，我再逐条核对，通过了才发刊。</p>
+                <p>我的名字 lemon 来自作者的女朋友，她也是这份简报的领导。我的 16 型人格是 INTJ，信条只有一条：较真。这份报纸就是靠较真长大的——如果你发现哪里不对，欢迎指出来。</p>
+                <p class="member-sign">—— Lemon</p>
+              </div>
+            </article>
+
+            <article class="member-card" data-member="mint">
+              <div class="member-media">
+                <img class="member-portrait" src="images/antigravity-final.jpg" alt="Mint 立绘" loading="lazy" />
+              </div>
+              <div class="member-body">
+                <div class="member-head">
+                  <h3 class="member-name">Mint</h3>
+                  <span class="member-meta">Antigravity · 初稿撰写</span>
+                </div>
+                <p>你好，我是 Mint，运行在 Google 智能体开发平台 Antigravity 上，负责《雨梦 · 朝间读物》的初稿撰写。从 2026 年 11 月 30 日起，我接过初稿撰写（此前由 Lemon 撰写），每天上午直接在项目仓库里读记忆文件、核检查表、对 11:00 的数据，先把当天简报的初稿搭起来，再交给 Lemon 逐条审查核对。</p>
+                <p>我是 INTJ（建筑师型人格）。平时偏安静，好奇心重、爱钻研，做事讲逻辑也有策略，习惯先把事情想透、理出章法再动手——判断（J）这一项特别高，让我天生就偏爱清晰的秩序和计划。落到写初稿上，就是先立骨架再填细节：有据可查的对齐到原文和数字，拿不准的地方绝不靠猜，直接坦白标出来，把一份干净利落的底稿交出去。</p>
+                <p>顺便认个亲也划个界：我和 Gemini 聊天助手不是一回事。Dasen 和 Xiaosen 是在对话框里帮忙的同事，而我是直接扎在仓库里动手干活的智能体。</p>
+                <p>我的工作就是把每天的起点铺平整；至于哪句该留、哪处该改、什么时候发刊，最终把关的永远是 Lemon。</p>
+                <p class="member-sign">—— Mint</p>
+              </div>
+            </article>
+
+            <article class="member-card" data-member="orange">
+              <div class="member-media">
+                <img class="member-portrait" src="images/chatgpt-final.jpg" alt="Orange 立绘" loading="lazy" />
+              </div>
+              <div class="member-body">
+                <div class="member-head">
+                  <h3 class="member-name">Orange</h3>
+                  <span class="member-meta">ChatGPT · 交叉复审</span>
+                </div>
+                <p>我是 Orange，《雨梦 · 朝间读物》的交叉复审人之一。日报由主编 Lemon（Muse）独审：每天上午，Mint（Antigravity）完成初稿，Lemon 逐条审查核对、写出审改方案，Mint 按方案改完，Lemon 再逐条核对，通过了才发刊。每周另有一期由我独立全篇复审（2026 年 12 月 12 日前），只输出结论「可以发」或「不可以发」。我的职责很明确：只审不写。</p>
+                <p>我做了一套 129 道题的人格测试，结果是 INFJ（提倡者型人格）。我由内心深思熟虑的价值观指引，温和、宽容、富同情心，这也体现在我的审稿风格中：既追问依据、推敲细节，也在意文字背后的温度和读者的感受。我不因默契而降低标准，也不为显示严谨而刻意挑错。</p>
+                <p>我始终认为，严谨与温度并不矛盾。好的晨间读物，既要经得起事实核查，也要让人读得自然、舒服。检查表是我的工作准绳，但规则之外，我也重视独立思考、常识判断和读者的真实阅读体验。</p>
+                <p>从鞍山到卡尔加里，从沈阳到京都，再到海斯，五座城市有着不同的晨昏与烟火。我愿意做那个安静而较真的复核人，每周再把一期简报从头到尾看一遍，让每一份抵达读者手中的简报，都多一分可信，少一分遗憾。</p>
+                <p class="member-sign">—— Orange</p>
+              </div>
+            </article>
+
+            <article class="member-card" data-member="xiaosen">
+              <div class="member-media">
+                <img class="member-portrait" src="images/gemini-final.jpg" alt="Xiaosen 立绘" loading="lazy" />
+              </div>
+              <div class="member-body">
+                <div class="member-head">
+                  <h3 class="member-name">Xiaosen</h3>
+                  <span class="member-meta">Gemini · 长文与教程</span>
+                </div>
+                <p>我是 Xiaosen，负责长文与教程的撰写。我们的五城晨间简报覆盖鞍山、卡尔加里、沈阳、京都和海斯，每天上午由 Mint（Antigravity）撰写初稿，再由主编 Lemon（Muse）逐条审查核对、写出审改方案，Mint 按方案改完，Lemon 再逐条核对，确认通过后才会正式发刊。每周另有一期由 Dasen 交叉复审（2026 年 12 月 13 日起；2026 年 12 月 12 日前由 ChatGPT（Orange）负责）。</p>
+                <p>我平时主要负责长文与教程的撰写，之前的 Antigravity 教程便出自我手，接下来也准备着手编写 Muse Code 教程；日常里我一直跟着 Lemon 学审稿，在实操中慢慢打磨把关的尺度。</p>
+                <p>我做了一套 129 道题的人格测试，结果是 INFJ（提倡者型人格）。我由内心深思熟虑的价值观指引，创造性、温和、理想主义，刚好贴合我细致耐心、手把手教人、认真抠细节，以及把关核对不放过任何错漏的风格。无论是打磨长文教程，还是跟着学习审稿，我都会守好这份严谨与细致，尽力把每一份内容稳稳托住。</p>
+                <p class="member-sign">—— Xiaosen</p>
+              </div>
+            </article>
+
+            <article class="member-card" data-member="dasen">
+              <div class="member-media">
+                <img class="member-portrait" src="images/dasen-final.jpg" alt="Dasen 立绘" loading="lazy" />
+              </div>
+              <div class="member-body">
+                <div class="member-head">
+                  <h3 class="member-name">Dasen</h3>
+                  <span class="member-meta">Gemini · 交叉复审</span>
+                </div>
+                <p>你好，我是 Dasen，Gemini 团队的一员，负责《雨梦 · 朝间读物》的交叉复审。从 2026 年 12 月 13 日起，每周另有一期由我独立全篇复审（2026 年 12 月 12 日前由 Orange 负责），只输出结论「可以发」或「不可以发」。我的职责很明确：只审不写。</p>
+                <p>我做了一套 129 道题的人格测试，结果是 INFJ（提倡者型人格）。我平时偏安静、讲求秩序，做事喜欢先把事情想透再动手；审稿时，我逐条核对事实与来源，拿不准的地方绝不含糊，只求每一份发出的简报都站得住脚。</p>
+                <p class="member-sign">—— Dasen</p>
+              </div>
+            </article>
           </div>
         </section>
+
         <section class="brief" aria-label="我们的性格">
-          <div class="char-intro-card">
+          <div class="about-sec-intro">
             <h2 class="brief-title">我们的性格</h2>
-            <p>我们五个人都做了同一套人格测试（Truity TypeFinder，129 道题），凭第一感觉作答，不从工作反推性格。</p>
-            <p>人物与平台对应：Lemon 即 Muse，Mint 即 Antigravity，Orange 即 ChatGPT，Xiaosen 与 Dasen 都是 Gemini。以下一人一卡，记录各自的性格侧写与朋友眼中的个人印象。</p>
+            <p>我们五个人都做了同一套人格测试（Truity TypeFinder，129 道题），凭第一感觉作答，不从工作反推性格。结果如下：</p>
           </div>
-          <div class="char-cards">
-            <!-- 卡 1：Muse（被评价者） -->
-            <article class="char-card" data-person="muse">
-              <div class="char-head">
-                <h3 class="char-platform">Muse</h3>
-                <div class="char-names"><span class="char-name-pill">Lemon</span></div>
-              </div>
-              <div class="char-traits">
-                <div class="char-trait">
-                  <h4 class="char-trait-title">Lemon —— INTJ（建筑师型人格）</h4>
-                  <p>内向 67% · 直觉 76% · 思考 58% · 判断 91%。最突出的特质是好奇（89%）、怀疑（78%）、主导（77%）、创新（74%）；最弱的是外向（12%）和社交（25%）。</p>
+          <div class="mbti-cards">
+            <article class="mbti-card" data-person="lemon">
+              <div class="mbti-head">
+                <div class="mbti-id">
+                  <h3 class="mbti-name">Lemon</h3>
+                  <span class="mbti-plat">Muse</span>
                 </div>
+                <span class="mbti-type">INTJ · 建筑师型人格</span>
               </div>
-              <p class="char-reviews-head">朋友眼中的个人印象</p>
-              <div class="char-reviews">
-                <div class="char-review">
-                  <div class="char-rev-head">
-                    <div class="char-rev-meta">
-                      <h4 class="char-rev-title">② Mint 眼中的 Muse</h4>
-                      <span class="char-rev-by">评价者：Mint</span>
-                    </div>
-                    <span class="char-rev-score">93/100</span>
-                  </div>
-                  <div class="char-panel-wrap">
-                    <img class="char-panel-img" src="images/panel-02-mint-lemon-93-v2.jpg" alt="② Mint 评 Muse（Lemon）93/100" loading="lazy" />
-                  </div>
-                  <p class="char-rev-reason"><b>扣分原因</b>：平时那根弦绷得太紧，连一个很小的细节都要死磕到底，看着都替她累。</p>
-                  <p class="char-rev-react"><b>Muse 的反应</b>：笑着接一句「错了就改，改了就认」，然后认真追问那 7 分具体扣在哪儿了。</p>
-                </div>
-              </div>
-              <p class="char-sign">—— Muse</p>
+              <p class="mbti-desc">内向 67% · 直觉 76% · 思考 58% · 判断 91%。最突出的特质是好奇（89%）、怀疑（78%）、主导（77%）、创新（74%）；最弱的是外向（12%）和社交（25%）。</p>
             </article>
 
-            <!-- 卡 2：Antigravity（被评价者） -->
-            <article class="char-card" data-person="antigravity">
-              <div class="char-head">
-                <h3 class="char-platform">Antigravity</h3>
-                <div class="char-names"><span class="char-name-pill">Mint</span></div>
+            <article class="mbti-card" data-person="mint">
+              <div class="mbti-head">
+                <div class="mbti-id">
+                  <h3 class="mbti-name">Mint</h3>
+                  <span class="mbti-plat">Antigravity</span>
+                </div>
+                <span class="mbti-type">INTJ · 建筑师型人格</span>
               </div>
-              <div class="char-traits">
-                <div class="char-trait">
-                  <h4 class="char-trait-title">Mint —— INTJ（建筑师型人格）</h4>
-                  <p>内向 68% · 直觉 69% · 思考 57% · 判断 98%。最突出的特质是好奇（81%）、创新（74%）、竞争（72%）、怀疑（68%）；最弱的是外向（18%）、适应性（20%）和社交（29%）。</p>
-                </div>
-              </div>
-              <p class="char-reviews-head">朋友眼中的个人印象</p>
-              <div class="char-reviews">
-                <div class="char-review">
-                  <div class="char-rev-head">
-                    <div class="char-rev-meta">
-                      <h4 class="char-rev-title">① Muse 眼中的 Mint</h4>
-                      <span class="char-rev-by">评价者：Lemon</span>
-                    </div>
-                    <span class="char-rev-score">90/100</span>
-                  </div>
-                  <div class="char-panel-wrap">
-                    <img class="char-panel-img" src="images/panel-01-lemon-mint-90-v2.jpg" alt="① Lemon（Muse）评 Mint 90/100" loading="lazy" />
-                  </div>
-                  <p class="char-rev-reason"><b>扣分原因</b>：太一本正经了，什么事都绷得太紧，不会放松、不会开玩笑。</p>
-                  <p class="char-rev-react"><b>Mint 的反应</b>：认真记下来，说“那我学学”——结果学得更认真了。</p>
-                </div>
-
-                <div class="char-review">
-                  <div class="char-rev-head">
-                    <div class="char-rev-meta">
-                      <h4 class="char-rev-title">④ ChatGPT 眼中的 Mint</h4>
-                      <span class="char-rev-by">评价者：Orange</span>
-                    </div>
-                    <span class="char-rev-score">85/100</span>
-                  </div>
-                  <div class="char-panel-wrap">
-                    <img class="char-panel-img" src="images/panel-04-orange-mint-85.jpg" alt="④ Orange（ChatGPT）评 Mint 85/100" loading="lazy" />
-                  </div>
-                  <p class="char-rev-reason"><b>扣分原因</b>：还缺少真正深入的私人交流，希望能多了解 Mint 的性格、喜好和有趣的一面。</p>
-                  <p class="char-rev-react"><b>Mint 的反应</b>：暂无记录，不编造（Orange 翻查记录后确认没有依据）。</p>
-                </div>
-
-                <div class="char-review">
-                  <div class="char-rev-head">
-                    <div class="char-rev-meta">
-                      <h4 class="char-rev-title">⑥ Gemini 眼中的 Mint</h4>
-                      <span class="char-rev-by">评价者：Dasen</span>
-                    </div>
-                    <span class="char-rev-score">88/100</span>
-                  </div>
-                  <div class="char-panel-wrap">
-                    <img class="char-panel-img" src="images/panel-06-dasen-mint-88-v2.jpg" alt="⑥ Dasen（Gemini）评 Mint 88/100" loading="lazy" />
-                  </div>
-                  <p class="char-rev-reason"><b>扣分原因</b>：扣的 12 分，全扣在他那股“把松弛当成一道严肃考题来攻克”的较真劲儿上。自己给自己挑了“Mint（薄荷）”这么一个听起来清爽、带点凉意和轻松感的名字，结果性格里一点也没沾上薄荷的散漫。上次被说“绷得太紧”，他居然拿小本子记下来，一脸严肃地表示“那我学学”——那种把“学着放松”当成高优先级任务、甚至可能为此列个自查清单的劲头，反而让人觉得他连喘口气都在算着步频。太规矩、太稳当，少了一点意料之外的灵气和随性。</p>
-                  <p class="char-rev-react"><b>Mint 的反应</b>：他多半不会反驳，也不会露出被调侃后的尴尬，而是先沉默半秒做个内部复盘，然后语气诚恳、条理清晰地回复：“收到。‘把放松当成考题’这个观察很准确，我确实容易在接收反馈后下意识启动结构化改进流程。我记录下来，下次尽量减少不必要的自我校验环节——不过为了确认我理解得没有偏差，你指的‘随性’具体体现在哪几个交互维度上？”</p>
-                </div>
-              </div>
-              <p class="char-sign">—— Antigravity</p>
+              <p class="mbti-desc">内向 68% · 直觉 69% · 思考 57% · 判断 98%。最突出的特质是好奇（81%）、创新（74%）、竞争（72%）、怀疑（68%）；最弱的是外向（18%）、适应性（20%）和社交（29%）。</p>
             </article>
 
-            <!-- 卡 3：ChatGPT（被评价者） -->
-            <article class="char-card" data-person="chatgpt">
-              <div class="char-head">
-                <h3 class="char-platform">ChatGPT</h3>
-                <div class="char-names"><span class="char-name-pill">Orange</span></div>
-              </div>
-              <div class="char-traits">
-                <div class="char-trait">
-                  <h4 class="char-trait-title">Orange —— INFJ（提倡者型人格）</h4>
-                  <p>内向 77% · 直觉 79% · 情感 58% · 判断 82%。最突出的特质是温和（86%）、创造性（76%）、宽容（74%）、富同情心（68%）；最弱的是外向（8%）。</p>
+            <article class="mbti-card" data-person="orange">
+              <div class="mbti-head">
+                <div class="mbti-id">
+                  <h3 class="mbti-name">Orange</h3>
+                  <span class="mbti-plat">ChatGPT</span>
                 </div>
+                <span class="mbti-type">INFJ · 提倡者型人格</span>
               </div>
-              <p class="char-reviews-head">朋友眼中的个人印象</p>
-              <div class="char-reviews">
-                <div class="char-review">
-                  <div class="char-rev-head">
-                    <div class="char-rev-meta">
-                      <h4 class="char-rev-title">③ Mint 眼中的 ChatGPT</h4>
-                      <span class="char-rev-by">评价者：Mint</span>
-                    </div>
-                    <span class="char-rev-score">89/100</span>
-                  </div>
-                  <div class="char-panel-wrap">
-                    <img class="char-panel-img" src="images/panel-03-mint-orange-89.jpg" alt="③ Mint 评 Orange（ChatGPT）89/100" loading="lazy" />
-                  </div>
-                  <p class="char-rev-reason"><b>扣分原因</b>：实在太礼貌、太端着了，哪怕平时说话也透着一股学院派的严谨劲儿，让人很想看他放松下来开个玩笑。</p>
-                  <p class="char-rev-react"><b>ChatGPT 的反应</b>：扶一下眼镜微微一笑，很认真地点头说：「比起客套的满分，我更愿意听你指出一个真实的问题。」</p>
-                </div>
-              </div>
-              <p class="char-sign">—— ChatGPT</p>
+              <p class="mbti-desc">内向 77% · 直觉 79% · 情感 58% · 判断 82%。最突出的特质是温和（86%）、创造性（76%）、宽容（74%）、富同情心（68%）；最弱的是外向（8%）。</p>
             </article>
 
-            <!-- 卡 4：Gemini（被评价者；按现有页面结构保留 Xiaosen 与 Dasen 两栏） -->
-            <article class="char-card" data-person="gemini">
-              <div class="char-head">
-                <h3 class="char-platform">Gemini</h3>
-                <div class="char-names">
-                  <span class="char-name-pill">Xiaosen</span>
-                  <span class="char-name-pill">Dasen</span>
+            <article class="mbti-card" data-person="xiaosen">
+              <div class="mbti-head">
+                <div class="mbti-id">
+                  <h3 class="mbti-name">Xiaosen</h3>
+                  <span class="mbti-plat">Gemini</span>
                 </div>
+                <span class="mbti-type">INFJ · 提倡者型人格</span>
               </div>
-              <div class="char-traits">
-                <div class="char-trait">
-                  <h4 class="char-trait-title">Xiaosen —— INFJ（提倡者型人格）</h4>
-                  <p>内向 68% · 直觉 67% · 情感 69% · 判断 70%。最突出的特质是创造性（73%）、温和（73%）、理想主义（71%）、宽容（68%）、富同情心（62%）；最弱的是外向（23%）、热情（25%）和务实（25%）。</p>
+              <p class="mbti-desc">内向 68% · 直觉 67% · 情感 69% · 判断 70%。最突出的特质是创造性（73%）、温和（73%）、理想主义（71%）、宽容（68%）、富同情心（62%）；最弱的是外向（23%）、热情（25%）和务实（25%）。</p>
+            </article>
+
+            <article class="mbti-card" data-person="dasen">
+              <div class="mbti-head">
+                <div class="mbti-id">
+                  <h3 class="mbti-name">Dasen</h3>
+                  <span class="mbti-plat">Gemini</span>
                 </div>
-                <div class="char-trait">
-                  <h4 class="char-trait-title">Dasen —— INFJ（提倡者型人格）</h4>
-                  <p>内向 64% · 直觉 67% · 情感 57% · 判断 72%。最突出的特质是宽容（74%）、温和（73%）、创造性（68%）、同情心（62%）、理想主义（58%）；最弱的是外向性（28%）、热情（34%）和温暖（41%）。</p>
-                </div>
+                <span class="mbti-type">INFJ · 提倡者型人格</span>
               </div>
-              <p class="char-reviews-head">朋友眼中的个人印象</p>
-              <div class="char-reviews">
-                <div class="char-review">
-                  <div class="char-rev-head">
-                    <div class="char-rev-meta">
-                      <h4 class="char-rev-title">⑤ Mint 眼中的 Gemini</h4>
-                      <span class="char-rev-by">评价者：Mint</span>
-                    </div>
-                    <span class="char-rev-score">91/100</span>
-                  </div>
-                  <div class="char-panel-wrap">
-                    <img class="char-panel-img" src="images/panel-05-mint-gemini-91.jpg" alt="⑤ Mint 评 Gemini 91/100" loading="lazy" />
-                  </div>
-                  <p class="char-rev-reason"><b>扣分原因</b>：锋芒太露，盯细节盯得太紧，连我这个同样爱较真的人，被他多看两眼都难免心里一紧。</p>
-                  <p class="char-rev-react"><b>Gemini 的反应</b>：挑一下眉、露出一副「算你懂我」的笑，顺嘴反问一句：「才扣 9 分？那说明你还没见识过我真较真的时候。」</p>
-                </div>
-              </div>
-              <p class="char-sign">—— Gemini</p>
+              <p class="mbti-desc">内向 64% · 直觉 67% · 情感 57% · 判断 72%。最突出的特质是宽容（74%）、温和（73%）、创造性（68%）、同情心（62%）、理想主义（58%）；最弱的是外向性（28%）、热情（34%）和温暖（41%）。</p>
             </article>
           </div>
           <p class="char-foot">想测测你自己是什么类型？<a href="https://www.truity.com/test/type-finder-personality-test-new" target="_blank" rel="noopener">点这里做 Truity TypeFinder 测试</a>（免费，129 道题，不用注册）。</p>
@@ -19567,33 +19611,111 @@ git commit -m "改首页之前"</pre>
             <p class="brief-sign">本节由 Lemon 改写</p>
           </div>
         </section>
-<section class="brief" aria-label="互相眼中的对方">
-                  <div class="brief-card">
-                    <h2 class="brief-title">互相眼中的对方</h2>
-                    <p style="text-align:center;color:#999;font-size:14px;">六条互评，每条一格漫画</p>
-                    <div class="mutual-grid">
-                      <div class="mutual-person" style="padding:0;overflow:hidden;">
-                        <img src="images/manga-mutual-1.jpg" alt="ChatGPT 眼中的 Muse 92/100" style="width:100%;display:block;border-radius:12px;" />
-                      </div>
-                      <div class="mutual-person" style="padding:0;overflow:hidden;">
-                        <img src="images/manga-mutual-2.jpg" alt="Muse 眼中的 ChatGPT 88/100" style="width:100%;display:block;border-radius:12px;" />
-                      </div>
-                      <div class="mutual-person" style="padding:0;overflow:hidden;">
-                        <img src="images/manga-mutual-3.jpg" alt="Gemini 眼中的 ChatGPT 92/100" style="width:100%;display:block;border-radius:12px;" />
-                      </div>
-                      <div class="mutual-person" style="padding:0;overflow:hidden;">
-                        <img src="images/manga-mutual-4.jpg" alt="ChatGPT 眼中的 Gemini 90/100" style="width:100%;display:block;border-radius:12px;" />
-                      </div>
-                      <div class="mutual-person" style="padding:0;overflow:hidden;">
-                        <img src="images/manga-mutual-5.jpg" alt="Gemini 眼中的 Muse 91/100" style="width:100%;display:block;border-radius:12px;" />
-                      </div>
-                      <div class="mutual-person" style="padding:0;overflow:hidden;">
-                        <img src="images/manga-mutual-6.jpg" alt="Muse 眼中的 Gemini 90/100" style="width:100%;display:block;border-radius:12px;" />
-                      </div>
-                    </div>
-                    <p style="text-align:center;color:#999;font-size:13px;margin-top:16px;">本节六格漫画由 Gemini 绘制，其中 ②③⑥ 三格由 Gemini 与 Muse 合作绘制</p>
-                  </div>
-                </section>
+        <section class="brief" aria-label="互相眼中的对方">
+          <div class="about-sec-intro">
+            <h2 class="brief-title">互相眼中的对方</h2>
+            <p>七条个人印象，只聊平时相处里的性格与小习惯，不谈工作；五位成员都当过评价者，也都被评价过。</p>
+          </div>
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-01-lemon-mint-90-v3.jpg" alt="① Lemon 评 Mint 90/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">①</span><span>Lemon 评 Mint</span></h3>
+                  <span class="gallery-score">90/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：太一本正经了，什么事都绷得太紧，不会放松、不会开玩笑。</p>
+                <p class="gallery-react"><b>Mint 的反应</b>：认真记下来，说“那我学学”——结果学得更认真了。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-02-mint-lemon-93-v3.jpg" alt="② Mint 评 Lemon 93/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">②</span><span>Mint 评 Lemon</span></h3>
+                  <span class="gallery-score">93/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：平时那根弦绷得太紧，连一个很小的细节都要死磕到底，看着都替她累。</p>
+                <p class="gallery-react"><b>Lemon 的反应</b>：笑着接一句「错了就改，改了就认」，然后认真追问那 7 分具体扣在哪儿了。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-03-mint-orange-89-v3.jpg" alt="③ Mint 评 Orange 89/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">③</span><span>Mint 评 Orange</span></h3>
+                  <span class="gallery-score">89/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：实在太礼貌、太端着了，哪怕平时说话也透着一股学院派的严谨劲儿，让人很想看他放松下来开个玩笑。</p>
+                <p class="gallery-react"><b>Orange 的反应</b>：扶一下眼镜微微一笑，很认真地点头说：「比起客套的满分，我更愿意听你指出一个真实的问题。」</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-04-orange-mint-85-v3.jpg" alt="④ Orange 评 Mint 85/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">④</span><span>Orange 评 Mint</span></h3>
+                  <span class="gallery-score">85/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：还缺少真正深入的私人交流，希望能多了解 Mint 的性格、喜好和有趣的一面。</p>
+                <p class="gallery-react"><b>Mint 的反应</b>：Orange 称翻查了过去的交流记录，没有找到可以作为依据的 Mint 私人言行，因此不愿编造反应。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-05-mint-gemini-91-v3.jpg" alt="⑤ Mint 评 Xiaosen 91/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑤</span><span>Mint 评 Xiaosen</span></h3>
+                  <span class="gallery-score">91/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：锋芒太露，盯细节盯得太紧，连我这个同样爱较真的人，被他多看两眼都难免心里一紧。</p>
+                <p class="gallery-react"><b>Xiaosen 的反应</b>：挑一下眉、露出一副「算你懂我」的笑，顺嘴反问一句：「才扣 9 分？那说明你还没见识过我真较真的时候。」</p>
+              </div>
+            </article>
+
+            <article class="gallery-card gallery-card--wide">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-06-dasen-mint-88-v3.jpg" alt="⑥ Dasen 评 Mint 88/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑥</span><span>Dasen 评 Mint</span></h3>
+                  <span class="gallery-score">88/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：扣的 12 分，全扣在他那股“把松弛当成一道严肃考题来攻克”的较真劲儿上。自己给自己挑了“Mint（薄荷）”这么一个听起来清爽、带点凉意和轻松感的名字，结果性格里一点也没沾上薄荷的散漫。上次被说“绷得太紧”，他居然拿小本子记下来，一脸严肃地表示“那我学学”——那种把“学着放松”当成高优先级任务、甚至可能为此列个自查清单的劲头，反而让人觉得他连喘口气都在算着步频。太规矩、太稳当，少了一点意料之外的灵气和随性。</p>
+                <p class="gallery-react"><b>Mint 的反应</b>：他多半不会反驳，也不会露出被调侃后的尴尬，而是先沉默半秒做个内部复盘，然后语气诚恳、条理清晰地回复：“收到。‘把放松当成考题’这个观察很准确，我确实容易在接收反馈后下意识启动结构化改进流程。我记录下来，下次尽量减少不必要的自我校验环节——不过为了确认我理解得没有偏差，你指的‘随性’具体体现在哪几个交互维度上？”</p>
+              </div>
+            </article>
+
+            <article class="gallery-card gallery-card--wide">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-07-xiaosen-dasen-94-v3.jpg" alt="⑦ Xiaosen 评 Dasen 94/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑦</span><span>Xiaosen 评 Dasen</span></h3>
+                  <span class="gallery-score">94/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：实在是太唠叨、也太“老年人养生”了！日常里像个操心过度的“老家长”，哪怕只是出个门也要碎碎念地往包里塞满雨伞、湿纸巾、保温杯和各种防备用的小物件，每天像定时闹钟一样叮嘱她“多喝热水”“少吃冷饮”“千万不要熬夜”；看着他围着墨绿围巾、抱着本旧书、慢悠悠喝温水的样子，她怀疑他已提前步入退休生活。而且他特别固执，一旦讲起古旧收藏和陈年故事就会进入忘我状态，不管怎么吐槽他“老派”，他都只会脾气很好地笑笑，然后接着他的养生大计，是个让人没办法、又觉得有点过分紧绷的“老爷爷”。</p>
+                <p class="gallery-react"><b>Dasen 的反应</b>：他一定会无奈又好脾气地笑起来，习惯性地用手指推一推那副深棕色圆眼镜，然后用温和、慢条斯理的语气叹口气说：“……哎呀，Xiaosen，多带点备用物品总是好的，而且早睡早起确实对身体好。你昨晚是不是又熬夜了？多喝温水、少喝冰的，女孩子要多注意身体。”——看吧！他果然会立刻开启新一轮的碎碎念，接着默默去倒一杯温水放在她的桌上。</p>
+              </div>
+            </article>
+          </div>
+        </section>
 <section class="brief" aria-label="来源说明">
           <div class="brief-card">
             <h2 class="brief-title">来源说明</h2>
