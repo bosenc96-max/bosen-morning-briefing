@@ -288,7 +288,8 @@
         padding: 10px 28px;
         display: flex; gap: 8px; flex-wrap: nowrap; align-items: center;
         border-bottom: 1px solid var(--line);
-        position: relative; z-index: 50;
+        position: sticky; top: 0; z-index: 50;
+        background: var(--bg);
       }
       .tabs-scroll {
         display: flex; gap: 4px; flex-wrap: wrap; align-items: center;
@@ -379,27 +380,27 @@
       .search-more-btn { display: block; width: 100%; margin: 4px 0 2px; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--mint); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
       mark.sr-hit { background: #ffe066; color: #191c1e; border-radius: 2px; padding: 0 2px; box-shadow: 0 0 0 1px rgba(201, 162, 0, .45); }
 
-      /* Mobile: scrollable tab strip on row 1 + always-visible search bar & global theme button on row 2 */
+      /* Mobile: single-row sticky bar (horizontal-scroll tabs + compact search + theme toggle) */
       @media (max-width: 860px) {
         .tabs {
-          padding: 8px 16px 10px; gap: 8px;
-          flex-direction: column; align-items: stretch;
+          padding: 4px 12px; gap: 8px;
+          flex-direction: row; align-items: center;
           overflow: visible;
         }
         .tabs-scroll {
-          flex: none; width: 100%;
+          flex: 1 1 auto; min-width: 0; width: auto;
           flex-wrap: nowrap; gap: 6px;
           overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;
           -webkit-overflow-scrolling: touch;
-          padding-right: 16px;
+          padding-right: 0;
         }
         .tabs-scroll::-webkit-scrollbar { display: none; }
-        .tabs-actions { width: 100%; margin-left: 0; gap: 8px; }
-        .site-search { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 0; }
-        .site-search input[type="search"] { padding: 8px 14px 8px 34px; font-size: 14px; }
+        .tabs-actions { width: auto; flex: 0 0 auto; margin-left: 0; gap: 6px; }
+        .site-search { flex: 0 0 118px; width: 118px; min-width: 0; margin-left: 0; }
+        .site-search input[type="search"] { padding: 6px 10px 6px 30px; font-size: 13px; }
         .site-search-panel {
-          position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-          width: auto; max-width: calc(100vw - 32px); max-height: min(60vh, 460px);
+          position: fixed; top: 54px; left: 16px; right: 16px;
+          width: auto; max-width: none; max-height: min(60vh, 460px);
         }
       }
 
@@ -640,7 +641,7 @@
       /* ---------- chapter dividers & section headers ---------- */
       .cat-group { scroll-margin-top: 24px; margin-bottom: 10px; }
       @media (max-width: 1279px) { .cat-group, section.blk { scroll-margin-top: 68px; } }
-      @media (min-width: 1280px) { section.blk { scroll-margin-top: 24px; } }
+      @media (min-width: 1280px) { .cat-group, section.blk { scroll-margin-top: 64px; } }
 
       .cat-head {
         display: flex; align-items: center; gap: 10px;
@@ -1236,6 +1237,37 @@
       }
       .sky-card > :first-child { margin-top: 0; }
       .sky-card .price-table, .astro .price-table { margin: 12px 0 14px; }
+      /* §9 Tonight's planets collapsible table (031+): collapsed by default, one click to toggle */
+      .planet-details {
+        margin-top: 14px; padding-top: 12px;
+        border-top: 1px dashed var(--line);
+      }
+      .planet-summary {
+        list-style: none; cursor: pointer; user-select: none;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px 14px; flex-wrap: wrap;
+        padding: 6px 10px; margin: -6px -10px;
+        border-radius: var(--radius-sm);
+        transition: background-color .16s ease;
+      }
+      .planet-summary::-webkit-details-marker { display: none; }
+      .planet-summary:hover { background: var(--surface-2); }
+      .planet-summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+      .planet-title {
+        font-size: 14.5px; line-height: 1.75; color: var(--ink-2);
+        flex: 1 1 240px; min-width: 0;
+      }
+      .planet-title b { color: var(--ink); }
+      .planet-toggle {
+        flex: 0 0 auto; white-space: nowrap;
+        border: 1px solid var(--line); background: var(--surface-2);
+        color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+        padding: 4px 12px; border-radius: 999px;
+      }
+      .planet-toggle::after { content: "展开详情"; }
+      .planet-details[open] .planet-toggle::after { content: "收起"; }
+      .planet-summary:hover .planet-toggle { border-color: var(--line-strong); color: var(--ink); }
+      .planet-details[open] > .planet-summary { margin-bottom: 6px; }
       .yiji { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
       .yiji span {
         display: block; width: 100%;
@@ -1845,6 +1877,7 @@
       #view-tutorial .tut-body li { margin-bottom: 8px; overflow-wrap: anywhere; word-break: break-word; }
       #view-tutorial .tut-body a, #view-tutorial .tut-sources a { overflow-wrap: anywhere; word-break: break-word; }
       #view-tutorial .tut-body blockquote { margin: 10px 0 14px; padding: 12px 16px; border-left: 3px solid var(--mint); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      .well blockquote { margin: 10px 0 14px; padding: 12px 16px; border-left: 3px solid var(--mint); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
       #view-tutorial .tut-byline, #view-tutorial .tut-missing { font-size: 12.5px; color: var(--ink-3); }
       #view-tutorial .tut-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 16px; }
       #view-tutorial .tut-body .price-table { width: 100%; min-width: 0; }
@@ -7559,7 +7592,7 @@ git commit -m "改首页之前"</pre>
 <p><b>卦解</b>：五行：今日戊申日，土金相生，宜顺势而为、把手头的好牌打稳。</p>
 <div class="gua-name">八卦：上离下乾，离为火、乾为天，火在天上，光明普照。</div>
 <p>易经：大有卦出自《周易》，讲的是家底丰厚之时如何守成——得意时更要把规矩立起来。</p>
-<div class="yiji"><span><b>宜</b>：把最重要的一件事定下来、写进日程；整理一周的待办，先清最急的一件；晚上早点睡，给周一留个好收尾</span></div>
+<div class="yiji"><span><b>宜</b>：把最重要的一件事定下来、写进日程；整理一周的待办，先清最急的一件；晚上早点睡，给周一留个好收尾</span><span><b>忌</b>：别眉毛胡子一把抓，什么都想做最后哪件都没做好。；别把待办越攒越多，清不掉的先砍，别留着过夜。；别熬夜透支，今晚睡不好，明天开局就输一半。</span></div>
 </article>
 </div>
 <div class="sky-card">
@@ -7571,7 +7604,6 @@ git commit -m "改首页之前"</pre>
 <tr><td>霾</td><td>无官方预警</td><td><a href="https://www.nmc.cn/publish/forecast/ALN/shenyang.html" target="_blank" rel="noopener noreferrer">中央气象台沈阳预报</a></td></tr>
 <tr><td>雾</td><td>无夜间雾预报</td><td><a href="https://www.nmc.cn/publish/forecast/ALN/shenyang.html" target="_blank" rel="noopener noreferrer">中央气象台沈阳预报</a></td></tr>
 <tr><td>能见度</td><td>约 28.7 公里</td><td><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo 预报</a>（需翻墙）</td></tr>
-<tr><td>月相</td><td>亏凸月，月照 65.4%，月光中等</td><td><a href="https://www.timeanddate.com/moon/china/shenyang" target="_blank" rel="noopener noreferrer">timeanddate 沈阳月相</a>（需翻墙）</td></tr>
 </tbody></table>
 <p class="sky">行星和月亮本身不受影响，暗弱天体受影响。</p>
 <p class="sky"><b>今晚行星</b>（沈阳，夜晚窗口 11 月 30 日 16:16 日落～12 月 1 日 06:53 日出；按可见时段开始排序，星等 1 位小数）</p>
@@ -7827,6 +7859,7 @@ git commit -m "改首页之前"</pre>
 <div><dt>明日展望</dt><dd>12 月 2 日阴转小雪（<a href="https://www.weather.com.cn/weather/101070301.shtml" target="_blank" rel="noopener noreferrer">中国天气网</a>口径；<a href="https://www.nmc.cn/publish/forecast/ALN/anshan.html" target="_blank" rel="noopener noreferrer">中央气象台</a> 12:00 版报阴），9°C / -3°C，南风转北风微风</dd></div>
 <div><dt>预警</dt><dd>台安县气象台 11 月 30 日 12:11 曾发布<a href="https://www.nmc.cn/publish/alarm/21032141600000_20261130121100.html" target="_blank" rel="noopener noreferrer">大风蓝色预警</a>，12 月 1 日鞍山市级无新预警</dd></div>
 </dl>
+<div class="tip">毛衣加防风外套，口罩戴上，夜里出门再裹一件。</div>
 </article>
 <article class="wx">
 <h3>卡尔加里</h3>
@@ -7840,6 +7873,7 @@ git commit -m "改首页之前"</pre>
 <div><dt>日出日落</dt><dd>09:16 / 17:33，日长 8 小时 17 分（<a href="https://www.timeanddate.com/sun/canada/calgary" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙））</dd></div>
 <div><dt>明日展望（当地 12 月 1 日）</dt><dd>多云高云回暖，4°C / -4°C（39 / 24°F，<a href="https://www.timeanddate.com/weather/canada/calgary" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙）；Open-Meteo 模式给出 7.2°C / -3.5°C，两源白天气温存在约 3°C 出入，已如实注明）</dd></div>
 </dl>
+<div class="tip">厚羽绒服＋帽子围巾手套，雪天路滑穿防滑鞋。</div>
 </article>
 <article class="wx">
 <h3>沈阳</h3>
@@ -7853,6 +7887,7 @@ git commit -m "改首页之前"</pre>
 <div><dt>日出日落</dt><dd>06:53 / 16:16（<a href="https://www.timeanddate.com/sun/china/shenyang" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙）；<a href="https://www.nmc.cn/publish/forecast/ALN/shenyang.html" target="_blank" rel="noopener noreferrer">中央气象台</a>标 06:52）</dd></div>
 <div><dt>明日展望</dt><dd>12 月 2 日雨夹雪，7°C / -6°C，南风微风转北风 3–4 级，降雪降温叠加需注意防滑（<a href="https://www.nmc.cn/publish/forecast/ALN/shenyang.html" target="_blank" rel="noopener noreferrer">中央气象台</a>）</dd></div>
 </dl>
+<div class="tip">白天一件毛衣加外套，夜里降温快，出门加件棉衣。</div>
 </article>
 <article class="wx">
 <h3>京都</h3>
@@ -7866,6 +7901,7 @@ git commit -m "改首页之前"</pre>
 <div><dt>日出日落</dt><dd>06:46 / 16:45，日长 9 小时 59 分（<a href="https://www.timeanddate.com/sun/japan/kyoto" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙））</dd></div>
 <div><dt>明日展望（当地 12 月 2 日）</dt><dd>晴朗，20°C / 8°C（68 / 46°F，<a href="https://www.timeanddate.com/weather/japan/kyoto" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙）；Open-Meteo 模式报 18.1°C / 8.1°C）</dd></div>
 </dl>
+<div class="tip">白天一件开衫就够，夜里凉，带件针织衫。</div>
 </article>
 <article class="wx">
 <h3>海斯</h3>
@@ -7879,6 +7915,7 @@ git commit -m "改首页之前"</pre>
 <div><dt>日出日落</dt><dd>07:35 / 17:15，日长 9 小时 40 分（<a href="https://www.timeanddate.com/sun/usa/hays" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙））</dd></div>
 <div><dt>明日展望（当地 12 月 1 日）</dt><dd>大部晴朗，17.2°C / 1.1°C（63 / 34°F），西南偏西微风约 8 km/h（<a href="https://forecast.weather.gov/MapClick.php?lat=38.8782&amp;lon=-99.3188" target="_blank" rel="noopener noreferrer">NWS</a>（需翻墙）；<a href="https://www.timeanddate.com/weather/usa/hays" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙）报 17°C / -2°C）</dd></div>
 </dl>
+<div class="tip">白天薄夹克里面加件毛衣，夜里出门加件防风外套。</div>
 </article>
 </div>
 <p class="ai-note">✦ Mint（Antigravity）/ Lemon（muse）核对</p>
@@ -7952,7 +7989,7 @@ git commit -m "改首页之前"</pre>
 <!-- 今日看点 -->
 <section class="blk" id="d1201-highlights">
 <div class="blk-head"><span class="no">其四</span><h2>今日看点</h2></div>
-<div class="mod" data-mod="hot">
+<div class="mod" data-mod="highlights"><div class="hl-grid">
 <article class="hl">
 <h3>📱 抖音热搜</h3>
 <p class="hl-note">2026 年 12 月 1 日，第三方聚合榜约 2 小时前更新，不写具体名次</p>
@@ -7979,6 +8016,7 @@ git commit -m "改首页之前"</pre>
 <li><b>英伟达携四家云伙伴在以色列部署逾 20 万颗 Blackwell 与 Rubin GPU</b>：英伟达宣布联合 Crusoe、Highrise AI、Nebius 与 SDS AI，计划至 2030 年分阶段在以色列投建超大规模 AI 算力基础设施。——上游谈安全减速，底层算力基建却依然全速狂飙，这是眼下 AI 圈最真实的温差。（来源：<a href="https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout" target="_blank" rel="noopener noreferrer">NVIDIA Newsroom</a>（需翻墙））</li>
 </ol>
 </article>
+</div>
 </div>
 </section>
 <!-- 今日活动预告 -->
@@ -8105,7 +8143,7 @@ git commit -m "改首页之前"</pre>
 <p><b>卦解</b>：五行：己酉日天干己土、地支酉金，纳音大驿土，土金相生、气势收敛，宜扎实收口、不宜浮躁冒进（<a href="https://www.qmrl888.com/2026-12-1.html" target="_blank" rel="noopener noreferrer">全民万年历</a>）。</p>
 <div class="gua-name">八卦：下艮为山、上坤为地，巍峨之山隐伏于平厚大地之下，外柔内实、自带稳重。</div>
 <p>易经：“天道亏盈而益谦，地道变盈而流谦”——盛满容易溢，留出三分余地，反而接得住长久的好运（<a href="https://zh.wikisource.org/zh-hans/%E5%91%A8%E6%98%93/%E8%AC%99" target="_blank" rel="noopener noreferrer">维基文库《周易·谦》</a>（需翻墙））。</p>
-<div class="yiji"><span><b>宜</b>：遇到意见分歧时先听对方把话说完，把“我懂了”换成“我再核一下”，很多无谓摩擦会当场消解。；十二月第一天适合做一次“裒多益寡”的清单整理——砍掉两件华而不实的待办，把精力匀给最紧要的一两项硬任务。；做成了事别急着揽功，把合作者的那一份先说出口，后续协作会顺畅得多。</span></div>
+<div class="yiji"><span><b>宜</b>：遇到意见分歧时先听对方把话说完，把“我懂了”换成“我再核一下”，很多无谓摩擦会当场消解。；十二月第一天适合做一次“裒多益寡”的清单整理——砍掉两件华而不实的待办，把精力匀给最紧要的一两项硬任务。；做成了事别急着揽功，把合作者的那一份先说出口，后续协作会顺畅得多。</span><span><b>忌</b>：遇到分歧别急着抢话，话没听完就下结论，小事也容易闹大。；待办别贪多求全，列得越满越容易哪件都做不深，先砍再做。；做成了事别把功劳全揽自己身上，合作者的那一份不提，下次就没人愿意搭手了。</span></div>
 </article>
 </div>
 <div class="sky-card">
@@ -8116,9 +8154,9 @@ git commit -m "改首页之前"</pre>
 <tr><td>PM2.5</td><td>158.8 / 132.7 / 101.7 / 73.8 μg/m³，均值 116.8 μg/m³（不达标）</td><td><a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener noreferrer">CAMS</a>（需翻墙）</td></tr>
 <tr><td>霾 / 雾</td><td>无霾、无雾预报</td><td><a href="https://www.nmc.cn/publish/forecast/ALN/shenyang.html" target="_blank" rel="noopener noreferrer">中央气象台</a></td></tr>
 <tr><td>能见度</td><td>28.0–28.6 公里</td><td><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo</a>（需翻墙）</td></tr>
-<tr><td>月相</td><td>下弦月，23:51 方升起，前半夜无月光干扰</td><td><a href="https://www.timeanddate.com/moon/phases/" target="_blank" rel="noopener noreferrer">timeanddate</a>（需翻墙）</td></tr>
 </tbody></table>
-<p class="sky"><b>今晚行星</b>（沈阳 41.80°N 123.43°E，12 月 1 日夜至 12 月 2 日晨；按可见时段开始排序）</p>
+<details class="planet-details">
+<summary class="planet-summary"><span class="planet-title"><b>今晚行星</b>（沈阳 41.80°N 123.43°E，12 月 1 日夜至 12 月 2 日晨；按可见时段开始排序）</span><span class="planet-toggle" aria-hidden="true"></span></summary>
 <table class="price-table" style="margin-top:8px"><thead><tr><th>行星</th><th>所在星座</th><th>视星等</th><th>可见时段（北京时间）</th><th>观测提示</th></tr></thead><tbody>
 <tr><td>土星</td><td>鲸鱼座</td><td>0.6 等</td><td>日落（16:16）后即高悬 — 次日 01:44 落下</td><td>肉眼清晰可见，前半夜南天偏西</td></tr>
 <tr><td>海王星</td><td>双鱼座</td><td>7.7 等</td><td>日落后即在空中 — 次日 01:14 落下</td><td>肉眼不可见，需双筒或小型望远镜</td></tr>
@@ -8128,7 +8166,8 @@ git commit -m "改首页之前"</pre>
 <tr><td>金星</td><td>室女座</td><td>-4.9 等</td><td>次日 03:23 升起 — 日出前</td><td>黎明前东南低空最耀眼的启明星</td></tr>
 <tr><td>水星</td><td>天秤座</td><td>-0.7 等</td><td>次日 05:30 升起 — 日出（06:57）前</td><td>晨光中紧贴东南低空，需开阔无遮挡地平线</td></tr>
 </tbody></table>
-<p class="sky">行星数据均据 <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener noreferrer">NASA JPL Horizons</a>（需翻墙）当日历表测算当日历表测算。</p>
+<p class="sky">行星数据均据 <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener noreferrer">NASA JPL Horizons</a>（需翻墙）当日历表测算。</p>
+</details>
 </div>
 <p class="ai-note">✦ Mint（Antigravity）/ Lemon（muse）核对</p>
 </section>
@@ -8164,7 +8203,7 @@ git commit -m "改首页之前"</pre>
 <div class="blk-head"><span class="no">其十二</span><h2>每日养生小技巧</h2></div>
 <div class="well">
 <p>进入十二月，昼短夜长、寒气渐沉，睡前半小时不妨用约 40℃ 的温水泡脚 15 分钟，水位没过脚踝、额头微微发暖即停，擦干后顺手用拇指按揉脚底前三分之一凹陷处的涌泉穴 2 分钟，帮助引火归元、暖足助眠；晚间胃凉的话，也可以煮一小碗热乎的山药小米粥温补脾胃。</p>
-<p>&gt; 《黄帝内经·素问·四气调神大论》：“冬三月，此谓闭藏。水冰地坼，无扰乎阳。早卧晚起，必待日光，使志若伏若匿，若有私意，若已有得，去寒就温，无泄皮肤，使气亟夺。”（<a href="https://yueguwen.com/huangdineijing/002-siqi-tiaoshen-dalun/" target="_blank" rel="noopener noreferrer">阅古文原文</a>）</p>
+<blockquote>《黄帝内经·素问·四气调神大论》：“冬三月，此谓闭藏。水冰地坼，无扰乎阳。早卧晚起，必待日光，使志若伏若匿，若有私意，若已有得，去寒就温，无泄皮肤，使气亟夺。”（<a href="https://yueguwen.com/huangdineijing/002-siqi-tiaoshen-dalun/" target="_blank" rel="noopener noreferrer">阅古文原文</a>）</blockquote>
 </div>
 <p class="ai-note">✦ Mint（Antigravity）/ Lemon（muse）核对</p>
 </section>
