@@ -1983,6 +1983,22 @@
         .sky-card .price-table td { padding: 2px 0; border-bottom: none; }
         .sky-card .price-table td:first-child { font-size: 14px; color: var(--ink); margin-bottom: 2px; }
         .sky-card .price-table td:nth-child(2) { font-family: var(--mono); font-size: 13px; color: var(--mint); font-weight: 600; }
+        /* Mobile stacked §9 tables in .astro (032 起 §9 用 .astro；旧版 .sky-card 已有同款规则，桌面端不动) */
+        .astro .price-table, .astro .price-table thead, .astro .price-table tbody,
+        .astro .price-table tr, .astro .price-table td { display: block; width: 100%; }
+        .astro .price-table thead { display: none; }
+        .astro .price-table tr { padding: 10px 12px; border-bottom: 1px dashed var(--line); }
+        .astro .price-table tr:last-child { border-bottom: none; }
+        .astro .price-table td { padding: 2px 0; border-bottom: none; }
+        .astro .price-table td:first-child { font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+        .astro .price-table td:last-child { font-size: 12.5px; color: var(--ink-3); }
+        .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(2)::before { content: "星座："; color: var(--ink-3); font-size: 12px; }
+        .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(3)::before { content: "视星等："; color: var(--ink-3); font-size: 12px; }
+        .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(4)::before { content: "可见时段："; color: var(--ink-3); font-size: 12px; }
+        .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(5)::before { content: "观测提示："; color: var(--ink-3); font-size: 12px; }
+        /* Mobile §16 poem: 18px/19.5px 在手机上每行只差一两字就折行，改 16px 让每句一行、标题一行 */
+        .learn .ttl { font-size: 16px; }
+        .learn .poem { font-size: 16px; line-height: 2; }
         .brk-row { align-items: flex-start; flex-wrap: wrap; }
         .brk-row .coll-line { flex-direction: column; align-items: flex-start; gap: 2px; }
         .brk-row .coll-go { flex: 0 0 100%; text-align: right; }
