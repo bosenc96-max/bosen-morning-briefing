@@ -2004,6 +2004,14 @@
         .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(3)::before { content: "视星等："; color: var(--ink-3); font-size: 12px; }
         .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(4)::before { content: "可见时段："; color: var(--ink-3); font-size: 12px; }
         .astro .price-table:has(thead tr th:nth-child(5)) td:nth-child(5)::before { content: "观测提示："; color: var(--ink-3); font-size: 12px; }
+        /* Mobile stacked tutorial tables (same pattern as §9): the 验证层级 table squeezed its 2nd column to ~1 char on phones (min-width:0 + nowrap 1st col); stack rows as cards instead. Desktop untouched. */
+        #view-tutorial .tut-body .price-table, #view-tutorial .tut-body .price-table thead, #view-tutorial .tut-body .price-table tbody,
+        #view-tutorial .tut-body .price-table tr, #view-tutorial .tut-body .price-table td { display: block; width: 100%; }
+        #view-tutorial .tut-body .price-table thead { display: none; }
+        #view-tutorial .tut-body .price-table tr { padding: 10px 12px; border-bottom: 1px dashed var(--line); }
+        #view-tutorial .tut-body .price-table tr:last-child { border-bottom: none; }
+        #view-tutorial .tut-body .price-table td { padding: 2px 0; border-bottom: none; white-space: normal; }
+        #view-tutorial .tut-body .price-table td:first-child { font-size: 14px; color: var(--ink); margin-bottom: 2px; }
         /* Mobile §16 poem: 18px/19.5px 在手机上每行只差一两字就折行，改 16px 让每句一行、标题一行 */
         .learn .ttl { font-size: 16px; }
         .learn .poem { font-size: 16px; line-height: 2; }
