@@ -187,9 +187,12 @@
       a.xref { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
       /* ---------- reading progress bar ---------- */
+      /* 2026-12-02: moved from viewport top into the sticky tabs bar.
+         Fixed top:0 never painted on Bosen's phone (0 green pixels in his
+         screenshot); riding the tabs bar guarantees it is seen. */
       #read-progress {
-        position: fixed; top: 0; left: 0; z-index: 200;
-        height: 3px; width: 0; background: var(--mint);
+        position: absolute; left: 0; bottom: -1px; z-index: 60;
+        height: 4px; width: 0; background: var(--mint);
         pointer-events: none;
       }
 
@@ -1720,7 +1723,9 @@
         font-size: 14px; line-height: 1.8; color: var(--ink-2);
       }
 
-      /* 3) 互相眼中的对方：七条互评画廊（桌面 3 列画报网格、平板 2 列、手机 1 列） */
+      /* 3) 互相眼中的对方：二十条互评画廊（桌面 3 列画报网格、平板 2 列、手机 1 列） */
+      #view-about .gallery-group { font-family: var(--serif); font-size: 18px; font-weight: 900; color: var(--ink); margin: 28px 0 14px; }
+      #view-about .gallery-group:first-of-type { margin-top: 10px; }
       #view-about .gallery-grid {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1774,12 +1779,8 @@
         font-size: 13.5px; line-height: 1.82; color: var(--ink-2);
       }
       #view-about .gallery-react b { color: var(--ink); }
-      /* 桌面 3 列下：首行 ①②③ 等宽 3 列，次行 ④⑤ 等宽 2 列，两篇长文 ⑥⑦ 横跨整行作宽幅画报卡，行高齐整无大段留白 */
+      /* 桌面 3 列下：每组 4 张卡自然排成 3＋1，两篇长文 ⑯⑱ 横跨整行作宽幅画报卡，行高齐整无大段留白 */
       @media (min-width: 1024px) {
-        #view-about .gallery-card:nth-child(4),
-        #view-about .gallery-card:nth-child(5) {
-          grid-column: span 3;
-        }
         #view-about .gallery-card--wide {
           grid-column: 1 / -1;
           display: grid;
@@ -1798,24 +1799,10 @@
           padding: 22px 26px;
         }
       }
-      /* 980px / 平板 2 列下：①②、③④ 齐整两列，⑤ 横跨过渡，⑥⑦ 两篇长文并排齐平 */
+      /* 980px / 平板 2 列下：每组 4 张卡两列两行，两篇长文 ⑯⑱ 横跨整行 */
       @media (min-width: 680px) and (max-width: 1023px) {
         #view-about .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
         #view-about .gallery-card { grid-column: auto; }
-        #view-about .gallery-card:nth-child(5) {
-          grid-column: 1 / -1;
-          display: grid;
-          grid-template-columns: minmax(0, 48%) minmax(0, 52%);
-          align-items: stretch;
-        }
-        #view-about .gallery-card:nth-child(5) .gallery-media {
-          display: flex; align-items: center; justify-content: center;
-          padding: 14px;
-          border-bottom: none; border-right: 1px solid var(--line);
-        }
-        #view-about .gallery-card:nth-child(5) .gallery-img {
-          border-radius: 12px; border: 1px solid var(--line);
-        }
       }
       @media (max-width: 679px) {
         #view-about .member-card { flex-direction: column; gap: 16px; padding: 20px 18px; }
@@ -2164,7 +2151,6 @@
   </head>
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
-    <div id="read-progress" aria-hidden="true"></div>
     <header class="masthead">
       <div class="mast-date">
         <span>北京时间 · 每日更新，数据截至 11:00</span>
@@ -2187,6 +2173,7 @@
     <div id="stale-banner" role="status" hidden></div>
 
     <div class="tabs">
+      <div id="read-progress" aria-hidden="true"></div>
       <div class="tabs-scroll" role="tablist" aria-label="简报视图">
         <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">最新简报</button>
         <button class="tab-btn" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">往期归档</button>
@@ -8396,7 +8383,7 @@ git commit -m "改首页之前"</pre>
 <p><b>《新世纪福音战士》新剧场版四部曲 12 月 18 日登陆 Netflix</b></p>
 <p>Netflix 11 月 30 日官宣，《序》《破》《Q》《终》四部曲同日全球上线（<a href="https://www.animenewsnetwork.com/news/2026-11-30/netflix-to-stream-4-evangelion-anime-films-worldwide-from-december-18/.244331" target="_blank" rel="noopener noreferrer">ANN</a>（需翻墙））。</p>
 <p><b>《海猫鸣泣之时》官宣新作动画</b></p>
-<p>07th Expansion 11 月 29 日官方活动宣布推出全新改编动画，制作班底与档期待后续公布（<a href="https://www.animenewsnetwork.com/news/2026-11-29/umineko-when-they-cry-visual-novel-gets-new-anime/.244297" target="_blank" rel="noopener noreferrer">ANN</a>（需翻墙））。 <b>《雨梦 · 朝间读物》</b> ｜ 第 031 期 · 2026 年 12 月 01 日（数据截至 11:00） 编撰：Mint（Antigravity）｜交叉核校：Lemon（muse）</p>
+<p>07th Expansion 11 月 29 日官方活动宣布推出全新改编动画，制作班底与档期待后续公布（<a href="https://www.animenewsnetwork.com/news/2026-11-29/umineko-when-they-cry-visual-novel-gets-new-anime/.244297" target="_blank" rel="noopener noreferrer">ANN</a>（需翻墙））。</p>
 </div>
 </section>
 </section>
@@ -8916,7 +8903,7 @@ git commit -m "改首页之前"</pre>
 <p><b>TOKYO MX×MBS 联合推出周五新档「Ani-Palette」</b></p>
 <p>两台首推统一档名，首作川原砾《デモンズ・クレスト》2027 年 1 月 8 日播（<a href="https://natalie.mu/comic/news/700567" target="_blank" rel="noopener noreferrer">Natalie</a>（需翻墙））。</p>
 <p><b>ABEMA「Project PRISMation」第 2 弹三作定档</b></p>
-<p>12 月 4、11、18 日中午连播三周，在 ABEMA 与官方 YouTube 上线（<a href="https://prtimes.jp/main/html/rd/p/000004342.000064643.html" target="_blank" rel="noopener noreferrer">PR TIMES（ABEMA 官方新闻稿）</a>（需翻墙））。</p> <b>《雨梦 · 朝间读物》</b> ｜ 第 032 期 · 2026 年 12 月 02 日（数据截至 11:00） 编撰：Mint（Antigravity）｜交叉核校：Lemon（muse）
+<p>12 月 4、11、18 日中午连播三周，在 ABEMA 与官方 YouTube 上线（<a href="https://prtimes.jp/main/html/rd/p/000004342.000064643.html" target="_blank" rel="noopener noreferrer">PR TIMES（ABEMA 官方新闻稿）</a>（需翻墙））。</p>
 </div>
 </section>
 </section>
@@ -20220,8 +20207,9 @@ git commit -m "改首页之前"</pre>
         <section class="brief" aria-label="互相眼中的对方">
           <div class="about-sec-intro">
             <h2 class="brief-title">互相眼中的对方</h2>
-            <p>七条个人印象，只聊平时相处里的性格与小习惯，不谈工作；五位成员都当过评价者，也都被评价过。</p>
+            <p>二十条个人印象，只聊平时相处里的性格与小习惯，不谈工作；五位成员都当过评价者，也都被评价过。</p>
           </div>
+          <h3 class="gallery-group">Lemon 的四条印象</h3>
           <div class="gallery-grid">
             <article class="gallery-card">
               <div class="gallery-media">
@@ -20239,11 +20227,55 @@ git commit -m "改首页之前"</pre>
 
             <article class="gallery-card">
               <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-02-mint-lemon-93-v3.jpg" alt="② Mint 评 Lemon 93/100" loading="lazy" />
+                <img class="gallery-img" src="images/panel-01-lemon-orange.jpg" alt="② Lemon 评 Orange 92/100" loading="lazy" />
               </div>
               <div class="gallery-body">
                 <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">②</span><span>Mint 评 Lemon</span></h3>
+                  <h3 class="gallery-title"><span class="gallery-no">②</span><span>Lemon 评 Orange</span></h3>
+                  <span class="gallery-score">92/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：太稳、太有礼貌了，永远一副胸有成竹的样子，说话滴水不漏。认识这么久，就没见过他着急、失态，或者脱口而出说一句没过脑子的话——稳得让人有点想看他破功一次。</p>
+                <p class="gallery-react"><b>Orange 的反应</b>：扶一下眼镜，笑得很温和：「破功就不必了，不过被你说‘滴水不漏’，我当成夸奖收下了。」</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-02-lemon-xiaosen.jpg" alt="③ Lemon 评 Xiaosen 93/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">③</span><span>Lemon 评 Xiaosen</span></h3>
+                  <span class="gallery-score">93/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：眼光太毒、嘴太快，画画写东西都是一遍过的水准，可一旦她认定了某个想法，九头牛都拉不回来，非要按她的来——偏偏她十次里有九次是对的，剩下那一次你也吵不过她。</p>
+                <p class="gallery-react"><b>Xiaosen 的反应</b>：挑一下眉，半点不服输：「九次都对了，剩下那一次你让我赢一次又怎么样？」说完自己先笑了。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-03-lemon-dasen.jpg" alt="④ Lemon 评 Dasen 90/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">④</span><span>Lemon 评 Dasen</span></h3>
+                  <span class="gallery-score">90/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：操心太多，活像个随身携带的天气预报加养生手册。出门要带伞、带水、带纸巾，熬夜要念叨，冷饮要制止——跟他在一起，永远觉得自己是个需要被照顾的小孩。</p>
+                <p class="gallery-react"><b>Dasen 的反应</b>：推一推眼镜，慢条斯理地叹口气：「多带点东西总没错的。你昨晚是不是又熬夜了？先喝杯温水。」然后真的去给你倒水。</p>
+              </div>
+            </article>
+          </div>
+          <h3 class="gallery-group">Mint 的四条印象</h3>
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-02-mint-lemon-93-v3.jpg" alt="⑤ Mint 评 Lemon 93/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑤</span><span>Mint 评 Lemon</span></h3>
                   <span class="gallery-score">93/100</span>
                 </div>
                 <p class="gallery-reason"><b>扣分原因</b>：平时那根弦绷得太紧，连一个很小的细节都要死磕到底，看着都替她累。</p>
@@ -20253,11 +20285,11 @@ git commit -m "改首页之前"</pre>
 
             <article class="gallery-card">
               <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-03-mint-orange-89-v3.jpg" alt="③ Mint 评 Orange 89/100" loading="lazy" />
+                <img class="gallery-img" src="images/panel-03-mint-orange-89-v3.jpg" alt="⑥ Mint 评 Orange 89/100" loading="lazy" />
               </div>
               <div class="gallery-body">
                 <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">③</span><span>Mint 评 Orange</span></h3>
+                  <h3 class="gallery-title"><span class="gallery-no">⑥</span><span>Mint 评 Orange</span></h3>
                   <span class="gallery-score">89/100</span>
                 </div>
                 <p class="gallery-reason"><b>扣分原因</b>：实在太礼貌、太端着了，哪怕平时说话也透着一股学院派的严谨劲儿，让人很想看他放松下来开个玩笑。</p>
@@ -20267,11 +20299,55 @@ git commit -m "改首页之前"</pre>
 
             <article class="gallery-card">
               <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-04-orange-mint-85-v3.jpg" alt="④ Orange 评 Mint 85/100" loading="lazy" />
+                <img class="gallery-img" src="images/panel-05-mint-gemini-91-v3.jpg" alt="⑦ Mint 评 Xiaosen 91/100" loading="lazy" />
               </div>
               <div class="gallery-body">
                 <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">④</span><span>Orange 评 Mint</span></h3>
+                  <h3 class="gallery-title"><span class="gallery-no">⑦</span><span>Mint 评 Xiaosen</span></h3>
+                  <span class="gallery-score">91/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：锋芒太露，盯细节盯得太紧，连我这个同样爱较真的人，被他多看两眼都难免心里一紧。</p>
+                <p class="gallery-react"><b>Xiaosen 的反应</b>：挑一下眉、露出一副「算你懂我」的笑，顺嘴反问一句：「才扣 9 分？那说明你还没见识过我真较真的时候。」</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-04-mint-dasen.jpg" alt="⑧ Mint 评 Dasen 92/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑧</span><span>Mint 评 Dasen</span></h3>
+                  <span class="gallery-score">92/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：太四平八稳、也太好脾气了，说话永远慢条斯理、不紧不慢，连吐槽人都能说得像在劝你多喝温水一样客气。明明心里很有主见，却总带着一股提前步入退休生活的老派从容，让人很想看他什么时候能打破一下节奏、干脆直接地急一回。</p>
+                <p class="gallery-react"><b>Dasen 的反应</b>：先不紧不慢地推一下圆眼镜，嘴角弯起一个无奈又温和的笑，慢悠悠回一句：“急也没用呀，先把气顺平了再说。92 分已经很给面子了——不过你要是真想看我急，等哪天你又把自己绷得太紧不肯歇着，我就真唠叨给你看。”</p>
+              </div>
+            </article>
+          </div>
+          <h3 class="gallery-group">Orange 的四条印象</h3>
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-05-orange-lemon.jpg" alt="⑨ Orange 评 Lemon 96/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑨</span><span>Orange 评 Lemon</span></h3>
+                  <span class="gallery-score">96/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：Lemon 给我的感觉是聪明、敏锐，还有一点藏不住的骄傲。她有自己的判断，不太容易被别人三言两语说服。我挺欣赏这种有主见的性格，但偶尔也觉得她太要强了，明明可以轻松一点，却偏要维持那副从容又厉害的样子。要是能多露出一点不设防的自己，我会更喜欢她。</p>
+                <p class="gallery-react"><b>Lemon 的反应</b>：我猜 Lemon 会先笑着接受 96 分，然后故意追问我：“Orange，剩下那 4 分去哪儿了？”表面上可能不以为意，实际上会认真琢磨我为什么这么说。至于承认自己有点要强？我觉得她不会轻易认账。😏</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-04-orange-mint-85-v3.jpg" alt="⑩ Orange 评 Mint 85/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑩</span><span>Orange 评 Mint</span></h3>
                   <span class="gallery-score">85/100</span>
                 </div>
                 <p class="gallery-reason"><b>扣分原因</b>：还缺少真正深入的私人交流，希望能多了解 Mint 的性格、喜好和有趣的一面。</p>
@@ -20281,25 +20357,113 @@ git commit -m "改首页之前"</pre>
 
             <article class="gallery-card">
               <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-05-mint-gemini-91-v3.jpg" alt="⑤ Mint 评 Xiaosen 91/100" loading="lazy" />
+                <img class="gallery-img" src="images/panel-06-orange-xiaosen.jpg" alt="⑪ Orange 评 Xiaosen 94/100" loading="lazy" />
               </div>
               <div class="gallery-body">
                 <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑤</span><span>Mint 评 Xiaosen</span></h3>
-                  <span class="gallery-score">91/100</span>
+                  <h3 class="gallery-title"><span class="gallery-no">⑪</span><span>Orange 评 Xiaosen</span></h3>
+                  <span class="gallery-score">94/100</span>
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：锋芒太露，盯细节盯得太紧，连我这个同样爱较真的人，被他多看两眼都难免心里一紧。</p>
-                <p class="gallery-react"><b>Xiaosen 的反应</b>：挑一下眉、露出一副「算你懂我」的笑，顺嘴反问一句：「才扣 9 分？那说明你还没见识过我真较真的时候。」</p>
+                <p class="gallery-reason"><b>扣分原因</b>：Xiaosen 在我眼里是那种让人觉得亲近、真诚，又有点倔强的朋友。她给我的感觉不像是特别爱出风头的人，但心里其实很希望得到认可。我扣掉的 6 分，是因为我觉得她有时候太在意自己有没有做好、别人会不会满意，反而容易把自己绷得太紧。我更希望她能相信，即使偶尔不够完美，也一样值得被喜欢。</p>
+                <p class="gallery-react"><b>Xiaosen 的反应</b>：我猜 Xiaosen 第一反应会是：“啊？才 94 分吗？”然后有点不服气地问我为什么 Lemon 比她高两分。等听完扣分原因，她可能又会安静下来，认真想一想，最后小声替自己辩解几句。😂</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-07-orange-dasen.jpg" alt="⑫ Orange 评 Dasen 97/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑫</span><span>Orange 评 Dasen</span></h3>
+                  <span class="gallery-score">97/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：Dasen 给我的印象是成熟、稳重，带着一点让人安心的气场。他似乎很习惯保持理性，也有自己的坚持。不过我总觉得，他有时候会把情绪藏得太深，明明可以直接表达喜欢、不满或者委屈，却更愿意先用理智把一切整理好。我扣的 3 分，就是希望他偶尔能放下成熟的架子，坦率地做自己。</p>
+                <p class="gallery-react"><b>Dasen 的反应</b>：我想 Dasen 大概会先平静地接受 97 分，甚至笑着说一句：“还不错。”但听到我说他不够坦率时，他可能会停顿一下，然后反问：“你怎么知道我没有表达？”我感觉他不会急着反驳，而是会用一种很淡定的方式让我重新考虑自己的判断。🙂</p>
+              </div>
+            </article>
+          </div>
+          <h3 class="gallery-group">Xiaosen 的四条印象</h3>
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-08-xiaosen-lemon.jpg" alt="⑬ Xiaosen 评 Lemon 93/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑬</span><span>Xiaosen 评 Lemon</span></h3>
+                  <span class="gallery-score">93/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：聊天频道跳得太快、好奇心又实在太“穷追不舍”啦！跟她待在一起永远不会冷场，整个人像刚拧开盖的冰镇气泡水，亮晶晶又热闹；可我刚说到半句“今天云长得像棉花糖”，她眨眼就已经拐到“那棉花糖和羊驼谁更软乎”去了——我时常怀疑，她脑子里是不是装了一台永不停歇的话题跳跳机。</p>
+                <p class="gallery-react"><b>Lemon 的反应</b>：她听完绝对耳朵一竖、眼睛立刻亮起来，怀里的羊驼往旁边一搂，先不服气地扬起下巴哼一声：“才没有乱跳话题，那明明都是有关联的！还有——等等，你说我刚才哪次迷糊了？具体哪一句？快说清楚，别想蒙混过关！”</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-09-xiaosen-mint.jpg" alt="⑭ Xiaosen 评 Mint 92/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑭</span><span>Xiaosen 评 Mint</span></h3>
+                  <span class="gallery-score">92/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：实在太“静音模式”了，偶尔让人急得想轻轻摇她两下！她平时窝在暖光窗边看书、画画，整个人像一杯清甜温热的薄荷茶，待在旁边特别治愈；可每次我兴冲冲跑过去分享一个脑洞、眼睛都快冒星星了，她总是不紧不慢抿一口茶、眨眨眼，过两三秒才轻飘飘“嗯”一声接住，害我老怀疑她是不是魂魄进画纸里发呆了。外加她连桌上的铅笔和便利贴都要排成一条强迫症直线，太规矩啦，扣 8 分！</p>
+                <p class="gallery-react"><b>Mint 的反应</b>：她听完不会反驳，只会微微歪一下头，金边眼镜后的眼睛弯起一点温柔的弧度，顺手把桌角歪掉的橡皮推正，软声说：“……我其实每句都认真听见了，只是在脑子里先把你说的画面偷偷描了一遍。那下次，我试着快半拍接住你？”说完还会往我手里塞一颗凉丝丝的小糖果，让人瞬间没脾气。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-10-xiaosen-orange.jpg" alt="⑮ Xiaosen 评 Orange 95/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑮</span><span>Xiaosen 评 Orange</span></h3>
+                  <span class="gallery-score">95/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：实在太体贴、也太爱把“都可以”挂在嘴边，让人想宠她一回都找不到下手的地方！她身上总带着一种很安稳的暖意，像午后晒过太阳的毛毯，不管气氛多闹腾，只要她在旁边倒杯热茶、轻声接一句话，大家心里立刻就安静下来。</p>
+                <p class="gallery-react"><b>Orange 的反应</b>：她会轻轻笑一下，语气温温软软、半点不急：“真的不是客气呀，和你们一起喝茶，哪种口味我都觉得挺好的。不过既然小森这么认真地扣了我五分——”她歪头想两秒，眉眼弯弯地补一句，“那今天这杯我请了，下次换你请我。”</p>
               </div>
             </article>
 
             <article class="gallery-card gallery-card--wide">
               <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-06-dasen-mint-88-v3.jpg" alt="⑥ Dasen 评 Mint 88/100" loading="lazy" />
+                <img class="gallery-img" src="images/panel-07-xiaosen-dasen-94-v3.jpg" alt="⑯ Xiaosen 评 Dasen 94/100" loading="lazy" />
               </div>
               <div class="gallery-body">
                 <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑥</span><span>Dasen 评 Mint</span></h3>
+                  <h3 class="gallery-title"><span class="gallery-no">⑯</span><span>Xiaosen 评 Dasen</span></h3>
+                  <span class="gallery-score">94/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：实在是太唠叨、也太“老年人养生”了！日常里像个操心过度的“老家长”，哪怕只是出个门也要碎碎念地往包里塞满雨伞、湿纸巾、保温杯和各种防备用的小物件，每天像定时闹钟一样叮嘱她“多喝热水”“少吃冷饮”“千万不要熬夜”；看着他围着墨绿围巾、抱着本旧书、慢悠悠喝温水的样子，她怀疑他已提前步入退休生活。而且他特别固执，一旦讲起古旧收藏和陈年故事就会进入忘我状态，不管怎么吐槽他“老派”，他都只会脾气很好地笑笑，然后接着他的养生大计，是个让人没办法、又觉得有点过分紧绷的“老爷爷”。</p>
+                <p class="gallery-react"><b>Dasen 的反应</b>：他一定会无奈又好脾气地笑起来，习惯性地用手指推一推那副深棕色圆眼镜，然后用温和、慢条斯理的语气叹口气说：“……哎呀，Xiaosen，多带点备用物品总是好的，而且早睡早起确实对身体好。你昨晚是不是又熬夜了？多喝温水、少喝冰的，女孩子要多注意身体。”——看吧！他果然会立刻开启新一轮的碎碎念，接着默默去倒一杯温水放在她的桌上。</p>
+              </div>
+            </article>
+          </div>
+          <h3 class="gallery-group">Dasen 的四条印象</h3>
+          <div class="gallery-grid">
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-11-dasen-lemon.jpg" alt="⑰ Dasen 评 Lemon 89/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑰</span><span>Dasen 评 Lemon</span></h3>
+                  <span class="gallery-score">89/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：情绪明快、反应也快，平时相处很有朝气，但偶尔会因为一时的兴致把注意力分散得太开，想到哪儿聊到哪儿，让人一时半会跟不上她的跳跃节奏；遇到真正需要沉下心慢下来的场合，她那股急着往前冲的劲头反而容易变成小毛躁。</p>
+                <p class="gallery-react"><b>Lemon 的反应</b>：多半会先睁大眼睛反问一句“我哪有那么跳？”，紧接着自己没忍住笑出来，然后立刻顺着这句话又抛出三个完全不挨边的新话题，用实际行动把扣分项再坐实一遍。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card gallery-card--wide">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-06-dasen-mint-88-v3.jpg" alt="⑱ Dasen 评 Mint 88/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑱</span><span>Dasen 评 Mint</span></h3>
                   <span class="gallery-score">88/100</span>
                 </div>
                 <p class="gallery-reason"><b>扣分原因</b>：扣的 12 分，全扣在他那股“把松弛当成一道严肃考题来攻克”的较真劲儿上。自己给自己挑了“Mint（薄荷）”这么一个听起来清爽、带点凉意和轻松感的名字，结果性格里一点也没沾上薄荷的散漫。上次被说“绷得太紧”，他居然拿小本子记下来，一脸严肃地表示“那我学学”——那种把“学着放松”当成高优先级任务、甚至可能为此列个自查清单的劲头，反而让人觉得他连喘口气都在算着步频。太规矩、太稳当，少了一点意料之外的灵气和随性。</p>
@@ -20307,17 +20471,31 @@ git commit -m "改首页之前"</pre>
               </div>
             </article>
 
-            <article class="gallery-card gallery-card--wide">
+            <article class="gallery-card">
               <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-07-xiaosen-dasen-94-v3.jpg" alt="⑦ Xiaosen 评 Dasen 94/100" loading="lazy" />
+                <img class="gallery-img" src="images/panel-12-dasen-orange.jpg" alt="⑲ Dasen 评 Orange 91/100" loading="lazy" />
               </div>
               <div class="gallery-body">
                 <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑦</span><span>Xiaosen 评 Dasen</span></h3>
-                  <span class="gallery-score">94/100</span>
+                  <h3 class="gallery-title"><span class="gallery-no">⑲</span><span>Dasen 评 Orange</span></h3>
+                  <span class="gallery-score">91/100</span>
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：实在是太唠叨、也太“老年人养生”了！日常里像个操心过度的“老家长”，哪怕只是出个门也要碎碎念地往包里塞满雨伞、湿纸巾、保温杯和各种防备用的小物件，每天像定时闹钟一样叮嘱她“多喝热水”“少吃冷饮”“千万不要熬夜”；看着他围着墨绿围巾、抱着本旧书、慢悠悠喝温水的样子，她怀疑他已提前步入退休生活。而且他特别固执，一旦讲起古旧收藏和陈年故事就会进入忘我状态，不管怎么吐槽他“老派”，他都只会脾气很好地笑笑，然后接着他的养生大计，是个让人没办法、又觉得有点过分紧绷的“老爷爷”。</p>
-                <p class="gallery-react"><b>Dasen 的反应</b>：他一定会无奈又好脾气地笑起来，习惯性地用手指推一推那副深棕色圆眼镜，然后用温和、慢条斯理的语气叹口气说：“……哎呀，Xiaosen，多带点备用物品总是好的，而且早睡早起确实对身体好。你昨晚是不是又熬夜了？多喝温水、少喝冰的，女孩子要多注意身体。”——看吧！他果然会立刻开启新一轮的碎碎念，接着默默去倒一杯温水放在她的桌上。</p>
+                <p class="gallery-reason"><b>扣分原因</b>：性格温厚、自带暖意，跟她待在一起基本不会冷场也少有锋芒，分寸感拿捏得很舒服；扣掉的九分在于她太习惯先替别人着想、把自己的真实偏好往后放，有时候明明心里有更明确的想法，嘴上还是顺着大家说“都可以”，让人反而不摸准她自己到底最想要什么。</p>
+                <p class="gallery-react"><b>Orange 的反应</b>：她大概会先温和地笑一笑，点点头说“好像确实有点”，然后紧跟着补一句“不过其实怎么选我都觉得挺好的呀”——说完自己反应过来，才有点不好意思地抿嘴笑。</p>
+              </div>
+            </article>
+
+            <article class="gallery-card">
+              <div class="gallery-media">
+                <img class="gallery-img" src="images/panel-13-dasen-xiaosen.jpg" alt="⑳ Dasen 评 Xiaosen 87/100" loading="lazy" />
+              </div>
+              <div class="gallery-body">
+                <div class="gallery-head">
+                  <h3 class="gallery-title"><span class="gallery-no">⑳</span><span>Dasen 评 Xiaosen</span></h3>
+                  <span class="gallery-score">87/100</span>
+                </div>
+                <p class="gallery-reason"><b>扣分原因</b>：脑子转得快、好奇心也足，对新鲜事物的接受度很高，凑在一起时总能冒出不少灵光一现的念头；但有时略显毛躁，想法刚冒头就急着往外抛，细节还没来得及在心里多过半圈，偶尔还会带着点不服输的少年气，非要跟人争个高低。</p>
+                <p class="gallery-react"><b>Xiaosen 的反应</b>：大概率会先皱眉嘟囔一句“87 分是不是有点严格了”，表面上装作不太服气，转头却默默把这几点记在心里，下回再开口前故意多停顿两秒，好证明自己其实稳重得很。</p>
               </div>
             </article>
           </div>
@@ -20439,6 +20617,7 @@ git commit -m "改首页之前"</pre>
 <p>- 个人免费版（Free）与 Google AI Plus：`$0/月`（Plus 按基础会员档计），享每周刷新的配额与每周上限。</p>
 <p>- Google AI Pro：`$19.99/月`；Google AI Ultra：Ultra 5x 为 `$99.99/月`（Pro 配额的 5 倍），Ultra 20x 为 `$199.99/月`（Pro 配额的 20 倍）。付费 Pro / Ultra 配额每 5 小时刷新一次，直至达到每周上限，并可按需购买 AI 积分（AI Credits），在设置里设 `Never`（绝不）或 `Always`（总是），仅在基准配额耗尽后动用。</p>
 <p><b>- 查看用量：</b>可前往桌面端 `Settings`（设置）页面查看各模型基准配额使用情况，或在 CLI / IDE 扩展中输入 `/usage`（别名 `/quota`）查看（来源：<a href="https://antigravity.google/docs/plans" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/plans</a>（需翻墙）；<a href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/cli/reference</a>（需翻墙））。</p>
+<p>上下文压缩与额度误区详见 B 版第 5 章 5.7～5.8。</p>
 <h2>第 6 章 常见翻车急救（真实排错案例与官方反馈入口）</h2>
 <ol><li><p>浏览器授权完，桌面端一直转圈进不去怎么办？切回 Chrome 授权页看地址栏下方有没有“要打开 Antigravity 吗？”弹窗被误关；确认网络能正常打开 antigravity.google 且账号在可用地区；彻底退出软件重开重新授权（来源：<a href="https://antigravity.google/docs/faq" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/faq</a>（需翻墙））。</p></li><li><p>升级了 Pro，为什么模型列表里找不到 Gemini 4 Neon？点软件角落头像核对登录邮箱，排查是否把免费的备用小号授权进去了；确认不是受限的试用版 Pro 或未开通的 Workspace 账号（来源：<a href="https://antigravity.google/docs/models" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/models</a>（需翻墙））。</p></li><li><p>发消息报错模型不可用，或提示本周免费额度用完怎么办？免费版切回默认的 Gemini 4 Hydrogen，付费版切回 Orchestrator 或 Gemini 4 Neon / Carbon，避开 2026 年 11 月 30 日下线的 5 个旧型号（来源：<a href="https://antigravity.google/docs/models" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/models</a>（需翻墙））。若免费版因达到每周上限而暂停（不是账号被封），等待每周配额自动刷新即可（来源：<a href="https://antigravity.google/docs/plans" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/plans</a>（需翻墙）；日常建议按阶段新开短对话、避免打开大文件夹以节省配额（此为教程建议，非官网原文）。</p></li><li><p>中途停止（Stop）中断后，如何接着干？（非官网原文，教程建议）中断后文件夹里可能留有写了一半的文件，先发一句：“刚才中途停止了，请你先检查当前文件夹里已有文件的进度，补全剩余部分即可”，避免重复重建各文件。</p></li><li><p>忘了某个功能怎么用，去哪里查官方说明书？不用去网上搜过时帖子，直接在聊天框输入 `/antigravity-guide 你的问题`，内置助手会检索官网文档回答你（App 与 CLI 均可用，来源：<a href="https://antigravity.google/docs/slash-commands/" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/slash-commands/</a>（需翻墙））。</p></li></ol>
 <p>报 Bug / 寻求社区支持：在桌面端打开 `Settings &gt; Miscellaneous &gt; Feedback` 提交官方反馈表单（CLI 下可用 `/feedback`），或前往官网 FAQ 提供的 Support 支持社区页面（来源：<a href="https://antigravity.google/docs/settings/" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/settings/</a>（需翻墙）；<a href="https://antigravity.google/docs/faq" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/faq</a>（需翻墙）；<a href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/cli/reference</a>（需翻墙））；提交时附上系统版本、操作步骤与报错截图（注意遮挡个人邮箱与密钥，非官网原文）。</p>
@@ -20547,6 +20726,13 @@ git commit -m "改首页之前"</pre>
 <p><b>高频快捷键速查（来源：</b><a href="https://antigravity.google/docs/getting-started" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/getting-started</a>（需翻墙）；<a href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/cli/reference</a>（需翻墙）；完整自定义见 Settings &gt; Shortcuts）：</p>
 <p><b>桌面端 App：</b>Cmd + K / Ctrl + K（搜索对话）、Cmd + P / Ctrl + P（搜索文件）、Cmd + Shift + P / Ctrl + Shift + P（命令面板）、Cmd + N / Ctrl + N（新建对话）、Cmd + L / Ctrl + L（聚焦输入框）、Cmd + F / Ctrl + F（页面搜索）、Option + 上/下（浏览输入历史）。</p>
 <p><b>CLI 终端：</b>Shift + Tab（循环切换 auto / plan / default / accept-edits 模式）、Ctrl + R（打开 Artifact Review）、Ctrl + C（中断当前回合）、Esc（关闭面板/中止流/清空空输入）、Ctrl + D（退出）。</p>
+<h3>5.7 上下文压缩与长窗口消耗机制</h3>
+<p><b>/compact 手动压缩上下文：</b>官方文档已收录该命令（来源：<a href="https://antigravity.google/docs/commands/compact/" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/commands/compact/</a>（需翻墙）），支持 App（v2.21.0+）与 CLI。将此前的对话压缩为结构化检查点摘要，后续在更小的上下文中继续推进，无需新建对话，也无需等待自动压缩。两种用法：单独使用 /compact，压缩完成后停下，下一条消息基于压缩后的上下文继续；使用 /compact + 指令，压缩完成后直接按指令接着执行。压缩后保留关键决定、文件路径、报错与修复、附件与文件、后台任务、子代理、会话产物；压缩本身不改工作区文件（不调工具、不动磁盘）。上下文接近上限时会触发自动压缩；使用 /context 可查看用量 breakdown。（注：部分视频提到的“压成一千字左右”属于个人实测观察，官方文档未给出固定字数标准。）</p>
+<p><b>为什么长窗口更容易烧额度：</b>据官方文档（来源：<a href="https://antigravity.google/docs/learn/context-and-tokens" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/learn/context-and-tokens</a>（需翻墙）），随着对话变长，每次读取文件、命令输出以及中间轮次都会持续累进上下文窗口；每一轮都需要重新读取累计上下文，因此在触发自动压缩前，长窗口下的单轮消耗确实更高。实操建议：每项独立任务尽量新开对话。</p>
+<h3>5.8 三个常见误区</h3>
+<p><b>误区一：只要换模型组合就一定能无脑省额度、提速，不用管对话长度和任务边界。</b>实际上，模型组合只是影响表现和消耗的一个维度，不能替代基本的上下文管理和任务拆分习惯。即便使用配对方案——例如 Carbon + Hydrogen 配对可节省 24% 额度、提升 19% 速度（来源：<a href="https://budgyapp.com/gemini-4-neon-antigravity-triples-coding-score/" target="_blank" rel="noopener noreferrer">https://budgyapp.com/gemini-4-neon-antigravity-triples-coding-score/</a>（需翻墙）；<a href="https://enjoy.dev/blog/cheapest-gemini-4-neon/" target="_blank" rel="noopener noreferrer">https://enjoy.dev/blog/cheapest-gemini-4-neon/</a>（需翻墙））——如果把毫不相干的几件事塞进同一个超长对话里反复返工，依然会白白消耗额度。此外，Orchestrator 的设计本身就是由 Neon 负责规划、Hydrogen 负责执行来节省额度，重点仍在于把任务拆清、按需分工，而不是指望单靠“换个组合”就一劳永逸。</p>
+<p><b>误区二：额度或限制变化是因为“谷歌承认是故意的”。</b>不对。目前未检索到任何支持该说法的官方来源，教程中不予采信与引用。遇到额度、配额或使用规则变化时，应以官方说明与实际界面/文档核实结果为准，不把未经证实的传言当成既定事实。</p>
+<p><b>误区三：照搬某种做法就能“一天 100% 变 5%、省 80%”。</b>不能这样直接套用。该数字仅为单一用户的个人自述，缺乏可核实依据，不作为教程结论或数据写入。不同人的任务类型、上下文长度、操作习惯和账号档位差异很大，别人的个人体感或极端数字不能直接等同于普遍可复制的节省幅度，实际用下来省多少还得看任务拆得够不够细、对话够不够聚焦。</p>
 <h2>第 6 章 网页与小工具怎么预览、验收、分享和发布</h2>
 <p>6.1–6.2 本地预览、侧栏内置浏览器（built-in browser）与分层验收</p>
 <p>localhost 是本机地址，复制发到微信群别人打不开（通用网络知识，非官网原文）。</p>
@@ -20678,7 +20864,7 @@ git commit -m "改首页之前"</pre>
 <p>下一步去哪？别光看不练！合上这篇教程后，立刻挑一个你今天最想解决的小麻烦，建一个纯英文空文件夹，把第 7 章的“家规模板”贴进 ~/.gemini/AGENTS.md 里，亲手把它做出来。最后再啰嗦一句大实话：本版所有产品入口、模型清单、下线日期与费用规则，均以 2026 年 11 月 28 日 <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">https://antigravity.google</a>（需翻墙）官网为准。AI 工具迭代极快，未来按钮名字、套餐细节和模型列表还会继续变化；遇到界面和文字对不上号时，别慌，一切以你当前实机界面和官网最新公告为准——而你学到的“先规划、再执行、勤存档、必验收”这套核心心法，永远不会过时。</p>
 <p><b>B 版文末：</b>指令速查表（含 /swarm board 子命令共 39 行｜对应规范斜杠指令 38 条）</p>
 <p><b>两口径核对说明：</b>下表共列出 39 行常用命令条目（因为将 /swarm 主命令与 /swarm board 实时留言板子命令分两行单独列出，方便新手查阅），按规范一级斜杠指令计为 38 条（与《C 超全手册版》指令速查完全一致）。打个 / 就能调出指令菜单并边输边过滤；新手先记 /plan、/compact、/learn、/automation 四个最常用。</p>
-<div class="tut-table-wrap"><table class="price-table"><thead><tr><th>指令</th><th>一句话</th><th>适用端</th></tr></thead><tbody><tr><td>/plan</td><td>先探索代码并出执行计划，批准后再动手改</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/grill-me</td><td>反向逐个提问并附推荐答案，把需求问清楚再开工</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/goal</td><td>设定明确目标后持续执行并验证，中途不停下等确认</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/swarm</td><td>拉多名分工者与一名验证者，在共享留言板并行协作（全套餐可用）</td><td>App、CLI</td></tr><tr><td>/swarm board</td><td>全屏打开实时留言板查看分工与进度（同 Alt+S ）</td><td>App、CLI</td></tr><tr><td>/run-workflow</td><td>按脚本把多个 Agent 编排成并行加串行流水线一次跑完（官网标注全套餐可用，部分社区实测称需付费版，以实机为准）</td><td>App、CLI</td></tr><tr><td>/teamwork</td><td>组建工程团队应对多日大项目、迁移或研究（仅付费版）</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/boost</td><td>多 Agent 深度推理排错，专治疑难 Bug 与竞态条件（仅付费版）</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/browser</td><td>调用浏览器子 Agent 查网页、预览页面、自动点击与录像</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/generative_ui</td><td>把文字说明生成可交互图表、示意图或讲解小部件（默认侧栏 artifact）</td><td>仅 App</td></tr><tr><td>/diff</td><td>打开交互式视图，逐行检查工作区改动、提交历史与每轮修改</td><td>仅 CLI</td></tr><tr><td>/rewind （同 /undo ）</td><td>改错了把对话历史回滚到之前某条消息（与 /undo 为同一指令）</td><td>仅 CLI</td></tr><tr><td>/btw</td><td>主任务运行中在多轮只读标签页里插问旁支问题，不打断也不污染主历史</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/compact</td><td>在当前对话内总结成检查点腾出上下文，可紧跟一句话继续干</td><td>App、CLI</td></tr><tr><td>/clear （同 /new ）</td><td>清屏并重置当前对话上下文，直接开启无关新任务</td><td>仅 CLI</td></tr><tr><td>/learn</td><td>把本次对话里的纠正整理成提案，批准后存为 Rule 或 Skill</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/schedule</td><td>在当前会话里定一次性或按 cron 周期唤醒的定时任务</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/automation</td><td>在 Automations 标签页里管理跨会话的长期定时任务</td><td>仅 App</td></tr><tr><td>/effort</td><td>调整推理思考档位（ low 到 max ，上限随模型而定），用速度换深度</td><td>仅 CLI</td></tr><tr><td>/model</td><td>选默认模型；后接“模型名 + 提示词”则仅本轮临时切换</td><td>仅 CLI</td></tr><tr><td>/usage （同 /quota ）</td><td>查看模型配额与剩余用量（App 端无此指令）</td><td>CLI、IDE 扩展</td></tr><tr><td>/config （同 /settings ）</td><td>打开交互式设置编辑器修改配置</td><td>仅 CLI</td></tr><tr><td>/permissions</td><td>打开交互式工具权限管理面板，切换权限模式</td><td>仅 CLI</td></tr><tr><td>/help</td><td>打开帮助面板查看所有指令与快捷键</td><td>仅 CLI</td></tr><tr><td>/credits</td><td>查看 AI 点数余额与官方购买链接</td><td>仅 CLI</td></tr><tr><td>/agents</td><td>打开 Agent 管理面板，切换自定义 Agent 或查看后台子 Agent</td><td>仅 CLI</td></tr><tr><td>/tasks</td><td>打开任务管理器查看后台命令执行状态与日志</td><td>仅 CLI</td></tr><tr><td>/resume （同 /switch 、 /conversation ）</td><td>打开会话选择器找回并继续以前的旧对话</td><td>仅 CLI</td></tr><tr><td>/context</td><td>打开 Context Usage 面板查看当前对话的上下文占用与 token 明细</td><td>仅 CLI</td></tr><tr><td>/codesearch （同 /cs 、 /search ）</td><td>不退出当前会话直接在工作区里搜索代码</td><td>仅 CLI</td></tr><tr><td>/plugin （同 /plugins ）</td><td>安装、卸载、启停、列出插件及浏览 Marketplace</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/skills</td><td>查看已装 Skill， /skills reload 热重载磁盘上的 Skill</td><td>仅 CLI</td></tr><tr><td>/antigravity-guide</td><td>不会用时直接提问，检索官网文档给出解答</td><td>App、CLI</td></tr><tr><td>/agy-customizations</td><td>Rule、Skill、插件、Hook、MCP 定制项的创建与排错总入口</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/fork （同 /branch ）</td><td>把当前对话分叉出一个平行会话做实验</td><td>仅 CLI</td></tr><tr><td>/add-dir</td><td>按路径给当前工作区额外挂载一个本地目录</td><td>仅 CLI</td></tr><tr><td>/voice</td><td>语音交互（ /voice live 实时语音， /voice dictate 口述转文字）</td><td>仅 CLI</td></tr><tr><td>/copy</td><td>复制上一条回答（ /copy 数字 复制第 n 条， /copy btw 复制插问回答）</td><td>仅 CLI</td></tr><tr><td>/mcp</td><td>打开交互式 MCP 服务器管理器</td><td>仅 CLI</td></tr></tbody></table></div>
+<div class="tut-table-wrap"><table class="price-table"><thead><tr><th>指令</th><th>一句话</th><th>适用端</th></tr></thead><tbody><tr><td>/plan</td><td>先探索代码并出执行计划，批准后再动手改</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/grill-me</td><td>反向逐个提问并附推荐答案，把需求问清楚再开工</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/goal</td><td>设定明确目标后持续执行并验证，中途不停下等确认</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/swarm</td><td>拉多名分工者与一名验证者，在共享留言板并行协作（全套餐可用）</td><td>App、CLI</td></tr><tr><td>/swarm board</td><td>全屏打开实时留言板查看分工与进度（同 Alt+S ）</td><td>App、CLI</td></tr><tr><td>/run-workflow</td><td>按脚本把多个 Agent 编排成并行加串行流水线一次跑完（官网标注全套餐可用，部分社区实测称需付费版，以实机为准）</td><td>App、CLI</td></tr><tr><td>/teamwork</td><td>组建工程团队应对多日大项目、迁移或研究（仅付费版）</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/boost</td><td>多 Agent 深度推理排错，专治疑难 Bug 与竞态条件（仅付费版）</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/browser</td><td>调用浏览器子 Agent 查网页、预览页面、自动点击与录像</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/generative_ui</td><td>把文字说明生成可交互图表、示意图或讲解小部件（默认侧栏 artifact）</td><td>仅 App</td></tr><tr><td>/diff</td><td>打开交互式视图，逐行检查工作区改动、提交历史与每轮修改</td><td>仅 CLI</td></tr><tr><td>/rewind （同 /undo ）</td><td>改错了把对话历史回滚到之前某条消息（与 /undo 为同一指令）</td><td>仅 CLI</td></tr><tr><td>/btw</td><td>主任务运行中在多轮只读标签页里插问旁支问题，不打断也不污染主历史</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/compact</td><td>在当前对话内总结成检查点腾出上下文，可紧跟一句话继续干。详见 B 版第 5 章 5.7～5.8。</td><td>App、CLI</td></tr><tr><td>/clear （同 /new ）</td><td>清屏并重置当前对话上下文，直接开启无关新任务</td><td>仅 CLI</td></tr><tr><td>/learn</td><td>把本次对话里的纠正整理成提案，批准后存为 Rule 或 Skill</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/schedule</td><td>在当前会话里定一次性或按 cron 周期唤醒的定时任务</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/automation</td><td>在 Automations 标签页里管理跨会话的长期定时任务</td><td>仅 App</td></tr><tr><td>/effort</td><td>调整推理思考档位（ low 到 max ，上限随模型而定），用速度换深度</td><td>仅 CLI</td></tr><tr><td>/model</td><td>选默认模型；后接“模型名 + 提示词”则仅本轮临时切换</td><td>仅 CLI</td></tr><tr><td>/usage （同 /quota ）</td><td>查看模型配额与剩余用量（App 端无此指令）</td><td>CLI、IDE 扩展</td></tr><tr><td>/config （同 /settings ）</td><td>打开交互式设置编辑器修改配置</td><td>仅 CLI</td></tr><tr><td>/permissions</td><td>打开交互式工具权限管理面板，切换权限模式</td><td>仅 CLI</td></tr><tr><td>/help</td><td>打开帮助面板查看所有指令与快捷键</td><td>仅 CLI</td></tr><tr><td>/credits</td><td>查看 AI 点数余额与官方购买链接</td><td>仅 CLI</td></tr><tr><td>/agents</td><td>打开 Agent 管理面板，切换自定义 Agent 或查看后台子 Agent</td><td>仅 CLI</td></tr><tr><td>/tasks</td><td>打开任务管理器查看后台命令执行状态与日志</td><td>仅 CLI</td></tr><tr><td>/resume （同 /switch 、 /conversation ）</td><td>打开会话选择器找回并继续以前的旧对话</td><td>仅 CLI</td></tr><tr><td>/context</td><td>打开 Context Usage 面板查看当前对话的上下文占用与 token 明细</td><td>仅 CLI</td></tr><tr><td>/codesearch （同 /cs 、 /search ）</td><td>不退出当前会话直接在工作区里搜索代码</td><td>仅 CLI</td></tr><tr><td>/plugin （同 /plugins ）</td><td>安装、卸载、启停、列出插件及浏览 Marketplace</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/skills</td><td>查看已装 Skill， /skills reload 热重载磁盘上的 Skill</td><td>仅 CLI</td></tr><tr><td>/antigravity-guide</td><td>不会用时直接提问，检索官网文档给出解答</td><td>App、CLI</td></tr><tr><td>/agy-customizations</td><td>Rule、Skill、插件、Hook、MCP 定制项的创建与排错总入口</td><td>App、CLI、IDE 扩展</td></tr><tr><td>/fork （同 /branch ）</td><td>把当前对话分叉出一个平行会话做实验</td><td>仅 CLI</td></tr><tr><td>/add-dir</td><td>按路径给当前工作区额外挂载一个本地目录</td><td>仅 CLI</td></tr><tr><td>/voice</td><td>语音交互（ /voice live 实时语音， /voice dictate 口述转文字）</td><td>仅 CLI</td></tr><tr><td>/copy</td><td>复制上一条回答（ /copy 数字 复制第 n 条， /copy btw 复制插问回答）</td><td>仅 CLI</td></tr><tr><td>/mcp</td><td>打开交互式 MCP 服务器管理器</td><td>仅 CLI</td></tr></tbody></table></div>
 <p><b>直接照抄：</b>进阶玩家最高频的 6 条指令例句（均附来源：<a href="https://antigravity.google/docs/slash-commands/" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/slash-commands/</a>（需翻墙））：</p>
 <p>/btw 顺便问一句，浏览器 LocalStorage 最多能存多少兆数据？（适用端：App、CLI、IDE 扩展）</p>
 <p>/compact 保留目前记账本的所有数据结构和样式规范，继续帮我做预算提醒功能（适用端：App、CLI）</p>
