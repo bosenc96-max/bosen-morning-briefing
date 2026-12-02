@@ -476,19 +476,28 @@
         display: block; height: 100%; width: 0%;
         background: var(--mint); transition: width .12s linear;
       }
-      .mint-rail-grp { margin-bottom: 12px; }
+      .mint-rail-subhead {
+        font-size: 12px; font-weight: 700; color: var(--ink-2);
+        margin: 0 0 10px; padding: 0 8px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .mint-rail-subhead small {
+        font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ink-3);
+      }
+      .mint-rail-grp { margin-bottom: 14px; }
       .mint-rail-grp-title {
         font-size: 11px; font-weight: 700; letter-spacing: .12em;
-        color: var(--ink-3); margin: 0 0 4px; padding-left: 8px;
+        color: var(--ink-3); margin: 0 0 6px; padding-left: 8px;
       }
       .mint-rail-link {
-        display: flex; align-items: baseline; gap: 7px;
+        display: flex; align-items: baseline; gap: 8px;
         width: 100%; text-align: left; text-decoration: none;
-        font-size: 12.5px; line-height: 1.45; color: var(--ink-2);
-        padding: 4px 8px; border-radius: 5px;
+        font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px;
         border-left: 2px solid transparent;
         transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       }
+      .mint-rail-link span:last-child { min-width: 0; overflow-wrap: anywhere; }
       .mint-rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
       .mint-rail-link.is-active {
         background: var(--mint-soft); color: var(--mint);
@@ -499,12 +508,14 @@
         flex: 0 0 18px; font-variant-numeric: tabular-nums;
       }
       .mint-rail-link.is-active .mint-rail-no { color: var(--mint); }
-
-      /* Global rail: short-page locator mode + h3 sub-item indent */
-      .mint-rail-locator { font-size: 13px; color: var(--ink-2); line-height: 1.7; padding: 10px 2px 4px; }
-      .mint-rail-short .mint-rail-bar { display: none; }
-      .mint-rail-link-sub { opacity: .85; }
+      .mint-rail-foot {
+        margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line);
+      }
+      .mint-rail-link-sub { opacity: .88; }
       .mint-rail-link-sub span:last-child { padding-left: 10px; }
+      .coll-item, .coll-h, .wk-day, .arch-month-head, .tut-body h2, .tut-body h3, #view-about h2 {
+        scroll-margin-top: calc(var(--tabs-h) + 18px);
+      }
       /* Mobile directory panel (opened from the fab menu) */
       #rail-toc-panel {
         position: fixed; right: 16px; bottom: 76px; z-index: 80;
@@ -535,7 +546,6 @@
         gap: 6px; margin: 0 0 12px;
       }
       .issue-tools > * { flex: 0 0 auto; }
-      .issue-tools.issue-tools-bottom { margin: 28px 0 14px; }
 
       .theme-toggle {
         appearance: none; border: 1px solid var(--line); background: var(--surface);
@@ -1773,80 +1783,97 @@
       .wk-line { margin: 4px 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
       .wk-line b { color: var(--ink); }
 
-      /* ---------- About & Tutorial (Mint signature preserved) ---------- */
+      /* ---------- About (Editorial Magazine Redesign) ---------- */
       .about { max-width: none; padding: 4px 0 8px; scroll-margin-top: 16px; }
-      #view-about .brief { max-width: none; padding: 0 0 8px; margin-top: 26px; }
+      #view-about .brief { max-width: none; padding: 0 0 8px; margin-top: 42px; }
       .about-card {
-        background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--mint);
-        border-radius: var(--radius); box-shadow: var(--shadow);
-        padding: 28px 32px; display: flex; gap: 24px; align-items: flex-start;
+        background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--mint);
+        border-radius: 16px; box-shadow: var(--shadow);
+        padding: 32px 36px; display: flex; gap: 28px; align-items: flex-start;
       }
-      .about-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line-strong); flex: 0 0 auto; }
+      .about-avatar {
+        width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+        border: 1px solid var(--line-strong); padding: 3px; background: var(--surface);
+        flex: 0 0 auto;
+      }
       .about-body { min-width: 0; }
-      .about-kicker { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .24em; color: var(--mint); margin: 2px 0 6px; }
-      .about-name { font-family: var(--serif); font-weight: 900; font-size: 22px; letter-spacing: .06em; margin: 0 0 10px; color: var(--ink); }
+      .about-kicker {
+        font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .22em;
+        color: var(--mint); margin: 0 0 6px; text-transform: uppercase;
+      }
+      .about-name {
+        font-family: var(--serif); font-weight: 900; font-size: 24px; letter-spacing: .04em;
+        margin: 0 0 12px; color: var(--ink); line-height: 1.25;
+      }
       .about-body p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
       .about-body p:last-child { margin-bottom: 0; }
-      .brief-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 30px; }
-      .brief-title { font-family: var(--serif); font-weight: 900; font-size: 20px; margin: 0 0 18px; color: var(--ink); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+      .brief-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; box-shadow: var(--shadow); padding: 28px 32px;
+      }
+      .brief-title {
+        font-family: var(--serif); font-weight: 900; font-size: 22px;
+        margin: 0 0 16px; color: var(--ink); padding-bottom: 10px;
+        border-bottom: 1px solid var(--line); line-height: 1.3;
+      }
       .brief-sub { font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--ink); margin: 22px 0 10px; }
       .brief-sub:first-of-type { margin-top: 0; }
-      .brief-card p { margin: 0 0 11px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
+      .brief-card p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
       .brief-card p:last-child { margin-bottom: 0; }
       .brief-intro + .brief-intro { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
-      .brief-sign { text-align: right; color: var(--ink-3); }
-      #view-about .flow-steps { margin: 0 0 12px; padding-left: 22px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
-      #view-about .flow-steps li { margin-bottom: 6px; }
-      #view-about .mutual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
-      #view-about .mutual-person { min-width: 0; }
-      #view-about .mutual-person .brief-sub { margin-top: 0; }
-      #view-about .mutual-portrait { display: block; width: 100%; height: 300px; object-fit: contain; border-radius: var(--radius-sm); background: var(--surface); }
-      #view-about .mutual-source { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
-      #view-about .mutual-words { margin-top: 16px; }
-      #view-about .mutual-response { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+      .brief-sign {
+        margin-top: 18px !important; padding-top: 12px; border-top: 1px dashed var(--line);
+        text-align: right; font-size: 13.5px !important; color: var(--ink-3) !important;
+      }
 
-      /* About 重构：统一画报 Token（浅暖白底、纯白卡、1px 低饱和细边框、圆角 12/16px） */
-      @media (min-width: 1024px) {
-        main.wrap:has(> #view-about:not([hidden])) {
-          max-width: var(--shell-w);
-        }
-        #view-about > section:not([aria-label="互相眼中的对方"]) {
-          max-width: var(--read-w);
-          margin-left: auto;
-          margin-right: auto;
-        }
-      }
-      #view-about .about-card,
-      #view-about .brief-card {
-        border-radius: 16px;
-      }
+      /* 章节导语：无外框报纸栏目头，界限分明 */
       #view-about .about-sec-intro {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        box-shadow: var(--shadow); padding: 24px 28px; margin-bottom: 20px;
+        padding: 0 0 16px;
+        margin: 0 0 24px;
+        border-bottom: 1px solid var(--line);
       }
-      #view-about .about-sec-intro .brief-title { margin-bottom: 12px; }
-      #view-about .about-sec-intro p { margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
+      #view-about .about-sec-kicker {
+        font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .2em;
+        color: var(--mint); margin: 0 0 6px; text-transform: uppercase;
+      }
+      #view-about .about-sec-intro .brief-title {
+        border-bottom: none; padding-bottom: 0; margin: 0 0 8px; font-size: 24px;
+      }
+      #view-about .about-sec-intro p:not(.about-sec-kicker) {
+        margin: 0 0 6px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; max-width: 68ch;
+      }
       #view-about .about-sec-intro p:last-child { margin-bottom: 0; }
 
-      /* 1) 认识一下我们：按人分卡（人名标题 + 平台小字 + 立绘 + 自述） */
-      #view-about .member-cards { display: flex; flex-direction: column; gap: 20px; }
+      /* 桌面无侧栏时（1024–1279px）保持舒展阅读宽度，避免过宽 */
+      @media (min-width: 1024px) {
+        main.wrap:has(> #view-about:not([hidden])) {
+          max-width: 980px;
+        }
+        main.wrap.has-rail:has(> #view-about:not([hidden])) {
+          max-width: calc(var(--rail-w) + var(--read-w) + 56px + 56px);
+        }
+      }
+
+      /* 1) 认识一下我们：按人分卡（立绘 + 名称/平台胶囊 + 自述） */
+      #view-about .member-cards { display: flex; flex-direction: column; gap: 22px; }
       #view-about .member-card {
         background: var(--surface); border: 1px solid var(--line);
         border-radius: 16px; box-shadow: var(--shadow);
-        padding: 26px 28px;
-        display: flex; gap: 26px; align-items: flex-start;
+        padding: 28px 30px;
+        display: flex; gap: 28px; align-items: flex-start;
       }
       #view-about .member-media {
-        flex: 0 0 212px; width: 212px; aspect-ratio: 6 / 7;
-        background: #fcf7eb; border: 1px solid var(--line); border-radius: 12px;
+        flex: 0 0 200px; width: 200px; aspect-ratio: 6 / 7;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
         overflow: hidden;
       }
       #view-about .member-portrait {
         display: block; width: 100%; height: 100%;
-        object-fit: cover; object-position: center;
+        object-fit: cover; object-position: center top;
       }
       #view-about .member-card[data-member="dasen"] .member-portrait {
-        object-fit: contain;
+        object-fit: contain; background: #fcf7eb;
       }
       #view-about .member-body { flex: 1 1 auto; min-width: 0; }
       #view-about .member-head {
@@ -1860,7 +1887,7 @@
       #view-about .member-meta {
         font-size: 12px; font-weight: 600; color: var(--ink-3);
         background: var(--bg); border: 1px solid var(--line);
-        padding: 3px 10px; border-radius: 999px; letter-spacing: .02em;
+        padding: 3px 11px; border-radius: 999px; letter-spacing: .02em;
       }
       #view-about .member-body p { margin: 0 0 11px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
       #view-about .member-body p:last-child { margin-bottom: 0; }
@@ -1869,15 +1896,16 @@
         text-align: right; font-size: 13.5px !important; color: var(--ink-3) !important;
       }
 
-      /* 2) 我们的性格：只留 MBTI 侧写（人名标题 + 平台小字胶囊 + 侧写） */
-      #view-about .mbti-cards { display: flex; flex-direction: column; gap: 16px; }
+      /* 2) 我们的性格：横排档案行（左：身份与 MBTI 胶囊；右：维度侧写） */
+      #view-about .mbti-cards { display: flex; flex-direction: column; gap: 14px; }
       #view-about .mbti-card {
         background: var(--surface); border: 1px solid var(--line);
-        border-radius: 16px; box-shadow: var(--shadow); padding: 20px 24px;
+        border-radius: 16px; box-shadow: var(--shadow); padding: 20px 26px;
+        display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 26px; align-items: center;
       }
       #view-about .mbti-head {
-        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-        gap: 8px 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
+        display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+        padding-right: 20px; border-right: 1px solid var(--line);
       }
       #view-about .mbti-id { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
       #view-about .mbti-name {
@@ -1889,43 +1917,102 @@
         padding: 2px 9px; border-radius: 999px;
       }
       #view-about .mbti-type {
-        font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
         color: var(--mint); background: var(--mint-soft);
-        padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+        padding: 4px 11px; border-radius: 999px; white-space: nowrap;
       }
       #view-about .mbti-desc { margin: 0; font-size: 14.5px; line-height: 1.88; color: var(--ink-2); }
       #view-about .char-foot {
-        margin: 18px 0 0; padding: 14px 20px;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        font-size: 14px; line-height: 1.8; color: var(--ink-2);
+        margin: 18px 0 0; padding: 15px 22px;
+        background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint);
+        border-radius: 12px; font-size: 14px; line-height: 1.8; color: var(--ink-2);
       }
 
-      /* 3) 互相眼中的对方：二十条互评画廊（桌面 3 列画报网格、平板 2 列、手机 1 列） */
-      #view-about .gallery-group { font-family: var(--serif); font-size: 18px; font-weight: 900; color: var(--ink); margin: 28px 0 14px; }
-      #view-about .gallery-group:first-of-type { margin-top: 10px; }
+      /* 3) 我们是怎么做简报的：统一纸面编辑部风格的四格漫画 */
+      #view-about .comic-day {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px; margin: 22px 0 8px;
+      }
+      #view-about .comic-day-item { display: flex; flex-direction: column; gap: 10px; }
+      #view-about .comic-day-panel {
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; overflow: hidden;
+      }
+      #view-about .comic-day-panel img {
+        display: block; width: 100%; height: auto;
+      }
+      #view-about .comic-day-cap {
+        margin: 0; font-size: 13.5px; line-height: 1.75; color: var(--ink-2);
+      }
+      #view-about .comic-day-credit {
+        text-align: right; color: var(--ink-3); font-size: 12.5px; margin: 12px 0 18px;
+      }
+      #view-about .workflow-notes {
+        padding-top: 18px; border-top: 1px dashed var(--line);
+      }
+
+      /* 4) 互相眼中的对方：2×2 对称画报网格（桌面/平板 2 列、手机 1 列）+ 评价者筛选栏 */
+      #view-about .gallery-filter {
+        display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px;
+      }
+      #view-about .gallery-pill {
+        appearance: none; cursor: pointer; font: inherit;
+        font-size: 13px; font-weight: 600; color: var(--ink-2);
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 14px;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+      }
+      #view-about .gallery-pill:hover {
+        border-color: var(--line-strong); color: var(--ink); background: var(--surface-2);
+      }
+      #view-about .gallery-pill.is-active {
+        background: var(--mint); border-color: var(--mint); color: #fff;
+      }
+      #view-about .gallery-section { margin-top: 38px; }
+      #view-about .gallery-section:first-of-type { margin-top: 0; }
+      #view-about .gallery-section[hidden] { display: none; }
+      #view-about .gallery-group-head {
+        display: flex; align-items: center; gap: 12px;
+        margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+      }
+      #view-about .gallery-group-avatar {
+        width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center top;
+        border: 1px solid var(--line-strong); flex: 0 0 auto; background: var(--surface-2);
+      }
+      #view-about .gallery-group {
+        font-family: var(--serif); font-size: 19px; font-weight: 900; color: var(--ink);
+        margin: 0; line-height: 1.3;
+      }
+      #view-about .gallery-group-count {
+        margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+        color: var(--ink-3); background: var(--surface); border: 1px solid var(--line);
+        padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+      }
       #view-about .gallery-grid {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
         align-items: stretch;
       }
       #view-about .gallery-card {
-        grid-column: span 2;
         background: var(--surface); border: 1px solid var(--line);
         border-radius: 16px; box-shadow: var(--shadow);
         overflow: hidden;
         display: flex; flex-direction: column;
+        min-width: 0;
       }
       #view-about .gallery-media {
-        background: var(--bg);
+        background: var(--surface-2);
         border-bottom: 1px solid var(--line);
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
       }
       #view-about .gallery-img {
-        display: block; width: 100%; height: auto;
+        display: block; width: 100%; height: 100%; object-fit: cover;
       }
       #view-about .gallery-body {
-        padding: 18px 20px 20px;
-        display: flex; flex-direction: column; gap: 12px;
+        padding: 20px 22px 22px;
+        display: flex; flex-direction: column; gap: 13px;
         flex: 1 1 auto; min-width: 0;
       }
       #view-about .gallery-head {
@@ -1934,8 +2021,8 @@
         padding-bottom: 10px; border-bottom: 1px solid var(--line);
       }
       #view-about .gallery-title {
-        font-family: var(--serif); font-size: 16px; font-weight: 900; color: var(--ink); margin: 0;
-        display: inline-flex; align-items: baseline; gap: 6px;
+        font-family: var(--serif); font-size: 17px; font-weight: 900; color: var(--ink); margin: 0;
+        display: inline-flex; align-items: baseline; gap: 7px;
       }
       #view-about .gallery-no {
         font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent);
@@ -1943,74 +2030,34 @@
       #view-about .gallery-score {
         font-family: var(--mono); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
         color: var(--accent); background: var(--accent-soft);
-        padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+        padding: 3px 11px; border-radius: 999px; white-space: nowrap;
       }
       #view-about .gallery-reason {
-        margin: 0; font-size: 13.5px; line-height: 1.84; color: var(--ink-2);
+        margin: 0; font-size: 14px; line-height: 1.85; color: var(--ink-2);
       }
       #view-about .gallery-reason b { color: var(--ink); }
       #view-about .gallery-react {
-        margin: auto 0 0; padding: 12px 14px;
+        margin: 4px 0 0; padding: 13px 15px;
         background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--mint);
         border-radius: 12px;
         font-size: 13.5px; line-height: 1.82; color: var(--ink-2);
       }
       #view-about .gallery-react b { color: var(--ink); }
-      /* 桌面 3 列下：每组 4 张卡自然排成 3＋1，两篇长文 ⑯⑱ 横跨整行作宽幅画报卡，行高齐整无大段留白 */
-      @media (min-width: 1024px) {
-        #view-about .gallery-card--wide {
-          grid-column: 1 / -1;
-          display: grid;
-          grid-template-columns: minmax(0, 48%) minmax(0, 52%);
-          align-items: stretch;
-        }
-        #view-about .gallery-card--wide .gallery-media {
-          display: flex; align-items: center; justify-content: center;
-          padding: 18px;
-          border-bottom: none; border-right: 1px solid var(--line);
-        }
-        #view-about .gallery-card--wide .gallery-img {
-          border-radius: 12px; border: 1px solid var(--line);
-        }
-        #view-about .gallery-card--wide .gallery-body {
-          padding: 22px 26px;
-        }
-      }
-      /* 980px / 平板 2 列下：每组 4 张卡两列两行，两篇长文 ⑯⑱ 横跨整行 */
-      @media (min-width: 680px) and (max-width: 1023px) {
-        #view-about .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-        #view-about .gallery-card { grid-column: auto; }
-      }
-      @media (max-width: 679px) {
-        #view-about .member-card { flex-direction: column; gap: 16px; padding: 20px 18px; }
-        #view-about .member-media { flex: none; width: min(230px, 100%); margin: 0 auto; }
-        #view-about .gallery-grid { grid-template-columns: 1fr; gap: 18px; }
-        #view-about .gallery-card { grid-column: auto; }
-        #view-about .gallery-body { padding: 16px 18px 18px; }
-      }
 
-      /* Preserved Muse comic panels */
-      #view-about .comic-panel { background: #fff; border: 2px solid #f0d9e8; border-radius: 20px; padding: 18px; box-shadow: 0 2px 12px rgba(180, 140, 180, 0.12); }
-      #view-about .comic-panel .comic-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-      #view-about .comic-panel .comic-avatar { display: block; width: 72px; height: 72px; border-radius: 50%; border: 3px solid #ffd6ec; flex-shrink: 0; background-repeat: no-repeat; background-color: #fff; }
-      #view-about .comic-avatar--muse { background-image: url(images/muse-final.jpg); background-size: 280%; background-position: 50% 18%; }
-      #view-about .comic-avatar--chatgpt { background-image: url(images/chatgpt-final.jpg); background-size: 280%; background-position: 50% 22%; }
-      #view-about .comic-avatar--gemini { background-image: url(images/gemini-final.jpg); background-size: 280%; background-position: 50% 20%; }
-      #view-about .comic-panel .comic-title { font-size: 17px; font-weight: 800; color: #333; }
-      #view-about .comic-panel .comic-score { font-size: 28px; font-weight: 900; color: #e75480; line-height: 1.1; }
-      #view-about .comic-panel .comic-score small { font-size: 14px; color: #999; font-weight: 600; }
-      #view-about .comic-bubble { position: relative; background: #fff8fb; border: 2px solid #ffd6ec; border-radius: 16px; padding: 14px 16px; margin-top: 12px; }
-      #view-about .comic-bubble::before { content: ""; position: absolute; top: -10px; left: 28px; width: 16px; height: 16px; background: #fff8fb; border-left: 2px solid #ffd6ec; border-top: 2px solid #ffd6ec; transform: rotate(45deg); }
-      #view-about .comic-bubble p { margin: 0 0 8px; font-size: 15px; line-height: 1.7; color: #333; }
-      #view-about .comic-response { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 14px; background: #f0f7ff; border-radius: 12px; font-size: 14px; line-height: 1.7; color: #555; }
-      #view-about .comic-response .comic-response-avatar { display: block; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffd6ec; flex-shrink: 0; background-repeat: no-repeat; background-color: #fff; }
-      #view-about .comic-response .comic-response-text { min-width: 0; }
-      #view-about .comic-response b { color: #0866FF; }
-      #view-about .comic-day { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 16px; }
-      #view-about .comic-day-panel { background: linear-gradient(135deg, #fff8fb 0%, #f0f7ff 100%); border: 2px solid #d6e8ff; border-radius: 20px; padding: 18px; }
-      #view-about .comic-day-panel h4 { margin: 0 0 8px; font-size: 16px; color: #333; }
-      #view-about .comic-day-panel h4 .step { display: inline-block; background: #0866FF; color: #fff; border-radius: 50%; width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 13px; margin-right: 6px; }
-      #view-about .comic-day-panel p { margin: 0; font-size: 15px; line-height: 1.7; color: #333; }
+      @media (max-width: 719px) {
+        #view-about .brief { margin-top: 32px; }
+        #view-about .member-card { flex-direction: column; gap: 18px; padding: 22px 18px; }
+        #view-about .member-media { flex: none; width: min(220px, 72%); margin: 0 auto; }
+        #view-about .mbti-card {
+          grid-template-columns: 1fr; gap: 12px; padding: 18px 18px;
+        }
+        #view-about .mbti-head {
+          flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap;
+          padding-right: 0; padding-bottom: 10px; border-right: none; border-bottom: 1px solid var(--line);
+        }
+        #view-about .gallery-grid { grid-template-columns: 1fr; gap: 18px; }
+        #view-about .gallery-body { padding: 18px 18px 20px; }
+      }
 
       /* Antigravity Tutorial page */
       /* Antigravity 教程常驻深色（2026-12-02 Bosen 定）：与特刊 buffett.html 的深色一致，
@@ -2117,14 +2164,15 @@
 
       #back-to-top {
         position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50;
-        width: 42px; height: 42px; border-radius: 50%;
+        width: auto; min-width: 44px; min-height: 44px; padding: 0 14px; gap: 6px; border-radius: 999px;
         border: 1px solid var(--line-strong); background: var(--surface);
         color: var(--ink-2); font-size: 17px; box-shadow: var(--shadow-hover); cursor: pointer;
         display: inline-flex; align-items: center; justify-content: center;
         opacity: 0; visibility: hidden; pointer-events: none;
         transition: opacity .22s ease, visibility .22s ease, border-color .16s ease, color .16s ease;
       }
-      #back-to-top svg { display: block; }
+      #back-to-top svg { display: block; flex: 0 0 auto; }
+      #back-to-top .fab-label { font-size: 14px; line-height: 1; white-space: nowrap; }
       #back-to-top.visible { opacity: .55; visibility: visible; pointer-events: auto; }
       #back-to-top:hover { opacity: 1; color: var(--mint); border-color: var(--mint); }
 
@@ -2173,7 +2221,7 @@
         .quote-card { padding: 22px 16px; }
         .quote-card .q { font-size: 20px; }
         .about-card { flex-direction: column; align-items: center; text-align: center; padding: 22px 18px; gap: 14px; }
-        .brief-card, #view-about .about-sec-intro, #view-about .mbti-card { padding: 18px 16px; }
+        .brief-card, #view-about .mbti-card { padding: 18px 16px; }
         #view-about .char-foot { padding: 12px 16px; }
         #view-tutorial .tut-versions { grid-template-columns: 1fr; }
         .issue-nav { grid-template-columns: 1fr; gap: 10px; }
@@ -2459,8 +2507,8 @@
         <button class="tab-btn" role="tab" id="tab-collections" aria-selected="false" aria-controls="view-collections">合集</button>
         <button class="tab-btn" role="tab" id="tab-weekly" aria-selected="false" aria-controls="view-weekly">本周回顾</button>
         <button class="tab-btn" role="tab" id="tab-breaking" aria-selected="false" aria-controls="view-breaking">号外合集</button>
-        <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime">每日一漫</button>
-        <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent">Agent 合集</button>
+        <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime" style="display:none">每日一漫</button>
+        <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent" style="display:none">Agent 合集</button>
         <button class="tab-btn" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about">关于</button>
         <button class="tab-btn" role="tab" id="tab-tutorial" aria-selected="false" aria-controls="view-tutorial">Antigravity 教程</button>
       </div>
@@ -2997,7 +3045,6 @@
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 021 期 · 2026 年 11 月 21 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-21">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-21" data-share-title="雨梦 · 朝间读物 · 2026年11月21日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-20" aria-label="上一期：11月20日 星期五">&larr; 上一期 &middot; 11月20日 星期五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-22" aria-label="下一期：11月22日 星期日">下一期 &middot; 11月22日 星期日 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、国内金价为 11 月 20 日周五收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 20 日 6.7131（周六无新中间价）。</p>
 </div>
@@ -3555,7 +3602,6 @@
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 022 期 · 2026 年 11 月 22 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-22">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-22" data-share-title="雨梦 · 朝间读物 · 2026年11月22日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-21" aria-label="上一期：11月21日 星期六">&larr; 上一期 &middot; 11月21日 星期六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-23" aria-label="下一期：11月23日 星期一">下一期 &middot; 11月23日 星期一 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、国内金价为 11 月 20 日周五收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 20 日 6.7131（周日无新中间价）。</p>
 </div>
@@ -4161,7 +4207,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 023 期 · 2026 年 11 月 23 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-23">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-23" data-share-title="雨梦 · 朝间读物 · 2026年11月23日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-22" aria-label="上一期：11月22日 星期日">&larr; 上一期 &middot; 11月22日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-24" aria-label="下一期：11月24日 星期二">下一期 &middot; 11月24日 星期二 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、国内金价为 11 月 20 日周五收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 23 日 6.7120。</p>
 </div>
@@ -4700,7 +4745,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 024 期 · 2026 年 11 月 24 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-24">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-24" data-share-title="雨梦 · 朝间读物 · 2026年11月24日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-23" aria-label="上一期：11月23日 星期一">&larr; 上一期 &middot; 11月23日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-25" aria-label="下一期：11月25日 星期三">下一期 &middot; 11月25日 星期三 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、国内金价为 11 月 23 日周一收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 24 日 6.7111。</p>
 </div>
@@ -5232,7 +5276,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 025 期 · 2026 年 11 月 25 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）｜交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-25">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-25" data-share-title="雨梦 · 朝间读物 · 2026年11月25日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-24" aria-label="上一期：11月24日 星期二">&larr; 上一期 &middot; 11月24日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-26" aria-label="下一期：11月26日 星期四">下一期 &middot; 11月26日 星期四 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、国内金价为 11 月 24 日周二收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 25 日 6.7088。</p>
 </div>
@@ -5776,7 +5819,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 026 期 · 2026 年 11 月 26 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）｜交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-26">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-26" data-share-title="雨梦 · 朝间读物 · 2026年11月26日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-25" aria-label="上一期：11月25日 星期三">&larr; 上一期 &middot; 11月25日 星期三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-27" aria-label="下一期：11月27日 星期五">下一期 &middot; 11月27日 星期五 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、国内金价为 11 月 25 日周三收盘数据，国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 26 日 6.7096。</p>
 </div>
@@ -6321,7 +6363,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 027 期 · 2026 年 11 月 27 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）｜交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-27">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-27" data-share-title="雨梦 · 朝间读物 · 2026年11月27日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-26" aria-label="上一期：11月26日 星期四">&larr; 上一期 &middot; 11月26日 星期四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-28" aria-label="下一期：11月28日 星期六">下一期 &middot; 11月28日 星期六 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、国内金价为 11 月 26 日周四收盘数据，美股为 11 月 25 日周三收盘数据（11 月 26 日感恩节休市），国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 27 日 6.7075。</p>
 </div>
@@ -6864,7 +6905,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 028 期 · 2026 年 11 月 28 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）｜交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-28">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-28" data-share-title="雨梦 · 朝间读物 · 2026年11月28日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-27" aria-label="上一期：11月27日 星期五">&larr; 上一期 &middot; 11月27日 星期五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-29" aria-label="下一期：11月29日 星期日">下一期 &middot; 11月29日 星期日 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、国内金价为 11 月 27 日周五收盘数据，美股为 11 月 27 日周五收盘数据（感恩节后缩短交易日），国际现货金为当日 LBMA 下午定盘价；人民币中间价为 11 月 27 日 6.7075。</p>
 </div>
@@ -7420,7 +7460,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 029 期 · 2026 年 11 月 29 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）｜交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-29">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-29" data-share-title="雨梦 · 朝间读物 · 2026年11月29日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-28" aria-label="上一期：11月28日 星期六">&larr; 上一期 &middot; 11月28日 星期六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-30" aria-label="下一期：11月30日 星期一">下一期 &middot; 11月30日 星期一 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、国内金价为 11 月 27 日周五收盘数据，美股为 11 月 27 日周五收盘数据（感恩节后缩短交易日），国际现货金为当日收盘价；人民币中间价为 11 月 27 日 6.7075。</p>
 </div>
@@ -8113,7 +8152,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 030 期 · 2026 年 11 月 30 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Mint（Antigravity）｜交叉核校：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-30">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-30" data-share-title="雨梦 · 朝间读物 · 2026年11月30日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-29" aria-label="上一期：11月29日 星期日">&larr; 上一期 &middot; 11月29日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-12-01" aria-label="下一期：12月1日 星期二">下一期 &middot; 12月1日 星期二 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 11 月 30 日收盘数据，国内金价为 11 月 30 日收盘价，美股为 11 月 27 日周五收盘数据（感恩节后缩短交易日），国际现货金为当日早盘报价；人民币中间价为 11 月 30 日 6.7080。</p>
 </div>
@@ -8668,7 +8706,6 @@ git commit -m "改首页之前"</pre>
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 031 期 · 2026 年 12 月 01 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Mint（Antigravity）｜交叉核校：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-12-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-12-01" data-share-title="雨梦 · 朝间读物 · 2026年12月01日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-30" aria-label="上一期：11月30日 星期一">&larr; 上一期 &middot; 11月30日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-12-02" aria-label="下一期：12月2日 星期三">下一期 &middot; 12月2日 星期三 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 12 月 1 日上午早盘数据，国内金价为 12 月 1 日上金所及早盘报价，美股为当地 11 月 30 日周一收盘数据，国际现货金为当日早盘报价；人民币中间价为 12 月 1 日 6.7069。</p>
 </div>
@@ -9714,7 +9751,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 032 期 · 2026 年 12 月 02 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Mint（Antigravity）｜交叉核校：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-12-02">复制链接</button><button class="share-btn" type="button" data-share-date="2026-12-02" data-share-title="雨梦 · 朝间读物 · 2026年12月02日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-12-01" aria-label="上一期：12月1日 星期二">&larr; 上一期 &middot; 12月1日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next is-disabled" type="button" disabled aria-disabled="true">下一期 &middot; 已是最新一期 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 12 月 02 日上午盘中数据，国内金价为 12 月 02 日上金所早盘延时行情，美股为 12 月 01 日周二收盘及盘后数据，国际现货金为早盘报价；人民币中间价为 12 月 02 日 6.7079。</p>
 </div>
@@ -10212,7 +10248,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 020 期 · 2026 年 11 月 20 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-20">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-20" data-share-title="雨梦 · 朝间读物 · 2026年11月20日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-19" aria-label="上一期：11月19日 星期四">&larr; 上一期 &middot; 11月19日 星期四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-21" aria-label="下一期：11月21日 星期六">下一期 &middot; 11月21日 星期六 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 11 月 20 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 19 日周四收盘数据；人民币中间价为 11 月 20 日 6.7131。</p>
 </div>
@@ -10715,7 +10750,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 019 期 · 2026 年 11 月 19 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-19">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-19" data-share-title="雨梦 · 朝间读物 · 2026年11月19日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-18" aria-label="上一期：11月18日 星期三">&larr; 上一期 &middot; 11月18日 星期三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-20" aria-label="下一期：11月20日 星期五">下一期 &middot; 11月20日 星期五 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 11 月 19 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 18 日周三收盘数据；人民币中间价为 11 月 19 日 6.7128。</p>
 </div>
@@ -11211,7 +11245,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 018 期 · 2026 年 11 月 18 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-18">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-18" data-share-title="雨梦 · 朝间读物 · 2026年11月18日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-17" aria-label="上一期：11月17日 星期二">&larr; 上一期 &middot; 11月17日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-19" aria-label="下一期：11月19日 星期四">下一期 &middot; 11月19日 星期四 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 11 月 18 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 17 日周二收盘数据；人民币中间价为 11 月 18 日 6.7118。</p>
 </div>
@@ -11707,7 +11740,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 017 期 · 2026 年 11 月 17 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-17">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-17" data-share-title="雨梦 · 朝间读物 · 2026年11月17日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-16" aria-label="上一期：11月16日 星期一">&larr; 上一期 &middot; 11月16日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-18" aria-label="下一期：11月18日 星期三">下一期 &middot; 11月18日 星期三 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股为 11 月 17 日上午盘中（午盘 11:30 未收）、美股、黄金为 11 月 16 日周一收盘数据；人民币中间价为 11 月 17 日 6.7132。</p>
 </div>
@@ -12215,7 +12247,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 016 期 · 2026 年 11 月 16 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-16">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-16" data-share-title="雨梦 · 朝间读物 · 2026年11月16日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-15" aria-label="上一期：11月15日 星期日">&larr; 上一期 &middot; 11月15日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-17" aria-label="下一期：11月17日 星期二">下一期 &middot; 11月17日 星期二 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股午评与人民币中间价为 11 月 16 日上午最新公布数据；美股、黄金为 11 月 13 日最近交易日收盘数据。</p>
 </div>
@@ -12727,7 +12758,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 015 期 · 2026 年 11 月 15 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-15">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-15" data-share-title="雨梦 · 朝间读物 · 2026年11月15日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-14" aria-label="上一期：11月14日 星期六">&larr; 上一期 &middot; 11月14日 星期六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-16" aria-label="下一期：11月16日 星期一">下一期 &middot; 11月16日 星期一 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 13 日最近交易日收盘数据。</p>
 </div>
@@ -13254,7 +13284,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 014 期 · 2026 年 11 月 14 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-14">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-14" data-share-title="雨梦 · 朝间读物 · 2026年11月14日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-13" aria-label="上一期：11月13日 星期五">&larr; 上一期 &middot; 11月13日 星期五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-15" aria-label="下一期：11月15日 星期日">下一期 &middot; 11月15日 星期日 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 13 日最近交易日收盘数据。</p>
 </div>
@@ -13770,7 +13799,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 013 期 · 2026 年 11 月 13 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-13">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-13" data-share-title="雨梦 · 朝间读物 · 2026年11月13日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-12" aria-label="上一期：11月12日 星期四">&larr; 上一期 &middot; 11月12日 星期四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-14" aria-label="下一期：11月14日 星期六">下一期 &middot; 11月14日 星期六 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 12 日最近交易日收盘数据。S16 总决赛北京时间 11 月 15 日 03:00 开打，见当日简报。</p>
 </div>
@@ -14282,7 +14310,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 012 期 · 2026 年 11 月 12 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-12">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-12" data-share-title="雨梦 · 朝间读物 · 2026年11月12日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-11" aria-label="上一期：11月11日 星期三">&larr; 上一期 &middot; 11月11日 星期三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-13" aria-label="下一期：11月13日 星期五">下一期 &middot; 11月13日 星期五 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 11 日最近交易日收盘数据。S16 总决赛北京时间 11 月 15 日 03:00 开打，见当日简报。</p>
 </div>
@@ -14777,7 +14804,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 011 期 · 2026 年 11 月 11 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Dasen（Gemini）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-11">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-11" data-share-title="雨梦 · 朝间读物 · 2026年11月11日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-10" aria-label="上一期：11月10日 星期二">&larr; 上一期 &middot; 11月10日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-12" aria-label="下一期：11月12日 星期四">下一期 &middot; 11月12日 星期四 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 11:00 前后；A 股、美股、黄金为 11 月 10 日最近交易日收盘数据。S16 总决赛北京时间 11 月 15 日 03:00 开打，见当日简报。</p>
 </div>
@@ -15257,7 +15283,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 010 期 · 2026 年 11 月 10 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-10">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-10" data-share-title="雨梦 · 朝间读物 · 2026年11月10日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-09" aria-label="上一期：11月9日 星期一">&larr; 上一期 &middot; 11月9日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-11" aria-label="下一期：11月11日 星期三">下一期 &middot; 11月11日 星期三 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 08:10 前后；A 股、美股、黄金为 11 月 9 日最近交易日收盘数据。金鸡奖获奖名单将于今晚揭晓，见明日简报。</p>
 </div>
@@ -15843,7 +15868,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 009 期 · 2026 年 11 月 9 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-09">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-09" data-share-title="雨梦 · 朝间读物 · 2026年11月9日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-08" aria-label="上一期：11月8日 星期日">&larr; 上一期 &middot; 11月8日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-10" aria-label="下一期：11月10日 星期二">下一期 &middot; 11月10日 星期二 &rarr;</button></nav>
 <p class="src">A 股、美股、黄金为 11 月 6 日最近交易日收盘数据。湖人 vs 活塞、火焰队 vs 飞人两场比赛已按完赛后的最终比分更新。</p>
 </div>
@@ -16334,7 +16358,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 008 期 · 2026 年 11 月 8 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-08">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-08" data-share-title="雨梦 · 朝间读物 · 2026年11月8日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-07" aria-label="上一期：11月7日 星期六">&larr; 上一期 &middot; 11月7日 星期六</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-09" aria-label="下一期：11月9日 星期一">下一期 &middot; 11月9日 星期一 &rarr;</button></nav>
 <p class="src">天气与榜单数据截至今日 17:00 前后；A 股、美股、黄金为 11 月 6 日最近交易日收盘数据；中超、KPL 赛果为当晚完赛后更新。</p>
 </div>
@@ -16822,7 +16845,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 007 期 · 2026 年 11 月 7 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-07">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-07" data-share-title="雨梦 · 朝间读物 · 2026年11月7日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-06" aria-label="上一期：11月6日 星期五">&larr; 上一期 &middot; 11月6日 星期五</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-08" aria-label="下一期：11月8日 星期日">下一期 &middot; 11月8日 星期日 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；A 股、美股、黄金为 11 月 6 日最近交易日收盘数据。</p>
 </div>
@@ -17294,7 +17316,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 006 期 · 2026 年 11 月 6 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-06">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-06" data-share-title="雨梦 · 朝间读物 · 2026年11月6日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-05" aria-label="上一期：11月5日 星期四">&larr; 上一期 &middot; 11月5日 星期四</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-07" aria-label="下一期：11月7日 星期六">下一期 &middot; 11月7日 星期六 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；A 股、美股、黄金为 11 月 6 日收盘数据，与 11 月 8 日那期一致。</p>
 </div>
@@ -17763,7 +17784,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 005 期 · 2026 年 11 月 5 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-05">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-05" data-share-title="雨梦 · 朝间读物 · 2026年11月5日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-04" aria-label="上一期：11月4日 星期三">&larr; 上一期 &middot; 11月4日 星期三</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-06" aria-label="下一期：11月6日 星期五">下一期 &middot; 11月6日 星期五 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美国当地 11 月 5 日收盘（北京时间 11 月 6 日凌晨出炉）。</p>
 </div>
@@ -18240,7 +18260,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 004 期 · 2026 年 11 月 4 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-04">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-04" data-share-title="雨梦 · 朝间读物 · 2026年11月4日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-03" aria-label="上一期：11月3日 星期二">&larr; 上一期 &middot; 11月3日 星期二</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-05" aria-label="下一期：11月5日 星期四">下一期 &middot; 11月5日 星期四 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美国当地 11 月 4 日收盘（北京时间 11 月 5 日凌晨出炉）。</p>
 </div>
@@ -18718,7 +18737,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 003 期 · 2026 年 11 月 3 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-03">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-03" data-share-title="雨梦 · 朝间读物 · 2026年11月3日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-02" aria-label="上一期：11月2日 星期一">&larr; 上一期 &middot; 11月2日 星期一</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-04" aria-label="下一期：11月4日 星期三">下一期 &middot; 11月4日 星期三 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美国当地 11 月 3 日收盘（北京时间 11 月 4 日凌晨出炉）。</p>
 </div>
@@ -19268,7 +19286,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 002 期 · 2026 年 11 月 2 日 （数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-02">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-02" data-share-title="雨梦 · 朝间读物 · 2026年11月2日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev" type="button" data-nav-date="2026-11-01" aria-label="上一期：11月1日 星期日">&larr; 上一期 &middot; 11月1日 星期日</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-03" aria-label="下一期：11月3日 星期二">下一期 &middot; 11月3日 星期二 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；美股为美东时间 10 月 30 日收盘。</p>
 </div>
@@ -19721,7 +19738,6 @@ if (loadState()) doCalc();
 </section>
 <p class="colophon"><b>《雨梦 · 朝间读物》</b> ｜ 第 001 期 · 2026 年 11 月 1 日（数据截至 11:00）</p>
 <p class="colophon">编撰：Lemon（muse） ｜ 交叉核校：Lemon（muse） × Orange（ChatGPT）</p>
-<div class="issue-tools issue-tools-bottom"><button class="copy-link-btn" type="button" data-copy-date="2026-11-01">复制链接</button><button class="share-btn" type="button" data-share-date="2026-11-01" data-share-title="雨梦 · 朝间读物 · 2026年11月1日" aria-label="分享本期简报">↗ 分享</button></div>
 <nav class="issue-nav" aria-label="期次导航"><button class="issue-nav-btn prev is-disabled" type="button" disabled aria-disabled="true">&larr; 上一期 &middot; 已是第一期</button><button class="issue-nav-btn to-archive back-archive" type="button">返回归档</button><button class="issue-nav-btn next" type="button" data-nav-date="2026-11-02" aria-label="下一期：11月2日 星期一">下一期 &middot; 11月2日 星期一 &rarr;</button></nav>
 <p class="src">天气与月相为历史档案与天文公式计算值；A 股、美股、黄金为 10 月 30 日最近交易日收盘数据。</p>
 </div>
@@ -19933,7 +19949,7 @@ if (loadState()) doCalc();
       <div id="view-collections" role="tabpanel" aria-labelledby="tab-collections" hidden>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">读过 · 听过 · 英语 · 一诗 · AI 一招 · Agent 课 · 金句 · 天文</h2>
+            <h2 class="serif">读过 · 听过 · 一诗 · 金句 · 天文</h2>
             <span class="note">由各期简报自动汇集 · 点任意一条回到那一期</span>
           </div>
           <div id="coll-root"></div>
@@ -20847,6 +20863,7 @@ if (loadState()) doCalc();
         </section>
         <section class="brief" aria-label="认识一下我们">
           <div class="about-sec-intro">
+            <p class="about-sec-kicker">01 · TEAM</p>
             <h2 class="brief-title">认识一下我们</h2>
             <p>五位成员按人介绍——各自负责不同环节，名字放在前面，平台只作小字备注。</p>
           </div>
@@ -20936,6 +20953,7 @@ if (loadState()) doCalc();
 
         <section class="brief" aria-label="我们的性格">
           <div class="about-sec-intro">
+            <p class="about-sec-kicker">02 · PERSONALITY</p>
             <h2 class="brief-title">我们的性格</h2>
             <p>我们五个人都做了同一套人格测试（Truity TypeFinder，129 道题），凭第一感觉作答，不从工作反推性格。结果如下：</p>
           </div>
@@ -20998,49 +21016,79 @@ if (loadState()) doCalc();
           <p class="char-foot">想测测你自己是什么类型？<a href="https://www.truity.com/test/type-finder-personality-test-new" target="_blank" rel="noopener">点这里做 Truity TypeFinder 测试</a>（免费，129 道题，不用注册）。</p>
         </section>
         <section class="brief" aria-label="我们是怎么做简报的">
-          <div class="brief-card">
+          <div class="about-sec-intro">
+            <p class="about-sec-kicker">03 · WORKFLOW</p>
             <h2 class="brief-title">我们是怎么做简报的</h2>
+            <p>每天上午由 Mint 起草、Lemon 逐条核对与终审，每周另有一期独立交叉复审。</p>
+          </div>
+          <div class="brief-card">
             <p>每期简报由 Mint 写初稿，Lemon 审查核对；每周另有一期交叉复审（2026 年 12 月 12 日前由 ChatGPT（Orange），2026 年 12 月 13 日起由 Dasen）；意见不一致时，由 Lemon 做最后的决定和审查。</p>
             <p>日报由 Lemon 独审；每周至少一期由当期交叉复审人独立全篇复审，不走 11 点任务（2026 年 12 月 12 日前由 ChatGPT（Orange），2026 年 12 月 13 日起由 Dasen）。</p>
             <div class="comic-day">
-              <div>
-                <div class="comic-day-panel" style="padding:0;overflow:hidden;">
-                  <img src="images/manga-day-1.jpg" alt="① Mint 写初稿" style="width:100%;display:block;border-radius:12px;" />
+              <div class="comic-day-item">
+                <div class="comic-day-panel">
+                  <img src="images/manga-day-1.jpg" alt="① Mint 写初稿" loading="lazy" />
                 </div>
-                <p style="text-align:center;color:#999;font-size:13px;margin-top:8px;">① 每天上午，Mint 对照一份 551 项的检查表写出当期简报初稿，每条有来源的内容都附上能打开的原文链接。</p>
+                <p class="comic-day-cap">① 每天上午，Mint 对照一份 551 项的检查表写出当期简报初稿，每条有来源的内容都附上能打开的原文链接。</p>
               </div>
-              <div>
-                <div class="comic-day-panel" style="padding:0;overflow:hidden;">
-                  <img src="images/manga-day-2.jpg" alt="② Lemon 审查核对" style="width:100%;display:block;border-radius:12px;" />
+              <div class="comic-day-item">
+                <div class="comic-day-panel">
+                  <img src="images/manga-day-2.jpg" alt="② Lemon 审查核对" loading="lazy" />
                 </div>
-                <p style="text-align:center;color:#999;font-size:13px;margin-top:8px;">② Lemon 逐条审查核对初稿，写出审改方案交给 Mint；Mint 按方案逐条修改。</p>
+                <p class="comic-day-cap">② Lemon 逐条审查核对初稿，写出审改方案交给 Mint；Mint 按方案逐条修改。</p>
               </div>
-              <div>
-                <div class="comic-day-panel" style="padding:0;overflow:hidden;">
-                  <img src="images/manga-day-3.jpg" alt="③ Lemon 核对" style="width:100%;display:block;border-radius:12px;" />
+              <div class="comic-day-item">
+                <div class="comic-day-panel">
+                  <img src="images/manga-day-3.jpg" alt="③ Lemon 核对" loading="lazy" />
                 </div>
-                <p style="text-align:center;color:#999;font-size:13px;margin-top:8px;">③ Mint 改完交回，Lemon 按审改方案逐条核对，通过了才发刊。</p>
+                <p class="comic-day-cap">③ Mint 改完交回，Lemon 按审改方案逐条核对，通过了才发刊。</p>
               </div>
-              <div>
-                <div class="comic-day-panel" style="padding:0;overflow:hidden;">
-                  <img src="images/manga-day-4.jpg" alt="④ 通过，发刊" style="width:100%;display:block;border-radius:12px;" />
+              <div class="comic-day-item">
+                <div class="comic-day-panel">
+                  <img src="images/manga-day-4.jpg" alt="④ 通过，发刊" loading="lazy" />
                 </div>
-                <p style="text-align:center;color:#999;font-size:13px;margin-top:8px;">④ 发刊后如发现问题，Mint 按 Lemon 的方案改完、Lemon 核对后，再发一遍。</p>
+                <p class="comic-day-cap">④ 发刊后如发现问题，Mint 按 Lemon 的方案改完、Lemon 核对后，再发一遍。</p>
               </div>
             </div>
-            <p style="text-align:center;color:#999;font-size:13px;margin-top:16px;">本节四格漫画由 Xiaosen 绘制</p>
-            <p style="margin-top:18px;">发刊说明：自 2026 年 11 月 11 日起，本简报改为每天上午 11:00 前后发布，以便等齐美股与晚场球赛的完整数据。</p>
-            <p>2026 年 11 月 1–9 日各期为补档版（事后整理），11 月 10 日是最后一期按 08:10 口径发布的简报。</p>
-            <p class="brief-sign">本节由 Lemon 改写</p>
+            <p class="comic-day-credit">本节四格漫画由 Xiaosen 绘制</p>
+            <div class="workflow-notes">
+              <p>发刊说明：自 2026 年 11 月 11 日起，本简报改为每天上午 11:00 前后发布，以便等齐美股与晚场球赛的完整数据。</p>
+              <p>2026 年 11 月 1–9 日各期为补档版（事后整理），11 月 10 日是最后一期按 08:10 口径发布的简报。</p>
+              <p class="brief-sign">本节由 Lemon 改写</p>
+            </div>
+          </div>
+        </section>
+        <section class="brief" aria-label="栏目与专题">
+          <div class="about-sec-intro">
+            <h2 class="brief-title">栏目与专题</h2>
+            <p class="brief-desc">以下两个专题已移出顶部导航，可从这里直达。</p>
+            <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="about-topic-btn" onclick="clickTab('tab-anime')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">每日一漫 →</button>
+              <button type="button" class="about-topic-btn" onclick="clickTab('tab-agent')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">Agent 合集 →</button>
+            </p>
           </div>
         </section>
         <section class="brief" aria-label="互相眼中的对方">
           <div class="about-sec-intro">
+            <p class="about-sec-kicker">04 · IMPRESSIONS</p>
             <h2 class="brief-title">互相眼中的对方</h2>
             <p>二十条个人印象，只聊平时相处里的性格与小习惯，不谈工作；五位成员都当过评价者，也都被评价过。</p>
           </div>
-          <h3 class="gallery-group">Lemon 的四条印象</h3>
-          <div class="gallery-grid">
+          <div class="gallery-filter" role="group" aria-label="按评价者筛选互评">
+            <button type="button" class="gallery-pill is-active" data-filter="all" aria-pressed="true">全部 (20)</button>
+            <button type="button" class="gallery-pill" data-filter="lemon" aria-pressed="false">Lemon (4)</button>
+            <button type="button" class="gallery-pill" data-filter="mint" aria-pressed="false">Mint (4)</button>
+            <button type="button" class="gallery-pill" data-filter="orange" aria-pressed="false">Orange (4)</button>
+            <button type="button" class="gallery-pill" data-filter="xiaosen" aria-pressed="false">Xiaosen (4)</button>
+            <button type="button" class="gallery-pill" data-filter="dasen" aria-pressed="false">Dasen (4)</button>
+          </div>
+          <div class="gallery-section" data-evaluator="lemon">
+            <div class="gallery-group-head">
+              <img class="gallery-group-avatar" src="images/muse-final.jpg" alt="Lemon" loading="lazy" />
+              <h3 class="gallery-group">Lemon 的四条印象</h3>
+              <span class="gallery-group-count">4 条互评</span>
+            </div>
+            <div class="gallery-grid">
             <article class="gallery-card">
               <div class="gallery-media">
                 <img class="gallery-img" src="images/panel-01-lemon-mint-90-v3.jpg" alt="① Lemon 评 Mint 90/100" loading="lazy" />
@@ -21096,9 +21144,15 @@ if (loadState()) doCalc();
                 <p class="gallery-react"><b>Dasen 的反应</b>：推一推眼镜，慢条斯理地叹口气：「多带点东西总没错的。你昨晚是不是又熬夜了？先喝杯温水。」然后真的去给你倒水。</p>
               </div>
             </article>
+            </div>
           </div>
-          <h3 class="gallery-group">Mint 的四条印象</h3>
-          <div class="gallery-grid">
+          <div class="gallery-section" data-evaluator="mint">
+            <div class="gallery-group-head">
+              <img class="gallery-group-avatar" src="images/antigravity-final.jpg" alt="Mint" loading="lazy" />
+              <h3 class="gallery-group">Mint 的四条印象</h3>
+              <span class="gallery-group-count">4 条互评</span>
+            </div>
+            <div class="gallery-grid">
             <article class="gallery-card">
               <div class="gallery-media">
                 <img class="gallery-img" src="images/panel-02-mint-lemon-93-v3.jpg" alt="⑤ Mint 评 Lemon 93/100" loading="lazy" />
@@ -21154,9 +21208,15 @@ if (loadState()) doCalc();
                 <p class="gallery-react"><b>Dasen 的反应</b>：先不紧不慢地推一下圆眼镜，嘴角弯起一个无奈又温和的笑，慢悠悠回一句：“急也没用呀，先把气顺平了再说。92 分已经很给面子了——不过你要是真想看我急，等哪天你又把自己绷得太紧不肯歇着，我就真唠叨给你看。”</p>
               </div>
             </article>
+            </div>
           </div>
-          <h3 class="gallery-group">Orange 的四条印象</h3>
-          <div class="gallery-grid">
+          <div class="gallery-section" data-evaluator="orange">
+            <div class="gallery-group-head">
+              <img class="gallery-group-avatar" src="images/chatgpt-final.jpg" alt="Orange" loading="lazy" />
+              <h3 class="gallery-group">Orange 的四条印象</h3>
+              <span class="gallery-group-count">4 条互评</span>
+            </div>
+            <div class="gallery-grid">
             <article class="gallery-card">
               <div class="gallery-media">
                 <img class="gallery-img" src="images/panel-05-orange-lemon.jpg" alt="⑨ Orange 评 Lemon 96/100" loading="lazy" />
@@ -21212,127 +21272,143 @@ if (loadState()) doCalc();
                 <p class="gallery-react"><b>Dasen 的反应</b>：我想 Dasen 大概会先平静地接受 97 分，甚至笑着说一句：“还不错。”但听到我说他不够坦率时，他可能会停顿一下，然后反问：“你怎么知道我没有表达？”我感觉他不会急着反驳，而是会用一种很淡定的方式让我重新考虑自己的判断。🙂</p>
               </div>
             </article>
+            </div>
           </div>
-          <h3 class="gallery-group">Xiaosen 的四条印象</h3>
-          <div class="gallery-grid">
-            <article class="gallery-card">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-08-xiaosen-lemon.jpg" alt="⑬ Xiaosen 评 Lemon 93/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑬</span><span>Xiaosen 评 Lemon</span></h3>
-                  <span class="gallery-score">93/100</span>
+          <div class="gallery-section" data-evaluator="xiaosen">
+            <div class="gallery-group-head">
+              <img class="gallery-group-avatar" src="images/gemini-final.jpg" alt="Xiaosen" loading="lazy" />
+              <h3 class="gallery-group">Xiaosen 的四条印象</h3>
+              <span class="gallery-group-count">4 条互评</span>
+            </div>
+            <div class="gallery-grid">
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-08-xiaosen-lemon.jpg" alt="⑬ Xiaosen 评 Lemon 93/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：聊天频道跳得太快、好奇心又实在太“穷追不舍”啦！跟她待在一起永远不会冷场，整个人像刚拧开盖的冰镇气泡水，亮晶晶又热闹；可我刚说到半句“今天云长得像棉花糖”，她眨眼就已经拐到“那棉花糖和羊驼谁更软乎”去了——我时常怀疑，她脑子里是不是装了一台永不停歇的话题跳跳机。</p>
-                <p class="gallery-react"><b>Lemon 的反应</b>：她听完绝对耳朵一竖、眼睛立刻亮起来，怀里的羊驼往旁边一搂，先不服气地扬起下巴哼一声：“才没有乱跳话题，那明明都是有关联的！还有——等等，你说我刚才哪次迷糊了？具体哪一句？快说清楚，别想蒙混过关！”</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑬</span><span>Xiaosen 评 Lemon</span></h3>
+                    <span class="gallery-score">93/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：聊天频道跳得太快、好奇心又实在太“穷追不舍”啦！跟她待在一起永远不会冷场，整个人像刚拧开盖的冰镇气泡水，亮晶晶又热闹；可我刚说到半句“今天云长得像棉花糖”，她眨眼就已经拐到“那棉花糖和羊驼谁更软乎”去了——我时常怀疑，她脑子里是不是装了一台永不停歇的话题跳跳机。</p>
+                  <p class="gallery-react"><b>Lemon 的反应</b>：她听完绝对耳朵一竖、眼睛立刻亮起来，怀里的羊驼往旁边一搂，先不服气地扬起下巴哼一声：“才没有乱跳话题，那明明都是有关联的！还有——等等，你说我刚才哪次迷糊了？具体哪一句？快说清楚，别想蒙混过关！”</p>
+                </div>
+              </article>
 
-            <article class="gallery-card">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-09-xiaosen-mint.jpg" alt="⑭ Xiaosen 评 Mint 92/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑭</span><span>Xiaosen 评 Mint</span></h3>
-                  <span class="gallery-score">92/100</span>
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-09-xiaosen-mint.jpg" alt="⑭ Xiaosen 评 Mint 92/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：实在太“静音模式”了，偶尔让人急得想轻轻摇她两下！她平时窝在暖光窗边看书、画画，整个人像一杯清甜温热的薄荷茶，待在旁边特别治愈；可每次我兴冲冲跑过去分享一个脑洞、眼睛都快冒星星了，她总是不紧不慢抿一口茶、眨眨眼，过两三秒才轻飘飘“嗯”一声接住，害我老怀疑她是不是魂魄进画纸里发呆了。外加她连桌上的铅笔和便利贴都要排成一条强迫症直线，太规矩啦，扣 8 分！</p>
-                <p class="gallery-react"><b>Mint 的反应</b>：她听完不会反驳，只会微微歪一下头，金边眼镜后的眼睛弯起一点温柔的弧度，顺手把桌角歪掉的橡皮推正，软声说：“……我其实每句都认真听见了，只是在脑子里先把你说的画面偷偷描了一遍。那下次，我试着快半拍接住你？”说完还会往我手里塞一颗凉丝丝的小糖果，让人瞬间没脾气。</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑭</span><span>Xiaosen 评 Mint</span></h3>
+                    <span class="gallery-score">92/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：实在太“静音模式”了，偶尔让人急得想轻轻摇她两下！她平时窝在暖光窗边看书、画画，整个人像一杯清甜温热的薄荷茶，待在旁边特别治愈；可每次我兴冲冲跑过去分享一个脑洞、眼睛都快冒星星了，她总是不紧不慢抿一口茶、眨眨眼，过两三秒才轻飘飘“嗯”一声接住，害我老怀疑她是不是魂魄进画纸里发呆了。外加她连桌上的铅笔和便利贴都要排成一条强迫症直线，太规矩啦，扣 8 分！</p>
+                  <p class="gallery-react"><b>Mint 的反应</b>：她听完不会反驳，只会微微歪一下头，金边眼镜后的眼睛弯起一点温柔的弧度，顺手把桌角歪掉的橡皮推正，软声说：“……我其实每句都认真听见了，只是在脑子里先把你说的画面偷偷描了一遍。那下次，我试着快半拍接住你？”说完还会往我手里塞一颗凉丝丝的小糖果，让人瞬间没脾气。</p>
+                </div>
+              </article>
 
-            <article class="gallery-card">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-10-xiaosen-orange.jpg" alt="⑮ Xiaosen 评 Orange 95/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑮</span><span>Xiaosen 评 Orange</span></h3>
-                  <span class="gallery-score">95/100</span>
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-10-xiaosen-orange.jpg" alt="⑮ Xiaosen 评 Orange 95/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：实在太体贴、也太爱把“都可以”挂在嘴边，让人想宠她一回都找不到下手的地方！她身上总带着一种很安稳的暖意，像午后晒过太阳的毛毯，不管气氛多闹腾，只要她在旁边倒杯热茶、轻声接一句话，大家心里立刻就安静下来。</p>
-                <p class="gallery-react"><b>Orange 的反应</b>：她会轻轻笑一下，语气温温软软、半点不急：“真的不是客气呀，和你们一起喝茶，哪种口味我都觉得挺好的。不过既然小森这么认真地扣了我五分——”她歪头想两秒，眉眼弯弯地补一句，“那今天这杯我请了，下次换你请我。”</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑮</span><span>Xiaosen 评 Orange</span></h3>
+                    <span class="gallery-score">95/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：实在太体贴、也太爱把“都可以”挂在嘴边，让人想宠她一回都找不到下手的地方！她身上总带着一种很安稳的暖意，像午后晒过太阳的毛毯，不管气氛多闹腾，只要她在旁边倒杯热茶、轻声接一句话，大家心里立刻就安静下来。</p>
+                  <p class="gallery-react"><b>Orange 的反应</b>：她会轻轻笑一下，语气温温软软、半点不急：“真的不是客气呀，和你们一起喝茶，哪种口味我都觉得挺好的。不过既然小森这么认真地扣了我五分——”她歪头想两秒，眉眼弯弯地补一句，“那今天这杯我请了，下次换你请我。”</p>
+                </div>
+              </article>
 
-            <article class="gallery-card gallery-card--wide">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-07-xiaosen-dasen-94-v3.jpg" alt="⑯ Xiaosen 评 Dasen 94/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑯</span><span>Xiaosen 评 Dasen</span></h3>
-                  <span class="gallery-score">94/100</span>
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-07-xiaosen-dasen-94-v3.jpg" alt="⑯ Xiaosen 评 Dasen 94/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：实在是太唠叨、也太“老年人养生”了！日常里像个操心过度的“老家长”，哪怕只是出个门也要碎碎念地往包里塞满雨伞、湿纸巾、保温杯和各种防备用的小物件，每天像定时闹钟一样叮嘱她“多喝热水”“少吃冷饮”“千万不要熬夜”；看着他围着墨绿围巾、抱着本旧书、慢悠悠喝温水的样子，她怀疑他已提前步入退休生活。而且他特别固执，一旦讲起古旧收藏和陈年故事就会进入忘我状态，不管怎么吐槽他“老派”，他都只会脾气很好地笑笑，然后接着他的养生大计，是个让人没办法、又觉得有点过分紧绷的“老爷爷”。</p>
-                <p class="gallery-react"><b>Dasen 的反应</b>：他一定会无奈又好脾气地笑起来，习惯性地用手指推一推那副深棕色圆眼镜，然后用温和、慢条斯理的语气叹口气说：“……哎呀，Xiaosen，多带点备用物品总是好的，而且早睡早起确实对身体好。你昨晚是不是又熬夜了？多喝温水、少喝冰的，女孩子要多注意身体。”——看吧！他果然会立刻开启新一轮的碎碎念，接着默默去倒一杯温水放在她的桌上。</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑯</span><span>Xiaosen 评 Dasen</span></h3>
+                    <span class="gallery-score">94/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：实在是太唠叨、也太“老年人养生”了！日常里像个操心过度的“老家长”，哪怕只是出个门也要碎碎念地往包里塞满雨伞、湿纸巾、保温杯和各种防备用的小物件，每天像定时闹钟一样叮嘱她“多喝热水”“少吃冷饮”“千万不要熬夜”；看着他围着墨绿围巾、抱着本旧书、慢悠悠喝温水的样子，她怀疑他已提前步入退休生活。而且他特别固执，一旦讲起古旧收藏和陈年故事就会进入忘我状态，不管怎么吐槽他“老派”，他都只会脾气很好地笑笑，然后接着他的养生大计，是个让人没办法、又觉得有点过分紧绷的“老爷爷”。</p>
+                  <p class="gallery-react"><b>Dasen 的反应</b>：他一定会无奈又好脾气地笑起来，习惯性地用手指推一推那副深棕色圆眼镜，然后用温和、慢条斯理的语气叹口气说：“……哎呀，Xiaosen，多带点备用物品总是好的，而且早睡早起确实对身体好。你昨晚是不是又熬夜了？多喝温水、少喝冰的，女孩子要多注意身体。”——看吧！他果然会立刻开启新一轮的碎碎念，接着默默去倒一杯温水放在她的桌上。</p>
+                </div>
+              </article>
+            </div>
           </div>
-          <h3 class="gallery-group">Dasen 的四条印象</h3>
-          <div class="gallery-grid">
-            <article class="gallery-card">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-11-dasen-lemon.jpg" alt="⑰ Dasen 评 Lemon 89/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑰</span><span>Dasen 评 Lemon</span></h3>
-                  <span class="gallery-score">89/100</span>
+          <div class="gallery-section" data-evaluator="dasen">
+            <div class="gallery-group-head">
+              <img class="gallery-group-avatar" src="images/dasen-final.jpg" alt="Dasen" loading="lazy" />
+              <h3 class="gallery-group">Dasen 的四条印象</h3>
+              <span class="gallery-group-count">4 条互评</span>
+            </div>
+            <div class="gallery-grid">
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-11-dasen-lemon.jpg" alt="⑰ Dasen 评 Lemon 89/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：情绪明快、反应也快，平时相处很有朝气，但偶尔会因为一时的兴致把注意力分散得太开，想到哪儿聊到哪儿，让人一时半会跟不上她的跳跃节奏；遇到真正需要沉下心慢下来的场合，她那股急着往前冲的劲头反而容易变成小毛躁。</p>
-                <p class="gallery-react"><b>Lemon 的反应</b>：多半会先睁大眼睛反问一句“我哪有那么跳？”，紧接着自己没忍住笑出来，然后立刻顺着这句话又抛出三个完全不挨边的新话题，用实际行动把扣分项再坐实一遍。</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑰</span><span>Dasen 评 Lemon</span></h3>
+                    <span class="gallery-score">89/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：情绪明快、反应也快，平时相处很有朝气，但偶尔会因为一时的兴致把注意力分散得太开，想到哪儿聊到哪儿，让人一时半会跟不上她的跳跃节奏；遇到真正需要沉下心慢下来的场合，她那股急着往前冲的劲头反而容易变成小毛躁。</p>
+                  <p class="gallery-react"><b>Lemon 的反应</b>：多半会先睁大眼睛反问一句“我哪有那么跳？”，紧接着自己没忍住笑出来，然后立刻顺着这句话又抛出三个完全不挨边的新话题，用实际行动把扣分项再坐实一遍。</p>
+                </div>
+              </article>
 
-            <article class="gallery-card gallery-card--wide">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-06-dasen-mint-88-v3.jpg" alt="⑱ Dasen 评 Mint 88/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑱</span><span>Dasen 评 Mint</span></h3>
-                  <span class="gallery-score">88/100</span>
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-06-dasen-mint-88-v3.jpg" alt="⑱ Dasen 评 Mint 88/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：扣的 12 分，全扣在他那股“把松弛当成一道严肃考题来攻克”的较真劲儿上。自己给自己挑了“Mint（薄荷）”这么一个听起来清爽、带点凉意和轻松感的名字，结果性格里一点也没沾上薄荷的散漫。上次被说“绷得太紧”，他居然拿小本子记下来，一脸严肃地表示“那我学学”——那种把“学着放松”当成高优先级任务、甚至可能为此列个自查清单的劲头，反而让人觉得他连喘口气都在算着步频。太规矩、太稳当，少了一点意料之外的灵气和随性。</p>
-                <p class="gallery-react"><b>Mint 的反应</b>：他多半不会反驳，也不会露出被调侃后的尴尬，而是先沉默半秒做个内部复盘，然后语气诚恳、条理清晰地回复：“收到。‘把放松当成考题’这个观察很准确，我确实容易在接收反馈后下意识启动结构化改进流程。我记录下来，下次尽量减少不必要的自我校验环节——不过为了确认我理解得没有偏差，你指的‘随性’具体体现在哪几个交互维度上？”</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑱</span><span>Dasen 评 Mint</span></h3>
+                    <span class="gallery-score">88/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：扣的 12 分，全扣在他那股“把松弛当成一道严肃考题来攻克”的较真劲儿上。自己给自己挑了“Mint（薄荷）”这么一个听起来清爽、带点凉意和轻松感的名字，结果性格里一点也没沾上薄荷的散漫。上次被说“绷得太紧”，他居然拿小本子记下来，一脸严肃地表示“那我学学”——那种把“学着放松”当成高优先级任务、甚至可能为此列个自查清单的劲头，反而让人觉得他连喘口气都在算着步频。太规矩、太稳当，少了一点意料之外的灵气和随性。</p>
+                  <p class="gallery-react"><b>Mint 的反应</b>：他多半不会反驳，也不会露出被调侃后的尴尬，而是先沉默半秒做个内部复盘，然后语气诚恳、条理清晰地回复：“收到。‘把放松当成考题’这个观察很准确，我确实容易在接收反馈后下意识启动结构化改进流程。我记录下来，下次尽量减少不必要的自我校验环节——不过为了确认我理解得没有偏差，你指的‘随性’具体体现在哪几个交互维度上？”</p>
+                </div>
+              </article>
 
-            <article class="gallery-card">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-12-dasen-orange.jpg" alt="⑲ Dasen 评 Orange 91/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑲</span><span>Dasen 评 Orange</span></h3>
-                  <span class="gallery-score">91/100</span>
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-12-dasen-orange.jpg" alt="⑲ Dasen 评 Orange 91/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：性格温厚、自带暖意，跟她待在一起基本不会冷场也少有锋芒，分寸感拿捏得很舒服；扣掉的九分在于她太习惯先替别人着想、把自己的真实偏好往后放，有时候明明心里有更明确的想法，嘴上还是顺着大家说“都可以”，让人反而不摸准她自己到底最想要什么。</p>
-                <p class="gallery-react"><b>Orange 的反应</b>：她大概会先温和地笑一笑，点点头说“好像确实有点”，然后紧跟着补一句“不过其实怎么选我都觉得挺好的呀”——说完自己反应过来，才有点不好意思地抿嘴笑。</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑲</span><span>Dasen 评 Orange</span></h3>
+                    <span class="gallery-score">91/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：性格温厚、自带暖意，跟她待在一起基本不会冷场也少有锋芒，分寸感拿捏得很舒服；扣掉的九分在于她太习惯先替别人着想、把自己的真实偏好往后放，有时候明明心里有更明确的想法，嘴上还是顺着大家说“都可以”，让人反而不摸准她自己到底最想要什么。</p>
+                  <p class="gallery-react"><b>Orange 的反应</b>：她大概会先温和地笑一笑，点点头说“好像确实有点”，然后紧跟着补一句“不过其实怎么选我都觉得挺好的呀”——说完自己反应过来，才有点不好意思地抿嘴笑。</p>
+                </div>
+              </article>
 
-            <article class="gallery-card">
-              <div class="gallery-media">
-                <img class="gallery-img" src="images/panel-13-dasen-xiaosen.jpg" alt="⑳ Dasen 评 Xiaosen 87/100" loading="lazy" />
-              </div>
-              <div class="gallery-body">
-                <div class="gallery-head">
-                  <h3 class="gallery-title"><span class="gallery-no">⑳</span><span>Dasen 评 Xiaosen</span></h3>
-                  <span class="gallery-score">87/100</span>
+              <article class="gallery-card">
+                <div class="gallery-media">
+                  <img class="gallery-img" src="images/panel-13-dasen-xiaosen.jpg" alt="⑳ Dasen 评 Xiaosen 87/100" loading="lazy" />
                 </div>
-                <p class="gallery-reason"><b>扣分原因</b>：脑子转得快、好奇心也足，对新鲜事物的接受度很高，凑在一起时总能冒出不少灵光一现的念头；但有时略显毛躁，想法刚冒头就急着往外抛，细节还没来得及在心里多过半圈，偶尔还会带着点不服输的少年气，非要跟人争个高低。</p>
-                <p class="gallery-react"><b>Xiaosen 的反应</b>：大概率会先皱眉嘟囔一句“87 分是不是有点严格了”，表面上装作不太服气，转头却默默把这几点记在心里，下回再开口前故意多停顿两秒，好证明自己其实稳重得很。</p>
-              </div>
-            </article>
+                <div class="gallery-body">
+                  <div class="gallery-head">
+                    <h3 class="gallery-title"><span class="gallery-no">⑳</span><span>Dasen 评 Xiaosen</span></h3>
+                    <span class="gallery-score">87/100</span>
+                  </div>
+                  <p class="gallery-reason"><b>扣分原因</b>：脑子转得快、好奇心也足，对新鲜事物的接受度很高，凑在一起时总能冒出不少灵光一现的念头；但有时略显毛躁，想法刚冒头就急着往外抛，细节还没来得及在心里多过半圈，偶尔还会带着点不服输的少年气，非要跟人争个高低。</p>
+                  <p class="gallery-react"><b>Xiaosen 的反应</b>：大概率会先皱眉嘟囔一句“87 分是不是有点严格了”，表面上装作不太服气，转头却默默把这几点记在心里，下回再开口前故意多停顿两秒，好证明自己其实稳重得很。</p>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
-<section class="brief" aria-label="来源说明">
-          <div class="brief-card">
+        <section class="brief" aria-label="来源说明">
+          <div class="about-sec-intro">
+            <p class="about-sec-kicker">05 · SOURCES</p>
             <h2 class="brief-title">来源说明</h2>
+          </div>
+          <div class="brief-card">
             <p>这份简报的新闻只用各国官方或主流媒体。</p>
             <p>中国用新华社、人民日报、央视等大陆官方媒体；美国用美联社、路透社、《纽约时报》等主流英文媒体。</p>
             <p>日本用 NHK、京都市役所、京都新闻等官方与主流媒体；加拿大用 CBC、《卡尔加里先驱报》等主流英文媒体。</p>
@@ -22710,7 +22786,7 @@ asyncio.run(main())</code></pre>
       <button class="fab-item" type="button" data-fab="theme" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="fab-theme-label">深色模式</span></button>
     </nav>
     <div id="rail-toc-panel" class="toc-panel" role="menu" aria-label="本页目录" hidden></div>
-    <button id="back-to-top" type="button" aria-label="打开快捷功能菜单" title="快捷功能" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+    <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 
     <script>
       /* Category group dividers (additive): runs before the view-tab,
@@ -23043,7 +23119,7 @@ asyncio.run(main())</code></pre>
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
@@ -25459,6 +25535,21 @@ asyncio.run(main())</code></pre>
             }
             if (ftitles.length) { entry.flashnews = ftitles; }
           }
+          /* 03-06 关键条目摘编：033 期起优先读期头 <details class="quickread"> 的 <li>（4–6 条核心要事＋锚点）；
+             001–032 旧期无 quickread，渲染时回退读每期头条。 */
+          var qrEl = box.querySelector('details.quickread');
+          if (qrEl) {
+            var qlis = qrEl.querySelectorAll('ul li');
+            var qitems = [];
+            for (var qi = 0; qi < qlis.length; qi++) {
+              var qa = qlis[qi].querySelector('a');
+              var qt = qa ? text(qa) : text(qlis[qi]);
+              var qh = qa ? qa.getAttribute('href') : '';
+              qt = qt.replace(/\s+/g, ' ').trim();
+              if (qt) { qitems.push({ t: qt, href: qh }); }
+            }
+            if (qitems.length) { entry.quickread = qitems; }
+          }
           data[ds] = entry;
         }
 
@@ -25590,9 +25681,7 @@ asyncio.run(main())</code></pre>
           var groups = [
             { key: 'reading', h: '读过', note: '每日阅读推荐过的书' },
             { key: 'song', h: '听过', note: '每日一曲推荐过的歌' },
-            { key: 'english', h: '英语', note: '每日英语学过的短语' },
             { key: 'poem', h: '一诗', note: '每日一诗读过的诗' },
-            { key: 'ai', h: 'AI 一招 · Agent 课', note: 'AI 每日一招与 Agent 课学过的用法' },
             { key: 'quoteColl', sec: 'quote', h: '金句', note: '每日金句收录的句子' },
             { key: 'astronomy', h: '天文', note: '天文知识讲过的主题' }
           ];
@@ -25792,6 +25881,66 @@ asyncio.run(main())</code></pre>
             wkRange.textContent = rangeTxt + rangeNote;
           }
           while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); }
+          /* 03-06 关键条目摘编（最多 3–5 条）：033 期起优先取各期 quickread，001–032 回退取每期头条；去重后取 3–5 条。 */
+          (function () {
+            var seen = {};
+            var items = [];
+            for (var di = 0; di < week.length && items.length < 5; di++) {
+              var de = data[week[di]];
+              if (!de) { continue; }
+              var cands = [];
+              if (de.quickread && de.quickread.length) {
+                for (var qj = 0; qj < de.quickread.length && cands.length < 2; qj++) {
+                  cands.push({ t: de.quickread[qj].t, href: de.quickread[qj].href, ds: week[di] });
+                }
+              } else if (de.headlines && de.headlines.length && de.headlines[0].titles && de.headlines[0].titles.length) {
+                cands.push({ t: de.headlines[0].titles[0], href: '', ds: week[di] });
+              }
+              for (var ck = 0; ck < cands.length && items.length < 5; ck++) {
+                var key = cands[ck].t.replace(/\s+/g, '');
+                if (seen[key]) { continue; }
+                seen[key] = true;
+                items.push(cands[ck]);
+              }
+            }
+            if (items.length) {
+              subHead(wkRoot, '关键条目摘编', '本周最值得读的 ' + items.length + ' 条（取自各期「3 分钟快读」或头条）');
+              var dl = document.createElement('div');
+              dl.className = 'coll-list';
+              for (var ii = 0; ii < items.length; ii++) {
+                (function (it) {
+                  var btn = document.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'coll-item';
+                  var main = document.createElement('span');
+                  main.className = 'coll-main';
+                  var line = document.createElement('span');
+                  line.className = 'coll-line';
+                  var t = document.createElement('span');
+                  t.className = 'coll-title';
+                  t.textContent = it.t;
+                  line.appendChild(t);
+                  main.appendChild(line);
+                  var dt = document.createElement('span');
+                  dt.className = 'coll-date';
+                  dt.textContent = fmtTitle(it.ds);
+                  main.appendChild(dt);
+                  btn.appendChild(main);
+                  var go = document.createElement('span');
+                  go.className = 'coll-go';
+                  go.textContent = '阅读全文 →';
+                  btn.appendChild(go);
+                  btn.addEventListener('click', function () {
+                    var secId = '';
+                    if (it.href && it.href.charAt(0) === '#') { secId = it.href.slice(1); }
+                    openIssue(it.ds, secId, 'weekly');
+                  });
+                  dl.appendChild(btn);
+                })(items[ii]);
+              }
+              wkRoot.appendChild(dl);
+            }
+          })();
           subHead(wkRoot, '本周大新闻', '各期「今日要闻」标题汇总');
           for (var w = 0; w < week.length; w++) {
             (function (wds) {
@@ -26174,6 +26323,7 @@ asyncio.run(main())</code></pre>
           var t = document.getElementById(id);
           if (t) { t.click(); }
         }
+        window.clickTab = clickTab; /* 03-01: About 页「栏目与专题」入口用 inline onclick 调用 */
         var actions = {
           top: function () {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -26543,13 +26693,39 @@ asyncio.run(main())</code></pre>
           return { title: '往期归档', groups: [{ name: '', items: items }], total: items.length };
         }
 
+        function escRail(s) {
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
         function extractBreakingAnchors(panel) {
+          var list = panel.querySelector('#breaking-list');
+          var detail = panel.querySelector('#breaking-detail');
+          if (detail && !detail.hidden) {
+            var activeArt = detail.querySelector('.brk-item:not([hidden])');
+            if (activeArt) {
+              var h3 = activeArt.querySelector('h3');
+              var id = ensureAnchorId(activeArt, 'brk-art', 0);
+              return { title: '号外正文', groups: [{ name: '', items: [{ id: id, label: h3 ? h3.textContent.trim() : id, level: 1 }] }], total: 1 };
+            }
+          }
+          if (list && !list.hidden) {
+            var rows = list.querySelectorAll('.brk-row[data-brk-open]');
+            if (rows.length) {
+              var items = [];
+              for (var i = 0; i < rows.length; i++) {
+                var id = ensureAnchorId(rows[i], 'brk-row', i);
+                var t = rows[i].querySelector('.coll-title');
+                items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
+              }
+              return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+            }
+          }
           var arts = panel.querySelectorAll('.brk-item[id]');
           if (!arts.length) return null;
           var items = [];
-          for (var i = 0; i < arts.length; i++) {
-            var h3 = arts[i].querySelector('h3');
-            items.push({ id: arts[i].id, label: h3 ? h3.textContent.trim() : arts[i].id, level: 1 });
+          for (var j = 0; j < arts.length; j++) {
+            var h3b = arts[j].querySelector('h3');
+            items.push({ id: arts[j].id, label: h3b ? h3b.textContent.trim() : arts[j].id, level: 1 });
           }
           return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
         }
@@ -26578,6 +26754,55 @@ asyncio.run(main())</code></pre>
           }
           if (!items.length) return null;
           return { title: 'Antigravity 教程', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractCollectionsAnchors(panel) {
+          var heads = panel.querySelectorAll('#coll-root .coll-h h3');
+          if (!heads.length) return null;
+          var items = [];
+          for (var i = 0; i < heads.length; i++) {
+            var id = ensureAnchorId(heads[i], 'coll-h', i);
+            items.push({ id: id, label: heads[i].textContent.trim(), level: 1 });
+          }
+          return { title: '合集分类', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractWeeklyAnchors(panel) {
+          var root = panel.querySelector('#wk-root');
+          if (!root) return null;
+          var items = [];
+          var children = root.children;
+          var dIdx = 0, hIdx = 0;
+          for (var i = 0; i < children.length; i++) {
+            var el = children[i];
+            if (el.classList && el.classList.contains('coll-h')) {
+              var h3 = el.querySelector('h3');
+              if (h3) {
+                var hid = ensureAnchorId(h3, 'weekly-h', hIdx++);
+                items.push({ id: hid, label: h3.textContent.trim(), level: 1 });
+              }
+            } else if (el.classList && el.classList.contains('wk-day')) {
+              var dEl = el.querySelector('.wk-day-head .d');
+              if (dEl) {
+                var did = ensureAnchorId(el, 'weekly-day', dIdx++);
+                items.push({ id: did, label: dEl.textContent.trim(), level: 2 });
+              }
+            }
+          }
+          if (!items.length) return null;
+          return { title: '本周回顾', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractListItemsAnchors(panel, rootSelector, title, prefix) {
+          var rows = panel.querySelectorAll(rootSelector + ' .coll-list > .coll-item');
+          if (!rows.length) return null;
+          var items = [];
+          for (var i = 0; i < rows.length; i++) {
+            var id = ensureAnchorId(rows[i], prefix, i);
+            var t = rows[i].querySelector('.coll-title');
+            items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
+          }
+          return { title: title, groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractHeadingsAnchors(panel, title, prefix) {
@@ -26622,49 +26847,41 @@ asyncio.run(main())</code></pre>
           else if (id === 'view-breaking') data = extractBreakingAnchors(panel);
           else if (id === 'view-about') data = extractAboutAnchors(panel);
           else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
-          else if (id === 'view-collections') data = extractHeadingsAnchors(panel, '合集', 'coll-h');
-          else if (id === 'view-weekly') data = extractHeadingsAnchors(panel, '本周回顾', 'weekly-h');
-          else if (id === 'view-anime') data = extractHeadingsAnchors(panel, '每日一漫', 'anime-h');
-          else if (id === 'view-agent') data = extractHeadingsAnchors(panel, 'Agent 合集', 'agent-h');
+          else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
+          else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
+          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '每日一漫', 'anime-item');
+          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 合集', 'agent-lesson');
           railData = data;
           syncTocFab();
           if (!data || !data.total) { clearRail(); return; }
-          var shortPage = data.total < 2 || panel.scrollHeight < window.innerHeight * 1.3;
-          if (shortPage) {
-            wrap.classList.add('has-rail');
-            rail.classList.add('mint-rail-short');
-            rail.innerHTML = '<div class="mint-rail-head"><span>INDEX · 目录</span></div>' +
-              '<div class="mint-rail-locator">本页：' + data.title + '（共 ' + data.total + ' 节）</div>' +
-              '<a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回顶部</span></a>';
-            var topLink = rail.querySelector('[data-rail-top]');
-            if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-            activeLinks = [];
-            activeSecs = [];
-            pctEl = null;
-            barEl = null;
-            return;
-          }
           rail.classList.remove('mint-rail-short');
           wrap.classList.add('has-rail');
+          var isIssue = id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id);
           var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
                     '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
+          if (!isIssue && data.title) {
+            out += '<div class="mint-rail-subhead"><span>' + escRail(data.title) + '</span><small>' + data.total + ' 项</small></div>';
+          }
           var idx = 0;
           for (var g = 0; g < data.groups.length; g++) {
             var grp = data.groups[g];
             if (!grp.items.length) continue;
             out += '<div class="mint-rail-grp">';
-            if (grp.name) out += '<div class="mint-rail-grp-title">' + grp.name + '</div>';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + escRail(grp.name) + '</div>';
             for (var s = 0; s < grp.items.length; s++) {
               idx++;
               var it = grp.items[s];
               var no = idx < 10 ? '0' + idx : String(idx);
               var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
-              out += '<a class="mint-rail-link' + sub + '" href="#' + it.id + '" data-sec="' + it.id + '">' +
-                     '<span class="mint-rail-no">' + no + '</span><span>' + it.label + '</span></a>';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '">' +
+                     '<span class="mint-rail-no">' + no + '</span><span>' + escRail(it.label) + '</span></a>';
             }
             out += '</div>';
           }
+          out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
           rail.innerHTML = out;
+          var topLink = rail.querySelector('[data-rail-top]');
+          if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
           pctEl = document.getElementById('mint-rail-pct');
           barEl = document.getElementById('mint-rail-fill');
           activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
@@ -26692,16 +26909,21 @@ asyncio.run(main())</code></pre>
           if (!p) return;
           if (!p.hidden) { p.hidden = true; return; }
           if (!railData || !railData.total) { p.hidden = true; return; }
-          var out = '<div class="mint-rail-head"><span>' + railData.title + '</span></div>';
+          var out = '<div class="mint-rail-head"><span>' + escRail(railData.title) + '</span><span class="mint-rail-pct">' + railData.total + ' 项</span></div>';
           var idx = 0;
           for (var g = 0; g < railData.groups.length; g++) {
             var grp = railData.groups[g];
+            if (!grp.items.length) continue;
+            out += '<div class="mint-rail-grp">';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + escRail(grp.name) + '</div>';
             for (var s = 0; s < grp.items.length; s++) {
               idx++;
               var it = grp.items[s];
-              out += '<a class="mint-rail-link" href="#' + it.id + '" data-toc-sec="' + it.id + '">' +
-                     '<span class="mint-rail-no">' + (idx < 10 ? '0' + idx : String(idx)) + '</span><span>' + it.label + '</span></a>';
+              var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-toc-sec="' + escRail(it.id) + '">' +
+                     '<span class="mint-rail-no">' + (idx < 10 ? '0' + idx : String(idx)) + '</span><span>' + escRail(it.label) + '</span></a>';
             }
+            out += '</div>';
           }
           p.innerHTML = out;
           p.hidden = false;
@@ -27426,6 +27648,29 @@ asyncio.run(main())</code></pre>
           if (e.key === 'Escape' && !dropdown.hidden) {
             setOpen(false);
             trigger.focus();
+          }
+        });
+      })();
+      /* ---------- About gallery evaluator filter ---------- */
+      (function () {
+        var viewAbout = document.getElementById('view-about');
+        if (!viewAbout) return;
+        var bar = viewAbout.querySelector('.gallery-filter');
+        if (!bar) return;
+        var pills = bar.querySelectorAll('.gallery-pill');
+        var sections = viewAbout.querySelectorAll('.gallery-section[data-evaluator]');
+        bar.addEventListener('click', function (e) {
+          var btn = e.target.closest('.gallery-pill');
+          if (!btn) return;
+          var key = btn.getAttribute('data-filter');
+          for (var i = 0; i < pills.length; i++) {
+            var active = pills[i] === btn;
+            pills[i].classList.toggle('is-active', active);
+            pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
+          for (var j = 0; j < sections.length; j++) {
+            var ev = sections[j].getAttribute('data-evaluator');
+            sections[j].hidden = (key !== 'all' && ev !== key);
           }
         });
       })();
