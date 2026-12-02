@@ -2148,7 +2148,19 @@
       }
 
     </style>
-  </head>
+  <style id="flcalc-style">
+#flcalc { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #e5e0d8; border-radius: 12px; padding: 20px; }#flcalc .fl-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) {#flcalc .fl-grid2 { grid-template-columns: 1fr; } }#flcalc label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }#flcalc input[type=number], #flcalc select { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #d8d2c8; border-radius: 8px; background: #fff; }#flcalc .fl-sexrow { display: flex; gap: 16px; padding: 9px 0; font-size: 15px; }#flcalc .fl-hint { font-size: 12px; color: #999; margin-top: 4px; }#flcalc button.fl-calcbtn { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; background: #2c6b5b; color: #fff; border: none; border-radius: 8px; cursor: pointer; }#flcalc button.fl-calcbtn:hover { background: #245748; }#flcalc .fl-err { color: #b3261e; font-size: 13px; margin-top: 10px; display: none; }#flcalc .fl-results { margin-top: 18px; display: none; }#flcalc .fl-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 520px) {#flcalc .fl-four { grid-template-columns: 1fr 1fr; } }#flcalc .fl-stat { background: #f2efe8; border-radius: 10px; padding: 12px 8px; text-align: center; }#flcalc .fl-stat .fl-v { font-size: 24px; font-weight: 700; color: #2c6b5b; }#flcalc .fl-stat .fl-u { font-size: 12px; color: #888; }#flcalc .fl-stat .fl-k { font-size: 13px; color: #555; margin-top: 2px; }#flcalc .fl-meta { font-size: 13px; color: #666; margin-top: 10px; }#flcalc .fl-notice { background: #fff8e1; border: 1px solid #f0d98c; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }#flcalc .fl-notice + .fl-notice { margin-top: 8px; }#flcalc .fl-maintblock { background: #fdecea; border: 1px solid #e8a49e; border-radius: 8px; padding: 12px 14px; font-size: 14px; margin-top: 12px; display: none; }#flcalc .fl-deficitrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin: 12px 0 10px; }#flcalc .fl-deficitrow button { padding: 6px 12px; font-size: 13px; border: 1px solid #d8d2c8; background: #fff; border-radius: 999px; cursor: pointer; }#flcalc .fl-deficitrow button.on { background: #2c6b5b; color: #fff; border-color: #2c6b5b; }#flcalc .fl-meals { margin-top: 18px; }#flcalc .fl-tabs { display: flex; gap: 8px; flex-wrap: wrap; }#flcalc .fl-tabs button { padding: 8px 14px; font-size: 14px; border: 1px solid #d8d2c8; background: #fff; border-radius: 999px; cursor: pointer; }#flcalc .fl-tabs button.on { background: #2c6b5b; color: #fff; border-color: #2c6b5b; }#flcalc .fl-rotate { font-size: 13px; color: #666; background: #f2efe8; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }#flcalc table.fl-meal { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }#flcalc table.fl-meal th, #flcalc table.fl-meal td { padding: 6px 8px; border-bottom: 1px solid #eee; text-align: left; }#flcalc table.fl-meal th { color: #888; font-size: 12px; font-weight: 400; }#flcalc table.fl-meal td.num { text-align: right; }#flcalc .fl-mealhead { font-weight: 700; margin-top: 14px; }#flcalc .fl-actual { font-size: 13px; color: #555; margin-top: 10px; background: #f2efe8; border-radius: 8px; padding: 8px 10px; }#flcalc .fl-snackline { font-size: 13px; color: #555; margin-top: 8px; border: 1px dashed #d8d2c8; border-radius: 8px; padding: 8px 10px; }#flcalc .fl-vegnote { font-size: 12px; color: #999; margin-top: 8px; }#flcalc .fl-sliderow { margin-top: 14px; font-size: 14px; }#flcalc .fl-sliderow input[type=range] { width: 100%; }#flcalc .fl-swap { margin-top: 18px; }#flcalc .fl-swap summary { cursor: pointer; font-weight: 700; }#flcalc table.fl-fl-swap-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }#flcalc table.fl-fl-swap-t td { padding: 5px 8px; border-bottom: 1px solid #eee; }#flcalc .fl-sources { font-size: 13px; line-height: 1.7; margin-top: 8px; }#flcalc .fl-sources ol { margin: 6px 0; padding-left: 20px; }#flcalc .fl-sources li { margin-bottom: 6px; word-break: break-word; }#flcalc .fl-disclaimer { margin-top: 18px; font-size: 12px; color: #999; border-top: 1px solid #eee; padding-top: 12px; }#flcalc .fl-oilnote { font-size: 13px; color: #8a6d00; margin-top: 8px; }
+
+  #flcalc-details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 14px; padding: 0 16px 16px; }
+  #flcalc-details > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 14px 0; list-style: none; margin: 0; }
+  #flcalc-details > summary::-webkit-details-marker { display: none; }
+  #flcalc-details > summary .flcalc-sub { display: block; font-weight: 400; font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  #flcalc-details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  #flcalc-details #flcalc { border: none; background: transparent; padding: 12px 0 0; margin: 0; max-width: none; }
+</style>
+</head>
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="masthead">
@@ -8770,6 +8782,531 @@ git commit -m "改首页之前"</pre>
 <li><b>可选加餐（不计入必吃蛋白）</b>：下午若发冷或嘴馋，可来一小把原味杏仁（约 15 克）或一杯无糖热美式/红茶。</li>
 </ul>
 </div>
+<!-- 减脂餐计算器（§13 折叠卡，v1.1，2026-12-02）：页内仅保留一份，033 期起随新期迁移，旧期面板内不留副本，避免 id 重复。 -->
+<details class="flcalc-details" id="flcalc-details">
+<summary>减脂餐计算器<span class="flcalc-sub">输入 5 项，算出每天的热量与蛋白 / 碳水 / 脂肪，再给你一份中式菜谱</span></summary>
+<div id="flcalc">
+  <div class="fl-grid2">
+    <div>
+      <label>性别</label>
+      <div class="fl-sexrow">
+        <label><input type="radio" name="fl-sex" value="male" checked> 男</label>
+        <label><input type="radio" name="fl-sex" value="female"> 女</label>
+      </div>
+    </div>
+    <div>
+      <label for="fl-age">年龄（岁）</label>
+      <input type="number" id="fl-age" min="10" max="80" placeholder="如 23">
+    </div>
+    <div>
+      <label for="fl-height">身高（cm）</label>
+      <input type="number" id="fl-height" min="120" max="220" placeholder="如 178">
+    </div>
+    <div>
+      <label for="fl-weight">体重（kg）</label>
+      <input type="number" id="fl-weight" min="30" max="200" step="0.1" placeholder="如 75">
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <label for="fl-activity">活动量</label>
+      <select id="fl-activity">
+        <option value="1">1 档 · 久坐不动（办公室久坐，每天 &lt;5000 步，基本不运动）</option>
+        <option value="2">2 档 · 轻度活动（每天 5000–8000 步，每周 1–2 次轻运动）</option>
+        <option value="3" selected>3 档 · 中度活动（每天 8000–12000 步，每周 3–4 次运动，含力量训练）</option>
+        <option value="4">4 档 · 高度活动（每天 &gt;12000 步，每周 5–6 次运动，或体力劳动）</option>
+      </select>
+      <div class="fl-hint">按实际生活选，不按「感觉」选。1.9 档（职业运动员强度）已去掉，普通人不适用。3–4 档默认你有规律抗阻训练；没有的话按 1–2 档选，蛋白 1.6–1.8 g/kg 就够了。</div>
+    </div>
+  </div>
+
+  <button class="fl-calcbtn" id="fl-calcBtn">算一下</button>
+  <div class="fl-err" id="fl-err"></div>
+
+  <div class="fl-results" id="fl-results">
+    <div class="fl-deficitrow" id="fl-deficitRow">缺口节奏：
+      <button data-rate="0.15" class="on">15% 温和（默认）</button>
+      <button data-rate="0.20">20% 较快</button>
+    </div>
+    <div class="fl-four" id="fl-fourGrid">
+      <div class="fl-stat"><div class="fl-v" id="fl-rCal">–</div><div class="fl-u">kcal / 天</div><div class="fl-k">目标热量</div></div>
+      <div class="fl-stat"><div class="fl-v" id="fl-rP">–</div><div class="fl-u">g / 天</div><div class="fl-k">蛋白质</div></div>
+      <div class="fl-stat"><div class="fl-v" id="fl-rC">–</div><div class="fl-u">g / 天</div><div class="fl-k">碳水化合物</div></div>
+      <div class="fl-stat"><div class="fl-v" id="fl-rF">–</div><div class="fl-u">g / 天</div><div class="fl-k">脂肪</div></div>
+    </div>
+    <div class="fl-meta" id="fl-rMeta"></div>
+    <div id="fl-notices"></div>
+    <div class="fl-maintblock" id="fl-maintBlock"></div>
+
+    <div class="fl-meals" id="fl-mealsBlock">
+      <div class="fl-tabs" id="fl-tplTabs">
+        <button data-tpl="A" class="on">A · 自煮丰盛</button>
+        <button data-tpl="B">B · 外卖食堂丰盛</button>
+        <button data-tpl="C">C · 蛋奶豆制品丰盛</button>
+      </div>
+      <div class="fl-rotate">轮换建议：三套模板按场景换（自煮 / 外卖 / 蛋奶豆）；一周内主蛋白局部轮换——周一/三/五鸡胸、牛腱，周二/四/六虾仁、鱼、豆腐，周日自由搭配。热量与蛋白锚点不变，不用每天换菜名。</div>
+      <div id="fl-mealOut"></div>
+      <div class="fl-sliderow">
+        <label for="fl-slider">饭量微调：<span id="fl-sliderVal">0%</span>（今天特别饿 / 饱、运动量和平时不一样时用；仅作单日/短期浮动，长期请以目标热量为准）</label>
+        <input type="range" id="fl-slider" min="-20" max="20" step="5" value="0">
+      </div>
+    </div>
+  </div>
+
+  <details class="fl-swap">
+    <summary>食材等价替换小抄（16 种，按蛋白等价；肉类按生重计）</summary>
+    <table class="fl-fl-swap-t">
+      <tr><td>鸡胸肉 100g（生重）</td><td>↔ 瘦牛肉 100g（生重）</td><td>各约 20g 蛋白</td></tr>
+      <tr><td>鸡胸肉 100g（生重）</td><td>↔ 鱼肉 110g</td><td>各约 20g 蛋白</td></tr>
+      <tr><td>鸡胸肉 100g（生重）</td><td>↔ 虾仁 110g（去壳）</td><td>各约 20g 蛋白</td></tr>
+      <tr><td>鸡胸肉 100g（生重）</td><td>↔ 瘦猪肉 100g（生重）</td><td>各约 20g 蛋白</td></tr>
+      <tr><td>鸡蛋 1 个</td><td>↔ 北豆腐 80g</td><td>各约 6g</td></tr>
+      <tr><td>鸡蛋 1 个</td><td>↔ 豆干 40g</td><td>各约 6g</td></tr>
+      <tr><td>鸡蛋 1 个</td><td>↔ 牛奶 200ml</td><td>各约 6g</td></tr>
+      <tr><td>牛奶 250ml</td><td>↔ 豆浆 250ml</td><td>各约 7.5g</td></tr>
+      <tr><td>牛奶 250ml</td><td>↔ 酸奶 250ml</td><td>约 7.5g / 8g</td></tr>
+      <tr><td>米饭 150g（熟）</td><td>↔ 面条 150g（熟）</td><td>碳水接近</td></tr>
+      <tr><td>米饭 150g（熟）</td><td>↔ 红薯 200g</td><td>碳水等价</td></tr>
+      <tr><td>米饭 150g（熟）</td><td>↔ 燕麦 30g（干）</td><td>碳水等价</td></tr>
+      <tr><td>希腊酸奶 150g</td><td>↔ 奶酪 60g</td><td>各约 15g</td></tr>
+      <tr><td>希腊酸奶 150g</td><td>↔ 毛豆仁 140g</td><td>各约 15g</td></tr>
+      <tr><td>北豆腐 100g</td><td>↔ 豆干 50g</td><td>各约 8g</td></tr>
+      <tr><td>坚果 10g</td><td>↔ 花生 10g</td><td>约 1.8g / 2.5g</td></tr>
+    </table>
+    <p style="font-size:12px;color:#999;margin-top:8px;">替换按生重计；卤制熟肉蛋白密度高于生肉（烹调失水浓缩），熟重替换时按熟重蛋白含量折算。</p>
+  </details>
+
+  <details class="fl-swap">
+    <summary>来源与依据（论文与估算规则）</summary>
+    <div class="fl-sources">
+      <p>蛋白与基础代谢的公式依据（小森已逐篇核对作者、期刊、卷页、DOI 与链接）：</p>
+      <ol>
+        <li>Morton RW, Murphy KT, McKellar SR, Schoenfeld BJ, Henselmans M, Helms E, et al. A systematic review, fl-meta-analysis and fl-meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med. 2018;52(6):376–384. doi:10.1136/bjsports-2017-097608. <a href="https://pubmed.ncbi.nlm.nih.gov/28698222" target="_blank" rel="noopener">PubMed</a></li>
+        <li>Jäger R, Kerksick CM, Campbell BI, Cribb PJ, Wells SD, Skwiat TM, et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20. doi:10.1186/s12970-017-0177-8. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener">PMC 全文</a></li>
+        <li>Helms ER, Zinn C, Rowlands DS, Brown SR. A systematic review of dietary protein during caloric restriction in resistance trained lean athletes: a case for higher intakes. Int J Sport Nutr Exerc Metab. 2014;24(2):127–138. doi:10.1123/ijsnem.2013-0054. <a href="https://pubmed.ncbi.nlm.nih.gov/24092765/" target="_blank" rel="noopener">PubMed</a>（2.3–3.1 g/kg 去脂体重仅针对热量深度受限的偏瘦运动员，本计算器不套用）</li>
+        <li>Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Scott JO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247. doi:10.1093/ajcn/51.2.241. <a href="https://pubmed.ncbi.nlm.nih.gov/2305711" target="_blank" rel="noopener">PubMed</a></li>
+      </ol>
+      <p>热量缺口比例、安全下限参考线及大众脂肪下限经验值，标注为“结合运动营养学共识与个体化试行调整的估算规则”，不虚构单一论文出处。脂肪底线（0.6 g/kg / 40g）与热量下限（女 1200 / 男 1500 千卡）是实用下限经验值，不是某篇论文的规定。</p>
+      <p>本计算器是科学公式估算＋个人体重反馈微调，不承诺百分百准确；个体误差约 ±10%–15%。</p>
+    </div>
+  </details>
+
+  <p class="fl-disclaimer">本计算器仅供参考，不能替代医生或注册营养师的专业建议。计算结果是科学公式估算＋个人体重反馈微调，不承诺百分百准确，个体差异约 ±10%–15%。脂肪底线与热量下限（女 1200 / 男 1500 千卡）是结合运动营养学共识的实用下限参考，不是某篇论文的规定。如有慢性病、孕期、哺乳期或正在服药，请先咨询医生。未成年人请在家长指导下使用。</p>
+</div>
+</details>
+<script>
+"use strict";
+/* 蛋白/碳水/脂肪含量：每克食物的克数（约数，中国食物成分表/USDA；小森 2026-12-02 复核版） */
+/* group: protein=按蛋白系数缩放 carb=按碳水系数缩放 fixed=不动 */
+/* round: 缩放后取整的档位（克）；eggs 用个数显示，gramsPerUnit=50 */
+/* 每道菜名都写清生重/熟重与去皮/去壳状态（小森 G 项：统一生熟口径）。肉类蛋白密度：生重约 0.20/g，卤制熟重约 0.28–0.30/g（烹调失水浓缩）。 */
+
+
+var TEMPLATES = {
+  A: { name: "A · 自煮丰盛", snack: "可选加餐（按需选 1 项，不计入合计）：无糖希腊酸奶 120g（约 12g 蛋白）或小砂糖橘 1–2 个。", meals: [
+    { title: "早餐（约 33g 蛋白）", items: [
+      { name: "少油煎蛋", grams: 100, unit: "个", perUnit: 50, p: 0.13, c: 0.01, f: 0.11, group: "fixed" },
+      { name: "无糖热豆浆", grams: 300, unit: "ml", p: 0.03, c: 0.015, f: 0.016, group: "protein", round: 50 },
+      { name: "肉桂苹果燕麦粥（干燕麦 65g + 苹果丁 100g）", grams: 165, unit: "g", p: 0.0533, c: 0.3418, f: 0.0279, group: "carb", round: 5 },
+      { name: "清烫芦笋", grams: 100, unit: "g", p: 0.02, c: 0.04, f: 0.003, group: "fixed" }
+    ]},
+    { title: "午餐（约 63g 蛋白）", items: [
+      { name: "新卤牛腱切片（熟重）", grams: 150, unit: "g", p: 0.30, c: 0, f: 0.04, group: "protein", round: 10 },
+      { name: "少油香煎北豆腐", grams: 100, unit: "g", p: 0.08, c: 0.02, f: 0.04, group: "protein", round: 10 },
+      { name: "杂粮饭（熟重）", grams: 180, unit: "g", p: 0.03, c: 0.26, f: 0.0078, group: "carb", round: 10 },
+      { name: "蒜蓉油麦菜 + 凉拌黑木耳拍黄瓜", grams: 250, unit: "g", p: 0.02, c: 0.04, f: 0.0032, group: "fixed" }
+    ]},
+    { title: "晚餐（约 53g 蛋白）", items: [
+      { name: "黑胡椒香煎鸡胸肉（生重）", grams: 130, unit: "g", p: 0.22, c: 0, f: 0.0254, group: "protein", round: 10 },
+      { name: "白灼去壳大虾仁", grams: 100, unit: "g", p: 0.18, c: 0.005, f: 0.008, group: "protein", round: 10 },
+      { name: "清蒸贝贝南瓜（熟重）", grams: 220, unit: "g", p: 0.015, c: 0.18, f: 0.0032, group: "carb", round: 10 },
+      { name: "番茄口蘑汤", grams: 150, unit: "g", p: 0.02, c: 0.04, f: 0.0033, group: "fixed" }
+    ]}
+  ]},
+  B: { name: "B · 外卖食堂丰盛", note: "外卖/食堂最大坑是“看不见的油”：点餐务必备注“少油、酱汁另放、米饭减半”，实际外食油脂通常比自煮高，需按实际外食频次留出脂肪余量。", snack: "可选加餐（按需选 1 项，不计入合计）：无糖酸奶 120g（约 12g 蛋白）或苹果半个。", meals: [
+    { title: "早餐（约 29g 蛋白）", items: [
+      { name: "少油荷包蛋", grams: 100, unit: "个", perUnit: 50, p: 0.13, c: 0.01, f: 0.11, group: "fixed" },
+      { name: "无糖豆浆", grams: 300, unit: "ml", p: 0.03, c: 0.015, f: 0.016, group: "protein", round: 50 },
+      { name: "全麦面包", grams: 60, unit: "g", p: 0.09, c: 0.48, f: 0.035, group: "carb", round: 10 },
+      { name: "圣女果/黄瓜条", grams: 150, unit: "g", p: 0.0133, c: 0.04, f: 0.002, group: "fixed" }
+    ]},
+    { title: "午餐（约 63g 蛋白）", items: [
+      { name: "卤牛腱切片（熟重）", grams: 150, unit: "g", p: 0.30, c: 0, f: 0.04, group: "protein", round: 10 },
+      { name: "卤水豆腐干", grams: 60, unit: "g", p: 0.16, c: 0.04, f: 0.08, group: "protein", round: 10 },
+      { name: "少油米饭（熟重）", grams: 150, unit: "g", p: 0.026, c: 0.26, f: 0.0033, group: "carb", round: 10 },
+      { name: "少油清炒时蔬 + 凉拌拍黄瓜", grams: 250, unit: "g", p: 0.016, c: 0.034, f: 0.0024, group: "fixed" }
+    ]},
+    { title: "晚餐（约 54g 蛋白）", items: [
+      { name: "黑胡椒香煎去皮鸡胸肉（生重）", grams: 140, unit: "g", p: 0.22, c: 0, f: 0.025, group: "protein", round: 10 },
+      { name: "蒜蓉蒸去壳虾仁", grams: 100, unit: "g", p: 0.18, c: 0.005, f: 0.008, group: "protein", round: 10 },
+      { name: "蒸玉米/红薯（熟重）", grams: 150, unit: "g", p: 0.0167, c: 0.20, f: 0.0033, group: "carb", round: 10 },
+      { name: "凉拌海带丝/冬瓜汤", grams: 150, unit: "g", p: 0.0167, c: 0.0333, f: 0.0027, group: "fixed" }
+    ]}
+  ]},
+  /* 模板 C 第四轮确认版（2026-12-02）：小森统一口径重算＋确认三处加总笔误（早餐热量 447→547、午餐蛋白 56.8→46.8、晚餐脂肪 11.1→11.6）；基础合计 123.4/187.9/50.3/1694，含油 65.3/1829。 */
+  C: { name: "C · 蛋奶豆制品丰盛", note: "蛋白来源分散在毛豆仁、豆干、北豆腐、希腊酸奶；坚果、全脂奶、炒油用量已控制，避免重蹈旧版模板 C 脂肪偏高的覆辙。", snack: "可选加餐（按需选 1 项，不计入合计）：无糖脱脂奶 200ml（约 6.8g 蛋白）或无糖豆浆 200ml。", meals: [
+    { title: "早餐（约 32g 蛋白）", items: [
+      { name: "少油炒蛋", grams: 100, unit: "个", perUnit: 50, p: 0.13, c: 0.01, f: 0.11, group: "fixed" },
+      { name: "无糖脱脂奶", grams: 300, unit: "ml", p: 0.034, c: 0.05, f: 0.002, group: "protein", round: 50 },
+      { name: "干燕麦煮粥", grams: 60, unit: "g", p: 0.13, c: 0.66, f: 0.0667, group: "carb", round: 5 },
+      { name: "清甜蓝莓", grams: 100, unit: "g", p: 0.007, c: 0.145, f: 0.003, group: "fixed" }
+    ]},
+    { title: "午餐（约 47g 蛋白）", items: [
+      { name: "少油香煎北豆腐", grams: 200, unit: "g", p: 0.08, c: 0.02, f: 0.04, group: "protein", round: 10 },
+      { name: "凉拌毛豆仁", grams: 150, unit: "g", p: 0.11, c: 0.09, f: 0.05, group: "protein", round: 10 },
+      { name: "嫩滑炖蛋", grams: 50, unit: "个", perUnit: 50, p: 0.13, c: 0.01, f: 0.11, group: "fixed" },
+      { name: "杂粮饭（熟重）", grams: 160, unit: "g", p: 0.03, c: 0.26, f: 0.008125, group: "carb", round: 10 },
+      { name: "清炒时蔬", grams: 150, unit: "g", p: 0.02, c: 0.04, f: 0.0033, group: "fixed" }
+    ]},
+    { title: "晚餐（约 45g 蛋白）", items: [
+      { name: "卤五香豆干", grams: 120, unit: "g", p: 0.16, c: 0.04, f: 0.08, group: "protein", round: 10 },
+      { name: "无糖希腊酸奶", grams: 200, unit: "g", p: 0.10, c: 0.045, f: 0.005, group: "protein", round: 25 },
+      { name: "清蒸贝贝南瓜（熟重）", grams: 180, unit: "g", p: 0.015, c: 0.18, f: 0.0028, group: "carb", round: 10 },
+      { name: "菌菇时蔬汤", grams: 150, unit: "g", p: 0.02, c: 0.04, f: 0.0033, group: "fixed" }
+    ]}
+  ]}
+};
+
+var ACT = { 1: 1.2, 2: 1.375, 3: 1.55, 4: 1.725 };
+/* 蛋白系数按活动量与训练状态：1 档久坐/无训练 1.6；2 档轻度 1.8；3–4 档有规律抗阻训练 2.0。不默认全员拉到 2.0，不套 Helms 2.3–3.1（仅限热量深度受限的偏瘦运动员）。 */
+var COEFF = { 1: 1.6, 2: 1.8, 3: 2.0, 4: 2.0 };
+var DEFICIT_DEFAULT = 0.15;
+var LS_KEY = "fatloss-calc-v1";
+
+function roundTo(x, step) { return Math.round(x / step) * step; }
+function r0(x) { return Math.round(x); }
+
+function calculate(inp) {
+  var hM = inp.height / 100;
+  var bmi = inp.weight / (hM * hM);
+  var bmr = inp.sex === "male"
+    ? 10 * inp.weight + 6.25 * inp.height - 5 * inp.age + 5
+    : 10 * inp.weight + 6.25 * inp.height - 5 * inp.age - 161;
+  var tdee = bmr * ACT[inp.activity];
+  var floor = inp.sex === "male" ? 1500 : 1200;
+  /* 调整/参考体重（估算用，非医学诊断）：BMI > 28 时蛋白与脂肪底线按此算；基础代谢仍按 Mifflin-St Jeor 原式（实际体重）估算，数值仅供参考。 */
+  var refW = bmi > 28 ? 24 * hM * hM : inp.weight;
+  var protein = COEFF[inp.activity] * refW;
+  var notices = [];
+  var target, deficit, maintenance = false;
+  var under18 = inp.age < 18;
+  var underweight = bmi < 18.5;
+  var rate = inp.deficitRate || DEFICIT_DEFAULT;
+  if (under18 || underweight) {
+    /* 维持模式：目标直接 = TDEE，不硬套 1200/1500 下限；界面不显示目标数值，只显示健康提醒（见 doCalc）。 */
+    maintenance = true;
+    target = tdee;
+    deficit = 0;
+    if (under18) notices.push("under18");
+    if (underweight) notices.push("underweight");
+  } else {
+    var planned = Math.min(tdee * rate, 500);
+    var raw = tdee - planned;
+    target = Math.max(raw, bmr, floor);
+    deficit = tdee - target;
+    if (target > raw + 0.01) notices.push("floor");
+  }
+  if (bmi > 28) notices.push("refweight");
+  /* 脂肪底线 = 实用下限经验值（结合运动营养学共识与个体化试行调整的估算规则，非某篇论文的规定）：不低于目标热量约 25% 或 0.6 g/kg 参考体重或 40g/天。 */
+  var fat = Math.max(target * 0.25 / 9, 0.6 * refW, 40);
+  var carbs = (target - protein * 4 - fat * 9) / 4;
+  if (carbs < 0) { carbs = 0; notices.push("lowcarb"); }
+  /* 舍入：先取整蛋白与脂肪，再由取整后的值反推碳水，保证三项热量之和等于目标 */
+  var tR = r0(target), pR = r0(protein), fR = r0(fat);
+  var cR = r0((tR - pR * 4 - fR * 9) / 4);
+  if (cR < 0) cR = 0;
+  return {
+    bmi: bmi, bmr: r0(bmr), tdee: r0(tdee), floor: floor,
+    refW: refW, coeff: COEFF[inp.activity], rate: rate,
+    target: tR, deficit: r0(deficit), maintenance: maintenance,
+    protein: pR, fat: fR, carbs: cR, notices: notices
+  };
+}
+
+function templateBase(tpl) {
+  var p = 0, c = 0, f = 0;
+  tpl.meals.forEach(function (m) {
+    m.items.forEach(function (it) {
+      p += it.grams * it.p; c += it.grams * it.c; f += it.grams * it.f;
+    });
+  });
+  return { p: p, c: c, f: f };
+}
+
+function groupSums(tpl) {
+  var s = { Pp: 0, Cp: 0, Fp: 0, Pc: 0, Cc: 0, Fc: 0, Pf: 0, Cf: 0, Ff: 0 };
+  tpl.meals.forEach(function (m) {
+    m.items.forEach(function (it) {
+      var p = it.grams * it.p, c = it.grams * it.c, f = it.grams * it.f;
+      if (it.group === "protein") { s.Pp += p; s.Cp += c; s.Fp += f; }
+      else if (it.group === "carb") { s.Pc += p; s.Cc += c; s.Fc += f; }
+      else { s.Pf += p; s.Cf += c; s.Ff += f; }
+    });
+  });
+  return s;
+}
+
+function solveFactors(g, targetP, targetC) {
+  /* 联立求解蛋白系数 ps 与碳水系数 cs（小森模板的碳水类食材也带蛋白，单向先算蛋白再算碳水会系统性高估蛋白约 20g）：
+     ps*Pp + cs*Pc = targetP - Pf
+     ps*Cp + cs*Cc = targetC - Cf
+     行列式过小或解出负数/离谱值时返回 null，回退到旧的单向算法。 */
+  var det = g.Pp * g.Cc - g.Pc * g.Cp;
+  if (Math.abs(det) < 1e-6) return null;
+  var rhsP = targetP - g.Pf, rhsC = targetC - g.Cf;
+  var ps = (rhsP * g.Cc - g.Pc * rhsC) / det;
+  var cs = (g.Pp * rhsC - rhsP * g.Cp) / det;
+  if (!isFinite(ps) || !isFinite(cs) || ps < 0.2 || ps > 4 || cs < 0.2 || cs > 4) return null;
+  return { ps: ps, cs: cs };
+}
+
+function scaleTemplate(tplKey, targetP, targetC, targetF, sliderPct) {
+  var tpl = TEMPLATES[tplKey];
+  var base = templateBase(tpl);
+  var g = groupSums(tpl);
+  var mult = 1 + sliderPct / 100;
+  var factors = solveFactors(g, targetP, targetC);
+  var ps, cs;
+  if (factors) { ps = factors.ps; cs = factors.cs; }
+  else {
+    /* 回退：旧的单向算法（先蛋白系数，再扣掉蛋白类与固定项自带碳水算碳水系数） */
+    ps = targetP / base.p;
+    cs = (targetC - g.Cp * ps - g.Cf) / g.Cc;
+  }
+  ps = Math.max(0.5, Math.min(3, ps));
+  cs = Math.max(0.5, Math.min(3, cs));
+  var out = [], totP = 0, totC = 0, totF = 0;
+  tpl.meals.forEach(function (m) {
+    var items = m.items.map(function (it) {
+      var g2 = it.grams;
+      if (it.group === "protein") g2 = roundTo(it.grams * ps * mult, it.round || 10);
+      else if (it.group === "carb") g2 = roundTo(it.grams * cs * mult, it.round || 10);
+      if (it.group !== "fixed") {
+        g2 = Math.max(g2, Math.round(it.grams * 0.5));
+        if (/肉|鱼|虾|鸡|牛|羊|鸭|腱/.test(it.name)) g2 = Math.min(g2, 300);
+      }
+      totP += g2 * it.p; totC += g2 * it.c; totF += g2 * it.f;
+      return { name: it.name, grams: g2, unit: it.unit, perUnit: it.perUnit, p: g2 * it.p, c: g2 * it.c, f: g2 * it.f, group: it.group, round: it.round || 10, pg: it.p, cg: it.c, fg: it.f };
+    });
+    out.push({ title: m.title, items: items });
+  });
+  /* 主食浮动补碳水（规格书 §8.5）：联立缩放后碳水仍低于目标时，主食（碳水类）按 1.10–1.15 倍一次性加量，优先午晚餐；触及脂肪/热量上限时如实提示，不默认等比放大。 */
+  var floatNote = "", floatCapped = false;
+  var carbShort = targetC - totC;
+  /* 滑块调负是用户主动少吃，不触发浮动（浮动只修模板结构性碳水缺口，不抵消用户的减量选择）。 */
+  if (carbShort > 5 && sliderPct >= 0) {
+    var ldCarb = 0;
+    out.forEach(function (m, mi) {
+      if (mi === 0) return;
+      m.items.forEach(function (it) { if (it.group === "carb") ldCarb += it.c; });
+    });
+    if (ldCarb > 0) {
+      var fm = Math.min(1.15, 1 + carbShort / ldCarb);
+      if (fm > 1.01) {
+        var fpct = Math.round((fm - 1) * 100);
+        out.forEach(function (m, mi) {
+          if (mi === 0) return;
+          m.items.forEach(function (it) {
+            if (it.group !== "carb") return;
+            var g3 = roundTo(it.grams * fm, it.round);
+            totP += (g3 - it.grams) * it.pg; totC += (g3 - it.grams) * it.cg; totF += (g3 - it.grams) * it.fg;
+            it.grams = g3; it.p = g3 * it.pg; it.c = g3 * it.cg; it.f = g3 * it.fg;
+          });
+        });
+        var short2 = Math.round(targetC - totC);
+        var fatTight = (targetF - totF) < 5;
+        if (short2 > 5 || fatTight) {
+          floatCapped = true;
+          floatNote = "主食已上浮约 " + fpct + "%（优先午晚餐）补碳水，但热量已达上限" + (short2 > 5 ? "，碳水仍差 " + short2 + "g" : "") + "；可把脂肪目标下调 2–5g 或蛋白目标微降 3–5g（已按实际食材成分核对）。";
+        } else {
+          floatNote = "主食已上浮约 " + fpct + "%（优先午晚餐）补齐碳水。";
+        }
+      }
+    }
+  }
+  var oil = Math.round(Math.max(5, Math.min(30, targetF - totF)) / 5) * 5;
+  totF += oil;
+  var oilNote = "";
+  /* 提示只在油触及上下限且仍差 >2g 时报（2026-12-02 修：旧条件 targetF - totF < 5 在新 C 第 5 组（实际仅 +1g）也会误报“偏高”；第一版修法漏了油未触顶时的舍入余量，又误报 G1-A“偏低”）。 */
+  if (oil === 5 && totF - targetF > 2) oilNote = "这套模板脂肪已偏高，油已压到最少（5g）。";
+  else if (oil === 30 && targetF - totF > 2) oilNote = "这套模板脂肪偏低，油已加到 30g，仍不够可再加 10g 坚果。";
+  var kcal = totP * 4 + totC * 4 + totF * 9;
+  return { meals: out, oil: oil, oilNote: oilNote, ps: ps, cs: cs,
+    floatNote: floatNote, floatCapped: floatCapped,
+    snack: tpl.snack || "", note: tpl.note || "",
+    actual: { p: r0(totP), c: r0(totC), f: r0(totF), kcal: r0(kcal) } };
+}
+
+function fmtAmt(it) {
+  if (it.unit === "个") return (it.grams / it.perUnit) + " 个";
+  if (it.unit === "ml") return it.grams + " ml";
+  return it.grams + " g";
+}
+
+var state = { result: null, tpl: "A", deficitRate: DEFICIT_DEFAULT };
+
+function renderMeals() {
+  var r = state.result;
+  if (!r || r.maintenance) return;
+  var slider = parseInt(document.getElementById("fl-slider").value, 10) || 0;
+  var s = scaleTemplate(state.tpl, r.protein, r.carbs, r.fat, slider);
+  var html = "";
+  s.meals.forEach(function (m) {
+    html += '<div class="fl-mealhead">' + m.title + '</div>';
+    html += '<table class="fl-meal"><tr><th>食材</th><th style="text-align:right">量</th><th style="text-align:right">蛋白</th></tr>';
+    m.items.forEach(function (it) {
+      html += "<tr><td>" + it.name + "</td><td class=\"num\">" + fmtAmt(it) + "</td><td class=\"num\">" + it.p.toFixed(1) + "g</td></tr>";
+    });
+    html += "</table>";
+  });
+  html += '<div class="fl-mealhead">烹调油</div><table class="fl-meal"><tr><td>烹调油（全天，已计入脂肪）</td><td class="fl-num">' + s.oil + ' g</td><td class="fl-num">—</td></tr></table>';
+  if (s.oilNote) html += '<div class="fl-oilnote">' + s.oilNote + '</div>';
+  html += '<div class="fl-actual">本套实际：蛋白 ' + s.actual.p + 'g · 碳水 ' + s.actual.c + 'g · 脂肪 ' + s.actual.f + 'g · 热量 ' + s.actual.kcal + ' kcal（与目标的差值来自舍入、固定项与缩放上限，正常）</div>';
+  if (s.floatNote) html += '<div class="' + (s.floatCapped ? "fl-notice" : "fl-oilnote") + '">' + s.floatNote + '</div>';
+  if (s.snack) html += '<div class="fl-snackline">' + s.snack + '</div>';
+  if (s.note) html += '<div class="fl-oilnote">' + s.note + '</div>';
+  html += '<div class="fl-vegnote">蔬菜按低热量粗算（全天 400–500g，不随蛋白/碳水缩放）；烹调油已计入全天脂肪，见上方油量。</div>';
+  if (slider <= -15) html += '<div class="fl-notice">饭量已调到 ' + slider + '%：仅作单日/短期浮动，长期请以目标热量为准；连续低吃会低于设定目标。</div>';
+  document.getElementById("fl-mealOut").innerHTML = html;
+}
+
+var NOTICE_TEXT = {
+  under18: "你是未成年人，本工具面向健康成年人减脂估算，不给你安排减脂目标。长身体阶段不要节食，如需控制体重请先咨询医生或家长。",
+  underweight: "你的 BMI 低于 18.5（偏瘦），本工具面向健康成年人减脂估算，不给你安排减脂目标。偏瘦人群不建议减脂，如需增肌请咨询专业人士。",
+  floor: "目标热量已按参考安全下限上调（女性不低于 1200、男性不低于 1500 千卡，且不低于基础代谢；这是结合运动营养学共识的实用下限参考，不是某篇论文的规定），实际缺口小于计划值，减重会慢一些，这是为了安全。",
+  refweight: "BMI 超过 28，蛋白与脂肪底线按调整/参考体重（24×身高²，估算用，非医学诊断）计算，避免蛋白算爆；基础代谢仍按原公式估算，数值仅供参考。",
+  lowcarb: "碳水已压到 0，请检查输入或咨询专业人士。"
+};
+
+function doCalc() {
+  var err = document.getElementById("fl-err");
+  var age = parseFloat(document.getElementById("fl-age").value);
+  var height = parseFloat(document.getElementById("fl-height").value);
+  var weight = parseFloat(document.getElementById("fl-weight").value);
+  var sex = (document.querySelector('input[name="fl-sex"]:checked') || {}).value || "male";
+  var activity = parseInt(document.getElementById("fl-activity").value, 10);
+  if (!age || !height || !weight || age < 10 || age > 80 || height < 120 || height > 220 || weight < 30 || weight > 200) {
+    err.style.display = "block";
+    err.textContent = "请填写完整的 5 项（年龄 10–80 岁、身高 120–220 cm、体重 30–200 kg）。";
+    return;
+  }
+  err.style.display = "none";
+  var r = calculate({ sex: sex, age: age, height: height, weight: weight, activity: activity, deficitRate: state.deficitRate });
+  state.result = r;
+  document.getElementById("fl-results").style.display = "block";
+  var four = document.getElementById("fl-fourGrid");
+  var meals = document.getElementById("fl-mealsBlock");
+  var deficitRow = document.getElementById("fl-deficitRow");
+  var maint = document.getElementById("fl-maintBlock");
+  var nh = "";
+  r.notices.forEach(function (n) {
+    if (NOTICE_TEXT[n]) nh += '<div class="fl-notice">' + NOTICE_TEXT[n] + "</div>";
+  });
+  document.getElementById("fl-notices").innerHTML = nh;
+  if (r.maintenance) {
+    /* 未成年 / 偏瘦：不显示目标数值与菜谱，只显示健康提醒 */
+    four.style.display = "none";
+    meals.style.display = "none";
+    deficitRow.style.display = "none";
+    maint.style.display = "block";
+    var reason = "";
+    if (r.notices.indexOf("under18") >= 0) reason += "你是未成年人，长身体阶段不要节食。";
+    if (r.notices.indexOf("underweight") >= 0) reason += "你的 BMI 低于 18.5（偏瘦），不建议减脂。";
+    maint.innerHTML = "<b>本计算器面向健康成年人减脂估算，不显示目标数值。</b><br>" + reason + "如需控制体重或增肌，请先咨询医生或注册营养师。";
+    document.getElementById("fl-rMeta").textContent = "BMI " + r.bmi.toFixed(1) + " · 本工具不适用未成年或偏瘦人群，目标数值不予显示。";
+  } else {
+    four.style.display = "";
+    meals.style.display = "";
+    deficitRow.style.display = "";
+    maint.style.display = "none";
+    document.getElementById("fl-rCal").textContent = r.target;
+    document.getElementById("fl-rP").textContent = r.protein;
+    document.getElementById("fl-rC").textContent = r.carbs;
+    document.getElementById("fl-rF").textContent = r.fat;
+    var weekly = (r.deficit * 7 / 7700).toFixed(2);
+    var meta = "BMR " + r.bmr + " · TDEE " + r.tdee + " · ";
+    meta += "缺口 " + r.deficit + " kcal/天（约 " + weekly + " kg/周，7700 kcal/kg 为粗略换算，仅供参考）";
+    meta += " · BMI " + r.bmi.toFixed(1);
+    if (r.notices.indexOf("refweight") >= 0) meta += " · 调整/参考体重 " + r.refW.toFixed(1) + "kg（估算用，非医学诊断）";
+    meta += " · 缺口节奏 " + (r.rate === 0.20 ? "20% 较快" : "15% 温和");
+    meta += "<br>个体误差约 ±10%–15%；吃两周后按体重变化微调 ±150 kcal（每周下降 0.5–1 kg 为正常速度，不用调；下降不到 0.5 kg 再减 150 kcal；下降超过 1 kg 加回 150 kcal）。本计算器是科学公式估算＋个人体重反馈微调，不承诺百分百准确。";
+    document.getElementById("fl-rMeta").innerHTML = meta;
+    renderMeals();
+  }
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      sex: (document.querySelector('input[name="fl-sex"]:checked') || {}).value,
+      age: document.getElementById("fl-age").value,
+      height: document.getElementById("fl-height").value,
+      weight: document.getElementById("fl-weight").value,
+      activity: document.getElementById("fl-activity").value,
+      tpl: state.tpl,
+      slider: document.getElementById("fl-slider").value,
+      deficitRate: state.deficitRate
+    }));
+  } catch (e) { /* 忽略存储失败 */ }
+}
+
+function loadState() {
+  try {
+    var s = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (!s) return false;
+    if (s.sex) { var r = document.querySelector('input[name="fl-sex"][value="' + s.sex + '"]'); if (r) r.checked = true; }
+    if (s.age) document.getElementById("fl-age").value = s.age;
+    if (s.height) document.getElementById("fl-height").value = s.height;
+    if (s.weight) document.getElementById("fl-weight").value = s.weight;
+    if (s.activity) document.getElementById("fl-activity").value = s.activity;
+    if (s.tpl && TEMPLATES[s.tpl]) {
+      state.tpl = s.tpl;
+      document.querySelectorAll("#fl-tplTabs button").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-tpl") === s.tpl);
+      });
+    }
+    if (s.slider !== undefined) {
+      document.getElementById("fl-slider").value = s.slider;
+      document.getElementById("fl-sliderVal").textContent = s.slider + "%";
+    }
+    if (s.deficitRate === 0.20 || s.deficitRate === 0.15) {
+      state.deficitRate = s.deficitRate;
+      document.querySelectorAll("#fl-deficitRow button").forEach(function (b) {
+        b.classList.toggle("on", parseFloat(b.getAttribute("data-rate")) === s.deficitRate);
+      });
+    }
+    return !!(s.age && s.height && s.weight);
+  } catch (e) { return false; }
+}
+
+document.getElementById("fl-calcBtn").addEventListener("click", doCalc);
+document.getElementById("fl-tplTabs").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-tpl]");
+  if (!b) return;
+  state.tpl = b.getAttribute("data-tpl");
+  document.querySelectorAll("#fl-tplTabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  renderMeals();
+  saveState();
+});
+document.getElementById("fl-deficitRow").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-rate]");
+  if (!b) return;
+  state.deficitRate = parseFloat(b.getAttribute("data-rate"));
+  document.querySelectorAll("#fl-deficitRow button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  doCalc();
+  saveState();
+});
+document.getElementById("fl-slider").addEventListener("input", function (e) {
+  document.getElementById("fl-sliderVal").textContent = e.target.value + "%";
+  renderMeals();
+  saveState();
+});
+["fl-age", "fl-height", "fl-weight"].forEach(function (id) {
+  document.getElementById(id).addEventListener("change", saveState);
+});
+document.getElementById("fl-activity").addEventListener("change", saveState);
+
+if (loadState()) doCalc();
+</script>
 <p class="ai-note">✦ Mint（Antigravity）/ Lemon（muse）核对</p>
 </section>
 <section class="blk" id="d1202-english">
