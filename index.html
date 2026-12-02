@@ -823,6 +823,11 @@
           width: min(360px, calc(100vw - 24px));
         }
       }
+      /* 教程入口已收进页眉「精选特刊」下拉，顶栏不再重复放 Antigravity 教程（2026-12-02 Bosen 定，不走 Mint，lemon 直接改）。
+         按钮保留在 DOM 里（display:none），#tutorial 哈希、站内搜索、悬浮菜单仍可通过程序点击切到教程页；只是顶栏不显示。 */
+      #tab-tutorial {
+        display: none;
+      }
       /* ---------- chapter dividers & section headers ---------- */
       .cat-group { scroll-margin-top: 24px; margin-bottom: 10px; }
       @media (max-width: 860px) { .cat-group, section.blk { scroll-margin-top: 107px; } }
@@ -22982,7 +22987,7 @@ asyncio.run(main())</code></pre>
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about', 'tab-tutorial'];
+          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
