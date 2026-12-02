@@ -6,9 +6,9 @@
 
 ## 注意事项
 
-### L-1 每次用 Antigravity 前，先检查模型和思考强度是不是 Gemini 4 Neon＋High
+### L-1 每次用 Antigravity 前，先检查模型和思考强度是不是 Gemini 4 Hydrogen＋Medium
 
-2026-11-30 教训：Antigravity 界面实际跑在 Neon High 上（不是显示问题，选择器里 High 被勾着，底部按钮也显示 Gemini 4 Neon High），Bosen 发现后才改回 Medium。之前一次实测是 Medium，我就按旧结果认了，没再检查。High 烧额度快，token 下得飞快。2026-11-30 19:43 Bosen 按 Schmid 方案改定：写稿默认 High，Medium 口径作废（11-30 的 High 事件当时是错的，因为那时规矩还是 Medium；现在规矩改了）。核对方法：每次派活给 Antigravity 之前，先让浏览器任务打开模型选择器确认：模型是 Gemini 4 Neon，思考强度是 High；不是就先改成 Neon＋High 再派活。错了：立即改回 High，并记下这次实例。来源：Bosen 2026-11-30 01:29 定（永久）；2026-11-30 19:43 改定。
+2026-11-30 教训：Antigravity 界面实际跑在 Neon High 上（不是显示问题，选择器里 High 被勾着，底部按钮也显示 Gemini 4 Neon High），Bosen 发现后才改回 Medium。之前一次实测是 Medium，我就按旧结果认了，没再检查。High 烧额度快，token 下得飞快。2026-11-30 19:43 Bosen 按 Schmid 方案改定：写稿默认 High，Medium 口径作废（11-30 的 High 事件当时是错的，因为那时规矩还是 Medium；现在规矩改了）。2026-12-02 14:09 Bosen 定：自 033 期起 Mint 改用 Hydrogen＋Medium，Neon＋High 口径作废。核对方法：每次派活给 Antigravity 之前，先让浏览器任务打开模型选择器确认：模型是 Gemini 4 Hydrogen，思考强度是 Medium；不是就先改成 Hydrogen＋Medium 再派活。错了：立即改回 Medium，并记下这次实例。来源：Bosen 2026-11-30 01:29 定（永久）；2026-11-30 19:43 改定；2026-12-02 14:09 再改定。
 
 ### L-2 说搭档名字时用公开名，不用平台名
 
