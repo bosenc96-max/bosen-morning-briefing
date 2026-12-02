@@ -803,6 +803,14 @@
         font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 1;
       }
       .sec-note-details[open] > summary::before { content: "−"; }
+      /* 3 分钟快读（包二，033 期起）：期头默认收起的要事清单 */
+      .quickread { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; margin: 12px 0 18px; }
+      .quickread > summary { cursor: pointer; font-weight: 700; list-style: none; }
+      .quickread > summary::-webkit-details-marker { display: none; }
+      .quickread > summary::before { content: "+ "; }
+      .quickread[open] > summary::before { content: "− "; }
+      .quickread ul { margin: 8px 0 2px; padding-left: 20px; }
+      .quickread li { margin: 4px 0; }
       .sec-note-details > summary:hover { color: var(--ink); }
       .sec-note-details > .sec-note { margin-top: 6px; }
 
@@ -19673,7 +19681,7 @@ if (loadState()) doCalc();
       </div>
     
 
-      <!-- ================= 合集：读过 / 听过 / 英语 / 一诗 / AI 一招 / 金句 / 天文 =================
+      <!-- ================= 合集：读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 =================
            The seven lists are filled at runtime by the collections
            script at the end of the body, generated from each issue's
            sections — a new issue adds its entries automatically.
@@ -19684,7 +19692,7 @@ if (loadState()) doCalc();
       <div id="view-collections" role="tabpanel" aria-labelledby="tab-collections" hidden>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">读过 · 听过 · 英语 · 一诗 · AI 一招 · 金句 · 天文</h2>
+            <h2 class="serif">读过 · 听过 · 英语 · 一诗 · AI 一招 · Agent 课 · 金句 · 天文</h2>
             <span class="note">由各期简报自动汇集 · 点任意一条回到那一期</span>
           </div>
           <div id="coll-root"></div>
@@ -24958,7 +24966,7 @@ asyncio.run(main())</code></pre>
     </script>
     <script>
       /* 合集 / 本周回顾 / 每日一漫 / 随便看看 2026-11-09 (additive):
-         The eight collections （读过 / 听过 / 英语 / 一诗 / AI 一招 / 金句 / 天文 / Agent 合集）, the weekly
+         The eight collections （读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 / Agent 合集）, the weekly
          review and the 每日一漫 tab (§23's own collection,
          added 2026-11-12, replacing the 合集's old 看过 group) are
          generated at runtime from the issue sections
@@ -25067,6 +25075,15 @@ asyncio.run(main())</code></pre>
           if (lead && t.indexOf(lead) === 0) { t = t.slice(lead.length); }
           return t ? { title: t, sub: '' } : null;
         }
+        /* 033 期起的合并栏（包二）：后并入的栏不再有独立 section，
+           内容包在前栏的一个子块里（.sub-poem / .sub-agent /
+           .sub-flashnews）。合集抓取先找独立栏、找不到再找子块，
+           旧期走独立栏、新期走子块，两边都兼容。 */
+        function subBlk(box, key, cls) {
+          var sec = sectionFor(box, key);
+          if (!sec) { return null; }
+          return sec.querySelector(cls);
+        }
 
         var data = {}; /* ds -> { reading, song, anime, quote, headlines, flashnews } */
         for (var d = 0; d < dates.length; d++) {
@@ -25118,14 +25135,15 @@ asyncio.run(main())</code></pre>
             if (syn) { entry.anime.syn = syn.replace(/^(推荐理由|理由)[：:]\s*/, ''); }
           }
           entry.english = ttlTextOf(sectionFor(box, 'english'), '今日英语：');
-          entry.poem = ttlOf(sectionFor(box, 'poem'));
+          entry.poem = ttlOf(sectionFor(box, 'poem')) || ttlOf(subBlk(box, 'quote', '.sub-poem'));
           entry.ai = ttlTextOf(sectionFor(box, 'ai'), '今日一招：');
-          entry.agent = ttlTextOf(sectionFor(box, 'agent'), '今日一课：');
+          var agentEl = sectionFor(box, 'agent') || subBlk(box, 'ai', '.sub-agent');
+          entry.agent = ttlTextOf(agentEl, '今日一课：');
           if (entry.agent) {
             /* The lesson's tool (Claude Code / Muse Code / Codex …):
                first tool name mentioned in the section text. Used to
                tell repeated lesson titles apart in the Agent 合集. */
-            var agentSec = sectionFor(box, 'agent');
+            var agentSec = agentEl;
             var agentTxt = agentSec ? text(agentSec) : '';
             var agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
             var agentBest = -1, agentBestTool = '';
@@ -25162,7 +25180,7 @@ asyncio.run(main())</code></pre>
              (b) <li><b>作品名</b>：新闻……（11-01～07）取 <b> 的作品名；
              (c) <li>《作品》（出品信息）——描述……（11-09/12～15）取第一个 —— 之前。
              无消息的日子没有 <li>，不建字段，回顾里直接跳过那天。 */
-          var fsec = sectionFor(box, 'flashnews');
+          var fsec = sectionFor(box, 'flashnews') || subBlk(box, 'song', '.sub-flashnews');
           if (fsec) {
             var flis = fsec.querySelectorAll('ul.flash li');
             var ftitles = [];
@@ -25297,7 +25315,7 @@ asyncio.run(main())</code></pre>
           parent.appendChild(head);
         }
 
-        /* ---------- collections: 读过 / 听过 / 英语 / 一诗 / AI 一招 / 金句 / 天文 ----------
+        /* ---------- collections: 读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 ----------
            （看过、Agent 合集不在此列：每日一漫与 Agent 合集各有独立
            标签页，见下方「每日一漫」「Agent 合集」两节，分别渲染自
            同一 entry.anime、entry.agent 字段。） */
@@ -25308,7 +25326,7 @@ asyncio.run(main())</code></pre>
             { key: 'song', h: '听过', note: '每日一曲推荐过的歌' },
             { key: 'english', h: '英语', note: '每日英语学过的短语' },
             { key: 'poem', h: '一诗', note: '每日一诗读过的诗' },
-            { key: 'ai', h: 'AI 一招', note: 'AI 每日一招学过的用法' },
+            { key: 'ai', h: 'AI 一招 · Agent 课', note: 'AI 每日一招与 Agent 课学过的用法' },
             { key: 'quoteColl', sec: 'quote', h: '金句', note: '每日金句收录的句子' },
             { key: 'astronomy', h: '天文', note: '天文知识讲过的主题' }
           ];
