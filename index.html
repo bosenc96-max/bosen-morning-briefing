@@ -2013,6 +2013,37 @@
       #view-about .comic-day-panel p { margin: 0; font-size: 15px; line-height: 1.7; color: #333; }
 
       /* Antigravity Tutorial page */
+      /* Antigravity 教程常驻深色（2026-12-02 Bosen 定）：与特刊 buffett.html 的深色一致，
+         不跟主站明暗切换。深色变量只作用在 #view-tutorial 内，配深色底 + 内边距成一张深色卡片；
+         站内其他视图不受影响。 */
+      #view-tutorial {
+        color-scheme: dark;
+        --bg: #131417;
+        --surface: #1b1d21;
+        --surface-2: #23262c;
+        --ink: #eae6de;
+        --ink-2: #b5b8c0;
+        --ink-3: #969ba6;
+        --line: #2c2f37;
+        --line-strong: #3d414c;
+        --accent: #df6c55;
+        --accent-soft: #33221e;
+        --mint: #68a895;
+        --mint-soft: #1c2c28;
+        --gold: #d4ad4e;
+        --gold-soft: #2d281a;
+        --blue: #7fa9cf;
+        --blue-soft: #1c2633;
+        --green: #79b889;
+        --up: #df6c55;
+        --down: #79b889;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+        background: var(--bg);
+        color: var(--ink);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+      }
       #view-tutorial .tut { max-width: none; padding: 4px 0 8px; }
       #view-tutorial .tut-title { font-family: var(--serif); font-weight: 900; font-size: 24px; margin: 0 0 10px; color: var(--ink); }
       #view-tutorial .tut-intro { margin: 0 0 18px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
