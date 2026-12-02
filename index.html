@@ -659,6 +659,139 @@
         .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 16px; }
       }
 
+      /* ---------- featured special issues ---------- */
+      .special-sec {
+        margin: 28px 0 36px;
+      }
+      .special-sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .special-sec-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 15px;
+        font-weight: 900;
+        letter-spacing: .12em;
+        color: var(--ink-2);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .special-sec-title::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: 0 0 auto;
+      }
+      /* 扩展口子：后续新增特刊只需在 .special-list 内追加 .special-card */
+      .special-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .special-card {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 24px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color .18s ease, background-color .18s ease;
+      }
+      .special-card:hover {
+        opacity: 1;
+        border-color: var(--line-strong);
+        background: color-mix(in srgb, var(--surface) 88%, var(--surface-2));
+      }
+      .special-card:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .special-card-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .special-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .special-tag {
+        display: inline-flex;
+        align-items: center;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 2px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .special-card-title {
+        margin: 0 0 6px;
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 900;
+        line-height: 1.45;
+        color: var(--ink);
+        overflow-wrap: break-word;
+      }
+      .special-card-desc {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--ink-2);
+      }
+      .special-card-cta {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+        white-space: nowrap;
+        padding-bottom: 2px;
+        transition: transform .18s ease;
+      }
+      .special-card:hover .special-card-cta {
+        transform: translateX(3px);
+      }
+      @media (max-width: 640px) {
+        .special-sec {
+          margin: 22px 0 28px;
+        }
+        .special-card {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 14px;
+          padding: 16px 18px;
+        }
+        .special-card-title {
+          font-size: 17.5px;
+        }
+        .special-card-desc {
+          font-size: 13.5px;
+        }
+        .special-card-cta {
+          align-self: flex-end;
+        }
+      }
       /* ---------- chapter dividers & section headers ---------- */
       .cat-group { scroll-margin-top: 24px; margin-bottom: 10px; }
       @media (max-width: 860px) { .cat-group, section.blk { scroll-margin-top: 107px; } }
@@ -8450,6 +8583,23 @@ git commit -m "改首页之前"</pre>
 <nav class="secnav" aria-label="本期栏目"><a href="#d1202-weather">五城天气</a><a href="#d1202-news">五城近期新闻与民生</a><a href="#d1202-headlines">今日要闻</a><a href="#d1202-highlights">今日看点</a><a href="#d1202-events">今日活动预告</a><a href="#d1202-finance">金融市场早报</a><a href="#d1202-sports">体育速递</a><a href="#d1202-gossip">娱乐圈八卦</a><a href="#d1202-astro">月相与当日一卦</a><a href="#d1202-tarot">今日塔罗（西方占卜）</a><a href="#d1202-history">历史上的今天</a><a href="#d1202-wellness">每日养生小技巧</a><a href="#d1202-meal">健身减脂餐</a><a href="#d1202-english">每日英语</a><a href="#d1202-quote">每日金句</a><a href="#d1202-poem">每日一诗</a><a href="#d1202-reading">每日阅读</a><a href="#d1202-ai">AI 每日一招</a><a href="#d1202-agent">Agent 每日一课</a><a href="#d1202-astronomy">天文知识</a><a href="#d1202-campus">校园日历</a><a href="#d1202-song">每日一曲</a><a href="#d1202-anime">每日一漫</a><a href="#d1202-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 12 月 02 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 12 月 01 日（星期二）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地前一日数据写，京都部分按当日（12 月 02 日）写。 天气、榜单为今日 11:00 前后最新数据；A 股为 12 月 02 日上午盘中数据，国内金价为 12 月 02 日上金所早盘延时行情，美股为 12 月 01 日周二收盘及盘后数据，国际现货金为早盘报价；人民币中间价为 12 月 02 日 6.7079。</p>
 <p class="lead-in">冬雪落前，豫卦当值——先备好防滑的鞋，再稳稳走完周三这一程。 世界在一夜之间送别两位九旬传奇，也照常推着清晨的钟表往前走。</p>
+<section class="special-sec" aria-labelledby="special-sec-title">
+  <div class="special-sec-head">
+    <h2 class="special-sec-title" id="special-sec-title">精选特刊</h2>
+  </div>
+  <div class="special-list">
+    <a class="special-card" href="buffett.html">
+      <div class="special-card-main">
+        <div class="special-card-meta">
+          <span class="special-tag">人物特稿</span>
+        </div>
+        <h3 class="special-card-title">股神巴菲特传奇的一生</h3>
+        <p class="special-card-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</p>
+      </div>
+      <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
+    </a>
+  </div>
+</section>
 <section class="blk" id="d1202-weather">
 <div class="blk-head"><span class="no">其一</span><h2>五城天气</h2></div>
 <div class="wx-grid">
