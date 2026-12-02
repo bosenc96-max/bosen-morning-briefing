@@ -551,10 +551,14 @@
       .copy-link-btn:hover, .share-btn:hover { border-color: var(--mint); color: var(--mint); }
       .copy-link-btn.copied, .share-btn.shared { color: var(--green); border-color: var(--green); }
 
+      /* 2026-12-02: stuck section nav sits below the sticky top tabs bar,
+         so it is never covered by it (was top:0, hidden behind .tabs on phones).
+         Tabs bar is 47px tall at <=860px, 59px above. */
+      @media (max-width: 860px) { :root { --tabs-h: 47px; } }
       /* ---------- mobile/tablet sticky section nav (<1280px) ---------- */
       /* Exact 52px + 10/16px = 78px footprint matches existing pin script 1:1 */
       .secnav {
-        position: sticky; top: 0; z-index: 25;
+        position: sticky; top: var(--tabs-h); z-index: 25;
         background: var(--bg);
         background: color-mix(in srgb, var(--bg) 93%, transparent);
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -563,7 +567,7 @@
         height: 52px; min-height: 52px; margin: 10px 0 16px;
       }
       .secnav.pinned {
-        position: fixed; top: 0; margin: 0; border-top: none;
+        position: fixed; top: var(--tabs-h); margin: 0; border-top: none;
         box-shadow: 0 4px 14px rgba(28, 30, 33, 0.06);
       }
       html.dark .secnav.pinned { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
@@ -654,7 +658,8 @@
 
       /* ---------- chapter dividers & section headers ---------- */
       .cat-group { scroll-margin-top: 24px; margin-bottom: 10px; }
-      @media (max-width: 1279px) { .cat-group, section.blk { scroll-margin-top: 68px; } }
+      @media (max-width: 860px) { .cat-group, section.blk { scroll-margin-top: 107px; } }
+      @media (min-width: 861px) and (max-width: 1279px) { .cat-group, section.blk { scroll-margin-top: 119px; } }
       @media (min-width: 1280px) { .cat-group, section.blk { scroll-margin-top: 64px; } }
 
       .cat-head {
@@ -21582,8 +21587,15 @@ asyncio.run(main())</code></pre>
            bar, above the 68px anchor landing, so a jumped-to or
            scrolled-to section registers the moment its heading sits
            under the bar. */
+        /* 2026-12-02: the bar now sticks below the sticky tabs bar, so the
+           line sits below tabs + bar (47+52+26=125px on phones,
+           59+52+26=137px on tablets) and stays above the anchor landing
+           (107px / 119px). Hidden bar (desktop rail) keeps the old 78px. */
         function readLine(nav) {
-          return (nav && nav.offsetHeight ? nav.offsetHeight : 52) + 26;
+          var navH = (nav && nav.offsetHeight) || 0;
+          var tabsH = 0;
+          if (navH) { var tabs = document.querySelector('.tabs'); tabsH = (tabs && tabs.offsetHeight) || 0; }
+          return (navH || 52) + tabsH + 26;
         }
         var PAD_L = 10; /* the strip's left padding (CSS). Snap targets no longer derive from it — see snapTargets (batch-6). */
         /* Batch-7: the strip's end position is the TRUE maximum
