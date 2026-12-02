@@ -661,21 +661,21 @@
 
       /* ---------- featured special issues ---------- */
       .special-sec {
-        margin: 28px 0 36px;
+        margin: 18px 0 24px;
       }
       .special-sec-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 12px;
-        padding-bottom: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
         border-bottom: 1px solid var(--line);
       }
       .special-sec-title {
         margin: 0;
         font-family: var(--serif);
-        font-size: 15px;
+        font-size: 14.5px;
         font-weight: 900;
         letter-spacing: .12em;
         color: var(--ink-2);
@@ -694,15 +694,13 @@
       /* 扩展口子：后续新增特刊只需在 .special-list 内追加 .special-card */
       .special-list {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
       }
       .special-card {
         display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 20px;
-        padding: 20px 24px;
+        flex-direction: column;
+        padding: 14px 18px;
         background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--radius);
@@ -722,13 +720,15 @@
       .special-card-main {
         flex: 1 1 auto;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
       }
       .special-card-meta {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
+        justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
       }
       .special-tag {
         display: inline-flex;
@@ -743,18 +743,18 @@
         white-space: nowrap;
       }
       .special-card-title {
-        margin: 0 0 6px;
+        margin: 0 0 4px;
         font-family: var(--serif);
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 900;
-        line-height: 1.45;
+        line-height: 1.4;
         color: var(--ink);
         overflow-wrap: break-word;
       }
       .special-card-desc {
         margin: 0;
-        font-size: 14px;
-        line-height: 1.7;
+        font-size: 13.5px;
+        line-height: 1.6;
         color: var(--ink-2);
       }
       .special-card-cta {
@@ -762,11 +762,10 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 700;
         color: var(--accent);
         white-space: nowrap;
-        padding-bottom: 2px;
         transition: transform .18s ease;
       }
       .special-card:hover .special-card-cta {
@@ -774,22 +773,21 @@
       }
       @media (max-width: 640px) {
         .special-sec {
-          margin: 22px 0 28px;
+          margin: 16px 0 20px;
+        }
+        .special-list {
+          grid-template-columns: 1fr;
+          gap: 10px;
         }
         .special-card {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 14px;
-          padding: 16px 18px;
+          padding: 12px 15px;
         }
         .special-card-title {
-          font-size: 17.5px;
+          font-size: 16px;
         }
         .special-card-desc {
-          font-size: 13.5px;
-        }
-        .special-card-cta {
-          align-self: flex-end;
+          font-size: 13px;
+          line-height: 1.55;
         }
       }
       /* ---------- chapter dividers & section headers ---------- */
@@ -8592,21 +8590,21 @@ git commit -m "改首页之前"</pre>
       <div class="special-card-main">
         <div class="special-card-meta">
           <span class="special-tag">人物特稿</span>
+          <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
         </div>
         <h3 class="special-card-title">股神巴菲特传奇的一生</h3>
         <p class="special-card-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</p>
       </div>
-      <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
     </a>
     <a class="special-card" href="#tutorial">
       <div class="special-card-main">
         <div class="special-card-meta">
           <span class="special-tag">教程长文</span>
+          <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
         </div>
         <h3 class="special-card-title">Antigravity 实战教程：从入门到超全手册</h3>
         <p class="special-card-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</p>
       </div>
-      <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
     </a>
   </div>
 </section>
