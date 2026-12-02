@@ -659,135 +659,168 @@
         .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 16px; }
       }
 
-      /* ---------- featured special issues ---------- */
-      .special-sec {
-        margin: 18px 0 24px;
-      }
-      .special-sec-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 10px;
-        padding-bottom: 6px;
-        border-bottom: 1px solid var(--line);
-      }
-      .special-sec-title {
-        margin: 0;
-        font-family: var(--serif);
-        font-size: 14.5px;
-        font-weight: 900;
-        letter-spacing: .12em;
-        color: var(--ink-2);
+      /* ---------- masthead special issues dropdown ---------- */
+      .mast-meta-group {
         display: inline-flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 8px;
       }
-      .special-sec-title::before {
-        content: "";
+      .special-menu {
+        position: relative;
+        z-index: 70;
+      }
+      .special-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+        border-radius: 999px;
+        color: var(--accent);
+        font-family: var(--sans);
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.55;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color .18s ease, border-color .18s ease;
+      }
+      .special-trigger:hover {
+        background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+        border-color: var(--accent);
+      }
+      .special-trigger:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .special-trigger-dot {
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: var(--accent);
         flex: 0 0 auto;
       }
-      /* 扩展口子：后续新增特刊只需在 .special-list 内追加 .special-card */
-      .special-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+      .special-trigger-caret {
+        display: inline-block;
+        font-size: 11px;
+        line-height: 1;
+        transition: transform .18s ease;
       }
-      .special-card {
-        display: flex;
-        flex-direction: column;
-        padding: 14px 18px;
+      .special-trigger[aria-expanded="true"] .special-trigger-caret {
+        transform: rotate(180deg);
+      }
+      .special-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 80;
+        width: 380px;
+        max-width: calc(100vw - 32px);
+        padding: 8px;
         background: var(--surface);
-        border: 1px solid var(--line);
+        border: 1px solid var(--line-strong);
         border-radius: var(--radius);
-        text-decoration: none;
-        color: inherit;
-        transition: border-color .18s ease, background-color .18s ease;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .12);
+        text-align: left;
       }
-      .special-card:hover {
-        opacity: 1;
-        border-color: var(--line-strong);
-        background: color-mix(in srgb, var(--surface) 88%, var(--surface-2));
+      .special-dropdown[hidden] {
+        display: none;
       }
-      .special-card:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-      .special-card-main {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-      }
-      .special-card-meta {
+      .special-dropdown-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 6px;
+        padding: 4px 8px 8px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: var(--ink-3);
+      }
+      /* 扩展口子：后续新增特刊只需在 .special-dropdown-list 内追加 .special-item */
+      .special-dropdown-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .special-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        color: inherit;
+        transition: background-color .16s ease;
+      }
+      .special-item:hover {
+        opacity: 1;
+        background: var(--surface-2);
+      }
+      .special-item:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      .special-item-body {
+        min-width: 0;
+        flex: 1 1 auto;
       }
       .special-tag {
         display: inline-flex;
         align-items: center;
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: .06em;
-        color: var(--accent);
-        background: var(--accent-soft);
-        padding: 2px 9px;
+        margin-bottom: 4px;
+        padding: 1px 8px;
         border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .05em;
         white-space: nowrap;
       }
-      .special-card-title {
-        margin: 0 0 4px;
+      .special-item-title {
+        display: block;
+        margin: 0 0 2px;
         font-family: var(--serif);
-        font-size: 17px;
+        font-size: 15px;
         font-weight: 900;
-        line-height: 1.4;
+        line-height: 1.38;
         color: var(--ink);
-        overflow-wrap: break-word;
       }
-      .special-card-desc {
+      .special-item-desc {
+        display: block;
         margin: 0;
-        font-size: 13.5px;
-        line-height: 1.6;
+        font-size: 12.5px;
+        line-height: 1.5;
         color: var(--ink-2);
       }
-      .special-card-cta {
+      .special-item-arrow {
         flex: 0 0 auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 12.5px;
+        font-size: 14px;
         font-weight: 700;
         color: var(--accent);
-        white-space: nowrap;
-        transition: transform .18s ease;
+        transition: transform .16s ease;
       }
-      .special-card:hover .special-card-cta {
+      .special-item:hover .special-item-arrow {
         transform: translateX(3px);
       }
       @media (max-width: 640px) {
-        .special-sec {
-          margin: 16px 0 20px;
+        .mast-meta-group {
+          justify-content: center;
         }
-        .special-list {
-          grid-template-columns: 1fr;
-          gap: 10px;
+        .special-trigger {
+          padding: 5px 12px;
+          font-size: 12px;
         }
-        .special-card {
-          padding: 12px 15px;
-        }
-        .special-card-title {
-          font-size: 16px;
-        }
-        .special-card-desc {
-          font-size: 13px;
-          line-height: 1.55;
+        .special-dropdown {
+          left: 50%;
+          right: auto;
+          transform: translateX(-50%);
+          width: min(360px, calc(100vw - 24px));
         }
       }
       /* ---------- chapter dividers & section headers ---------- */
@@ -2335,7 +2368,40 @@
       </div>
       <div class="mast-row">
         <h1>雨梦 · 朝间读物</h1>
-        <p class="mast-sub" id="mast-sub"><span>最新一期：<b class="nw">2026 年 12 月 02 日（星期三）</b></span></p>
+        <div class="mast-meta-group">
+          <p class="mast-sub" id="mast-sub"><span>最新一期：<b class="nw">2026 年 12 月 02 日（星期三）</b></span></p>
+          <div class="special-menu" id="special-menu">
+            <button class="special-trigger" id="special-trigger" type="button" aria-expanded="false" aria-controls="special-dropdown">
+              <span class="special-trigger-dot" aria-hidden="true"></span>
+              <span>精选特刊</span>
+              <span class="special-trigger-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="special-dropdown" id="special-dropdown" role="region" aria-label="精选特刊清单" hidden>
+              <div class="special-dropdown-head">
+                <span>精选特刊</span>
+                <span>共 2 篇</span>
+              </div>
+              <div class="special-dropdown-list">
+                <a class="special-item" href="buffett.html">
+                  <span class="special-item-body">
+                    <span class="special-tag">人物特稿</span>
+                    <span class="special-item-title">股神巴菲特传奇的一生</span>
+                    <span class="special-item-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</span>
+                  </span>
+                  <span class="special-item-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="special-item" href="#tutorial">
+                  <span class="special-item-body">
+                    <span class="special-tag">教程长文</span>
+                    <span class="special-item-title">Antigravity 实战教程：从入门到超全手册</span>
+                    <span class="special-item-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</span>
+                  </span>
+                  <span class="special-item-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <details class="mast-colophon">
         <summary>每日 11:00 更新的五城晨间读物 · 点此展开五城说明与阅读指南</summary>
@@ -8581,33 +8647,6 @@ git commit -m "改首页之前"</pre>
 <nav class="secnav" aria-label="本期栏目"><a href="#d1202-weather">五城天气</a><a href="#d1202-news">五城近期新闻与民生</a><a href="#d1202-headlines">今日要闻</a><a href="#d1202-highlights">今日看点</a><a href="#d1202-events">今日活动预告</a><a href="#d1202-finance">金融市场早报</a><a href="#d1202-sports">体育速递</a><a href="#d1202-gossip">娱乐圈八卦</a><a href="#d1202-astro">月相与当日一卦</a><a href="#d1202-tarot">今日塔罗（西方占卜）</a><a href="#d1202-history">历史上的今天</a><a href="#d1202-wellness">每日养生小技巧</a><a href="#d1202-meal">健身减脂餐</a><a href="#d1202-english">每日英语</a><a href="#d1202-quote">每日金句</a><a href="#d1202-poem">每日一诗</a><a href="#d1202-reading">每日阅读</a><a href="#d1202-ai">AI 每日一招</a><a href="#d1202-agent">Agent 每日一课</a><a href="#d1202-astronomy">天文知识</a><a href="#d1202-campus">校园日历</a><a href="#d1202-song">每日一曲</a><a href="#d1202-anime">每日一漫</a><a href="#d1202-flashnews">新番快讯</a></nav>
 <p class="sec-note">北京时间 12 月 02 日；卡尔加里与海斯比北京晚 14 小时，截稿时当地还是 12 月 01 日（星期二）晚 9 点。简报日期以北京时间为准，卡尔加里与海斯部分按当地前一日数据写，京都部分按当日（12 月 02 日）写。 天气、榜单为今日 11:00 前后最新数据；A 股为 12 月 02 日上午盘中数据，国内金价为 12 月 02 日上金所早盘延时行情，美股为 12 月 01 日周二收盘及盘后数据，国际现货金为早盘报价；人民币中间价为 12 月 02 日 6.7079。</p>
 <p class="lead-in">冬雪落前，豫卦当值——先备好防滑的鞋，再稳稳走完周三这一程。 世界在一夜之间送别两位九旬传奇，也照常推着清晨的钟表往前走。</p>
-<section class="special-sec" aria-labelledby="special-sec-title">
-  <div class="special-sec-head">
-    <h2 class="special-sec-title" id="special-sec-title">精选特刊</h2>
-  </div>
-  <div class="special-list">
-    <a class="special-card" href="buffett.html">
-      <div class="special-card-main">
-        <div class="special-card-meta">
-          <span class="special-tag">人物特稿</span>
-          <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
-        </div>
-        <h3 class="special-card-title">股神巴菲特传奇的一生</h3>
-        <p class="special-card-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</p>
-      </div>
-    </a>
-    <a class="special-card" href="#tutorial">
-      <div class="special-card-main">
-        <div class="special-card-meta">
-          <span class="special-tag">教程长文</span>
-          <span class="special-card-cta" aria-hidden="true">阅读特刊 →</span>
-        </div>
-        <h3 class="special-card-title">Antigravity 实战教程：从入门到超全手册</h3>
-        <p class="special-card-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</p>
-      </div>
-    </a>
-  </div>
-</section>
 <section class="blk" id="d1202-weather">
 <div class="blk-head"><span class="no">其一</span><h2>五城天气</h2></div>
 <div class="wx-grid">
@@ -27296,6 +27335,38 @@ asyncio.run(main())</code></pre>
           note.parentNode.insertBefore(det, note);
           det.appendChild(note);
         }
+      })();
+
+      /* ---------- masthead special issues dropdown ---------- */
+      (function () {
+        var menu = document.getElementById('special-menu');
+        var trigger = document.getElementById('special-trigger');
+        var dropdown = document.getElementById('special-dropdown');
+        if (!menu || !trigger || !dropdown) return;
+        function setOpen(open) {
+          trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          dropdown.hidden = !open;
+        }
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setOpen(dropdown.hidden);
+        });
+        dropdown.addEventListener('click', function (e) {
+          if (e.target.closest('a.special-item')) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('click', function (e) {
+          if (!dropdown.hidden && !menu.contains(e.target)) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !dropdown.hidden) {
+            setOpen(false);
+            trigger.focus();
+          }
+        });
       })();
     </script>
   </body>
