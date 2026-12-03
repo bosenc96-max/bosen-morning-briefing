@@ -1,0 +1,4160 @@
+window.__APP_JS_VERSION__ = "v6-a-423ef5ef";
+      /* Category group dividers (additive): runs before the view-tab,
+         section-nav and search scripts below, so those pick up the grouped
+         structure. Each issue's sections are wrapped, in their existing
+         order, into seven groups (24 from Nov 19, when Agent 每日一课
+         joined 每日学习; earlier issues have 23). The nav is not touched: it keeps its 25
+         per-section links and the section-nav scrollspy tracks the 25
+         sections; the groups serve as page dividers and as the 目录
+         panel's grouping only. No section, heading
+         or line of briefing text is changed — sections are only moved into
+         group wrappers. Groups are plain visual dividers: every section
+         stays visible and the page reads as one continuous scroll. */
+      (function () {
+        /* CATS 分组键名表（包二补审补齐，2026-12-03；大森包二补审第 1、5 条要求）。
+           033 期起 6 个合并栏沿用首栏 slug 作 section id（§3·4=headlines、§5·21=events、
+           §9·10=astro、§15·16=quote、§18·19=ai、§22·24=song），首栏键均已在表中。
+           数字键为防御性兜底：若合并栏 id 改用双号组合（如 d1203-3-4），keyOf 取末段
+           数字，仍能落入正确分组、不成孤儿栏。旧期（001–032）一律用 slug id，数字键
+           不影响旧期分组。§5·21 必须用 events 作 id（campus 在「每日学习」组，误用
+           会错组），见 6-160。 */
+        var CATS = [
+          { name: '天气新闻', keys: ['weather', 'news'] },
+          { name: '新闻速览', keys: ['headlines', 'highlights', 'events', '4', '21'], big: '新闻速览' },
+          { name: '财经娱乐', keys: ['finance', 'sports', 'gossip'] },
+          { name: '运势', keys: ['astro', 'tarot', 'history', '10'] },
+          { name: '健康生活', keys: ['wellness', 'meal'] },
+          { name: '每日学习', keys: ['english', 'quote', 'poem', 'reading', 'ai', 'agent', 'astronomy', 'campus', '16', '19'] },
+          { name: '曲漫新番', keys: ['song', 'anime', 'flashnews', '24'] }
+        ];
+        function keyOf(sec) {
+          var i = sec.id.lastIndexOf('-');
+          return i === -1 ? sec.id : sec.id.slice(i + 1);
+        }
+        function prefixOf(sec) {
+          var i = sec.id.lastIndexOf('-');
+          return i === -1 ? sec.id : sec.id.slice(0, i);
+        }
+        var containers = [];
+        var latest = document.getElementById('view-latest');
+        if (latest) { containers.push(latest); }
+        var panels = document.querySelectorAll('.issue-panel');
+        for (var p = 0; p < panels.length; p++) { containers.push(panels[p]); }
+
+        for (var c = 0; c < containers.length; c++) {
+          (function (box) {
+            var sections = box.querySelectorAll('section.blk[id]');
+            if (!sections.length) { return; }
+            var byKey = {};
+            for (var s = 0; s < sections.length; s++) { byKey[keyOf(sections[s])] = sections[s]; }
+            var prefix = prefixOf(sections[0]);
+            var parent = sections[0].parentNode;
+            var marker = sections[0];
+            var groups = [];
+            var g, cat, group, head, body, name, range;
+            /* Insert all group shells first (before the first section, in
+               category order), then move the sections into them. */
+            for (g = 0; g < CATS.length; g++) {
+              cat = CATS[g];
+              group = document.createElement('div');
+              group.className = 'cat-group';
+              group.id = prefix + '-cat-' + g;
+              group.setAttribute('data-cat-name', cat.name);
+              head = document.createElement('div');
+              head.className = 'cat-head';
+              name = document.createElement('span');
+              name.className = 'cat-name';
+              name.textContent = cat.name;
+              range = document.createElement('span');
+              range.className = 'cat-range';
+              range.textContent = cat.range || '';
+              head.appendChild(name);
+              if (cat.range) { head.appendChild(range); }
+              body = document.createElement('div');
+              body.className = 'cat-body';
+              body.id = prefix + '-cat-body-' + g;
+              /* The 新闻速览 group carries the unnumbered .news-bigtitle
+                 inside its body, so its .cat-head divider is omitted —
+                 otherwise “新闻速览” would print twice in a row. The
+                 group keeps its name via data-cat-name (read by the
+                 目录 panel). Every other group keeps its .cat-head. */
+              if (!cat.big) { group.appendChild(head); }
+              group.appendChild(body);
+              parent.insertBefore(group, marker);
+              groups.push({ group: group, head: head, body: body, cat: cat });
+            }
+            for (g = 0; g < groups.length; g++) {
+              if (groups[g].cat.big) {
+                var bt = document.createElement('div');
+                bt.className = 'news-bigtitle';
+                bt.textContent = groups[g].cat.big;
+                groups[g].body.appendChild(bt);
+              }
+              var keys = groups[g].cat.keys;
+              for (var k = 0; k < keys.length; k++) {
+                var sec = byKey[keys[k]];
+                if (sec) { groups[g].body.appendChild(sec); }
+              }
+            }
+            /* The issue's nav keeps its per-section links exactly as
+               authored in the HTML; the groups are only visual dividers
+               on the page and the grouping used by the 目录 panel. */
+          })(containers[c]);
+        }
+
+      })();
+
+      /* Sticky-bar layout (additive): wrap each issue nav's 23 section
+         links in a horizontally scrolling strip and pin a 「目录」
+         control at the bar's right end, outside the strip. The bar is
+         sticky, so the 目录 button stays at the top of the screen for
+         the whole read — no scrolling back up to reach it. Runs before
+         the section-nav script below, which then wires the strip. */
+      (function () {
+        var ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="2.4" cy="3.4" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="8" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="12.6" r="1" fill="currentColor" stroke="none" /><path d="M6 3.4h7.6M6 8h7.6M6 12.6h7.6" /></svg>目录';
+        var navs = document.querySelectorAll('.secnav');
+        for (var i = 0; i < navs.length; i++) {
+          var nav = navs[i];
+          var scroller = document.createElement('div');
+          scroller.className = 'secnav-scroll';
+          var links = nav.querySelectorAll('a');
+          nav.insertBefore(scroller, nav.firstChild);
+          for (var j = 0; j < links.length; j++) { scroller.appendChild(links[j]); }
+          var wrap = document.createElement('div');
+          wrap.className = 'toc-wrap';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toc-btn';
+          btn.setAttribute('aria-haspopup', 'true');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-label', '打开本期目录');
+          btn.innerHTML = ICON;
+          var panel = document.createElement('div');
+          panel.className = 'toc-panel';
+          panel.setAttribute('role', 'menu');
+          panel.setAttribute('aria-label', '本期目录');
+          panel.hidden = true;
+          wrap.appendChild(btn);
+          wrap.appendChild(panel);
+          nav.appendChild(wrap);
+          /* No ◀ ▶ paging buttons (removed in the 2026-11-09 review
+             pass): however they were placed they ended up covering
+             section names. The strip is swipe/scroll only, and the
+             「目录」 control sits in its own fixed cluster outside
+             the strip, so nothing ever overlaps a section name. */
+          var tools = document.createElement('div');
+          tools.className = 'secnav-tools';
+          nav.appendChild(tools);
+          tools.appendChild(wrap);
+        }
+      })();
+
+      /* Section-nav pinning (batch-13, 2026-11-10): the bar is
+         sticky in the flow, but on the reader's phone the sticky
+         bar disappeared while scrolling down through this very
+         long page and only reappeared on the way up. So once the
+         reader reaches the point where the bar would stick, this
+         script pins it with position: fixed instead — measured
+         from an in-flow spacer inserted just before each bar,
+         which takes over the bar's exact footprint (52px + its
+         10px/16px margins = 78px) while pinned, so nothing in the
+         page moves by a pixel. Scroll back above that point and
+         the bar returns to the flow, seamlessly. Only the visible
+         issue's bar can pin: bars inside hidden panels have no
+         layout and are unpinned/skipped. If anything here fails,
+         the bar simply stays sticky as before. */
+      (function () {
+        var navs = document.querySelectorAll('.secnav');
+        if (!navs.length) { return; }
+        var items = [];
+        for (var i = 0; i < navs.length; i++) {
+          var spacer = document.createElement('div');
+          spacer.className = 'secnav-pin-spacer';
+          spacer.setAttribute('aria-hidden', 'true');
+          navs[i].parentNode.insertBefore(spacer, navs[i]);
+          items.push({ nav: navs[i], spacer: spacer, pinned: false });
+        }
+        function update() {
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            if (it.spacer.getClientRects().length === 0) {
+              if (it.pinned) {
+                it.nav.classList.remove('pinned');
+                it.nav.style.left = '';
+                it.nav.style.width = '';
+                it.spacer.style.height = '0px';
+                it.pinned = false;
+              }
+              continue;
+            }
+            var top = it.spacer.getBoundingClientRect().top;
+            var docTop = top + window.scrollY;
+            if (window.scrollY >= docTop - 0.5) {
+              if (!it.pinned) {
+                it.spacer.style.height = '78px';
+                it.nav.classList.add('pinned');
+                it.pinned = true;
+              }
+              it.nav.style.left = it.spacer.getBoundingClientRect().left + 'px';
+              it.nav.style.width = it.spacer.getBoundingClientRect().width + 'px';
+            } else if (it.pinned) {
+              it.nav.classList.remove('pinned');
+              it.nav.style.left = '';
+              it.nav.style.width = '';
+              it.spacer.style.height = '0px';
+              it.pinned = false;
+            }
+          }
+        }
+        var queued = false;
+        window.addEventListener('scroll', function () {
+          if (!queued) {
+            queued = true;
+            window.requestAnimationFrame(function () { queued = false; update(); });
+          }
+        }, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+      })();
+
+      /* Issue-head back button (batch 1, 2026-12-01, X13): the
+         always-visible "← 返回归档" head button is gone — it duplicated
+         the bottom prev/next nav's 返回归档 and the archive tab. What
+         stays is the origin-return button: a HIDDEN button in every
+         issue head (latest included), shown only when the reader
+         arrived from a collection / weekly review / anime / agent tab,
+         relabelled by applyBackLabels() to "← 返回合集" etc. and wired
+         to goBack() by the view switcher below. This guard runs before
+         that switcher: it removes any top back button found in
+         #view-latest's head (e.g. reintroduced by a future build's
+         markup), plants the hidden origin button there, and plants
+         one in every archived panel head that lacks it. The bottom
+         返回归档 button in each issue's prev/next nav is removed from
+         #view-latest too (2026-11-26: the newest issue is the
+         landing page, so a 'back to archive' link under it reads
+         as a stray); dated issues keep theirs. */
+      (function () {
+        var latestBox = document.getElementById('view-latest');
+        if (latestBox) {
+          var latestHead = latestBox.querySelector('.issue-head');
+          var stray = latestHead ? latestHead.querySelector('.tab-btn.back-archive') : null;
+          if (stray && stray.parentNode) { stray.parentNode.removeChild(stray); }
+          if (latestHead) {
+            var origBtn = document.createElement('button');
+            origBtn.className = 'tab-btn back-archive latest-origin-back';
+            origBtn.setAttribute('type', 'button');
+            origBtn.textContent = '← 返回合集';
+            origBtn.hidden = true;
+            var latestTools = latestHead.querySelector('.issue-tools');
+            if (latestTools) { latestHead.insertBefore(origBtn, latestTools); }
+            else { latestHead.appendChild(origBtn); }
+          }
+          var latestNav = latestBox.querySelector('.issue-nav');
+          var navBack = latestNav ? latestNav.querySelector('.issue-nav-btn.to-archive.back-archive') : null;
+          if (navBack && navBack.parentNode) { navBack.parentNode.removeChild(navBack); }
+        }
+        var boxes = [];
+        var panelBoxes = document.querySelectorAll('.issue-panel');
+        for (var i = 0; i < panelBoxes.length; i++) { boxes.push(panelBoxes[i]); }
+        for (var j = 0; j < boxes.length; j++) {
+          var head = boxes[j].querySelector('.issue-head');
+          if (!head || head.querySelector('.tab-btn.back-archive')) { continue; }
+          var btn = document.createElement('button');
+          btn.className = 'tab-btn back-archive latest-origin-back';
+          btn.setAttribute('type', 'button');
+          btn.textContent = '← 返回合集';
+          btn.hidden = true;
+          var tools = head.querySelector('.issue-tools');
+          if (tools) { head.insertBefore(btn, tools); }
+          else { head.appendChild(btn); }
+        }
+      })();
+
+      (function () {
+        var tabLatest = document.getElementById('tab-latest');
+        var tabArchive = document.getElementById('tab-archive');
+        var viewLatest = document.getElementById('view-latest');
+        var viewArchive = document.getElementById('view-archive');
+        var panels = document.querySelectorAll('.issue-panel');
+
+        function hideAll() {
+          viewLatest.hidden = true;
+          viewArchive.hidden = true;
+          for (var i = 0; i < panels.length; i++) { panels[i].hidden = true; }
+        }
+        function setTabs(latestActive) {
+          tabLatest.setAttribute('aria-selected', latestActive ? 'true' : 'false');
+          tabArchive.setAttribute('aria-selected', latestActive ? 'false' : 'true');
+        }
+        /* Scroll memory 2026-11-17 (additive): remember each view's scroll
+           position; returning to a view restores it, first visit goes to
+           top. Shared on window so the collections/breaking scripts use
+           the same map. The landing view is view-latest (a #date deep
+           link re-keys it via showIssue on load). */
+        window.__scrollMemory = window.__scrollMemory || {};
+        window.__scrollView = window.__scrollView || 'view-latest';
+        window.rememberScroll = function () {
+          if (window.__scrollView) { window.__scrollMemory[window.__scrollView] = window.scrollY; }
+        };
+        window.settleScroll = function (key) {
+          var y = window.__scrollMemory[key];
+          window.__scrollView = key;
+          if (window.__skipNextSettleScroll) { window.__skipNextSettleScroll = false; return; }
+          if (typeof y === 'number') { window.scrollTo(0, y); }
+          else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        };
+        function showLatest(fromOrigin) {
+          if (!fromOrigin) {
+            issueOrigin = 'archive';
+            applyBackLabels();
+          }
+          rememberScroll();
+          hideAll(); viewLatest.hidden = false; setTabs(true);
+          settleScroll('view-latest');
+        }
+        function showArchive() {
+          rememberScroll();
+          hideAll(); viewArchive.hidden = false; setTabs(false);
+          settleScroll('view-archive');
+        }
+        function showIssue(date) {
+          if (date === '2026-12-03') { showLatest(issueOrigin !== 'archive'); return; }
+          var p = document.getElementById('view-' + date);
+          if (!p) { showArchive(); return; }
+          rememberScroll();
+          hideAll(); p.hidden = false; setTabs(false);
+          settleScroll('view-' + date);
+        }
+        tabLatest.addEventListener('click', function () { showLatest(false); });
+        tabArchive.addEventListener('click', showArchive);
+
+        /* Keyboard navigation on the tab list (batch 1, 2026-12-01, O3):
+           ArrowRight/ArrowLeft move focus and activate the next/previous
+           tab (wrapping), Home/End jump to the first/last tab. */
+        (function () {
+          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-about'];
+          var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
+          if (!tablist) { return; }
+          tablist.addEventListener('keydown', function (e) {
+            var cur = document.activeElement;
+            if (!cur || cur.getAttribute('role') !== 'tab') { return; }
+            var idx = tabOrder.indexOf(cur.id);
+            if (idx === -1) { return; }
+            var next = -1;
+            if (e.key === 'ArrowRight') { next = (idx + 1) % tabOrder.length; }
+            else if (e.key === 'ArrowLeft') { next = (idx - 1 + tabOrder.length) % tabOrder.length; }
+            else if (e.key === 'Home') { next = 0; }
+            else if (e.key === 'End') { next = tabOrder.length - 1; }
+            else { return; }
+            e.preventDefault();
+            var el = document.getElementById(tabOrder[next]);
+            if (el) { el.focus(); el.click(); }
+          });
+        })();
+
+        var archItems = document.querySelectorAll('.arch-item');
+        for (var i = 0; i < archItems.length; i++) {
+          archItems[i].addEventListener('click', function () {
+            if (window.__originNavFlag) {
+              window.__originNavFlag = false; /* this click IS the collections / weekly entry's own navigation */
+            } else {
+              issueOrigin = 'archive';
+              applyBackLabels();
+            }
+            showIssue(this.getAttribute('data-open-date'));
+          });
+        }
+        var issueOrigin = 'archive';
+        var backLabels = { archive: '← 返回归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        function applyBackLabels() {
+          var tops = document.querySelectorAll('.tab-btn.back-archive');
+          for (var b = 0; b < tops.length; b++) {
+            tops[b].textContent = backLabels[issueOrigin];
+            if (tops[b].classList.contains('latest-origin-back')) {
+              tops[b].hidden = (issueOrigin === 'archive');
+            }
+          }
+        }
+        window.__setIssueOrigin = function (src) {
+          issueOrigin = (src === 'collections' || src === 'weekly' || src === 'anime' || src === 'agent') ? src : 'archive';
+          window.__originNavFlag = true;
+          applyBackLabels();
+        };
+        function goBack() {
+          if (issueOrigin === 'collections') {
+            var tc = document.getElementById('tab-collections');
+            if (tc) { tc.click(); return; }
+          }
+          if (issueOrigin === 'weekly') {
+            var tw = document.getElementById('tab-weekly');
+            if (tw) { tw.click(); return; }
+          }
+          if (issueOrigin === 'anime') {
+            var ta = document.getElementById('tab-anime');
+            if (ta) { ta.click(); return; }
+          }
+          if (issueOrigin === 'agent') {
+            var tg = document.getElementById('tab-agent');
+            if (tg) { tg.click(); return; }
+          }
+          showArchive();
+        }
+        var backBtns = document.querySelectorAll('.back-archive');
+        for (var j = 0; j < backBtns.length; j++) {
+          backBtns[j].addEventListener('click', function () {
+            if (this.classList.contains('tab-btn')) { goBack(); } else { showArchive(); }
+          });
+        }
+        var issueNavBtns = document.querySelectorAll('.issue-nav-btn[data-nav-date]');
+        for (var k = 0; k < issueNavBtns.length; k++) {
+          issueNavBtns[k].addEventListener('click', function () {
+            showIssue(this.getAttribute('data-nav-date'));
+          });
+        }
+      })();
+
+      /* Section nav: single-row sticky bar — highlight the tapped link, scroll it
+         into view (onto a snap target near the middle of the bar, batch-10), and show a right-edge fade while more links
+         remain off-screen. Anchor jumps use the sections' scroll-margin-top,
+         calibrated to this bar's fixed 52px height.
+         Scrollspy: while the reader scrolls the page, the highlight follows the
+         section currently under the reading line (just below the sticky bar)
+         and the bar scrolls sideways so the active link stays in view. The
+         highlight is a pill that glides between links, so it never snaps.
+         Wheel/touch scrolling of the strip itself is settled by a script
+         snap (see snapNow below): CSS scroll-snap alone did not engage
+         for wheel scrolling, leaving names cut mid-character at the
+         strip's left edge. */
+      (function () {
+        var navs = document.querySelectorAll('.secnav');
+        /* Reading line: just below the sticky bar, measured from the
+           bar being spied on — never from the first bar in the document.
+           The old code measured the first .secnav (the latest issue's);
+           with an archive issue open that bar is display:none, its
+           offsetHeight is 0, and the line dropped to 30px — above the
+           68px point where an anchored section lands and even above
+           the bottom of the 52px bar — so the section at the top of
+           the viewport never crossed the line and the highlight stayed
+           exactly one section behind. 52px bar + 26 = 78px: below the
+           bar, above the 68px anchor landing, so a jumped-to or
+           scrolled-to section registers the moment its heading sits
+           under the bar. */
+        /* 2026-12-02: the bar now sticks below the sticky tabs bar, so the
+           line sits below tabs + bar (47+52+26=125px on phones,
+           59+52+26=137px on tablets) and stays above the anchor landing
+           (107px / 119px). Hidden bar (desktop rail) keeps the old 78px. */
+        function readLine(nav) {
+          var navH = (nav && nav.offsetHeight) || 0;
+          var tabsH = 0;
+          if (navH) { var tabs = document.querySelector('.tabs'); tabsH = (tabs && tabs.offsetHeight) || 0; }
+          return (navH || 52) + tabsH + 26;
+        }
+        var PAD_L = 10; /* the strip's left padding (CSS). Snap targets no longer derive from it — see snapTargets (batch-6). */
+        /* Batch-7: the strip's end position is the TRUE maximum
+           scrollLeft (scrollWidth - clientWidth), full stop. The old
+           fitEndPadding grew/shrank the right padding so the maximum
+           would land on a link start, but every settle pass first
+           reset the padding — which shrank scrollWidth and let the
+           browser clamp a strip resting at the end back down — and
+           the settler then chose an earlier clean target, so the
+           last link （每日一漫） flashed fully visible at the end and
+           was bounced back to half-shown. No padding fitting is
+           needed for the last link to be fully visible at the true
+           maximum: with the strip's CSS right padding (10px) the
+           maximum is always >= the smallest scrollLeft that shows
+           the last link whole, so at the maximum it rests fully in
+           view (the left edge may cut a name there — that is the
+           end of the strip and is accepted). Kept as a no-op so the
+           existing call sites stay valid. */
+        function fitEndPadding(scroller, links) {
+          return;
+        }
+        /* Every scrollLeft at which a link's first character sits
+           flush at the strip's left edge (plus the end position). */
+        function snapTargets(scroller, links, max) {
+          var list = [];
+          for (var i = 0; i < links.length; i++) {
+            /* Snap position for a link: its start sits 3px inside the
+               strip's left edge. The old origin (offsetLeft minus the
+               10px left padding) is only correct for the first link —
+               between links there is just the 4px flex gap, so every
+               later snap point landed 10px before the link's start
+               and left a ~6px tail of the PREVIOUS section name
+               showing at the left edge. offsetLeft - 3 puts the
+               viewport edge inside the gap: the previous name is
+               fully hidden, this name is fully shown. */
+            var t = i === 0 ? 0 : links[i].offsetLeft - 3;
+            if (t < 0) { t = 0; }
+            if (t > max) { t = max; }
+            if (list.indexOf(t) === -1) { list.push(t); }
+          }
+          if (list.indexOf(max) === -1) { list.push(max); }
+          list.sort(function (a, b) { return a - b; });
+          return list;
+        }
+        /* The link straddling the strip's right edge at scroll
+           position pos, or null. Top-level (batch-10) so both the
+           settler and centerLink judge positions by the same rules. */
+        function straddleLink(links, pos, cw) {
+          var edge = pos + cw;
+          for (var j = 0; j < links.length; j++) {
+            var ls = links[j].offsetLeft, le = ls + links[j].offsetWidth;
+            if (ls < edge && edge < le) { return links[j]; }
+          }
+          return null;
+        }
+        /* A resting position's right edge is bad when the link
+           straddling it shows less than half its width. The end
+           position is exempt: the last link is fully visible there. */
+        function rightEdgeBadAt(links, pos, max, cw) {
+          if (pos >= max - 0.5) { return false; }
+          var s = straddleLink(links, pos, cw);
+          if (!s) { return false; }
+          return (pos + cw - s.offsetLeft) < s.offsetWidth / 2;
+        }
+        /* Batch-8's end correction, top-level: a target that would
+           leave the LAST link cut by the right edge becomes the end
+           position instead (see the settler's copy of this logic). */
+        function endIfLastCutAt(links, t, max, cw) {
+          if (t >= max || !links.length) { return t; }
+          var last = links[links.length - 1];
+          var viewR = t + cw;
+          if (last.offsetLeft < viewR &&
+              viewR < last.offsetLeft + last.offsetWidth) { return max; }
+          return t;
+        }
+        function updateFade(nav) {
+          var more = nav.scrollWidth - nav.clientWidth > 4 &&
+            nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4;
+          nav.classList.toggle('more', more);
+        }
+        function centerLink(nav, link) {
+          fitEndPadding(nav, nav.querySelectorAll('a'));
+          var max = nav.scrollWidth - nav.clientWidth;
+          if (max < 0) { max = 0; }
+          var ideal = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+          if (ideal < 0) { ideal = 0; }
+          if (ideal > max) { ideal = max; }
+          /* Batch-10: land on a SNAP TARGET, not on the strip's
+             geometric centre. Centring put the resting position
+             between snap targets, so the scroll-end settler then
+             dragged the strip a second time (~130–750ms after every
+             link tap and every scrollspy reveal) — the bar visibly
+             moved twice after arriving at a section, and on a slow
+             device the settler could fire mid-centring (once the
+             old 900ms in-flight window expired), cancel the glide
+             and strand the strip wherever it had got to. Now the
+             programmatic landing IS a settle target: the one that
+             keeps the link fully in view and sits closest to the
+             ideal centred position, so the settler's verdict on
+             arrival is "already home" and the strip moves exactly
+             once. (For the last link the end position qualifies —
+             it shows that link whole, per batch-7/8.) */
+          var linksHere = nav.querySelectorAll('a');
+          var targets = snapTargets(nav, linksHere, max);
+          var target = -1, bestD = Infinity;   /* settler-clean landings */
+          var target2 = -1, bestD2 = Infinity; /* any landing showing the link whole */
+          for (var i = 0; i < targets.length; i++) {
+            var t = targets[i];
+            if (link.offsetLeft < t - 1) { continue; }
+            if (link.offsetLeft + link.offsetWidth > t + nav.clientWidth + 1) { continue; }
+            var d = Math.abs(t - ideal);
+            if (d < bestD2) { bestD2 = d; target2 = t; }
+            /* Prefer a landing the settler itself accepts: apply
+               the end correction, then require a clean right edge
+               and the link still fully in view at the corrected
+               position. At some widths NO target qualifies for a
+               given link (e.g. 金融市场 at 390px: every target that
+               shows it whole leaves the right edge straddling a
+               link at under half width) — the fallback above is
+               used then, and snapNow's programmatic-landing rule
+               (batch-10) protects it from being overturned. */
+            var tc = endIfLastCutAt(linksHere, t, max, nav.clientWidth);
+            if (link.offsetLeft >= tc - 1 &&
+                link.offsetLeft + link.offsetWidth <= tc + nav.clientWidth + 1 &&
+                !rightEdgeBadAt(linksHere, tc, max, nav.clientWidth) &&
+                d < bestD) { bestD = d; target = tc; }
+          }
+          if (target < 0) { target = target2; }
+          if (target < 0) { target = ideal; }
+          /* Record where this programmatic scroll is heading: the
+             scroll-end snap below leaves a strip that landed on its
+             programmatic target exactly where it was put. A wheel or
+             touch on the strip clears the record (the reader took
+             over), and any later resting place is snapped instead. */
+          nav._progTarget = target;
+          nav._progAt = Date.now();
+          nav._userDriven = false; /* a programmatic landing, even right after the reader's pointer touched the strip */
+          /* Instant, not smooth (2026-11-10 smoothness fix): a smooth
+             strip scroll on every scrollspy change made the bar chase
+             the reading position and arrive late; landing immediately
+             keeps the active link in view exactly when its section
+             reaches the top — the pill's own glide still softens the
+             highlight change itself. */
+          nav.scrollTo({ left: target, behavior: 'auto' });
+        }
+        /* Scroll the bar only when the active link is (partly) out of view. */
+        function revealLink(nav, link) {
+          var left = link.offsetLeft;
+          var right = left + link.offsetWidth;
+          var viewL = nav.scrollLeft;
+          var viewR = viewL + nav.clientWidth;
+          if (left < viewL + 4 || right > viewR - 4) { centerLink(nav, link); }
+        }
+        /* Glide the highlight pill under the given link. The first placement
+           for a bar snaps into place so it never sweeps in from the left
+           edge; later placements animate for the gradual effect. Vertically
+           the pill is centered on the bar's midline (top: 50% in CSS, the
+           -50% in the transform) instead of copying the link's offsetTop,
+           so it always keeps equal breathing room above and below. */
+        function placePill(state, link, animate) {
+          var pill = state.pill;
+          if (!animate) { pill.classList.add('no-anim'); }
+          pill.style.width = link.offsetWidth + 'px';
+          pill.style.height = link.offsetHeight + 'px';
+          pill.style.transform = 'translate3d(' + link.offsetLeft + 'px, ' + link.offsetTop + 'px, 0)';
+          pill.style.opacity = '1';
+          if (!animate) {
+            void pill.offsetWidth; /* commit the snap before transitions resume */
+            pill.classList.remove('no-anim');
+          }
+          state.placed = true;
+        }
+        function setActive(state, link, animate) {
+          if (link === state.activeLink) { return false; }
+          for (var k = 0; k < state.links.length; k++) { state.links[k].classList.remove('active'); }
+          link.classList.add('active');
+          state.activeLink = link;
+          placePill(state, link, animate === undefined ? state.placed : animate);
+          return true;
+        }
+        var states = [];
+        for (var n = 0; n < navs.length; n++) {
+          (function (nav) {
+            var scroller = nav.querySelector('.secnav-scroll') || nav;
+            var links = scroller.querySelectorAll('a');
+            var pill = document.createElement('span');
+            pill.className = 'pill no-anim';
+            pill.setAttribute('aria-hidden', 'true');
+            scroller.insertBefore(pill, scroller.firstChild);
+            var state = { nav: nav, scroller: scroller, links: links, targets: [], refs: [], clickedAt: 0, pill: pill, placed: false, activeLink: null };
+            function resolveRef(target) {
+              var ref = target;
+              if (target && target.parentNode &&
+                  target.parentNode.classList &&
+                  target.parentNode.classList.contains('cat-body')) {
+                var firstSec = target.parentNode.querySelector('section.blk');
+                if (firstSec === target && target.parentNode.parentNode) {
+                  ref = target.parentNode.parentNode;
+                }
+              }
+              return ref;
+            }
+            function bindLinks() {
+              for (var i = 0; i < links.length; i++) {
+                (function (link) {
+                  var id = (link.getAttribute('href') || '').slice(1);
+                  var target = id ? document.getElementById(id) : null;
+                  state.targets.push(target);
+                  state.refs.push(resolveRef(target));
+                  link.addEventListener('click', function () {
+                    state.clickedAt = Date.now();
+                    setActive(state, link);
+                    centerLink(scroller, link);
+                  });
+                })(links[i]);
+              }
+            }
+            bindLinks();
+            state.refresh = function () {
+              links = scroller.querySelectorAll('a');
+              state.links = links;
+              state.targets = [];
+              state.refs = [];
+              for (var i = 0; i < links.length; i++) {
+                links[i].classList.remove('active');
+                var id = (links[i].getAttribute('href') || '').slice(1);
+                var target = id ? document.getElementById(id) : null;
+                state.targets.push(target);
+                state.refs.push(resolveRef(target));
+              }
+              state.activeLink = null;
+              state.placed = false;
+              scroller.scrollLeft = 0;
+              fitEndPadding(scroller, links);
+              updateFade(scroller);
+            };
+            /* Scroll-end snap: when the strip stops scrolling (~130ms
+               with no scroll event), settle it on the nearest link
+               start, so the left edge always shows a complete section
+               name however the reader scrolled — wheel, trackpad,
+               touch or scrollbar. CSS scroll-snap alone did not engage
+               for wheel scrolling. A strip that landed exactly on a
+               programmatic target (link tap centering, scrollspy
+               reveal, or a previous snap) is left alone; wheel/touch
+               input clears that record, so a reader's own scroll
+               always ends snapped.
+               Both edges are policed, not just the left: a resting
+               position is only accepted when the link straddling the
+               RIGHT edge shows at least half its width — never a
+               single stranded character, as readers reported for
+               「每日金句」/「每日阅读」. The settle target is the
+               nearest snap point with a clean right edge (see
+               nearestCleanTarget below): the previous advance-only
+               rule teleported the strip to its end from most
+               positions, and where the browser's mandatory CSS
+               scroll-snap fought that long scroll the strip was
+               left stranded on the dirty position, so the failure
+               looked intermittent. CSS snap is therefore disabled
+               for the strip (batch-6 CSS) and this script is the
+               only settler. A later settle pass (~750ms after the
+               last scroll event) re-runs the same check; scroll
+               events fired by an in-flight smooth scroll no longer
+               reset that pass.
+               Batch-7 exception: the true end position (maximum
+               scrollLeft) is always accepted as-is — see
+               nearestCleanTarget — so the last link can rest fully
+               visible there even though its left edge is cut. */
+            var snapTimer = null;
+            var settleTimer = null;
+            var snapFlight = null; /* {target, at}: a settle scroll this script started */
+            function straddleAt(pos) {
+              return straddleLink(links, pos, scroller.clientWidth);
+            }
+            function rightEdgeBad(pos, max) {
+              return rightEdgeBadAt(links, pos, max, scroller.clientWidth);
+            }
+            /* Choose where the strip settles: the snap target nearest
+               the resting position whose RIGHT edge is clean (the
+               link straddling it shows at least half, or none
+               straddles, or it is the end position). The old rule
+               only ever ADVANCED toward the straddling link's own
+               start — and when that start lay beyond the maximum
+               scroll (true for every link in the second half of the
+               strip at desktop widths) it gave up and returned max,
+               teleporting the reader to the very end of the strip
+               after a small scroll; in browsers where the native
+               mandatory scroll-snap fought that long smooth scroll,
+               the strip ended up back on the dirty position instead,
+               which is why the failure looked intermittent. Now the
+               search runs over ALL targets by distance, preferring
+               clean targets that keep the reader's current left-edge
+               link on screen, so a settle never moves the strip more
+               than a link or two and never strands a single character
+               at the right edge when a clean position exists. */
+            /* Batch-8: end correction for the winning target. When
+               the position the search below would settle on leaves
+               the LAST link cut by the right edge — even by the
+               "at least half" rule's lights, e.g. the 月相·卦象
+               target, where 每日一漫 shows 44 of its 78px — the end
+               position wins instead: the maximum is never more than
+               the last link's width plus the strip's right padding
+               beyond such a target (geometrically, a position can
+               only straddle the last link from within that range),
+               so this never teleports, and the reader who scrolled
+               to the end of the strip gets the last section name in
+               full. Batch-7's short-circuit below only fired when
+               the decisive settle pass happened to read a position
+               within 2px of the maximum; a pass that judged the
+               strip mid-glide, or after any nudge back into the end
+               basin (within ~one link pitch of the end), still
+               chose the earlier target — and that target is a fixed
+               point of the search, so no later pass ever corrected
+               it. Correcting the WINNER, not just the current
+               position, closes every path into that basin. */
+            function endIfLastCut(t, max) {
+              return endIfLastCutAt(links, t, max, scroller.clientWidth);
+            }
+            function nearestCleanTarget(cur, max) {
+              /* Batch-7: a strip that has reached the true end
+                 STAYS at the end. The maximum is a legal resting
+                 position even though its left edge may cut a section
+                 name — the reader scrolled there for the last link
+                 （每日一漫）, which is fully visible at the maximum.
+                 Without this short-circuit the anchor preference
+                 below (keep the current left-edge link on screen)
+                 rejects the maximum and the settle bounces the strip
+                 back to an earlier target, stranding the last link
+                 at half width. Positions short of the end keep the
+                 existing behaviour unchanged. */
+              if (cur >= max - 2) { return max; }
+              var targets = snapTargets(scroller, links, max);
+              var anchor = null; /* first link not cut at the left edge */
+              for (var a = 0; a < links.length; a++) {
+                if (links[a].offsetLeft >= cur + 2) {
+                  anchor = links[a];
+                  break;
+                }
+              }
+              var byDist = targets.slice().sort(function (x, y) {
+                return Math.abs(x - cur) - Math.abs(y - cur);
+              });
+              var i, t;
+              if (anchor) {
+                for (i = 0; i < byDist.length; i++) {
+                  t = byDist[i];
+                  if (t > anchor.offsetLeft) { continue; } /* would push the anchor off-screen */
+                  if (anchor.offsetLeft + anchor.offsetWidth > t + scroller.clientWidth) { continue; }
+                  if (!rightEdgeBad(t, max)) { return endIfLastCut(t, max); }
+                }
+              }
+              for (i = 0; i < byDist.length; i++) {
+                if (!rightEdgeBad(byDist[i], max)) { return endIfLastCut(byDist[i], max); }
+              }
+              return endIfLastCut(byDist[0], max); /* no clean position exists at this width */
+            }
+            function inFlight(cur) {
+              /* A smooth scroll (this script's own settle, or a
+                 programmatic centering from a link tap / scrollspy
+                 reveal) is still travelling toward its target: do
+                 not judge the position yet, and do not let its
+                 continuous scroll events keep pushing the settle
+                 re-check back — that reset loop was one way the old
+                 snap silently never ran. */
+              if (snapFlight && Math.abs(cur - snapFlight.target) > 2 &&
+                  Date.now() - snapFlight.at < 1600) { return true; }
+              if (scroller._progAt && Math.abs(cur - scroller._progTarget) > 2 &&
+                  Date.now() - scroller._progAt < 1600) { return true; }
+              return false;
+            }
+            function snapNow() {
+              snapTimer = null;
+              /* 2026-11-10 smoothness fix: DISABLED. This settler was
+                 the "不跟手" the reader reported — after every swipe
+                 or wheel scroll of the strip it waited 130–750ms and
+                 then smooth-scrolled the strip again to its own
+                 chosen target, fighting the reader's momentum and
+                 making the bar visibly move twice. The strip now
+                 settles natively via CSS scroll-snap proximity
+                 (batch-6 CSS above): the browser eases it onto a
+                 link boundary only when a scroll ends near one, and
+                 never takes the scroll over. Every caller below
+                 (scroll handler, gesture-end arm, ResizeObserver /
+                 font settle) is kept and simply lands here. */
+              return;
+              if (gesturing && Date.now() - gestureAt < 3000) {
+                /* Batch-10: the reader's finger is still on the
+                   strip, so the gesture — not this script — owns
+                   the scroll position: a programmatic scroll now
+                   would be clobbered by the gesture's next update,
+                   and the pass would be spent. Defer to a watchdog
+                   and let the gesture-end handler (below) arm the
+                   real check once the reader lets go. */
+                snapTimer = setTimeout(snapNow, 350);
+                return;
+              }
+              fitEndPadding(scroller, links);
+              var max = scroller.scrollWidth - scroller.clientWidth;
+              if (max <= 0) { return; }
+              var cur = scroller.scrollLeft;
+              if (inFlight(cur)) {
+                /* Still travelling: one watchdog re-check, not a
+                   fresh debounce chain. */
+                if (snapTimer) { clearTimeout(snapTimer); }
+                snapTimer = setTimeout(snapNow, 350);
+                return;
+              }
+              snapFlight = null;
+              if (Date.now() - state.clickedAt < 350) { return; }
+              /* Batch-10: a programmatic landing is a legal rest.
+                 When the strip is sitting on the target centerLink
+                 recorded for it, the reader has not taken over
+                 since, and the active link is fully in view there,
+                 accept the position as-is — even when the
+                 right-edge rule alone would move on. Without this,
+                 a tap that centred a link the settler could not
+                 centre "cleanly" (金融市场 at phone widths) was
+                 overturned a second later and the strip came to
+                 rest with the just-tapped section scrolled out of
+                 view: the two systems fought over the resting
+                 position. A reader's own scroll marks the strip
+                 user-driven and re-arms the normal rules below. */
+              if (!scroller._userDriven &&
+                  scroller._progTarget != null &&
+                  Math.abs(cur - scroller._progTarget) < 1 &&
+                  state.activeLink &&
+                  state.activeLink.offsetLeft >= cur - 1 &&
+                  state.activeLink.offsetLeft + state.activeLink.offsetWidth <= cur + scroller.clientWidth + 1) {
+                return;
+              }
+              /* Every resting position — the reader's own scroll or
+                 a programmatic landing alike — settles on the
+                 nearest target whose right edge is clean. A centred
+                 programmatic landing is at most ~half a link pitch
+                 from such a target, so the nudge never throws the
+                 scrollspy's active link out of view. */
+              var best = nearestCleanTarget(cur, max);
+              if (Math.abs(best - cur) < 1) {
+                scroller._progTarget = cur;
+                scroller._progAt = Date.now();
+                return;
+              }
+              snapFlight = { target: best, at: Date.now() };
+              scroller._progTarget = best;
+              scroller._progAt = Date.now();
+              scroller._userDriven = false;
+              scroller.scrollTo({ left: best, behavior: 'smooth' });
+            }
+            scroller.addEventListener('scroll', function () {
+              updateFade(scroller);
+              if (snapTimer) { clearTimeout(snapTimer); }
+              if (inFlight(scroller.scrollLeft)) {
+                /* Our own settle / a programmatic centering is
+                   still moving: arm only the watchdog. Crucially the
+                   750ms settle re-check is NOT re-armed here — the
+                   old handler reset it on every scroll event, so a
+                   smooth scroll (or the native snap fighting one)
+                   could postpone the re-check indefinitely and the
+                   strip came to rest wherever the fight left it. */
+                snapTimer = setTimeout(snapNow, 350);
+                return;
+              }
+              snapTimer = setTimeout(snapNow, 130);
+              if (settleTimer) { clearTimeout(settleTimer); }
+              settleTimer = setTimeout(snapNow, 750);
+            }, { passive: true });
+            /* Batch-10: track whether a touch gesture currently
+               owns the strip (see snapNow). Only TOUCH events can
+               track this: pointercancel fires the moment a touch is
+               recognised as a pan, so a pointer-based "gesture over"
+               signal ends the watch at the very start of every real
+               drag (found in browser testing — the settler still
+               fired mid-hold). Touch events are not cancelled by
+               panning, and e.touches says exactly how many fingers
+               remain down. The gesture-end arm is the other half of
+               the fix: if the reader drags the strip to a stop and
+               lets go without the position changing afterwards, no
+               further scroll event fires — previously every settle
+               pass had already been consumed during the drag (or
+               clobbered by it), so the strip could rest on a
+               half-cut name indefinitely and the next small drag
+               fell into the same trap. Arming the usual 130ms/750ms
+               checks at gesture end guarantees a post-gesture
+               judgement whatever happened mid-drag. */
+            var gesturing = false;
+            var gestureAt = 0; /* stale-gesture guard: a lost touchend must not suspend the settler forever (see snapNow's 3s cap) */
+            function markUser() { scroller._userDriven = true; scroller._progAt = 0; snapFlight = null; state.lastStripAt = Date.now(); }
+            function gestureStart(e) {
+              if (e.touches && e.touches.length) { gesturing = true; gestureAt = Date.now(); }
+              markUser();
+            }
+            function gestureEnd(e) {
+              if (e.touches && e.touches.length) { return; } /* other fingers still down */
+              gesturing = false;
+              if (snapTimer) { clearTimeout(snapTimer); }
+              snapTimer = setTimeout(snapNow, 130);
+              if (settleTimer) { clearTimeout(settleTimer); }
+              settleTimer = setTimeout(snapNow, 750);
+            }
+            scroller.addEventListener('wheel', markUser, { passive: true });
+            scroller.addEventListener('touchstart', gestureStart, { passive: true });
+            scroller.addEventListener('pointerdown', markUser, { passive: true });
+            scroller.addEventListener('touchend', gestureEnd, { passive: true });
+            scroller.addEventListener('touchcancel', gestureEnd, { passive: true });
+            /* Batch-9: the settler above only ever runs off the
+               strip's own scroll events, so a geometry change while
+               the strip is at rest silently invalidates the resting
+               position and the snap "intermittently" never triggers:
+               a late font swap (this page uses system fonts only,
+               so no webfont is ever fetched; the guard stays as a
+               safety net) widens every link,
+               and a viewport resize or zoom changes the strip's
+               clientWidth — neither fires a scroll event on the
+               strip, so the strip stayed on a half-cut name
+               indefinitely (reproduced in Chromium: rest at a clean
+               target, swap the nav font / narrow the window, and
+               5s later the left edge still cut a name mid-character).
+               Re-run the very same settle check when the geometry
+               changes — a font load finishing, or the scroller's
+               own box resizing (a ResizeObserver also fires when a
+               hidden issue panel is shown). The guard below keeps
+               this repair-only: it runs the settle ONLY when the
+               left edge actually cuts a name. A strip resting with
+               a whole left edge is never moved by a geometry change
+               — in particular the strip still rests at 0 on load,
+               even though the scroll-driven settle (which also
+               polices the right edge) would prefer a later target
+               once the reader scrolls. A spurious call is harmless:
+               it arms the same timers a scroll event arms, so the
+               in-flight and watchdog logic above applies unchanged. */
+            function leftEdgeCut() {
+              var max = scroller.scrollWidth - scroller.clientWidth;
+              var cur = scroller.scrollLeft;
+              if (cur <= 0 || cur >= max - 0.5) { return false; }
+              for (var i = 0; i < links.length; i++) {
+                var ls = links[i].offsetLeft;
+                if (ls + 4 < cur && cur < ls + links[i].offsetWidth - 4) { return true; }
+                if (ls >= cur) { break; }
+              }
+              return false;
+            }
+            function requestSettle() {
+              if (!leftEdgeCut()) { return; }
+              if (snapTimer) { clearTimeout(snapTimer); }
+              snapTimer = setTimeout(snapNow, 130);
+              if (settleTimer) { clearTimeout(settleTimer); }
+              settleTimer = setTimeout(snapNow, 750);
+            }
+            /* Scrollspy follow (batch-13, 2026-11-10): when the
+               current section changes, bring its link fully into
+               the strip's view — the reader asked for the bar to
+               follow the reading position （读到 §6 时条带还停在
+               开头）. Minimal, conditional, smooth: no move at all
+               when the link is already fully visible; otherwise
+               the shortest smooth scroll that leaves it whole with
+               a small inset. It never runs while a touch gesture
+               owns the strip, within ~600ms of the reader's own
+               strip input (momentum included), or within ~700ms
+               of a link tap (the tap's own centerLink landing
+               governs that arrival). */
+            function followLink(link) {
+              if (gesturing) { return; }
+              if (Date.now() - (state.lastStripAt || 0) < 600) { return; }
+              if (Date.now() - state.clickedAt < 700) { return; }
+              var left = link.offsetLeft;
+              var right = left + link.offsetWidth;
+              var viewL = scroller.scrollLeft;
+              var viewR = viewL + scroller.clientWidth;
+              if (left >= viewL + 4 && right <= viewR - 4) { return; }
+              var max = scroller.scrollWidth - scroller.clientWidth;
+              if (max < 0) { max = 0; }
+              var target = left < viewL ? left - 8 : right - scroller.clientWidth + 8;
+              if (target < 0) { target = 0; }
+              if (target > max) { target = max; }
+              if (Math.abs(target - scroller.scrollLeft) < 1) { return; }
+              scroller._progTarget = target;
+              scroller._progAt = Date.now();
+              scroller._userDriven = false;
+              var reduce = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              scroller.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+            }
+            state.followLink = followLink;
+            state.requestSettle = requestSettle;
+            if (window.ResizeObserver) {
+              new ResizeObserver(function () { requestSettle(); }).observe(scroller);
+            }
+            fitEndPadding(scroller, links);
+            updateFade(scroller);
+            states.push(state);
+          })(navs[n]);
+        }
+        /* Scrollspy, computed straight from the scroll position:
+           the current section is the last one whose top has passed
+           the reading line just below the sticky bar, worked out
+           synchronously inside the scroll handler below — no
+           observer thresholds and no animation-frame deferral, so
+           the highlight is never a section behind. The pill is
+           placed without its glide on scroll-driven changes (a tap
+           still glides): while the page is moving, the black
+           background sits exactly on the link for the section at
+           the top, never in transit toward it. There is also no
+           post-tap grace period: a jumped-to section lands with
+           its top at the 68px scroll-margin, above the 78px line,
+           so it registers as current the moment it lands. */
+        function spy() {
+          var doc = document.documentElement;
+          var atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+          for (var s = 0; s < states.length; s++) {
+            var st = states[s];
+            if (st.nav.getClientRects().length === 0) { continue; } /* hidden issue panel */
+            var current = 0;
+            var line = readLine(st.nav);
+            for (var i = 0; i < st.refs.length; i++) {
+              var t = st.refs[i];
+              if (t && t.isConnected && t.getClientRects().length && t.getBoundingClientRect().top <= line) { current = i; }
+            }
+            if (atBottom) { current = st.links.length - 1; }
+            var link = st.links[current];
+            /* 2026-11-10 follow-up (revised later the same day, at
+               the reader's request): the scrollspy moves the pill
+               AND follows with the strip — when the current section
+               changes, state.followLink smooth-scrolls the strip
+               just far enough to bring the newly active link fully
+               into view. It moves only on a change, only when the
+               link is actually out of view, and it stands down
+               while the reader's own hand is on the strip (and just
+               after a link tap, whose centerLink landing governs),
+               so it never fights a drag. No snap or alignment is
+               involved — the strip still rests wherever it stops. */
+            if (link && setActive(st, link, false) && st.followLink) { st.followLink(link); }
+          }
+        }
+        var endTimer = null;
+        var spyQueued = false;
+        window.addEventListener('scroll', function () {
+          /* rAF-throttled (2026-11-10 smoothness fix): spy() measures
+             every section top with getBoundingClientRect, and the old
+             handler ran it synchronously on EVERY scroll event —
+             dozens of forced layouts per flick — which made the whole
+             page stutter while scrolling, nav included. At most one
+             computation per animation frame keeps the highlight
+             within a frame (~16ms) of the reading line, which no eye
+             can separate from "immediate", without the jank. */
+          if (!spyQueued) {
+            spyQueued = true;
+            window.requestAnimationFrame(function () { spyQueued = false; spy(); });
+          }
+          /* Scroll-end re-check: a smooth jump's last frame, or a
+             late layout shift (webfont landing), can move a section
+             across the line after the final scroll event; one
+             re-evaluation once the page has been still ~160ms keeps
+             the resting highlight exact. */
+          if (endTimer) { clearTimeout(endTimer); }
+          endTimer = setTimeout(function () { endTimer = null; spy(); }, 160);
+        }, { passive: true });
+        /* Re-seat each visible bar's pill on its active link without animating
+           (link geometry shifts when the viewport or the webfont settles). */
+        function reseatPills() {
+          for (var s = 0; s < states.length; s++) {
+            var st = states[s];
+            if (st.activeLink && st.nav.getClientRects().length) { placePill(st, st.activeLink, false); }
+          }
+        }
+        window.addEventListener('resize', function () {
+          for (var n = 0; n < states.length; n++) { updateFade(states[n].scroller); states[n].requestSettle(); }
+          spy();
+          reseatPills();
+        });
+        /* Batch-9 (see requestSettle above): a font load finishing
+           changes every link's width without firing a scroll event;
+           re-settle every bar when one lands, including the initial
+           display=swap landing that may complete after this script
+           ran (fonts.ready covers that in-flight case). */
+        function settleAllBars() {
+          for (var s = 0; s < states.length; s++) { states[s].requestSettle(); }
+        }
+        if (document.fonts && document.fonts.addEventListener) {
+          document.fonts.addEventListener('loadingdone', settleAllBars);
+          if (document.fonts.ready && document.fonts.ready.then) { document.fonts.ready.then(settleAllBars); }
+        }
+        window.refreshSecnavSpy = function () {
+          for (var s = 0; s < states.length; s++) {
+            if (states[s].refresh) { states[s].refresh(); }
+          }
+          spy();
+          reseatPills();
+        };
+        window.syncSecnavSpy = function () {
+          spy();
+          reseatPills();
+        };
+        window.addEventListener('load', reseatPills);
+        spy();
+      })();
+
+      /* Fresh loads start at the top: the load event fires only on a
+         full load (never on a back/forward-cache restore), so settling
+         at scroll position 0 there is safe. On a bfcache restore
+         (pageshow with persisted === true) do nothing, so the browser
+         restores the reader's previous scroll position instead of
+         forcing the page back to the top. */
+      (function () {
+        window.addEventListener('load', function () {
+          if (!window.location.hash) { window.scrollTo(0, 0); }
+        });
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) { return; }
+          if (!window.location.hash) { window.scrollTo(0, 0); }
+        });
+      })();
+
+      /* UX additions 2026-11-09: reading progress bar, back-to-top button,
+         dark-mode toggle, per-issue copy link, archive date quick-jump,
+         and #YYYY-MM-DD deep links (so a copied issue link opens that
+         issue). All additive; the scroll-restoration handling above is
+         untouched — a deep link only acts on a fresh load, never on a
+         bfcache restore, where the browser keeps the reader's position. */
+      (function () {
+        var root = document.documentElement;
+
+        /* ---------- dark mode toggle ---------- */
+        /* One toggle only, in the header tabs row (batch 1, 2026-12-01:
+           the per-issue toggles were removed); it drives the page theme,
+           and the fab menu's theme item calls the same toggleSiteTheme. */
+        var themeBtns = document.querySelectorAll('.theme-toggle');
+        function effectiveTheme() { return root.classList.contains('dark') ? 'dark' : 'light'; }
+        /* Line icons (lucide style, 16px, 1.5 stroke, currentColor):
+           moon in light mode, sun in dark mode. */
+        var ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        var ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        function paintThemeBtn() {
+          var dark = effectiveTheme() === 'dark';
+          for (var t = 0; t < themeBtns.length; t++) {
+            themeBtns[t].innerHTML = dark ? ICON_SUN : ICON_MOON;
+            themeBtns[t].setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+            themeBtns[t].title = dark ? '切换到浅色模式' : '切换到深色模式';
+          }
+          var fabLbl = document.getElementById('fab-theme-label');
+          if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
+        }
+        function toggleSiteTheme() {
+          var dark = effectiveTheme() !== 'dark';
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (e) {}
+          paintThemeBtn();
+        }
+        window.toggleSiteTheme = toggleSiteTheme;
+        for (var t = 0; t < themeBtns.length; t++) {
+          themeBtns[t].addEventListener('click', toggleSiteTheme);
+        }
+        paintThemeBtn();
+
+        /* ---------- reading progress + back-to-top (one rAF-throttled listener) ---------- */
+        var bar = document.getElementById('read-progress');
+        var topBtn = document.getElementById('back-to-top');
+        var ticking = false;
+        function onScroll() {
+          var doc = document.documentElement;
+          var max = doc.scrollHeight - window.innerHeight;
+          var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          if (bar) { bar.style.width = (p * 100).toFixed(2) + '%'; }
+          /* Back-to-top (2026-11-10, revised the same day at the
+             reader's request): once the reader is ~400px down the
+             button appears and STAYS — visible and tappable for as
+             long as they remain below that line, however long they
+             stop scrolling; the old ~2.5s idle fade-out is gone
+             (the reader stopped mid-issue to find it missing). It
+             hides again only when they scroll back within ~400px
+             of the top. Idle opacity stays the quiet 0.55 from the
+             batch-11 CSS, full opacity on hover/touch. */
+          if (topBtn) {
+            if (window.scrollY > 400) { topBtn.classList.add('visible'); }
+            else { topBtn.classList.remove('visible'); }
+          }
+          ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+        }, { passive: true });
+        window.addEventListener('resize', function () {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+        });
+        onScroll();
+        /* The circle's own click no longer scrolls directly: it now
+           toggles the floating function menu (see the FAB script at
+           the end of the body), whose first item — 回到顶部 — does
+           the scrolling, exactly as this button used to. The scroll
+           listener above still owns the .visible show/hide. */
+
+        /* ---------- copy issue link ---------- */
+        /* Always copy the canonical public-site URL (the same base the
+           share script and the Weibo links use) — never the address of
+           whatever frame the page happens to be viewed in, so the
+           copied link opens this issue on the public site. */
+        function issueUrl(date) {
+          return 'https://bosenc96-max.github.io/bosen-morning-briefing/' + '#' + date;
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        /* Share/copy text (batch 1, 2026-12-01, X12): "雨梦 · 朝间读物 ·
+           第 XXX 期 · 日期 · 头条" + link. The headline is the first
+           item of the issue's 今日要闻 at click time; the issue number
+           comes from the panel's colophon. Shared with the share script
+           below via window.__issueShareText. */
+        function panelOfIssue(btn) {
+          var el = btn;
+          while (el && el !== document.body) {
+            if (el.id === 'view-latest' || (el.classList && el.classList.contains('issue-panel'))) { return el; }
+            el = el.parentNode;
+          }
+          return document.getElementById('view-latest');
+        }
+        function fmtDateCn(ds) {
+          var pp = ds.split('-');
+          return pp[0] + ' 年 ' + Number(pp[1]) + ' 月 ' + Number(pp[2]) + ' 日';
+        }
+        function issueShareText(date) {
+          var btn = document.querySelector('.copy-link-btn[data-copy-date="' + date + '"], .share-btn[data-share-date="' + date + '"]');
+          var panel = btn ? panelOfIssue(btn) : document.getElementById('view-latest');
+          var no = '';
+          var head = '';
+          if (panel) {
+            var col = panel.querySelector('.colophon');
+            var cm = col ? col.textContent.match(/第\s*(\d+)\s*期/) : null;
+            if (cm) { no = '第 ' + cm[1] + ' 期'; }
+            var hb = panel.querySelector('[data-mod="headlines"] .hl li b');
+            if (hb) { head = hb.textContent.replace(/\s+/g, ' ').trim(); }
+          }
+          var line = '雨梦 · 朝间读物' + (no ? ' · ' + no : '') + ' · ' + fmtDateCn(date);
+          if (head) { line += ' · ' + head; }
+          return line;
+        }
+        window.__issueShareText = issueShareText;
+
+        var copyBtns = document.querySelectorAll('.copy-link-btn');
+        for (var i = 0; i < copyBtns.length; i++) {
+          copyBtns[i].addEventListener('click', function () {
+            var btn = this;
+            var date = btn.getAttribute('data-copy-date');
+            var url = issueUrl(date);
+            var text = (window.__issueShareText ? window.__issueShareText(date) : '雨梦 · 朝间读物') + '\n' + url;
+            var done = function (ok) {
+              if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
+              btn.textContent = ok ? '已复制' : '复制失败';
+              btn.classList.toggle('copied', ok);
+              btn.dataset.timer = String(setTimeout(function () {
+                btn.textContent = '复制链接';
+                btn.classList.remove('copied');
+              }, 2000));
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { done(true); },
+                function () { done(fallbackCopy(text)); });
+            } else {
+              done(fallbackCopy(text));
+            }
+          });
+        }
+
+        /* ---------- archive date quick-jump ---------- */
+        var dateInput = document.getElementById('date-jump-input');
+        var dateNote = document.getElementById('date-jump-note');
+        if (dateInput) {
+          var today = new Date();
+          var ty = today.getFullYear();
+          var tm = ('0' + (today.getMonth() + 1)).slice(-2);
+          var td = ('0' + today.getDate()).slice(-2);
+          dateInput.max = ty + '-' + tm + '-' + td;
+          dateInput.addEventListener('change', function () {
+            var v = dateInput.value;
+            if (!v) { if (dateNote) { dateNote.hidden = true; } return; }
+            var target = document.querySelector('.arch-item[data-open-date="' + v + '"]');
+            if (target) {
+              if (dateNote) { dateNote.hidden = true; }
+              target.click(); /* same mechanism as tapping the archive entry */
+            } else if (dateNote) {
+              dateNote.hidden = false;
+            }
+          });
+        }
+
+        /* ---------- deep links & history routing ---------- */
+        /* Handled by the unified router in #mint-arch-shell (supports
+           #YYYY-MM-DD, section anchors, #brk-*, #tutorial/#about/etc.
+           and browser Back/Forward via pushState + popstate). */
+      })();
+
+      /* Share button 2026-11-09 (additive): Web Share API on mobile opens the
+         system share sheet (WeChat, Weibo, ...); where navigator.share is
+         unavailable it falls back to copying the issue link, like the
+         copy-link button. No login, no third-party SDK. */
+      (function () {
+        var SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/';
+        function issueUrl(date) { return SITE + '#' + date; }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        var btns = document.querySelectorAll('.share-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            var btn = this;
+            var date = btn.getAttribute('data-share-date');
+            var title = btn.getAttribute('data-share-title');
+            var url = issueUrl(date);
+            var text = window.__issueShareText ? window.__issueShareText(date) : title;
+            function flash(label) {
+              if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
+              btn.textContent = label;
+              btn.classList.add('shared');
+              btn.dataset.timer = String(setTimeout(function () {
+                btn.textContent = '\u2197 \u5206\u4eab';
+                btn.classList.remove('shared');
+              }, 2000));
+            }
+            function copyFallback() {
+              var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25'); };
+              var full = text + '\n' + url;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(full).then(function () { done(true); },
+                  function () { done(fallbackCopy(full)); });
+              } else { done(fallbackCopy(full)); }
+            }
+            if (navigator.share) {
+              navigator.share({ title: title, text: text, url: url }).then(
+                function () { flash('\u5df2\u5206\u4eab'); },
+                function (err) {
+                  if (err && err.name === 'AbortError') { return; }
+                  copyFallback();
+                });
+            } else {
+              copyFallback();
+            }
+          });
+        }
+      })();
+
+      /* Cross-reference links 2026-11-09b (additive): turns plain-text
+         「详见“某节”第 X 条」 references inside each issue into real
+         links to that section of the same issue (or, for 「详见昨日
+         简报」/「详见 11 月 X 日那期」, a link that opens that issue).
+         Runs last, after the search index has been built from the same
+         text, so search snippets are unaffected. */
+      (function () {
+        var KEYBYNO = ['weather', 'news', 'headlines', 'highlights', 'events',
+          'finance', 'sports', 'gossip', 'astro', 'tarot', 'history',
+          'wellness', 'meal', 'english', 'quote', 'poem', 'reading', 'ai', 'astronomy', 'campus', 'song', 'anime', 'flashnews'];
+        var DIG = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
+        function cnNum(t) {
+          if (t === '十') { return 10; }
+          if (t.charAt(0) === '十') { return 10 + (DIG[t.charAt(1)] || 0); }
+          if (t.charAt(t.length - 1) === '十') { return (DIG[t.charAt(0)] || 0) * 10; }
+          return DIG[t] || 0;
+        }
+        function keyFor(text) {
+          if (/娱乐圈八卦/.test(text)) { return 'gossip'; }
+          if (/体育速递/.test(text)) { return 'sports'; }
+          if (/金融市场/.test(text)) { return 'finance'; }
+          if (/今日要闻/.test(text)) { return 'headlines'; }
+          if (/今日看点/.test(text)) { return 'highlights'; }
+          if (/新闻速览/.test(text)) { return 'headlines'; }
+          if (/今日活动预告/.test(text)) { return 'events'; }
+          if (/五城近期新闻|五城新闻|卡尔加里新闻/.test(text)) { return 'news'; }
+          if (/全球 AI 热点资讯/.test(text)) { return 'highlights'; }
+          if (/民生/.test(text)) { return 'news'; }
+          var m = text.match(/第([一二三四五六七八九十]+)节/);
+          if (m) { var n = cnNum(m[1]); if (n >= 1 && n <= 23) { return KEYBYNO[n - 1]; } }
+          return null;
+        }
+        var RE = /详见[^。；]{0,36}|详情见“[^”]{2,26}”[^。；]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；]{0,10}/g;
+        function issueBox(node) {
+          var b = node.parentNode;
+          while (b && b !== document.body) {
+            if (b.id === 'view-latest' || (b.classList && b.classList.contains('issue-panel'))) { return b; }
+            b = b.parentNode;
+          }
+          return null;
+        }
+        function issueDate(box) {
+          var btn = box.querySelector('.copy-link-btn[data-copy-date]');
+          return btn ? btn.getAttribute('data-copy-date') : null;
+        }
+        function sectionId(box, key) {
+          var secs = box.querySelectorAll('section.blk[id]');
+          for (var i = 0; i < secs.length; i++) {
+            var id = secs[i].id;
+            if (id === 's-' + key || id.slice(id.length - key.length - 1) === '-' + key) { return id; }
+          }
+          return null;
+        }
+        function makeLink(text, href, gotoDate) {
+          var a = document.createElement('a');
+          a.className = 'xref';
+          a.href = href;
+          a.textContent = text;
+          if (gotoDate) {
+            a.setAttribute('data-goto-date', gotoDate);
+            a.addEventListener('click', function (e) {
+              e.preventDefault();
+              var item = document.querySelector('.arch-item[data-open-date="' + gotoDate + '"]');
+              if (item) { item.click(); }
+            });
+          }
+          return a;
+        }
+        function linkify(node) {
+          var text = node.nodeValue;
+          RE.lastIndex = 0;
+          var m, last = 0, frag = null;
+          while ((m = RE.exec(text)) !== null) {
+            var raw = m[0];
+            var trail = '';
+            var tm = raw.match(/[。）]+$/);
+            if (tm) { trail = tm[0]; raw = raw.slice(0, raw.length - trail.length); }
+            if (!raw) { continue; }
+            var box = issueBox(node);
+            if (!box) { return; }
+            var link = null;
+            var dm = raw.match(/详见\s*11\s*月\s*(\d+)\s*日那期/);
+            if (/详见昨日简报/.test(raw)) {
+              var d0 = issueDate(box);
+              if (d0) {
+                var dt = new Date(Number(d0.slice(0, 4)), Number(d0.slice(5, 7)) - 1, Number(d0.slice(8, 10)) - 1);
+                var gd = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+                link = makeLink(raw, '#' + gd, gd);
+              }
+            } else if (dm) {
+              var gd2 = '2026-11-' + ('0' + dm[1]).slice(-2);
+              link = makeLink(raw, '#' + gd2, gd2);
+            } else {
+              var key = keyFor(raw);
+              if (!key) { continue; }
+              var id = sectionId(box, key);
+              if (!id) { continue; }
+              link = makeLink(raw, '#' + id, null);
+            }
+            if (!link) { continue; }
+            if (!frag) { frag = document.createDocumentFragment(); }
+            frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            frag.appendChild(link);
+            if (trail) { frag.appendChild(document.createTextNode(trail)); }
+            last = m.index + m[0].length;
+          }
+          if (frag) {
+            frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+          }
+        }
+        var boxes = [];
+        var latest = document.getElementById('view-latest');
+        if (latest) { boxes.push(latest); }
+        var panels = document.querySelectorAll('.issue-panel');
+        for (var p = 0; p < panels.length; p++) { boxes.push(panels[p]); }
+        for (var b = 0; b < boxes.length; b++) {
+          var walker = document.createTreeWalker(boxes[b], NodeFilter.SHOW_TEXT, {
+            acceptNode: function (n) {
+              if (!/详见|详情见|见“/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
+              var el = n.parentNode;
+              while (el && el !== boxes[b]) {
+                if (el.tagName === 'A' || el.tagName === 'SCRIPT' || el.tagName === 'BUTTON') { return NodeFilter.FILTER_REJECT; }
+                el = el.parentNode;
+              }
+              return NodeFilter.FILTER_ACCEPT;
+            }
+          });
+          var nodes = [];
+          while (walker.nextNode()) { nodes.push(walker.currentNode); }
+          for (var t = 0; t < nodes.length; t++) { linkify(nodes[t]); }
+        }
+      })();
+
+      /* Archive date quick-jump, Chinese selects 2026-11-09c (additive):
+         replaces the native <input type="date">, whose placeholder and
+         display follow the browser/OS locale (it kept rendering as
+         mm/dd/yyyy). Three plain selects — 年 / 月 / 日 — always display
+         in Chinese on every browser. Picking a full date writes it out in
+         Chinese （如 2026年11月2日） beside the selects, then opens that
+         issue through the same .arch-item click the archive list uses;
+         a date with no issue shows the existing 这一天没有简报 note. */
+      (function () {
+        var ySel = document.getElementById('dj-year');
+        var mSel = document.getElementById('dj-month');
+        var dSel = document.getElementById('dj-day');
+        var cur = document.getElementById('date-jump-cur');
+        var note = document.getElementById('date-jump-note');
+        if (!ySel || !mSel || !dSel) { return; }
+        function addOpt(sel, val, label) {
+          var o = document.createElement('option');
+          o.value = val; o.textContent = label;
+          sel.appendChild(o);
+        }
+        /* Batch 1 (2026-12-01, D19): options come from the issues
+           actually on the page — no empty year/month/day combos. */
+        var archDates = [];
+        var archItems = document.querySelectorAll('.arch-item[data-open-date]');
+        for (var ai = 0; ai < archItems.length; ai++) { archDates.push(archItems[ai].getAttribute('data-open-date')); }
+        archDates.sort();
+        var byYear = {};
+        for (var aj = 0; aj < archDates.length; aj++) {
+          var pp = archDates[aj].split('-');
+          var yy = pp[0], mm = Number(pp[1]), dd = Number(pp[2]);
+          if (!byYear[yy]) { byYear[yy] = {}; }
+          if (!byYear[yy][mm]) { byYear[yy][mm] = []; }
+          byYear[yy][mm].push(dd);
+        }
+        function fillMonths(y) {
+          mSel.innerHTML = '';
+          var months = byYear[y] ? Object.keys(byYear[y]).map(Number).sort(function (a, b) { return a - b; }) : [];
+          for (var mi = 0; mi < months.length; mi++) { addOpt(mSel, String(months[mi]), months[mi] + '月'); }
+        }
+        function fillDays(y, m) {
+          dSel.innerHTML = '';
+          var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
+          for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
+        }
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-03';
+        var lp2 = latestDs.split('-');
+        ySel.innerHTML = '';
+        for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }
+        ySel.value = lp2[0];
+        fillMonths(lp2[0]);
+        mSel.value = String(Number(lp2[1]));
+        fillDays(lp2[0], Number(lp2[1]));
+        dSel.value = String(Number(lp2[2]));
+        function pad(n) { return ('0' + n).slice(-2); }
+        function onPick() {
+          if (!ySel.value || !mSel.value || !dSel.value) {
+            if (cur) { cur.textContent = ''; }
+            if (note) { note.hidden = true; }
+            return;
+          }
+          var ds = ySel.value + '-' + pad(Number(mSel.value)) + '-' + pad(Number(dSel.value));
+          if (cur) {
+            cur.textContent = Number(ySel.value) + '年' + Number(mSel.value) + '月' + Number(dSel.value) + '日';
+          }
+          var target = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
+          if (target) {
+            if (note) { note.hidden = true; }
+            target.click();
+          } else if (note) {
+            note.hidden = false;
+          }
+        }
+        ySel.addEventListener('change', function () {
+          fillMonths(ySel.value);
+          if (mSel.options.length) { mSel.value = mSel.options[0].value; }
+          fillDays(ySel.value, Number(mSel.value));
+          if (dSel.options.length) { dSel.value = dSel.options[0].value; }
+          onPick();
+        });
+        mSel.addEventListener('change', function () {
+          fillDays(ySel.value, Number(mSel.value));
+          if (dSel.options.length) { dSel.value = dSel.options[0].value; }
+          onPick();
+        });
+        dSel.addEventListener('change', onPick);
+      })();
+
+      /* Issue title line (additive): every issue — the latest one
+         included — opens with one prominent title line in the form
+         “2026年11月10日 · 星期二 · 农历十月初二”: Gregorian date,
+         weekday, lunar date, and no site name (the masthead already
+         carries it). The same format heads the archive entries, the
+         collections rows and the weekly-review day heads. The ten
+         issues on this page ship with the line already in their
+         markup; this pass derives the identical line for any panel
+         that lacks it — date from the panel id / data-copy-date,
+         weekday computed from that date, lunar date read from the
+         issue's own text (its §10 阴历 line or sub-line) or from its
+         archive entry — so an issue added later in the same markup
+         pattern gets the line automatically. Idempotent and
+         conservative: a title that already carries “· 星期 · 农历”
+         is left untouched, and when no lunar date can be found on
+         the page the panel is left exactly as it is. */
+      (function () {
+        var WD = ['日', '一', '二', '三', '四', '五', '六'];
+        function lunarOf(text) {
+          if (!text) { return null; }
+          var m = text.match(/农历[^年（）]*年([^（）·，；]+)/);
+          if (m && /月/.test(m[1])) { return m[1].replace(/\s+/g, ''); }
+          m = text.match(/农历([^ —·，；]+)/);
+          return m ? m[1] : null;
+        }
+        function titleHTML(ds, lunar) {
+          var p = ds.split('-');
+          var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          if (isNaN(dt.getTime()) || !lunar) { return null; }
+          return '<span class="nw">' + p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日</span>' +
+            ' · <span class="nw">星期' + WD[dt.getDay()] + '</span>' +
+            ' · <span class="nw">农历' + lunar + '</span>';
+        }
+        /* Archive entries first: the entry title takes the same
+           format, and the lunar days found there serve as the
+           fallback source for the panels below. */
+        var archLunar = {};
+        var items = document.querySelectorAll('.arch-item[data-open-date]');
+        for (var i = 0; i < items.length; i++) {
+          var dsA = items[i].getAttribute('data-open-date');
+          var dEl = items[i].querySelector('.d');
+          var sumEl = items[i].querySelector('.sum');
+          var lun = lunarOf(dEl ? dEl.textContent : '') || lunarOf(sumEl ? sumEl.textContent : '');
+          if (lun) { archLunar[dsA] = lun; }
+          if (dEl && lun && dEl.textContent.indexOf('农历') === -1) {
+            var hA = titleHTML(dsA, lun);
+            if (hA) { dEl.innerHTML = hA; }
+            if (sumEl) {
+              sumEl.textContent = sumEl.textContent.replace(/^\d{4} 年 · 星期. · 农历\S+ —— /, '');
+            }
+          }
+        }
+        function fixPanel(box, ds) {
+          if (!box || !ds) { return; }
+          var dateEl = box.querySelector('.issue-date');
+          if (dateEl && dateEl.textContent.indexOf('农历') !== -1 && dateEl.textContent.indexOf('·') !== -1) { return; }
+          var lun = lunarOf(box.textContent) || archLunar[ds];
+          var h = titleHTML(ds, lun);
+          if (!h) { return; }
+          var head = box.querySelector('.issue-head');
+          if (!head) {
+            head = document.createElement('div');
+            head.className = 'issue-head';
+            var wrap = document.createElement('div');
+            dateEl = document.createElement('div');
+            dateEl.className = 'issue-date serif';
+            wrap.appendChild(dateEl);
+            head.appendChild(wrap);
+            box.insertBefore(head, box.firstChild);
+          }
+          if (dateEl) { dateEl.innerHTML = h; }
+          var sub = box.querySelector('.issue-sub');
+          if (sub && sub.textContent.indexOf('农历') === 0) {
+            var rest = sub.textContent.replace(/^农历[^·]*·\s*/, '');
+            if (rest) { sub.textContent = rest; }
+            else if (sub.parentNode) { sub.parentNode.removeChild(sub); }
+          }
+        }
+        var latest = document.getElementById('view-latest');
+        var lb = latest ? latest.querySelector('[data-copy-date]') : null;
+        fixPanel(latest, lb ? lb.getAttribute('data-copy-date') : null);
+        var panels = document.querySelectorAll('.issue-panel[id^="view-"]');
+        for (var j = 0; j < panels.length; j++) {
+          fixPanel(panels[j], panels[j].id.slice(5));
+        }
+      })();
+
+      /* Masthead follows the open issue 2026-11-09c (additive): the
+         masthead date line and the tabs-row "数据截至" line name the
+         issue currently open — the same behaviour the footer already
+         has — instead of always naming the latest issue. Follows the
+         same clicks the view switcher uses (archive entries, prev/next
+         buttons, the 最新简报 tab, search results, #YYYY-MM-DD deep
+         links). The lunar day for each issue is read from that issue's
+         archive-list title line, which is already on the page; nothing is
+         invented here. Returning to the latest issue restores the
+         original masthead line verbatim. */
+      (function () {
+        var sub = document.getElementById('mast-sub');
+        var upd = document.getElementById('mast-upd');
+        if (!sub || !upd) { return; }
+        var LATEST = '2026-12-03';
+        var origSub = sub.innerHTML;
+        var origUpd = upd.textContent;
+        var WD = ['日', '一', '二', '三', '四', '五', '六'];
+        function setIssue(ds) {
+          if (!ds) { return; }
+          if (ds === LATEST) {
+            sub.innerHTML = origSub;
+            upd.textContent = origUpd;
+            return;
+          }
+          var p = ds.split('-');
+          var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          if (isNaN(dt.getTime())) { return; }
+          var label = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[dt.getDay()] + '）';
+          sub.innerHTML = '<span>本期：<b class="nw">' + label + '</b></span>';
+          upd.textContent = '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + (ds >= '2026-11-11' ? '11:00' : ds === '2026-11-08' ? '17:00' : '08:10') + ' 前后';
+        }
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          if (!t.closest) { return; }
+          var item = t.closest('[data-open-date]') || t.closest('[data-nav-date]');
+          if (item) {
+            setIssue(item.getAttribute('data-open-date') || item.getAttribute('data-nav-date'));
+            return;
+          }
+          if (t.closest('#tab-latest')) { setIssue(LATEST); }
+          else if (t.closest('.tab-btn')) { setIssue(LATEST); }
+        });
+        var m = window.location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);
+        if (m) { setIssue(m[1]); }
+      })();
+      /* Stale-issue banner (batch 1, 2026-12-01, D1): when the newest
+         issue on the page is older than today (Beijing), say so above
+         the tabs instead of silently showing yesterday's issue. The
+         issue number is read from the latest issue's colophon; the
+         copy is the agreed line, with the date shown when the gap is
+         more than one day so "昨日" never goes stale. */
+      (function () {
+        var banner = document.getElementById('stale-banner');
+        if (!banner) { return; }
+        var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
+        if (!latestBtn) { return; }
+        var LATEST = latestBtn.getAttribute('data-copy-date');
+        var col = document.querySelector('#view-latest .colophon');
+        var cm = col ? col.textContent.match(/第\s*(\d+)\s*期/) : null;
+        var label = cm ? '第 ' + cm[1] + ' 期' : '最新一期';
+        function dsOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+        /* 包一补审 B1-03：横幅状态必须跟着北京时间走——旧版只在加载时
+           算一次，页面开着跨了午夜就显示过期状态。每分钟重算一次，
+           回到前台时也立刻重算（visibilitychange 单独不够，后台标签页
+           的定时器会被节流；两者合用才覆盖“开着跨日”和“切回前台”）。 */
+        function updateStaleBanner() {
+          var now = new Date();
+          var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+          var today = dsOf(bj);
+          if (LATEST >= today) { banner.hidden = true; return; }
+          var lp = LATEST.split('-');
+          var tp = today.split('-');
+          var gap = Math.round((new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])) - new Date(Number(lp[0]), Number(lp[1]) - 1, Number(lp[2]))) / 86400000);
+          if (gap === 1) {
+            banner.textContent = '今日刊尚未发布，当前展示昨日' + label + '｜每日 11:00 截稿后更新';
+          } else {
+            banner.textContent = '今日刊尚未发布，当前展示' + label + '（' + Number(lp[1]) + ' 月 ' + Number(lp[2]) + ' 日）｜每日 11:00 截稿后更新';
+          }
+          banner.hidden = false;
+        }
+        updateStaleBanner();
+        window.setInterval(updateStaleBanner, 60000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { updateStaleBanner(); }
+        });
+      })();
+
+      /* 合集 / 本周回顾 / 每日一漫 / 随便看看 2026-11-09 (additive):
+         The eight collections （读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 / Agent 合集）, the weekly
+         review and the 每日一漫 tab (§23's own collection,
+         added 2026-11-12, replacing the 合集's old 看过 group) are
+         generated at runtime from the issue sections
+         already on this page — every issue's 每日阅读 / 每日一曲 /
+         每日一漫 / 每日金句 / 今日要闻， the latest issue included —
+         so an issue added by the daily update appears in both
+         automatically; nothing is copied or maintained by hand.
+         The weekly review lists every Monday–Sunday week with
+         issues on this page — complete weeks, plus the first partial
+         week (from the first issue) and the current week in progress
+         — newest week shown by default, with a picker at the top of
+         the view to switch to any earlier week; a newly published
+         issue joins the current week automatically. Opening an entry reuses the
+         archive mechanism —
+         it clicks that issue's .arch-item, then scrolls to the
+         section — so the masthead / footer / search scripts follow
+         along exactly as they do for archive navigation. */
+      (function () {
+        var WD = ['日', '一', '二', '三', '四', '五', '六'];
+        function parseDate(ds) {
+          var p = ds.split('-');
+          return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        }
+        function fmtDay(ds) {
+          var p = ds.split('-');
+          return Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日';
+        }
+        function fmtDayW(ds) {
+          return fmtDay(ds) + '（周' + WD[parseDate(ds).getDay()] + '）';
+        }
+        /* Issue titles in the same format as the title line at the
+           top of every issue: 公历日期 · 星期 · 农历日期. The lunar
+           day is read from the archive list, which already carries
+           it in every entry's title line; nothing is invented here. */
+        var lunarByDate = {};
+        (function () {
+          var its = document.querySelectorAll('.arch-item[data-open-date]');
+          for (var li = 0; li < its.length; li++) {
+            var lm = its[li].textContent.match(/农历([^ —·]+)/);
+            if (lm) { lunarByDate[its[li].getAttribute('data-open-date')] = lm[1]; }
+          }
+        })();
+        function fmtTitle(ds) {
+          var p = ds.split('-');
+          var s = p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日 · 星期' + WD[parseDate(ds).getDay()];
+          if (lunarByDate[ds]) { s += ' · 农历' + lunarByDate[ds]; }
+          return s;
+        }
+        function text(el) {
+          return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+        }
+
+        /* ---------- collect the issues ---------- */
+        var latestBox = document.getElementById('view-latest');
+        var latestBtn = latestBox ? latestBox.querySelector('.copy-link-btn[data-copy-date]') : null;
+        var latestDate = latestBtn ? latestBtn.getAttribute('data-copy-date') : null;
+        var archItems = document.querySelectorAll('.arch-item[data-open-date]');
+        var dates = [];
+        for (var i = 0; i < archItems.length; i++) {
+          dates.push(archItems[i].getAttribute('data-open-date'));
+        }
+        dates.sort(); /* ISO dates sort lexicographically, ascending */
+        if (!latestDate && dates.length) { latestDate = dates[dates.length - 1]; }
+
+        function boxFor(ds) {
+          if (ds === latestDate) { return latestBox; }
+          return document.getElementById('view-' + ds);
+        }
+        function sectionFor(box, key) {
+          if (!box) { return null; }
+          var secs = box.querySelectorAll('section.blk[id]');
+          for (var i = 0; i < secs.length; i++) {
+            var id = secs[i].id;
+            if (id === 's-' + key || id.slice(id.length - key.length - 1) === '-' + key) { return secs[i]; }
+          }
+          return null;
+        }
+        function sectionIdFor(ds, key) {
+          var sec = sectionFor(boxFor(ds), key);
+          return sec ? sec.id : null;
+        }
+        /* "《平凡的世界》——路遥" / "今日推荐：《暖暖》——梁静茹" /
+           "今日推荐：《冰菓》（TV 动画 22 集，2012 年，已完结）" */
+        function parseTtl(raw) {
+          var t = raw.replace(/^今日推荐：/, '').trim();
+          var m = t.match(/《([^》]+)》([\s\S]*)$/);
+          if (!m) { return { title: t, sub: '' }; }
+          var rest = m[2].trim();
+          var sub = '';
+          if (rest.indexOf('——') === 0) { sub = rest.slice(2).trim(); }
+          else if (rest) { sub = rest.replace(/^[（(]/, '').replace(/[）)]$/, ''); }
+          return { title: '《' + m[1] + '》', sub: sub };
+        }
+        function ttlOf(sec) {
+          if (!sec) { return null; }
+          var el = sec.querySelector('.ttl');
+          return el ? parseTtl(text(el)) : null;
+        }
+        /* Plain .ttl lines with a fixed lead-in （今日英语：/ 今日一招：/
+           今日主题：): the entry title is the line minus the lead-in. */
+        function ttlTextOf(sec, lead) {
+          if (!sec) { return null; }
+          var el = sec.querySelector('.ttl');
+          if (!el) { return null; }
+          var t = text(el);
+          if (lead && t.indexOf(lead) === 0) { t = t.slice(lead.length); }
+          return t ? { title: t, sub: '' } : null;
+        }
+        /* 033 期起的合并栏（包二）：后并入的栏不再有独立 section，
+           内容包在前栏的一个子块里（.sub-poem / .sub-agent /
+           .sub-flashnews）。合集抓取先找独立栏、找不到再找子块，
+           旧期走独立栏、新期走子块，两边都兼容。 */
+        function subBlk(box, key, cls) {
+          var sec = sectionFor(box, key);
+          if (!sec) { return null; }
+          return sec.querySelector(cls);
+        }
+
+        var data = {}; /* ds -> { reading, song, anime, quote, headlines, flashnews } */
+        for (var d = 0; d < dates.length; d++) {
+          var ds = dates[d];
+          var box = boxFor(ds);
+          if (!box) { continue; }
+          var entry = {};
+          entry.reading = ttlOf(sectionFor(box, 'reading'));
+          entry.song = ttlOf(sectionFor(box, 'song'));
+          entry.anime = ttlOf(sectionFor(box, 'anime'));
+          if (entry.anime) {
+            /* The anime title line carries format / year specs, not
+               the maker. The maker-side credit lives in the section
+               text in the unified form "出品 · 公司 ｜ 原作 · 类型"
+               (an original work's prose reads "出品 · 公司 ｜ 原创"
+               instead; the entry normalizes that to the same unified
+               form, "出品 · 公司 ｜ 原创"); the entry takes
+               that credit verbatim. When no such
+               credit is stated, the entry honestly shows none rather
+               than passing the format specs off as one. */
+            var aText = text(sectionFor(box, 'anime'));
+            var um = aText.match(/出品 · ([^｜，。；]+) ｜ 原作 · ([^，。；]+)/);
+            var uo = aText.match(/出品 · ([^｜，。；]+) ｜ 原创/);
+            if (um) { entry.anime.sub = '出品 · ' + um[1].replace(/\s+/g, ' ').trim() + ' ｜ 原作 · ' + um[2].replace(/\s+/g, ''); }
+            else if (uo) { entry.anime.sub = '出品 · ' + uo[1].replace(/\s+/g, ' ').trim() + ' ｜ 原创'; }
+            else { entry.anime.sub = ''; }
+            /* The one-line synopsis shown under the title in the 每日一漫
+               tab (batch 1, 2026-12-01, M39): prefer the 推荐理由
+               paragraph (label stripped), else the first body paragraph
+               after the title that is not the theme / credit / pilgrimage
+               note. */
+            var asec2 = sectionFor(box, 'anime');
+            var aps = asec2 ? asec2.querySelectorAll('p:not(.ttl):not(.ttl-link)') : [];
+            var syn = '';
+            for (var ap = 0; ap < aps.length; ap++) {
+              var pt = text(aps[ap]);
+              if (!pt) { continue; }
+              if (pt.indexOf('推荐理由') === 0) { syn = pt.replace(/^推荐理由[：:]\s*/, ''); break; }
+            }
+            if (!syn) {
+              for (var ap2 = 0; ap2 < aps.length; ap2++) {
+                var pt2 = text(aps[ap2]);
+                if (!pt2) { continue; }
+                if (pt2.indexOf('本周主题') === 0 || pt2.indexOf('圣地巡礼') === 0 || pt2.indexOf('出品 ·') !== -1) { continue; }
+                syn = pt2;
+                break;
+              }
+            }
+            if (syn) { entry.anime.syn = syn.replace(/^(推荐理由|理由)[：:]\s*/, ''); }
+          }
+          entry.english = ttlTextOf(sectionFor(box, 'english'), '今日英语：');
+          entry.poem = ttlOf(sectionFor(box, 'poem')) || ttlOf(subBlk(box, 'quote', '.sub-poem'));
+          entry.ai = ttlTextOf(sectionFor(box, 'ai'), '今日一招：');
+          var agentEl = sectionFor(box, 'agent') || subBlk(box, 'ai', '.sub-agent');
+          entry.agent = ttlTextOf(agentEl, '今日一课：');
+          if (entry.agent) {
+            /* The lesson's tool (Claude Code / Muse Code / Codex …):
+               first tool name mentioned in the section text. Used to
+               tell repeated lesson titles apart in the Agent 合集. */
+            var agentSec = agentEl;
+            var agentTxt = agentSec ? text(agentSec) : '';
+            var agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
+            var agentBest = -1, agentBestTool = '';
+            for (var at2 = 0; at2 < agentTools.length; at2++) {
+              var atp = agentTxt.indexOf(agentTools[at2]);
+              if (atp !== -1 && (agentBest === -1 || atp < agentBest)) { agentBest = atp; agentBestTool = agentTools[at2]; }
+            }
+            if (agentBestTool) { entry.agent.tool = agentBestTool; }
+          }
+          entry.astronomy = ttlTextOf(sectionFor(box, 'astronomy'), '今日主题：');
+          var qsec = sectionFor(box, 'quote');
+          if (qsec) {
+            var q = qsec.querySelector('.quote-card .q');
+            var f = qsec.querySelector('.quote-card .from');
+            if (q) { entry.quote = { q: text(q), from: text(f).replace(/^——\s*/, '') }; }
+          }
+          if (entry.quote) { entry.quoteColl = { title: entry.quote.q, sub: entry.quote.from }; }
+          var nsec = sectionFor(box, 'headlines');
+          var hmod = nsec ? nsec.querySelector('[data-mod="headlines"]') : null;
+          if (hmod) {
+            entry.headlines = [];
+            var arts = hmod.querySelectorAll('.hl');
+            for (var a = 0; a < arts.length; a++) {
+              var bs = arts[a].querySelectorAll('li b');
+              var titles = [];
+              for (var b = 0; b < bs.length; b++) { titles.push(text(bs[b])); }
+              if (titles.length) {
+                entry.headlines.push({ cat: text(arts[a].querySelector('h3')), titles: titles });
+              }
+            }
+          }
+          /* §24 新番快讯：一行一条。三种历史写法都要能读：
+             (a) <li><b>标题＋关键信息</b>（来源）——描述（11-08/11/17 起）取 <b> 全文；
+             (b) <li><b>作品名</b>：新闻……（11-01～07）取 <b> 的作品名；
+             (c) <li>《作品》（出品信息）——描述……（11-09/12～15）取第一个 —— 之前。
+             无消息的日子没有 <li>，不建字段，回顾里直接跳过那天。 */
+          var fsec = sectionFor(box, 'flashnews') || subBlk(box, 'song', '.sub-flashnews');
+          if (fsec) {
+            var flis = fsec.querySelectorAll('ul.flash li');
+            var ftitles = [];
+            for (var fi = 0; fi < flis.length; fi++) {
+              var fb = flis[fi].querySelector('b');
+              var ft = fb ? text(fb) : text(flis[fi]);
+              if (!fb) { var cut = ft.indexOf('——'); if (cut >= 0) { ft = ft.slice(0, cut); } }
+              ft = ft.replace(/\s+/g, ' ').trim();
+              if (ft) { ftitles.push(ft); }
+            }
+            if (ftitles.length) { entry.flashnews = ftitles; }
+          }
+          /* 03-06 关键条目摘编：033 期起优先读期头 <details class="quickread"> 的 <li>（4–6 条核心要事＋锚点）；
+             001–032 旧期无 quickread，渲染时回退读每期头条。 */
+          var qrEl = box.querySelector('details.quickread');
+          if (qrEl) {
+            var qlis = qrEl.querySelectorAll('ul li');
+            var qitems = [];
+            for (var qi = 0; qi < qlis.length; qi++) {
+              var qa = qlis[qi].querySelector('a');
+              var qt = qa ? text(qa) : text(qlis[qi]);
+              var qh = qa ? qa.getAttribute('href') : '';
+              qt = qt.replace(/\s+/g, ' ').trim();
+              if (qt) { qitems.push({ t: qt, href: qh }); }
+            }
+            if (qitems.length) { entry.quickread = qitems; }
+          }
+          data[ds] = entry;
+        }
+
+        /* ---------- open an issue at a section (archive mechanism) ---------- */
+        function openIssue(ds, secId, origin) {
+          if (origin && window.__setIssueOrigin) { window.__setIssueOrigin(origin); }
+          var item = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
+          if (item) { item.click(); }
+          if (secId) {
+            window.setTimeout(function () {
+              var el = document.getElementById(secId);
+              if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            }, 480);
+          }
+        }
+        /* ---------- collections: inline full text (2026-11-19) ----------
+           Same interaction as the 号外合集 (tap a row, read the full
+           text right here), but the text expands in place under the
+           row instead of swapping the whole view: the source section
+           is cloned (ids stripped so the page never has two of them),
+           a footer offers 「在当期查看 →」 (the old jump) and 收起.
+           One open detail per list; tapping the row again collapses
+           it. If the section is somehow missing, fall back to the
+           old jump so the row never goes dead. Weekly day blocks
+           (2026-11-27) reuse this for their 「阅读全文 →」 buttons,
+           passing the day div as anchor so the detail lands below
+           the whole day block instead of inside its header row. */
+        var openCollDetail = null; /* { btn, box } currently open, if any */
+        function closeCollDetail() {
+          if (!openCollDetail) { return; }
+          if (openCollDetail.box.parentNode) { openCollDetail.box.parentNode.removeChild(openCollDetail.box); }
+          openCollDetail.btn.setAttribute('aria-expanded', 'false');
+          openCollDetail = null;
+        }
+        function toggleCollDetail(btn, ds, key, origin, anchor) {
+          if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
+          closeCollDetail();
+          var sec = sectionFor(boxFor(ds), key);
+          var jumpKey = key;
+          if (!sec) {
+            /* 033 期起的合并栏（包二 P2-01）：后并入的栏没有独立
+               section，内容在前栏的子块里（.sub-poem / .sub-agent /
+               .sub-flashnews）。只展开子块本身、不展开整栏；
+               「在当期查看」跳父栏。旧期仍走独立栏，不变。 */
+            var subMap = { poem: ['quote', '.sub-poem'], agent: ['ai', '.sub-agent'], flashnews: ['song', '.sub-flashnews'] };
+            var sm = subMap[key];
+            if (sm) { sec = subBlk(boxFor(ds), sm[0], sm[1]); jumpKey = sm[0]; }
+          }
+          if (!sec) { openIssue(ds, sectionIdFor(ds, key), origin); return; }
+          var box = document.createElement('div');
+          box.className = 'coll-detail';
+          var clone = sec.cloneNode(true);
+          clone.removeAttribute('id');
+          /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
+             AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
+             带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
+             本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
+          var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
+          if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
+          var ids = clone.querySelectorAll('[id]');
+          for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
+          box.appendChild(clone);
+          var foot = document.createElement('div');
+          foot.className = 'coll-detail-foot';
+          var back = document.createElement('button');
+          back.type = 'button';
+          back.className = 'coll-detail-close';
+          back.textContent = '收起 ↑';
+          back.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
+          foot.appendChild(back);
+          var jump = document.createElement('button');
+          jump.type = 'button';
+          jump.className = 'coll-detail-jump';
+          jump.textContent = '在当期查看 →';
+          jump.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            openIssue(ds, sectionIdFor(ds, jumpKey), origin);
+          });
+          foot.appendChild(jump);
+          box.appendChild(foot);
+          var host = anchor || btn; /* weekly day blocks pass their day div */
+          host.parentNode.insertBefore(box, host.nextSibling);
+          btn.setAttribute('aria-expanded', 'true');
+          openCollDetail = { btn: btn, box: box };
+        }
+        function makeRow(ds, key, title, sub, origin, syn) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'coll-item';
+          var main = document.createElement('span');
+          main.className = 'coll-main';
+          var line = document.createElement('span');
+          line.className = 'coll-line';
+          var t = document.createElement('span');
+          t.className = 'coll-title';
+          t.textContent = title;
+          line.appendChild(t);
+          if (sub) {
+            var s = document.createElement('span');
+            s.className = 'coll-sub';
+            s.textContent = sub;
+            line.appendChild(s);
+          }
+          main.appendChild(line);
+          if (syn) {
+            var sy = document.createElement('span');
+            sy.className = 'coll-syn';
+            sy.textContent = syn;
+            main.appendChild(sy);
+          }
+          var dt = document.createElement('span');
+          dt.className = 'coll-date';
+          dt.textContent = fmtTitle(ds);
+          main.appendChild(dt);
+          btn.appendChild(main);
+          var go = document.createElement('span');
+          go.className = 'coll-go';
+          go.textContent = '阅读全文 →';
+          btn.appendChild(go);
+          btn.setAttribute('aria-expanded', 'false');
+          btn.addEventListener('click', function () { toggleCollDetail(btn, ds, key, origin); });
+          return btn;
+        }
+        function subHead(parent, title, note) {
+          var head = document.createElement('div');
+          head.className = 'coll-h';
+          var h3 = document.createElement('h3');
+          h3.textContent = title;
+          head.appendChild(h3);
+          if (note) {
+            var n = document.createElement('span');
+            n.className = 'note';
+            n.textContent = note;
+            head.appendChild(n);
+          }
+          parent.appendChild(head);
+        }
+
+        /* ---------- collections: 读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 ----------
+           （看过、Agent 合集不在此列：每日一漫与 Agent 合集各有独立
+           标签页，见下方「每日一漫」「Agent 合集」两节，分别渲染自
+           同一 entry.anime、entry.agent 字段。） */
+        var collRoot = document.getElementById('coll-root');
+        if (collRoot) {
+          var groups = [
+            { key: 'reading', h: '读过', note: '每日阅读推荐过的书' },
+            { key: 'song', h: '听过', note: '每日一曲推荐过的歌' },
+            { key: 'poem', h: '一诗', note: '每日一诗读过的诗' },
+            { key: 'quoteColl', sec: 'quote', h: '金句', note: '每日金句收录的句子' },
+            { key: 'astronomy', h: '天文', note: '天文知识讲过的主题' }
+          ];
+          for (var g = 0; g < groups.length; g++) {
+            (function (grp) {
+              var rows = [];
+              for (var i = dates.length - 1; i >= 0; i--) {
+                var e = data[dates[i]];
+                if (e && e[grp.key]) { rows.push({ ds: dates[i], v: e[grp.key] }); }
+              }
+              subHead(collRoot, grp.h, grp.note + ' · 共 ' + rows.length + ' 条');
+              var list = document.createElement('div');
+              list.className = 'coll-list';
+              var LIMIT_SHOW = 5;
+              var extras = [];
+              for (var r = 0; r < rows.length; r++) {
+                var rowEl = makeRow(rows[r].ds, grp.sec || grp.key, rows[r].v.title, rows[r].v.sub, 'collections');
+                if (r >= LIMIT_SHOW) {
+                  rowEl.hidden = true;
+                  rowEl.classList.add('coll-extra-row');
+                  extras.push(rowEl);
+                }
+                list.appendChild(rowEl);
+              }
+              collRoot.appendChild(list);
+              if (extras.length) {
+                var moreBtn = document.createElement('button');
+                moreBtn.type = 'button';
+                moreBtn.className = 'coll-more-btn';
+                moreBtn.setAttribute('aria-expanded', 'false');
+                var expandTxt = '展开其余 ' + extras.length + ' 条（共 ' + rows.length + ' 条） ↓';
+                var collapseTxt = '收起至前 ' + LIMIT_SHOW + ' 条 ↑';
+                moreBtn.textContent = expandTxt;
+                moreBtn.addEventListener('click', function () {
+                  var expanded = moreBtn.getAttribute('aria-expanded') === 'true';
+                  if (expanded) {
+                    if (openCollDetail && extras.indexOf(openCollDetail.btn) !== -1) { closeCollDetail(); }
+                    for (var k = 0; k < extras.length; k++) { extras[k].hidden = true; }
+                    moreBtn.setAttribute('aria-expanded', 'false');
+                    moreBtn.textContent = expandTxt;
+                  } else {
+                    for (var k = 0; k < extras.length; k++) { extras[k].hidden = false; }
+                    moreBtn.setAttribute('aria-expanded', 'true');
+                    moreBtn.textContent = collapseTxt;
+                  }
+                });
+                collRoot.appendChild(moreBtn);
+              }
+            })(groups[g]);
+          }
+        }
+
+        /* ---------- 每日一漫：§23 的独立合集 ----------
+           One row per issue, newest first, in the collections'
+           row style, rendered from the same entry.anime field
+           the 合集's old 看过 group used (the group was removed
+           2026-11-12 so the picks live only here): the anime
+           title as the title, its 出品/原作 credit line as the
+           sub, the issue date under it, and the right-aligned
+           “阅读全文 →” opening the §23 text right under the row
+           (2026-11-19: inline expansion, 号外 logic) — with
+           origin 'anime', so the footer's 「在当期查看 →」 jump
+           lands back with 「← 返回每日一漫」. The header count
+           is written from the same rows, so it always matches
+           the list. §24 新番快讯 is news and stays out of
+           this tab. */
+        var animeRoot = document.getElementById('anime-root');
+        if (animeRoot) {
+          var arows = [];
+          for (var ai2 = dates.length - 1; ai2 >= 0; ai2--) {
+            var ae = data[dates[ai2]];
+            if (ae && ae.anime) { arows.push({ ds: dates[ai2], v: ae.anime }); }
+          }
+          var acount = document.getElementById('anime-count');
+          if (acount) { acount.textContent = '共 ' + arows.length + ' 条'; }
+          var alist = document.createElement('div');
+          alist.className = 'coll-list';
+          for (var ar = 0; ar < arows.length; ar++) {
+            alist.appendChild(makeRow(arows[ar].ds, 'anime', arows[ar].v.title, arows[ar].v.sub, 'anime', arows[ar].v.syn || ''));
+          }
+          animeRoot.appendChild(alist);
+        }
+
+        /* ---------- Agent 合集：§19 的独立合集 ----------
+           One row per issue, newest first, in the collections'
+           row style, rendered from the same entry.agent field
+           the 合集's old Agent 合集 group used (the group was removed
+           2026-11-19 so the lessons live only here): the lesson
+           title as the title, the issue date under it, and the
+           right-aligned “阅读全文 →” opening the §19 text right
+           under the row (inline expansion) — with origin 'agent',
+           so the footer's 「在当期查看 →」 jump lands back with
+           「← 返回 Agent 合集」. The header count is written from
+           the same rows, so it always matches the list. */
+        var agentRoot = document.getElementById('agent-root');
+        if (agentRoot) {
+          var grows = [];
+          for (var gi2 = 0; gi2 < dates.length; gi2++) {
+            var ge = data[dates[gi2]];
+            if (ge && ge.agent) { grows.push({ ds: dates[gi2], v: ge.agent }); }
+          }
+          var gcount = document.getElementById('agent-count');
+          if (gcount) { gcount.textContent = '共 ' + grows.length + ' 条'; }
+          var glist = document.createElement('div');
+          glist.className = 'coll-list';
+          /* Batch 1 (2026-12-01, D43): oldest first (11 月 19 日第 1 课
+             at the top), and repeated lesson titles get their tool
+             appended so the two "装上它，跑第一个任务" / "每天用的那
+             几个命令" rows can be told apart. */
+          var seenTitles = {};
+          for (var gr = 0; gr < grows.length; gr++) {
+            var rowEl = makeRow(grows[gr].ds, 'agent', grows[gr].v.title, grows[gr].v.sub, 'agent');
+            var t = grows[gr].v.title;
+            var tool = grows[gr].v.tool || '';
+            if (seenTitles[t]) {
+              var prev = seenTitles[t];
+              if (tool && prev.tool) {
+                var prevTitle = prev.el.querySelector('.coll-title');
+                if (prevTitle && prevTitle.textContent.slice(-1) !== '）') { prevTitle.textContent = prev.t + '（' + prev.tool + '）'; }
+                var curTitle = rowEl.querySelector('.coll-title');
+                if (curTitle) { curTitle.textContent = t + '（' + tool + '）'; }
+              }
+            } else {
+              seenTitles[t] = { el: rowEl, t: t, tool: tool };
+            }
+            glist.appendChild(rowEl);
+          }
+          agentRoot.appendChild(glist);
+        }
+
+        /* ---------- weekly review ---------- */
+        /* Every Monday–Sunday week with issues on this page, oldest
+           first: start from the Monday of the newest issue's week and
+           step back whole weeks. A week counts when every day inside
+           the archive span has an issue — so the first partial week
+           (from the first issue, 2026-11-01) and the current week in
+           progress both appear, and a newly published issue joins the
+           current week automatically on the next daily update. */
+        function dsOf(dt) {
+          return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+        }
+        function allWindows() {
+          if (!dates.length) { return []; }
+          var have = {};
+          for (var i = 0; i < dates.length; i++) { have[dates[i]] = true; }
+          var out = [];
+          var first = parseDate(dates[0]);
+          var latest = parseDate(dates[dates.length - 1]);
+          var dow = (latest.getDay() + 6) % 7; /* Monday = 0 */
+          var monday = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - dow);
+          for (var back = 0; back < 520; back++) {
+            var start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - back * 7);
+            var sundayDs = dsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6));
+            if (sundayDs < dates[0]) { break; } /* whole span predates the first issue */
+            var span = [];
+            for (var k = 0; k < 7; k++) {
+              var day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
+              if (day < first || day > latest) { continue; } /* outside the archive span: not a gap */
+              var dayDs = dsOf(day);
+              /* 包三补审 P3-04 / 包一 B1-10：缺一天不丢整周，只跳过缺失的那天。 */
+              if (!have[dayDs]) { continue; }
+              span.push(dayDs);
+            }
+            if (span.length) { out.unshift(span); }
+          }
+          return out;
+        }
+        /* "11 月 2–8 日" within one month; full dates across a
+           month or year boundary. */
+        /* 包一至包三补审 R04（B1-10/P3-04）：周的自然起止——span 里只有已发
+           期的日子，周一或周日缺期时起止会被缩短。按 span 首日的星期推回
+           自然周一，周日 = 周一 + 6 天；标签与状态都按自然周算。 */
+        function weekBounds(span) {
+          var d0 = parseDate(span[0]);
+          var dow = (d0.getDay() + 6) % 7; /* Monday = 0 */
+          var mon = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - dow);
+          var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+          return { mon: dsOf(mon), sun: dsOf(sun) };
+        }
+        /* 北京时间今天（与 updateStaleBanner 同一套换算）。 */
+        function bjTodayDs() {
+          var now = new Date();
+          var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+          return dsOf(bj);
+        }
+        function weekLabel(span) {
+          var wb = weekBounds(span);
+          var a = wb.mon.split('-');
+          var b = wb.sun.split('-');
+          if (a[0] === b[0] && a[1] === b[1]) {
+            return Number(a[1]) + ' 月 ' + Number(a[2]) + '–' + Number(b[2]) + ' 日';
+          }
+          if (a[0] === b[0]) {
+            return Number(a[1]) + ' 月 ' + Number(a[2]) + ' 日 – ' + Number(b[1]) + ' 月 ' + Number(b[2]) + ' 日';
+          }
+          return a[0] + ' 年 ' + Number(a[1]) + ' 月 ' + Number(a[2]) + ' 日 – ' + b[0] + ' 年 ' + Number(b[1]) + ' 月 ' + Number(b[2]) + ' 日';
+        }
+        var wkRoot = document.getElementById('wk-root');
+        var wkRange = document.getElementById('wk-range');
+        var wkPicker = document.getElementById('wk-picker');
+        var allWks = allWindows();
+        function renderWeek(week, isLatest) {
+          closeCollDetail(); /* a detail opened under the old week dies with its rows; drop the stale reference */
+          if (wkRange) {
+            /* R04：范围按自然周一到周日，不按已发期的首尾日子；状态按日历
+               判，不按“不到 7 期就是进行中”——已结束的缺期周不能再叫本周。 */
+            var wb = weekBounds(week);
+            var rangeTxt = fmtDayW(wb.mon) + ' – ' + fmtDayW(wb.sun);
+            var rangeNote = ' · 往期回顾';
+            if (isLatest) {
+              var today = bjTodayDs();
+              if (today >= wb.mon && today <= wb.sun) {
+                rangeNote = ' · 本周进行中（已发布 ' + week.length + ' 期），新一期发布后自动更新';
+              } else if (week.length === 7) {
+                rangeNote = ' · 最近一个完整周，新一期发布后切换到本周';
+              } else {
+                rangeNote = ' · 已结束（实际发布 ' + week.length + ' 期）';
+              }
+            }
+            wkRange.textContent = rangeTxt + rangeNote;
+          }
+          while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); }
+          /* 03-06 关键条目摘编（最多 3–5 条）：033 期起优先取各期 quickread，001–032 回退取每期头条；去重后取 3–5 条。 */
+          (function () {
+            var seen = {};
+            var items = [];
+            for (var di = 0; di < week.length && items.length < 5; di++) {
+              var de = data[week[di]];
+              if (!de) { continue; }
+              var cands = [];
+              if (de.quickread && de.quickread.length) {
+                for (var qj = 0; qj < de.quickread.length && cands.length < 2; qj++) {
+                  cands.push({ t: de.quickread[qj].t, href: de.quickread[qj].href, ds: week[di] });
+                }
+              } else if (de.headlines && de.headlines.length && de.headlines[0].titles && de.headlines[0].titles.length) {
+                cands.push({ t: de.headlines[0].titles[0], href: '', ds: week[di] });
+              }
+              for (var ck = 0; ck < cands.length && items.length < 5; ck++) {
+                var key = cands[ck].t.replace(/\s+/g, '');
+                if (seen[key]) { continue; }
+                seen[key] = true;
+                items.push(cands[ck]);
+              }
+            }
+            if (items.length) {
+              subHead(wkRoot, '关键条目摘编', '本周最值得读的 ' + items.length + ' 条（取自各期「3 分钟快读」或头条）');
+              var dl = document.createElement('div');
+              dl.className = 'coll-list';
+              for (var ii = 0; ii < items.length; ii++) {
+                (function (it) {
+                  var btn = document.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'coll-item';
+                  var main = document.createElement('span');
+                  main.className = 'coll-main';
+                  var line = document.createElement('span');
+                  line.className = 'coll-line';
+                  var t = document.createElement('span');
+                  t.className = 'coll-title';
+                  t.textContent = it.t;
+                  line.appendChild(t);
+                  main.appendChild(line);
+                  var dt = document.createElement('span');
+                  dt.className = 'coll-date';
+                  dt.textContent = fmtTitle(it.ds);
+                  main.appendChild(dt);
+                  btn.appendChild(main);
+                  var go = document.createElement('span');
+                  go.className = 'coll-go';
+                  go.textContent = '阅读全文 →';
+                  btn.appendChild(go);
+                  btn.addEventListener('click', function () {
+                    var secId = '';
+                    if (it.href && it.href.charAt(0) === '#') { secId = it.href.slice(1); }
+                    openIssue(it.ds, secId, 'weekly');
+                  });
+                  dl.appendChild(btn);
+                })(items[ii]);
+              }
+              wkRoot.appendChild(dl);
+            }
+          })();
+          subHead(wkRoot, '本周大新闻', '各期「今日要闻」标题汇总');
+          for (var w = 0; w < week.length; w++) {
+            (function (wds) {
+              var we = data[wds];
+              if (!we || !we.headlines || !we.headlines.length) { return; }
+              var day = document.createElement('div');
+              day.className = 'wk-day';
+              var dh = document.createElement('div');
+              dh.className = 'wk-day-head';
+              var dsp = document.createElement('span');
+              dsp.className = 'd';
+              dsp.textContent = fmtTitle(wds);
+              dh.appendChild(dsp);
+              var ob = document.createElement('button');
+              ob.type = 'button';
+              ob.className = 'wk-open';
+              ob.textContent = '阅读全文 →';
+              ob.setAttribute('aria-expanded', 'false');
+              ob.addEventListener('click', function () { toggleCollDetail(ob, wds, 'headlines', 'weekly', day); });
+              dh.appendChild(ob);
+              day.appendChild(dh);
+              for (var c = 0; c < we.headlines.length; c++) {
+                var line = document.createElement('p');
+                line.className = 'wk-line';
+                var cb = document.createElement('b');
+                cb.textContent = we.headlines[c].cat;
+                line.appendChild(cb);
+                line.appendChild(document.createTextNode(' · ' + we.headlines[c].titles.join('；')));
+                day.appendChild(line);
+              }
+              wkRoot.appendChild(day);
+            })(week[w]);
+          }
+          subHead(wkRoot, week.length + ' 金句', '各期「每日金句」');
+          var qlist = document.createElement('div');
+          qlist.className = 'coll-list';
+          for (var qi = week.length - 1; qi >= 0; qi--) {
+            var qe = data[week[qi]];
+            if (qe && qe.quote) { qlist.appendChild(makeRow(week[qi], 'quote', qe.quote.q, qe.quote.from, 'weekly')); }
+          }
+          wkRoot.appendChild(qlist);
+          subHead(wkRoot, week.length + ' 一诗', '各期「每日一诗」');
+          var plist = document.createElement('div');
+          plist.className = 'coll-list';
+          for (var pli = week.length - 1; pli >= 0; pli--) {
+            var ple = data[week[pli]];
+            if (ple && ple.poem) { plist.appendChild(makeRow(week[pli], 'poem', ple.poem.title, ple.poem.sub, 'weekly')); }
+          }
+          wkRoot.appendChild(plist);
+          var kinds = [
+            { key: 'song', h: week.length + ' 一曲' },
+            { key: 'anime', h: week.length + ' 一漫' }
+          ];
+          for (var kg = 0; kg < kinds.length; kg++) {
+            (function (k2) {
+              subHead(wkRoot, k2.h, null);
+              var ll = document.createElement('div');
+              ll.className = 'coll-list';
+              for (var i2 = week.length - 1; i2 >= 0; i2--) {
+                var ee = data[week[i2]];
+                if (ee && ee[k2.key]) { ll.appendChild(makeRow(week[i2], k2.key, ee[k2.key].title, ee[k2.key].sub, 'weekly')); }
+              }
+              wkRoot.appendChild(ll);
+            })(kinds[kg]);
+          }
+          /* 本周新番快讯：各期 §24 的标题汇总，按天分组，跟「本周大新闻」
+             一个格式；无消息的日子跳过；整周都没有就不出这块。 */
+          var hasFlash = false;
+          for (var fw = 0; fw < week.length; fw++) {
+            var fwe = data[week[fw]];
+            if (fwe && fwe.flashnews && fwe.flashnews.length) { hasFlash = true; break; }
+          }
+          if (hasFlash) {
+            subHead(wkRoot, '本周新番快讯', '各期「新番快讯」标题汇总');
+            for (var fd = 0; fd < week.length; fd++) {
+              (function (wds) {
+                var we = data[wds];
+                if (!we || !we.flashnews || !we.flashnews.length) { return; }
+                var day = document.createElement('div');
+                day.className = 'wk-day';
+                var dh = document.createElement('div');
+                dh.className = 'wk-day-head';
+                var dsp = document.createElement('span');
+                dsp.className = 'd';
+                dsp.textContent = fmtTitle(wds);
+                dh.appendChild(dsp);
+                var ob = document.createElement('button');
+                ob.type = 'button';
+                ob.className = 'wk-open';
+                ob.textContent = '阅读全文 →';
+                ob.setAttribute('aria-expanded', 'false');
+                ob.addEventListener('click', function () { toggleCollDetail(ob, wds, 'flashnews', 'weekly', day); });
+                dh.appendChild(ob);
+                day.appendChild(dh);
+                for (var fc = 0; fc < we.flashnews.length; fc++) {
+                  var line = document.createElement('p');
+                  line.className = 'wk-line';
+                  line.textContent = we.flashnews[fc];
+                  day.appendChild(line);
+                }
+                wkRoot.appendChild(day);
+              })(week[fd]);
+            }
+          }
+        }
+
+        /* Week picker: always shown whenever at least one
+           complete week exists — a single complete week still
+           gets its pill, selected by default; it is never held
+           back until a second week completes. One pill per
+           complete week, newest first; the static pill already in
+           the markup is replaced in place by the computed row. */
+        if (wkPicker && allWks.length) {
+          while (wkPicker.firstChild) { wkPicker.removeChild(wkPicker.firstChild); }
+        }
+        if (wkRoot && allWks.length) {
+          var pickBtns = [];
+          for (var pi = allWks.length - 1; pi >= 0; pi--) {
+            (function (idx) {
+              var pb = document.createElement('button');
+              pb.type = 'button';
+              pb.className = 'wk-pick';
+              pb.textContent = weekLabel(allWks[idx]);
+              pb.setAttribute('aria-pressed', idx === allWks.length - 1 ? 'true' : 'false');
+              pb.addEventListener('click', function () {
+                for (var pj = 0; pj < pickBtns.length; pj++) { pickBtns[pj].setAttribute('aria-pressed', 'false'); }
+                pb.setAttribute('aria-pressed', 'true');
+                renderWeek(allWks[idx], idx === allWks.length - 1);
+              });
+              pickBtns.push(pb);
+              if (wkPicker) { wkPicker.appendChild(pb); }
+            })(pi);
+          }
+          renderWeek(allWks[allWks.length - 1], true);
+        }
+
+        /* ---------- the new views join the tab switching ---------- */
+        var tabColl = document.getElementById('tab-collections');
+        var tabWk = document.getElementById('tab-weekly');
+        var tabBreaking = document.getElementById('tab-breaking');
+        var tabAnime = document.getElementById('tab-anime');
+        var tabAgent = document.getElementById('tab-agent');
+        var tabAbout = document.getElementById('tab-about');
+        var tabTutorial = document.getElementById('tab-tutorial');
+        var viewColl = document.getElementById('view-collections');
+        var viewWk = document.getElementById('view-weekly');
+        var viewBreaking = document.getElementById('view-breaking');
+        var viewAnime = document.getElementById('view-anime');
+        var viewAgent = document.getElementById('view-agent');
+        var viewAbout = document.getElementById('view-about');
+        var viewTutorial = document.getElementById('view-tutorial');
+        var viewLatest = document.getElementById('view-latest');
+        var viewArchive = document.getElementById('view-archive');
+        var tabLatest = document.getElementById('tab-latest');
+        var tabArchive = document.getElementById('tab-archive');
+        var panels = document.querySelectorAll('.issue-panel');
+        function hideMine() {
+          if (viewColl) { viewColl.hidden = true; }
+          if (viewWk) { viewWk.hidden = true; }
+          if (viewBreaking) { viewBreaking.hidden = true; }
+          if (viewAnime) { viewAnime.hidden = true; }
+          if (viewAgent) { viewAgent.hidden = true; }
+          if (viewAbout) { viewAbout.hidden = true; }
+          if (viewTutorial) { viewTutorial.hidden = true; }
+          if (tabColl) { tabColl.setAttribute('aria-selected', 'false'); }
+          if (tabWk) { tabWk.setAttribute('aria-selected', 'false'); }
+          if (tabBreaking) { tabBreaking.setAttribute('aria-selected', 'false'); }
+          if (tabAnime) { tabAnime.setAttribute('aria-selected', 'false'); }
+          if (tabAgent) { tabAgent.setAttribute('aria-selected', 'false'); }
+          if (tabAbout) { tabAbout.setAttribute('aria-selected', 'false'); }
+          if (tabTutorial) { tabTutorial.setAttribute('aria-selected', 'false'); }
+        }
+        function showMine(view, tab) {
+          rememberScroll();
+          hideMine();
+          viewLatest.hidden = true;
+          viewArchive.hidden = true;
+          for (var i = 0; i < panels.length; i++) { panels[i].hidden = true; }
+          tabLatest.setAttribute('aria-selected', 'false');
+          tabArchive.setAttribute('aria-selected', 'false');
+          view.hidden = false;
+          tab.setAttribute('aria-selected', 'true');
+          settleScroll(view.id);
+        }
+        if (tabColl && viewColl) {
+          tabColl.addEventListener('click', function () { showMine(viewColl, tabColl); });
+        }
+        if (tabWk && viewWk) {
+          tabWk.addEventListener('click', function () { showMine(viewWk, tabWk); });
+        }
+        if (tabBreaking && viewBreaking) {
+          tabBreaking.addEventListener('click', function () { showMine(viewBreaking, tabBreaking); });
+        }
+        if (tabAnime && viewAnime) {
+          tabAnime.addEventListener('click', function () { showMine(viewAnime, tabAnime); });
+        }
+        if (tabAgent && viewAgent) {
+          tabAgent.addEventListener('click', function () { showMine(viewAgent, tabAgent); });
+        }
+        if (tabAbout && viewAbout) {
+          tabAbout.addEventListener('click', function () { showMine(viewAbout, tabAbout); });
+        }
+        if (tabTutorial && viewTutorial) {
+          tabTutorial.addEventListener('click', function () { showMine(viewTutorial, tabTutorial); });
+        }
+        /* Every standard navigation path (tabs, archive entries,
+           prev/next, search results, deep links) ends with a standard
+           view's hidden attribute being lifted; when that happens the
+           two new views close and their tabs deselect. */
+        if (window.MutationObserver) {
+          var mo = new MutationObserver(function (recs) {
+            for (var i = 0; i < recs.length; i++) {
+              if (!recs[i].target.hidden) { hideMine(); return; }
+            }
+          });
+          var watched = [viewLatest, viewArchive];
+          for (var p = 0; p < panels.length; p++) { watched.push(panels[p]); }
+          for (var wv = 0; wv < watched.length; wv++) {
+            if (watched[wv]) { mo.observe(watched[wv], { attributes: true, attributeFilter: ['hidden'] }); }
+          }
+        }
+
+        /* ---------- archive: 随便看看 ---------- */
+        var rnd = document.getElementById('arch-random');
+        if (rnd) {
+          rnd.addEventListener('click', function () {
+            if (!dates.length) { return; }
+            var pick = dates[Math.floor(Math.random() * dates.length)];
+            var item = document.querySelector('.arch-item[data-open-date="' + pick + '"]');
+            if (item) { item.click(); }
+          });
+        }
+
+      })();
+
+      /* 号外合集列表式 2026-11-12 (additive): the 号外合集 view
+         opens on the list (#breaking-list, one row per extra:
+         badge + title + date + one-line summary). Tapping a row
+         swaps the list for that extra's full text
+         (#breaking-detail, only the tapped .brk-item shown);
+         the 「← 返回号外合集」 buttons above and below the
+         article swap back. Re-clicking the 号外合集 tab (top tabs
+         or the floating menu, which clicks the same tab) always
+         lands back on the list.
+         2026-11-13 hardening: all clicks inside the view are
+         handled by ONE delegated listener on #view-breaking, so
+         the rows and both back buttons (and any future extra's)
+         can never end up unwired; and the top back button sits in
+         a sticky bar (.brk-backbar) that stays pinned to the top
+         of the viewport for the whole article, so the way back to
+         the list is on screen at every scroll depth. */
+      (function () {
+        var view = document.getElementById('view-breaking');
+        var list = document.getElementById('breaking-list');
+        var detail = document.getElementById('breaking-detail');
+        if (!view || !list || !detail) { return; }
+        var items = detail.querySelectorAll('.brk-item');
+        function showList() {
+          detail.hidden = true;
+          list.hidden = false;
+        }
+        function openItem(id) {
+          var found = false;
+          for (var i = 0; i < items.length; i++) {
+            var on = items[i].id === id;
+            items[i].hidden = !on;
+            if (on) { found = true; }
+          }
+          if (!found) { return; }
+          rememberScroll();
+          list.hidden = true;
+          detail.hidden = false;
+          settleScroll('brk-detail:' + id);
+        }
+        view.addEventListener('click', function (e) {
+          var t = e.target;
+          while (t && t !== view) {
+            if (t.classList && t.classList.contains('brk-back')) {
+              rememberScroll();
+              showList();
+              settleScroll('view-breaking');
+              return;
+            }
+            var openId = (t.getAttribute && t.getAttribute('data-brk-open')) || null;
+            if (openId) { openItem(openId); return; }
+            t = t.parentNode;
+          }
+        });
+        var tab = document.getElementById('tab-breaking');
+        if (tab) { tab.addEventListener('click', showList); }
+      })();
+
+      /* Section-nav right-edge fade state (additive): the strip's fade
+         mask (see .secnav-scroll in the stylesheet) is lifted as soon
+         as the strip is scrolled to its end — or does not overflow at
+         all — so the final section name is never faded. Re-checked on
+         scroll, on resize, and after view switches (a hidden view's
+         strip measures 0 wide until it is shown). */
+      (function () {
+        var strips = [];
+        function upd(s) {
+          var end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 2;
+          s.classList.toggle('at-end', end);
+        }
+        function refresh() {
+          for (var i = 0; i < strips.length; i++) { upd(strips[i]); }
+        }
+        function init() {
+          strips = Array.prototype.slice.call(document.querySelectorAll('.secnav-scroll'));
+          for (var i = 0; i < strips.length; i++) {
+            (function (s) {
+              s.addEventListener('scroll', function () { upd(s); }, { passive: true });
+            })(strips[i]);
+          }
+          refresh();
+          window.addEventListener('resize', refresh);
+          document.addEventListener('click', function () { setTimeout(refresh, 60); });
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init);
+        } else { init(); }
+      })();
+
+      /* Mint 100-Point Architectural Shell (2026-11-30):
+         1) Logical 7-Chapter Reordering of all 24 sections across all 30 issues
+            (syncing DOM sections, mobile .secnav links, TOC, and Desktop Left Rail)
+         2) Anti-Text-Wall Scannability Layer:
+            - §1 Weather cards: core temp/condition/clothing upfront, 7 spec rows in clean <details>
+            - §3/§4/§5/§8/§11/§21 list items: Title -> Body -> Mint Commentary -> Quiet Source
+            - §7 Sports: bold scoreline promoted to its own header line
+         3) Plain-Chinese micro-hints for first-time readers
+         4) Desktop (>=1280px) Left Sticky Directory Rail with live scrollspy & reading progress
+         5) Monthly Newspaper Archive Timeline for #view-archive */
+      (function () {
+        var wrap = document.querySelector('main.wrap');
+        if (!wrap) return;
+
+        var LOGICAL_CHAPTERS = [
+          { name: '晨间本地与日程', suffixes: ['-weather', '-news', '-events', '-campus'] },
+          { name: '天下大事与财经', suffixes: ['-headlines', '-highlights', '-finance'] },
+          { name: '体育与文娱', suffixes: ['-sports', '-gossip'] },
+          { name: '日常健康', suffixes: ['-wellness', '-meal'] },
+          { name: '每日充电', suffixes: ['-english', '-ai', '-agent'] },
+          { name: '人文书房', suffixes: ['-history', '-quote', '-poem', '-reading'] },
+          { name: '观星与占卜', suffixes: ['-astronomy', '-astro', '-tarot'] },
+          { name: '曲漫与新番', suffixes: ['-song', '-anime', '-flashnews'] }
+        ];
+
+        var HINTS = {
+          '-weather': 'AQI 越低空气越好（≤50 优，51–100 良）。',
+          '-finance': '1 基点 = 0.01%；涨跌按中文习惯红涨绿跌标注；国际金价按当日中间价折算人民币。',
+          '-astro': '按年内天数推演《周易》一卦（文化参考）；行星「视星等」数值越小越亮（负数最亮，肉眼极限约 6 等）。',
+          '-tarot': '按年内天数 mod 22 轮抽大阿卡纳正位，作每日灵感提醒。',
+          '-meal': '按周一至周日碳水循环配餐，蛋白锚点约 150 克（仅计必吃项）。',
+          '-agent': '手把手讲清 AI 智能体怎么用，零基础也能看懂。',
+          '-campus': '只收官方公布的辽宁及全国重要考试、招录与校园时间节点。',
+          '-flashnews': '只收 48 小时内官方确认的新动画动态（无消息也会注明）。'
+        };
+
+        var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四'];
+
+        function getSuffix(id) {
+          var idx = id.indexOf('-');
+          return idx >= 0 ? id.slice(idx) : id;
+        }
+
+        /* 1) Reorder all 30 issue panels into 7 logical chapters */
+        function reorderAllIssues() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var p = 0; p < panels.length; p++) {
+            var panel = panels[p];
+            if (!(panel.id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(panel.id))) continue;
+            if (panel.getAttribute('data-reordered')) continue;
+            panel.setAttribute('data-reordered', '1');
+
+            var allSecs = Array.prototype.slice.call(panel.querySelectorAll('section.blk[id]'));
+            if (!allSecs.length) continue;
+
+            // Map sections by suffix
+            var bySuf = {};
+            var leftovers = [];
+            allSecs.forEach(function (sec) {
+              var suf = getSuffix(sec.id);
+              if (!bySuf[suf]) bySuf[suf] = sec;
+              else leftovers.push(sec);
+            });
+
+            // Find insertion anchor (where first .cat-group or first section.blk sits)
+            var firstAnchor = panel.querySelector('.cat-group') || allSecs[0];
+            var insertParent = firstAnchor.parentNode;
+            var marker = document.createComment('mint-logical-start');
+            insertParent.insertBefore(marker, firstAnchor);
+
+            // Remove old .cat-group wrappers and standalone .news-bigtitle
+            var oldGroups = Array.prototype.slice.call(panel.querySelectorAll('.cat-group'));
+            oldGroups.forEach(function (g) {
+              while (g.firstChild) g.removeChild(g.firstChild);
+              if (g.parentNode) g.parentNode.removeChild(g);
+            });
+
+            var orderedSecs = [];
+            var secCounter = 0;
+
+            LOGICAL_CHAPTERS.forEach(function (ch) {
+              var chSecs = [];
+              ch.suffixes.forEach(function (suf) {
+                if (bySuf[suf]) {
+                  chSecs.push(bySuf[suf]);
+                  delete bySuf[suf];
+                }
+              });
+              if (!chSecs.length) return;
+
+              var grp = document.createElement('div');
+              grp.className = 'cat-group';
+              var head = document.createElement('div');
+              head.className = 'cat-head';
+              var startNo = secCounter + 1;
+              var endNo = secCounter + chSecs.length;
+              var rangeStr = (startNo < 10 ? '0' + startNo : startNo) + '–' + (endNo < 10 ? '0' + endNo : endNo);
+              head.innerHTML = '<span class="cat-name">' + ch.name + '</span><span class="cat-range">' + rangeStr + '</span>';
+              grp.appendChild(head);
+
+              chSecs.forEach(function (sec) {
+                secCounter++;
+                var noEl = sec.querySelector(':scope > .blk-head .no');
+                if (noEl) noEl.textContent = secCounter <= CN_NUM.length ? ('其' + CN_NUM[secCounter - 1]) : String(secCounter);
+                grp.appendChild(sec);
+                orderedSecs.push(sec);
+              });
+
+              insertParent.insertBefore(grp, marker);
+            });
+
+            // Append any unexpected extra sections so nothing is ever lost
+            Object.keys(bySuf).forEach(function (k) { leftovers.push(bySuf[k]); });
+            leftovers.forEach(function (sec) {
+              insertParent.insertBefore(sec, marker);
+              orderedSecs.push(sec);
+            });
+            insertParent.removeChild(marker);
+
+            // Sync .secnav link order to match new logical order
+            var navStrip = panel.querySelector('.secnav-scroll') || panel.querySelector('.secnav');
+            if (navStrip) {
+              var linkMap = {};
+              Array.prototype.slice.call(navStrip.querySelectorAll('a[href^="#"]')).forEach(function (a) {
+                linkMap[a.getAttribute('href').slice(1)] = a;
+              });
+              orderedSecs.forEach(function (sec) {
+                if (linkMap[sec.id]) navStrip.appendChild(linkMap[sec.id]);
+              });
+            }
+          }
+        }
+
+        /* 2) Scannability transforms (zero lost words/links) */
+        function enhanceScannability() {
+          // A) §1 Weather: wrap <dl> + .wx-src into clean collapsible <details class="wx-more">
+          var wxCards = document.querySelectorAll('article.wx');
+          for (var i = 0; i < wxCards.length; i++) {
+            var card = wxCards[i];
+            if (card.getAttribute('data-wx-clean')) continue;
+            var dl = card.querySelector(':scope > dl');
+            if (!dl) continue;
+            card.setAttribute('data-wx-clean', '1');
+            var det = document.createElement('details');
+            det.className = 'wx-more';
+            var sum = document.createElement('summary');
+            sum.textContent = '展开逐时 · 风力 · 湿度 · 空气质量 · 明日详情';
+            det.appendChild(sum);
+            var tip = card.querySelector(':scope > .tip');
+            var warn = card.querySelector(':scope > .warn');
+            var src = card.querySelector(':scope > .wx-src');
+            det.appendChild(dl);
+            if (src) det.appendChild(src);
+            if (warn) card.appendChild(warn);
+            if (tip) card.appendChild(tip);
+            card.appendChild(det);
+          }
+
+          // B) Structured list anatomy for §3, §4, §5, §8, §11, §21 (Title -> Body -> Commentary -> Source)
+          var items = document.querySelectorAll('.hl ol > li, .mod[data-mod="events"] ol > li, .mod[data-mod="gossip"] ol > li, .hist ol > li');
+          for (var j = 0; j < items.length; j++) {
+            var li = items[j];
+            if (li.getAttribute('data-li-clean')) continue;
+            var firstEl = li.firstElementChild;
+            if (!firstEl || firstEl.tagName !== 'B') continue;
+            li.setAttribute('data-li-clean', '1');
+
+            firstEl.classList.add('li-head');
+            // Clean leading colon or em-dash right after <b>title</b>
+            var nextNode = firstEl.nextSibling;
+            if (nextNode && nextNode.nodeType === 3) {
+              nextNode.nodeValue = nextNode.nodeValue.replace(/^(?:[：:]|——)\s*/, '');
+            }
+
+            // Separate trailing （来源：...） and ——commentary cleanly via innerHTML safe split
+            var restHtml = li.innerHTML.slice(firstEl.outerHTML.length).replace(/^\s*(?:[：:]|——)\s*/, '');
+            var srcPart = '';
+            var takePart = '';
+
+            // Extract trailing source block （来源：...） or (来源：...)
+            var srcMatch = restHtml.match(/([（(]\s*来源[：:][\s\S]*[）)])\s*$/);
+            if (srcMatch) {
+              srcPart = srcMatch[1];
+              restHtml = restHtml.slice(0, srcMatch.index).trim();
+            }
+
+            // Extract leading source parenthetical right after <b>title</b> (e.g. §5 headlines)
+            if (!srcPart && /^[（(]/.test(restHtml)) {
+              var depth = 0, endIdx = -1, inTag = false;
+              for (var ci = 0; ci < restHtml.length; ci++) {
+                var ch = restHtml.charAt(ci);
+                if (ch === '<') { inTag = true; continue; }
+                if (ch === '>') { inTag = false; continue; }
+                if (inTag) continue;
+                if (ch === '（' || ch === '(') depth++;
+                else if (ch === '）' || ch === ')') {
+                  depth--;
+                  if (depth === 0) { endIdx = ci; break; }
+                }
+              }
+              if (endIdx > 0) {
+                var leadParen = restHtml.slice(0, endIdx + 1);
+                if (leadParen.indexOf('<a ') !== -1) {
+                  srcPart = leadParen;
+                  restHtml = restHtml.slice(endIdx + 1).replace(/^\s*(?:[：:]|——)\s*/, '').trim();
+                }
+              }
+            }
+
+            // Extract ——commentary line (in §4 highlights; match first —— after sentence end)
+            var takeMatch = restHtml.match(/([。！？!?\n])\s*(——[\s\S]*)$/);
+            if (takeMatch) {
+              takePart = takeMatch[2].trim();
+              restHtml = (restHtml.slice(0, takeMatch.index) + takeMatch[1]).trim();
+            } else {
+              var takeIdx = restHtml.lastIndexOf('——');
+              if (takeIdx > 10) {
+                takePart = restHtml.slice(takeIdx).trim();
+                restHtml = restHtml.slice(0, takeIdx).trim();
+              }
+            }
+
+            restHtml = restHtml.replace(/^\s*(?:[：:]|——)\s*/, '').trim();
+            var out = firstEl.outerHTML;
+            if (restHtml.replace(/<[^>]+>/g, '').trim()) {
+              out += '<span class="li-body">' + restHtml + '</span>';
+            }
+            if (takePart) out += '<span class="li-take">' + takePart + '</span>';
+            if (srcPart) out += '<span class="li-src">' + srcPart + '</span>';
+            li.innerHTML = out;
+          }
+
+          // C) §7 Sports: promote bold scoreline to its own clean header line
+          var sportPs = document.querySelectorAll('.sport > p');
+          for (var k = 0; k < sportPs.length; k++) {
+            var sp = sportPs[k];
+            if (sp.getAttribute('data-sp-clean')) continue;
+            var sb = sp.firstElementChild;
+            if (sb && sb.tagName === 'B') {
+              sp.setAttribute('data-sp-clean', '1');
+              sb.classList.add('sport-score-head');
+              var sn = sb.nextSibling;
+              if (sn && sn.nodeType === 3) sn.nodeValue = sn.nodeValue.replace(/^[：:]\s*/, '');
+            }
+          }
+        }
+
+        /* 3) Plain-Chinese micro-hints for first-time readers */
+        function injectReaderHints() {
+          var secs = document.querySelectorAll('section.blk[id]');
+          for (var i = 0; i < secs.length; i++) {
+            var sid = secs[i].id;
+            var head = secs[i].querySelector(':scope > .blk-head');
+            if (!head || secs[i].querySelector(':scope > .blk-hint')) continue;
+            var suf = getSuffix(sid);
+            if (HINTS[suf]) {
+              var p = document.createElement('p');
+              p.className = 'blk-hint';
+              p.textContent = HINTS[suf];
+              head.parentNode.insertBefore(p, head.nextSibling);
+            }
+          }
+        }
+
+        /* 4) Desktop Left Sticky Directory Rail */
+        var rail = document.createElement('aside');
+        rail.className = 'mint-rail';
+        rail.setAttribute('aria-label', '本期目录轨');
+        wrap.insertBefore(rail, wrap.firstChild);
+
+        var activeLinks = [];
+        var activeSecs = [];
+        var pctEl = null;
+        var barEl = null;
+
+        function getVisiblePanel() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
+          }
+          return null;
+        }
+
+        function getVisiblePanel() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
+          }
+          return null;
+        }
+
+        /* Assign a stable anchor id to an element that lacks one, so the
+           rail can link to it. Ids are deterministic per view + index. */
+        function ensureAnchorId(el, prefix, idx) {
+          if (!el) return null;
+          if (!el.id) el.id = prefix + '-' + idx;
+          return el.id;
+        }
+
+        function extractIssueAnchors(panel) {
+          var groups = panel.querySelectorAll('.cat-group');
+          var out = [];
+          var total = 0;
+          for (var g = 0; g < groups.length; g++) {
+            var gTitle = groups[g].querySelector('.cat-name');
+            var gName = gTitle ? gTitle.textContent.trim() : '';
+            var secs = groups[g].querySelectorAll('section.blk[id]');
+            if (!secs.length) continue;
+            var items = [];
+            for (var s = 0; s < secs.length; s++) {
+              var h2 = secs[s].querySelector('.blk-head h2');
+              items.push({ id: secs[s].id, label: h2 ? h2.textContent.trim() : secs[s].id, level: 1 });
+            }
+            total += items.length;
+            out.push({ name: gName, items: items });
+          }
+          return total ? { title: '本期目录', groups: out, total: total } : null;
+        }
+
+        function extractArchiveAnchors(panel) {
+          var heads = panel.querySelectorAll('.arch-month-head');
+          if (!heads.length) return null;
+          var items = [];
+          for (var i = 0; i < heads.length; i++) {
+            var id = ensureAnchorId(heads[i], 'arch-month', i);
+            items.push({ id: id, label: heads[i].textContent.trim().replace(/\s+/g, ' '), level: 1 });
+          }
+          return { title: '往期归档', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function escRail(s) {
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function extractBreakingAnchors(panel) {
+          var list = panel.querySelector('#breaking-list');
+          var detail = panel.querySelector('#breaking-detail');
+          if (detail && !detail.hidden) {
+            var activeArt = detail.querySelector('.brk-item:not([hidden])');
+            if (activeArt) {
+              var h3 = activeArt.querySelector('h3');
+              var id = ensureAnchorId(activeArt, 'brk-art', 0);
+              return { title: '号外正文', groups: [{ name: '', items: [{ id: id, label: h3 ? h3.textContent.trim() : id, level: 1 }] }], total: 1 };
+            }
+          }
+          if (list && !list.hidden) {
+            var rows = list.querySelectorAll('.brk-row[data-brk-open]');
+            if (rows.length) {
+              var items = [];
+              for (var i = 0; i < rows.length; i++) {
+                var id = ensureAnchorId(rows[i], 'brk-row', i);
+                var t = rows[i].querySelector('.coll-title');
+                items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
+              }
+              return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+            }
+          }
+          var arts = panel.querySelectorAll('.brk-item[id]');
+          if (!arts.length) return null;
+          var items = [];
+          for (var j = 0; j < arts.length; j++) {
+            var h3b = arts[j].querySelector('h3');
+            items.push({ id: arts[j].id, label: h3b ? h3b.textContent.trim() : arts[j].id, level: 1 });
+          }
+          return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractAboutAnchors(panel) {
+          var h2s = panel.querySelectorAll('h2');
+          if (!h2s.length) return null;
+          var items = [];
+          for (var i = 0; i < h2s.length; i++) {
+            var id = ensureAnchorId(h2s[i], 'about-h2', i);
+            items.push({ id: id, label: h2s[i].textContent.trim(), level: 1 });
+          }
+          return { title: '关于', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractTutorialAnchors(panel) {
+          var heads = panel.querySelectorAll('.tut-body h2, .tut-body h3');
+          var items = [];
+          var n = 0;
+          for (var i = 0; i < heads.length; i++) {
+            var h = heads[i];
+            if (h.offsetParent === null) continue;
+            var id = ensureAnchorId(h, 'tut-h', n);
+            items.push({ id: id, label: h.textContent.trim(), level: h.tagName === 'H3' ? 2 : 1 });
+            n++;
+          }
+          if (!items.length) return null;
+          return { title: 'Antigravity 教程', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractCollectionsAnchors(panel) {
+          var heads = panel.querySelectorAll('#coll-root .coll-h h3');
+          if (!heads.length) return null;
+          var items = [];
+          for (var i = 0; i < heads.length; i++) {
+            var id = ensureAnchorId(heads[i], 'coll-h', i);
+            items.push({ id: id, label: heads[i].textContent.trim(), level: 1 });
+          }
+          return { title: '合集分类', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractWeeklyAnchors(panel) {
+          var root = panel.querySelector('#wk-root');
+          if (!root) return null;
+          var items = [];
+          var children = root.children;
+          var dIdx = 0, hIdx = 0;
+          for (var i = 0; i < children.length; i++) {
+            var el = children[i];
+            if (el.classList && el.classList.contains('coll-h')) {
+              var h3 = el.querySelector('h3');
+              if (h3) {
+                var hid = ensureAnchorId(h3, 'weekly-h', hIdx++);
+                items.push({ id: hid, label: h3.textContent.trim(), level: 1 });
+              }
+            } else if (el.classList && el.classList.contains('wk-day')) {
+              var dEl = el.querySelector('.wk-day-head .d');
+              if (dEl) {
+                var did = ensureAnchorId(el, 'weekly-day', dIdx++);
+                items.push({ id: did, label: dEl.textContent.trim(), level: 2 });
+              }
+            }
+          }
+          if (!items.length) return null;
+          return { title: '本周回顾', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractListItemsAnchors(panel, rootSelector, title, prefix) {
+          var rows = panel.querySelectorAll(rootSelector + ' .coll-list > .coll-item');
+          if (!rows.length) return null;
+          var items = [];
+          for (var i = 0; i < rows.length; i++) {
+            var id = ensureAnchorId(rows[i], prefix, i);
+            var t = rows[i].querySelector('.coll-title');
+            items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
+          }
+          return { title: title, groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractHeadingsAnchors(panel, title, prefix) {
+          var heads = panel.querySelectorAll('h2, h3');
+          var items = [];
+          var n = 0;
+          for (var i = 0; i < heads.length; i++) {
+            var h = heads[i];
+            if (h.offsetParent === null) continue;
+            var id = ensureAnchorId(h, prefix, n);
+            items.push({ id: id, label: h.textContent.trim(), level: h.tagName === 'H3' ? 2 : 1 });
+            n++;
+          }
+          if (!items.length) return null;
+          return { title: title, groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        var railData = null;
+        var railViewId = '';
+
+        function clearRail() {
+          wrap.classList.remove('has-rail');
+          rail.classList.remove('mint-rail-short');
+          rail.innerHTML = '';
+          activeLinks = [];
+          activeSecs = [];
+          pctEl = null;
+          barEl = null;
+          railData = null;
+          railViewId = '';
+          syncTocFab();
+        }
+
+        function rebuildMintRail() {
+          var panel = getVisiblePanel();
+          if (!panel) { clearRail(); return; }
+          var id = panel.id;
+          railViewId = id;
+          var data = null;
+          if (id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id)) data = extractIssueAnchors(panel);
+          else if (id === 'view-archive') data = extractArchiveAnchors(panel);
+          else if (id === 'view-breaking') data = extractBreakingAnchors(panel);
+          else if (id === 'view-about') data = extractAboutAnchors(panel);
+          else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
+          else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
+          else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
+          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '每日一漫', 'anime-item');
+          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 合集', 'agent-lesson');
+          railData = data;
+          syncTocFab();
+          if (!data || !data.total) { clearRail(); return; }
+          rail.classList.remove('mint-rail-short');
+          wrap.classList.add('has-rail');
+          var isIssue = id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id);
+          var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
+                    '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
+          if (!isIssue && data.title) {
+            out += '<div class="mint-rail-subhead"><span>' + escRail(data.title) + '</span><small>' + data.total + ' 项</small></div>';
+          }
+          var idx = 0;
+          for (var g = 0; g < data.groups.length; g++) {
+            var grp = data.groups[g];
+            if (!grp.items.length) continue;
+            out += '<div class="mint-rail-grp">';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + escRail(grp.name) + '</div>';
+            for (var s = 0; s < grp.items.length; s++) {
+              idx++;
+              var it = grp.items[s];
+              var no = idx < 10 ? '0' + idx : String(idx);
+              var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '">' +
+                     '<span class="mint-rail-no">' + no + '</span><span>' + escRail(it.label) + '</span></a>';
+            }
+            out += '</div>';
+          }
+          out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
+          rail.innerHTML = out;
+          var topLink = rail.querySelector('[data-rail-top]');
+          if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          pctEl = document.getElementById('mint-rail-pct');
+          barEl = document.getElementById('mint-rail-fill');
+          activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
+          activeSecs = activeLinks.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
+          updateScroll();
+        }
+
+        /* Mobile: the 目录 entry in the fab menu. Issue views already have
+           their per-secnav 目录 button, so the fab entry only shows for
+           non-issue views with 3+ anchors. */
+        function syncTocFab() {
+          var btn = document.querySelector('.fab-item[data-fab="toc"]');
+          if (!btn) return;
+          var isIssue = railViewId === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(railViewId);
+          var show = !!(railData && railData.total >= 3 && !isIssue);
+          btn.hidden = !show;
+          if (!show) {
+            var p = document.getElementById('rail-toc-panel');
+            if (p) p.hidden = true;
+          }
+        }
+
+        window.openRailTocPanel = function () {
+          var p = document.getElementById('rail-toc-panel');
+          if (!p) return;
+          if (!p.hidden) { p.hidden = true; return; }
+          if (!railData || !railData.total) { p.hidden = true; return; }
+          var out = '<div class="mint-rail-head"><span>' + escRail(railData.title) + '</span><span class="mint-rail-pct">' + railData.total + ' 项</span></div>';
+          var idx = 0;
+          for (var g = 0; g < railData.groups.length; g++) {
+            var grp = railData.groups[g];
+            if (!grp.items.length) continue;
+            out += '<div class="mint-rail-grp">';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + escRail(grp.name) + '</div>';
+            for (var s = 0; s < grp.items.length; s++) {
+              idx++;
+              var it = grp.items[s];
+              var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-toc-sec="' + escRail(it.id) + '">' +
+                     '<span class="mint-rail-no">' + (idx < 10 ? '0' + idx : String(idx)) + '</span><span>' + escRail(it.label) + '</span></a>';
+            }
+            out += '</div>';
+          }
+          p.innerHTML = out;
+          p.hidden = false;
+          var links = p.querySelectorAll('[data-toc-sec]');
+          for (var i = 0; i < links.length; i++) {
+            links[i].addEventListener('click', function (e) {
+              e.preventDefault();
+              var t = document.getElementById(this.getAttribute('data-toc-sec'));
+              p.hidden = true;
+              if (t) {
+                window.setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+              }
+            });
+          }
+        };
+
+        document.addEventListener('click', function (e) {
+          var p = document.getElementById('rail-toc-panel');
+          if (p && !p.hidden && !p.contains(e.target)) { p.hidden = true; }
+        });
+
+        function updateScroll() {
+          if (!activeSecs.length) return;
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
+          if (pctEl) pctEl.textContent = pct + '%';
+          if (barEl) barEl.style.width = pct + '%';
+
+          var cur = 0;
+          var offset = 120;
+          if (docH > 0 && window.scrollY >= docH - 60) {
+            cur = activeSecs.length - 1;
+          } else {
+            for (var i = 0; i < activeSecs.length; i++) {
+              if (!activeSecs[i]) continue;
+              var r = activeSecs[i].getBoundingClientRect();
+              if (r.top <= offset) cur = i;
+            }
+          }
+          for (var j = 0; j < activeLinks.length; j++) {
+            activeLinks[j].classList.toggle('is-active', j === cur);
+          }
+          var activeLink = activeLinks[cur];
+          if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
+            var rRect = rail.getBoundingClientRect();
+            var lRect = activeLink.getBoundingClientRect();
+            var pad = 44;
+            if (lRect.top < rRect.top + pad) {
+              rail.scrollTop += (lRect.top - (rRect.top + pad));
+            } else if (lRect.bottom > rRect.bottom - pad) {
+              rail.scrollTop += (lRect.bottom - (rRect.bottom - pad));
+            }
+          }
+        }
+
+        /* 5) Monthly Newspaper Archive Timeline */
+        function enhanceArchive() {
+          var archList = document.querySelector('#view-archive .arch-list');
+          if (!archList || archList.getAttribute('data-timeline-built')) return;
+          archList.setAttribute('data-timeline-built', '1');
+          var items = Array.prototype.slice.call(archList.querySelectorAll('.arch-item[data-open-date]'));
+          var counts = {};
+          items.forEach(function (btn) {
+            var ym = (btn.getAttribute('data-open-date') || '').slice(0, 7);
+            counts[ym] = (counts[ym] || 0) + 1;
+          });
+          var lastYm = '';
+          items.forEach(function (btn) {
+            var ym = (btn.getAttribute('data-open-date') || '').slice(0, 7);
+            if (ym && ym !== lastYm) {
+              lastYm = ym;
+              var parts = ym.split('-');
+              var hdr = document.createElement('div');
+              hdr.className = 'arch-month-head';
+              hdr.innerHTML = '<span>' + parts[0] + ' 年 ' + parseInt(parts[1], 10) + ' 月</span>' +
+                              '<span class="arch-month-count">共 ' + counts[ym] + ' 期</span>';
+              archList.insertBefore(hdr, btn);
+            }
+          });
+        }
+
+        /* 6) Creative Editorial Moon Phase Renderer (pure SVG, non-watch-dial) */
+        var moonUid = 0;
+        function buildMoonSvg(illum, trend, uid) {
+          var f = Math.max(0, Math.min(1, illum / 100));
+          var isFull = trend === 'full' || f >= 0.995;
+          var isNew = trend === 'new' || f <= 0.005;
+          var waxing = trend === 'waxing';
+          var cx = 50, cy = 50, R = 34;
+          var topY = cy - R, botY = cy + R;
+          var rx = +(R * Math.abs(1 - 2 * f)).toFixed(3);
+          var litPath = '';
+          var termArc = '';
+
+          if (isFull) {
+            litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 1 1 ' + cx + ',' + botY + ' A ' + R + ',' + R + ' 0 1 1 ' + cx + ',' + topY + ' Z';
+          } else if (!isNew) {
+            var outerSweep = waxing ? 1 : 0;
+            var isQuarter = Math.abs(f - 0.5) < 0.003;
+            if (isQuarter) {
+              litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 0 ' + outerSweep + ' ' + cx + ',' + botY + ' L ' + cx + ',' + topY + ' Z';
+              termArc = 'M ' + cx + ',' + topY + ' L ' + cx + ',' + botY;
+            } else {
+              var termSweep = waxing ? (f < 0.5 ? 0 : 1) : (f < 0.5 ? 1 : 0);
+              litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 0 ' + outerSweep + ' ' + cx + ',' + botY + ' A ' + rx + ',' + R + ' 0 0 ' + termSweep + ' ' + cx + ',' + topY + ' Z';
+              termArc = 'M ' + cx + ',' + botY + ' A ' + rx + ',' + R + ' 0 0 ' + termSweep + ' ' + cx + ',' + topY;
+            }
+          }
+
+          var gLit = 'moon-lit-g-' + uid;
+          var gDark = 'moon-dark-g-' + uid;
+          var cLit = 'moon-lit-c-' + uid;
+
+          var svg = '<svg viewBox="0 0 100 100" role="img" aria-label="月相示意：照亮 ' + illum + '%">' +
+            '<defs>' +
+              '<radialGradient id="' + gLit + '" cx="38%" cy="34%" r="68%">' +
+                '<stop offset="0%" stop-color="#FFFDF7"/>' +
+                '<stop offset="68%" stop-color="#F2E9D4"/>' +
+                '<stop offset="100%" stop-color="#DDD0B3"/>' +
+              '</radialGradient>' +
+              '<radialGradient id="' + gDark + '" cx="60%" cy="62%" r="72%">' +
+                '<stop offset="0%" stop-color="#2B313D"/>' +
+                '<stop offset="100%" stop-color="#191D26"/>' +
+              '</radialGradient>' +
+              (litPath ? '<clipPath id="' + cLit + '"><path d="' + litPath + '"/></clipPath>' : '') +
+            '</defs>' +
+            /* Minimal astronomical coordinate frame (hairline compass ring + axis ticks) */
+            '<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="0.7" stroke-dasharray="2 3"/>' +
+            '<circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="0.6"/>' +
+            '<line x1="50" y1="1.5" x2="50" y2="6.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="50" y1="93.5" x2="50" y2="98.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="1.5" y1="50" x2="6.5" y2="50" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="93.5" y1="50" x2="98.5" y2="50" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            /* Unlit lunar sphere with subtle earthshine */
+            '<circle cx="50" cy="50" r="' + R + '" fill="url(#' + gDark + ')"/>' +
+            /* Subtle earthshine limb */
+            '<circle cx="50" cy="50" r="' + (R - 0.5) + '" fill="none" stroke="#9A742B" stroke-opacity="0.22" stroke-width="0.6"/>';
+
+          if (litPath) {
+            svg += '<path d="' + litPath + '" fill="url(#' + gLit + ')"/>' +
+              /* Delicate ink-wash lunar maria clipped strictly to lit region */
+              '<g clip-path="url(#' + cLit + ')" opacity="0.11" fill="#6F6554">' +
+                '<path d="M 33,38 C 35,30 46,28 51,34 C 54,38 50,45 43,46 C 36,47 31,44 33,38 Z"/>' +
+                '<path d="M 52,37 C 56,33 64,36 65,43 C 66,48 61,51 56,49 C 51,47 49,41 52,37 Z"/>' +
+                '<path d="M 56,52 C 61,50 68,53 67,59 C 66,64 60,65 56,61 C 53,58 53,53 56,52 Z"/>' +
+                '<path d="M 29,48 C 33,46 39,50 39,58 C 39,64 34,67 30,63 C 26,59 26,50 29,48 Z"/>' +
+                '<circle cx="48" cy="66" r="3.6" opacity="0.65"/>' +
+              '</g>';
+          }
+          if (termArc) {
+            svg += '<path d="' + termArc + '" fill="none" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.85"/>';
+          }
+          /* Crisp final rim */
+          svg += '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="#9A742B" stroke-opacity="0.38" stroke-width="0.8"/>' +
+            '</svg>';
+          return svg;
+        }
+
+        function microMoonGlyph(kind) {
+          var s = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">';
+          if (kind === 'new') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>';
+          } else if (kind === 'first') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>' +
+                 '<path d="M 6,1.4 A 4.6,4.6 0 0 1 6,10.6 Z" fill="#F2E9D4"/>';
+          } else if (kind === 'full') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#F2E9D4" stroke="#9A742B" stroke-opacity="0.65" stroke-width="0.9"/>';
+          } else {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>' +
+                 '<path d="M 6,1.4 A 4.6,4.6 0 0 0 6,10.6 Z" fill="#F2E9D4"/>';
+          }
+          return s + '</svg>';
+        }
+
+        function inferTrend(phase, illum, age, explicit) {
+          if (explicit === 'waxing' || explicit === 'waning' || explicit === 'full' || explicit === 'new') return explicit;
+          var p = phase || '';
+          if (illum <= 0.8 || /新月|朔/.test(p)) return 'new';
+          if (illum >= 99.2 || /满月|望月/.test(p)) return 'full';
+          if (/盈|上弦|娥眉|峨眉/.test(p)) return 'waxing';
+          if (/亏|下弦|残月|晦/.test(p)) return 'waning';
+          if (!isNaN(age)) return age <= 14.8 ? 'waxing' : 'waning';
+          return 'waxing';
+        }
+
+        function computeCyclePct(illum, trend, age) {
+          if (!isNaN(age) && age >= 0 && age <= 30) {
+            return Math.max(0, Math.min(100, (age / 29.53) * 100));
+          }
+          var f = Math.max(0, Math.min(1, illum / 100));
+          if (trend === 'new') return f < 0.01 ? 0 : 2;
+          if (trend === 'full') return 50;
+          var alpha = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * f))) / Math.PI;
+          var p = trend === 'waxing' ? (0.5 * alpha) : (1 - 0.5 * alpha);
+          return Math.max(0, Math.min(100, p * 100));
+        }
+
+        function populateMoonPlate(el) {
+          if (!el || el.getAttribute('data-moon-rendered')) return;
+          var illum = parseFloat(el.getAttribute('data-illum'));
+          if (isNaN(illum)) return;
+          var phase = (el.getAttribute('data-phase') || '').trim() || '月相';
+          var age = parseFloat(el.getAttribute('data-age'));
+          var trend = inferTrend(phase, illum, age, (el.getAttribute('data-trend') || '').trim().toLowerCase());
+          var rise = (el.getAttribute('data-rise') || '').trim();
+          var transit = (el.getAttribute('data-transit') || '').trim();
+          var mset = (el.getAttribute('data-set') || '').trim();
+          var cyclePct = computeCyclePct(illum, trend, age);
+          var trendLabel = trend === 'waxing' ? '盈 · 渐盈' : (trend === 'waning' ? '亏 · 渐亏' : (trend === 'full' ? '望 · 满月' : '朔 · 新月'));
+
+          var icoRise = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5h9"/><path d="M6 8V2.5"/><path d="M3.5 5 6 2.5 8.5 5"/></svg>';
+          var icoTop = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5a4.5 4.5 0 0 1 9 0"/><circle cx="6" cy="3" r="1.2" fill="currentColor" stroke="none"/></svg>';
+          var icoSet = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5h9"/><path d="M6 2.5V8"/><path d="M3.5 5.5 6 8l2.5-2.5"/></svg>';
+          var timesHtml = '';
+          if (rise) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoRise + '月出</span><span class="moon-time-val">' + rise + '</span></span>';
+          if (transit) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoTop + '上中天</span><span class="moon-time-val">' + transit + '</span></span>';
+          if (mset) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoSet + '月落</span><span class="moon-time-val">' + mset + '</span></span>';
+
+          var uid = ++moonUid;
+          el.setAttribute('data-moon-rendered', '1');
+          el.innerHTML =
+            '<div class="moon-stage">' +
+              '<div class="moon-visual">' + buildMoonSvg(illum, trend, uid) + '</div>' +
+              '<div class="moon-meta">' +
+                '<div class="moon-eyebrow">' +
+                  '<span class="moon-trend">' + trendLabel + '</span>' +
+                  (!isNaN(age) ? '<span class="moon-age">月龄 ' + age + ' 天</span>' : '') +
+                '</div>' +
+                '<div class="moon-headline">' +
+                  '<span class="moon-phase-name">' + phase + '</span>' +
+                  '<span class="moon-illum-wrap"><span class="moon-illum-val">' + illum + '%</span><span class="moon-illum-lbl">照亮</span></span>' +
+                '</div>' +
+                (timesHtml ? '<div class="moon-times">' + timesHtml + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="moon-cycle" aria-label="朔望月周期位置">' +
+              '<div class="moon-cycle-track">' +
+                '<div class="moon-cycle-rail"><div class="moon-cycle-fill" style="width:' + cyclePct.toFixed(1) + '%"></div></div>' +
+                '<div class="moon-cycle-stops">' +
+                  '<span class="moon-stop-dot" title="朔（新月）">' + microMoonGlyph('new') + '</span>' +
+                  '<span class="moon-stop-dot" title="上弦月">' + microMoonGlyph('first') + '</span>' +
+                  '<span class="moon-stop-dot" title="望（满月）">' + microMoonGlyph('full') + '</span>' +
+                  '<span class="moon-stop-dot" title="下弦月">' + microMoonGlyph('last') + '</span>' +
+                  '<span class="moon-stop-dot" title="晦">' + microMoonGlyph('new') + '</span>' +
+                '</div>' +
+                '<span class="moon-cycle-beacon" style="left:calc(7px + (100% - 14px) * ' + (cyclePct / 100).toFixed(4) + ')" title="今日月相位置"></span>' +
+              '</div>' +
+              '<div class="moon-cycle-labels"><span>朔</span><span>上弦</span><span>望</span><span>下弦</span><span>晦</span></div>' +
+            '</div>';
+        }
+
+        function renderMoonPlates() {
+          /* First render any explicit declarative .moon-plate (030 template & 031+ issues) */
+          var plates = document.querySelectorAll('.moon-plate');
+          for (var i = 0; i < plates.length; i++) {
+            populateMoonPlate(plates[i]);
+          }
+          /* Auto-enhance existing issues (001-029) & fallback if an issue omits .moon-plate */
+          var astroSecs = document.querySelectorAll('section[id$="-astro"]');
+          for (var j = 0; j < astroSecs.length; j++) {
+            var card = astroSecs[j].querySelector('.astro-grid > article.astro');
+            if (!card || card.querySelector('.moon-plate')) continue;
+            var h3 = card.querySelector('h3');
+            var raw = (card.textContent || '').replace(/\s+/g, ' ');
+            var rawNoHead = h3 ? raw.replace(h3.textContent || '', '') : raw;
+            var illumM = rawNoHead.match(/(?:月照|照亮)(?:比例)?(?:约)?\s*([\d.]+)%/);
+            if (!illumM) continue;
+            var phaseM = rawNoHead.match(/(?:月相[：:\s]+)([^，。；\s（(]+)/) ||
+                         rawNoHead.match(/(新月|娥眉月|峨眉月|上弦月|盈凸月|满月|亏凸月|下弦月|残月)/);
+            var ageM = rawNoHead.match(/月龄(?:约)?\s*([\d.]+)\s*天/);
+            var riseM = rawNoHead.match(/月出\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var setM = rawNoHead.match(/月落\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var transM = rawNoHead.match(/上中天\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+
+            var plate = document.createElement('div');
+            plate.className = 'moon-plate';
+            plate.setAttribute('data-illum', illumM[1]);
+            plate.setAttribute('data-phase', phaseM ? phaseM[1] : '月相');
+            if (ageM) plate.setAttribute('data-age', ageM[1]);
+            if (riseM) plate.setAttribute('data-rise', riseM[1]);
+            if (transM) plate.setAttribute('data-transit', transM[1]);
+            if (setM) plate.setAttribute('data-set', setM[1]);
+            if (h3 && h3.parentNode === card) {
+              card.insertBefore(plate, h3.nextSibling);
+            } else {
+              card.insertBefore(plate, card.firstChild);
+            }
+            populateMoonPlate(plate);
+          }
+        }
+        window.renderMoonPlates = renderMoonPlates;
+
+        /* 7) Top Tabs Strip: auto-center active pill & lift right fade at end */
+        function initTabsStrip() {
+          var tabsScroll = document.querySelector('.tabs-scroll');
+          if (!tabsScroll) return;
+          function updateEnd() {
+            var end = tabsScroll.scrollLeft + tabsScroll.clientWidth >= tabsScroll.scrollWidth - 4;
+            tabsScroll.classList.toggle('at-end', end);
+          }
+          function centerActive(instant) {
+            var active = tabsScroll.querySelector('.tab-btn[aria-selected="true"]');
+            if (!active) { updateEnd(); return; }
+            var maxScroll = Math.max(0, tabsScroll.scrollWidth - tabsScroll.clientWidth);
+            if (maxScroll <= 2) { updateEnd(); return; }
+            var target = Math.max(0, Math.min(maxScroll, active.offsetLeft - (tabsScroll.clientWidth - active.offsetWidth) / 2));
+            if (instant) {
+              tabsScroll.scrollLeft = target;
+              updateEnd();
+            } else {
+              try { tabsScroll.scrollTo({ left: target, behavior: 'smooth' }); }
+              catch (e) { tabsScroll.scrollLeft = target; }
+              updateEnd();
+              setTimeout(updateEnd, 280);
+            }
+          }
+          tabsScroll.addEventListener('scroll', updateEnd, { passive: true });
+          window.addEventListener('resize', updateEnd);
+          var btns = tabsScroll.querySelectorAll('.tab-btn');
+          var tmo = new MutationObserver(function () { centerActive(false); });
+          for (var i = 0; i < btns.length; i++) {
+            tmo.observe(btns[i], { attributes: true, attributeFilter: ['aria-selected'] });
+          }
+          centerActive(true);
+          window.syncTabsStrip = function () { centerActive(false); };
+        }
+
+        /* 8) Unified History pushState + popstate/hashchange + Deep-Link Router */
+        var suppressHistory = false;
+        var lastRecordedHash = '';
+        var pushTimer = null;
+        var TAB_HASH_MAP = {
+          latest: 'tab-latest',
+          archive: 'tab-archive',
+          collections: 'tab-collections',
+          weekly: 'tab-weekly',
+          breaking: 'tab-breaking',
+          anime: 'tab-anime',
+          agent: 'tab-agent',
+          about: 'tab-about',
+          tutorial: 'tab-tutorial'
+        };
+
+        function getCurrentCanonicalHash() {
+          var panel = getVisiblePanel();
+          if (!panel || !panel.id) return '#latest';
+          if (panel.id === 'view-latest') return '#latest';
+          if (panel.id === 'view-breaking') {
+            var bd = document.getElementById('breaking-detail');
+            if (bd && !bd.hidden) {
+              var openBrk = bd.querySelector('.brk-item:not([hidden])');
+              if (openBrk && openBrk.id) return '#' + openBrk.id;
+            }
+            return '#breaking';
+          }
+          var mDate = panel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+          if (mDate) return '#' + mDate[1];
+          var slug = panel.id.replace(/^view-/, '');
+          return '#' + slug;
+        }
+
+        function scheduleHistorySync() {
+          if (suppressHistory) return;
+          if (pushTimer) clearTimeout(pushTimer);
+          pushTimer = setTimeout(function () {
+            pushTimer = null;
+            if (suppressHistory) return;
+            var nextHash = getCurrentCanonicalHash();
+            if (nextHash === lastRecordedHash) return;
+            lastRecordedHash = nextHash;
+            if (window.location.hash !== nextHash) {
+              try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
+            }
+          }, 0);
+        }
+
+        function applyRouteHash(rawHash, isInitial) {
+          var h = (rawHash || '').trim();
+          var id = h.replace(/^#/, '');
+          suppressHistory = true;
+          try {
+            if (!id || id === 'latest') {
+              var vp = getVisiblePanel();
+              if (!vp || vp.id !== 'view-latest') {
+                var tl = document.getElementById('tab-latest');
+                if (tl) tl.click();
+              }
+            } else if (TAB_HASH_MAP[id]) {
+              var tb = document.getElementById(TAB_HASH_MAP[id]);
+              if (tb) tb.click();
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(id)) {
+              var archBtn = document.querySelector('.arch-item[data-open-date="' + id + '"]');
+              if (archBtn) {
+                archBtn.click();
+              } else {
+                var tl2 = document.getElementById('tab-latest');
+                if (tl2) tl2.click();
+              }
+            } else if (/^brk-[a-z0-9-]+$/i.test(id)) {
+              var tBrk = document.getElementById('tab-breaking');
+              if (tBrk) tBrk.click();
+              var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+              if (brkRow) brkRow.click();
+            } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
+              var tTut = document.getElementById('tab-tutorial');
+              if (tTut) tTut.click();
+              var vm = id.match(/^tut-(?:sec-)?([abc])/i);
+              if (vm) {
+                var vKey = vm[1].toLowerCase();
+                var vBody = document.getElementById('tut-' + vKey);
+                var vOpen = document.getElementById('tut-open-' + vKey);
+                if (vBody && vBody.hidden && vOpen) vOpen.click();
+              }
+              var tutTarget = document.getElementById(id);
+              if (tutTarget) {
+                setTimeout(function () {
+                  tutTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+                }, 60);
+              }
+            } else {
+              var targetEl = document.getElementById(id);
+              if (targetEl) {
+                var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
+                if (ownerPanel && ownerPanel.hidden) {
+                  window.__skipNextSettleScroll = true;
+                  var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+                  if (dm) {
+                    var ab = document.querySelector('.arch-item[data-open-date="' + dm[1] + '"]');
+                    if (ab) ab.click();
+                  } else if (ownerPanel.id === 'view-latest') {
+                    var tl3 = document.getElementById('tab-latest');
+                    if (tl3) tl3.click();
+                  } else {
+                    var pSlug = ownerPanel.id.replace(/^view-/, '');
+                    if (TAB_HASH_MAP[pSlug]) {
+                      var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
+                      if (tb2) tb2.click();
+                    }
+                  }
+                }
+                setTimeout(function () {
+                  targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+                  updateScroll();
+                  if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+                }, isInitial ? 80 : 40);
+              }
+            }
+            lastRecordedHash = getCurrentCanonicalHash();
+          } finally {
+            setTimeout(function () { suppressHistory = false; }, 60);
+          }
+        }
+        window.applyRouteHash = applyRouteHash;
+
+        var ticking = false;
+        var railEndTimer = null;
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(function () { ticking = false; updateScroll(); });
+          }
+          /* Scroll-end re-check (batch 1, 2026-12-01, D12): a smooth
+             anchor jump's last frame can move a section across the
+             120px line after the final scroll event, leaving the rail
+             highlight one section behind; one re-evaluation once the
+             page has been still ~160ms keeps the resting highlight
+             exact (mirrors the section-nav spy's endTimer). */
+          if (railEndTimer) { clearTimeout(railEndTimer); }
+          railEndTimer = setTimeout(function () { railEndTimer = null; updateScroll(); }, 160);
+        }, { passive: true });
+
+        var mo = new MutationObserver(function () {
+          rebuildMintRail();
+          if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+          scheduleHistorySync();
+        });
+        /* JS-generated views (collections / weekly / anime / agent) build
+           their content after the tab switch; re-run the rail build when
+           a panel gains children, debounced. */
+        var railChildTimer = null;
+        var moChild = new MutationObserver(function () {
+          if (railChildTimer) { clearTimeout(railChildTimer); }
+          railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
+        });
+        var railPanels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+        for (var ci = 0; ci < railPanels.length; ci++) {
+          moChild.observe(railPanels[ci], { childList: true, subtree: true });
+        }
+        var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+        for (var i = 0; i < panels.length; i++) {
+          mo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
+        }
+        /* Tutorial A/B/C version bodies toggle hidden on switch; the rail
+           must rebuild then too (the panel itself does not change). */
+        var tutBodies = document.querySelectorAll('.tut-body');
+        for (var ti = 0; ti < tutBodies.length; ti++) {
+          mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
+        }
+        var brkDetail = document.getElementById('breaking-detail');
+        if (brkDetail) {
+          mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+          var brkArticles = brkDetail.querySelectorAll('.brk-item');
+          for (var b = 0; b < brkArticles.length; b++) {
+            mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+          }
+        }
+
+        reorderAllIssues();
+        if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
+        enhanceScannability();
+        injectReaderHints();
+        enhanceArchive();
+        renderMoonPlates();
+        initTabsStrip();
+        rebuildMintRail();
+
+        lastRecordedHash = getCurrentCanonicalHash();
+        if (window.location.hash && window.location.hash !== '#') {
+          applyRouteHash(window.location.hash, true);
+        }
+        window.addEventListener('popstate', function () {
+          applyRouteHash(window.location.hash, false);
+        });
+        window.addEventListener('hashchange', function () {
+          applyRouteHash(window.location.hash, false);
+        });
+
+        window.__mintShell = { rebuild: rebuildMintRail, update: updateScroll };
+      })();
+
+      /* Batch 3 package 1 (2026-12-01): weather card face + collapse.
+         Consensus (Xiaosen): no card expanded by default, not even the
+         first; the face shows 降水概率/AQI, derived from the card's own
+         text (no new data invented — a missing figure simply stays off
+         the face); a per-issue 全部展开/收起 switch; localStorage
+         remembers the reader's home city, whose cards open on load.
+         Cards ship fully visible and JS collapses them, so without JS
+         the page is unchanged. */
+      (function () {
+        var HOME_KEY = 'bosen-wx-home';
+        var home = null;
+        try { home = localStorage.getItem(HOME_KEY); } catch (e) { home = null; }
+        function parentWx(el) {
+          while (el && !(el.classList && el.classList.contains('wx'))) { el = el.parentNode; }
+          return el;
+        }
+        function aqiOf(card) {
+          var dts = card.querySelectorAll('dt');
+          for (var i = 0; i < dts.length; i++) {
+            if (dts[i].textContent.replace(/\s/g, '') === '空气质量') {
+              var dd = dts[i].parentNode.querySelector('dd');
+              if (!dd) { return null; }
+              var txt = dd.textContent;
+              var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\s*[\u2013\u2014\-~\uff5e]\s*\d+)?)/);
+              if (m) { return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); }
+              m = txt.match(/约\s*(\d+)\s*美标\s*AQI/);
+              if (m) { return 'AQI 约 ' + m[1]; }
+              m = txt.match(/AQI\s*峰值\s*(\d+)/);
+              if (m) { return 'AQI 峰值 ' + m[1]; }
+              m = txt.match(/美标\s*AQI\s*报\s*(\d+)/);
+              if (m) { return 'AQI ' + m[1]; }
+              return null;
+            }
+          }
+          return null;
+        }
+        function rainOf(cond) {
+          if (!cond) { return null; }
+          var m = cond.match(/(降水概率|降雪概率)\s*(约\s*)?[0-9]+(?:[\u2013\u2014\-~\uff5e][0-9]+)?\s*%/);
+          if (m) { return m[0].replace(/\s+/g, ' '); }
+          m = cond.match(/全天降水量\s*(约\s*)?[0-9]+(?:\.[0-9]+)?\s*毫米/);
+          if (m) { return '降水' + m[0].replace('全天降水量', '').replace(/\s+/g, ' '); }
+          if (/无降水/.test(cond)) { return '无降水'; }
+          if (/小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|降雪|大雪|小雪|有雨/.test(cond)) { return '有降水'; }
+          return null;
+        }
+        function setCard(card, open) {
+          var t = card.querySelector('.wx-toggle');
+          var more = card.querySelector('.wx-more');
+          if (open) { card.classList.remove('wx-collapsed'); }
+          else { card.classList.add('wx-collapsed'); }
+          if (more) { more.open = !!open; }
+          if (t) {
+            t.textContent = open ? '收起详情' : '展开详情';
+            t.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        }
+        function markHome(name) {
+          var cards = document.querySelectorAll('.wx-grid > .wx');
+          for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var h3 = card.querySelector('h3');
+            var city = h3 ? h3.textContent.replace(/\s/g, '') : '';
+            var isHome = !!name && city === name;
+            var hb = card.querySelector('.wx-home');
+            if (hb) {
+              hb.textContent = isHome ? '★ 常驻' : '☆ 设为常驻';
+              hb.setAttribute('aria-pressed', isHome ? 'true' : 'false');
+            }
+            if (isHome) { card.classList.add('wx-home-card'); }
+            else { card.classList.remove('wx-home-card'); }
+            setCard(card, isHome);
+          }
+        }
+        var cards = document.querySelectorAll('.wx-grid > .wx');
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var condEl = card.querySelector('.wx-cond');
+          var cond = condEl ? condEl.textContent : '';
+          var parts = [];
+          var rain = rainOf(cond);
+          if (rain) { parts.push(rain); }
+          var aqi = aqiOf(card);
+          if (aqi) { parts.push(aqi); }
+          var anchor = condEl;
+          if (parts.length && condEl) {
+            var face = document.createElement('p');
+            face.className = 'wx-face';
+            face.textContent = parts.join(' · ');
+            condEl.parentNode.insertBefore(face, condEl.nextSibling);
+            anchor = face;
+          }
+          var actions = document.createElement('div');
+          actions.className = 'wx-actions';
+          var toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'wx-toggle';
+          toggle.textContent = '展开详情';
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.addEventListener('click', function () {
+            var c = parentWx(this);
+            if (c) { setCard(c, c.classList.contains('wx-collapsed')); }
+          });
+          actions.appendChild(toggle);
+          var homeBtn = document.createElement('button');
+          homeBtn.type = 'button';
+          homeBtn.className = 'wx-home';
+          homeBtn.textContent = '☆ 设为常驻';
+          homeBtn.setAttribute('aria-pressed', 'false');
+          homeBtn.addEventListener('click', function () {
+            var c = parentWx(this);
+            if (!c) { return; }
+            var h3 = c.querySelector('h3');
+            var name = h3 ? h3.textContent.replace(/\s/g, '') : '';
+            if (!name) { return; }
+            try {
+              if (localStorage.getItem(HOME_KEY) === name) { localStorage.removeItem(HOME_KEY); markHome(null); }
+              else { localStorage.setItem(HOME_KEY, name); markHome(name); }
+            } catch (e) { /* private mode: buttons still work for this visit */ }
+          });
+          actions.appendChild(homeBtn);
+          if (anchor) { anchor.parentNode.insertBefore(actions, anchor.nextSibling); }
+          else { card.insertBefore(actions, card.firstChild); }
+        }
+        var sections = document.querySelectorAll('.blk[id$="-weather"]');
+        for (var j = 0; j < sections.length; j++) {
+          var sec = sections[j];
+          var head = sec.querySelector('.blk-head');
+          if (!head) { continue; }
+          var allBtn = document.createElement('button');
+          allBtn.type = 'button';
+          allBtn.className = 'wx-all-toggle';
+          allBtn.textContent = '全部展开';
+          allBtn.addEventListener('click', (function (section) {
+            return function () {
+              var cs = section.querySelectorAll('.wx');
+            var anyClosed = false;
+            for (var k = 0; k < cs.length; k++) {
+              if (cs[k].classList.contains('wx-collapsed')) { anyClosed = true; break; }
+            }
+              for (var k2 = 0; k2 < cs.length; k2++) { setCard(cs[k2], anyClosed); }
+              this.textContent = anyClosed ? '全部收起' : '全部展开';
+            };
+          })(sec));
+          head.appendChild(allBtn);
+        }
+        markHome(home);
+        /* Per-issue 时区与数据口径 note: collapse on narrow screens so
+           the first weather card reaches the first screen; desktop
+           keeps it open. Text is untouched, one tap to read. */
+        var notes = document.querySelectorAll('.sec-note');
+        var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
+        for (var n = 0; n < notes.length; n++) {
+          var note = notes[n];
+          var det = document.createElement('details');
+          det.className = 'sec-note-details';
+          if (wide) { det.open = true; }
+          var sum = document.createElement('summary');
+          sum.textContent = '时区与数据口径';
+          det.appendChild(sum);
+          note.parentNode.insertBefore(det, note);
+          det.appendChild(note);
+        }
+      })();
+
+      /* ---------- masthead special issues dropdown ---------- */
+      (function () {
+        var menu = document.getElementById('special-menu');
+        var trigger = document.getElementById('special-trigger');
+        var dropdown = document.getElementById('special-dropdown');
+        if (!menu || !trigger || !dropdown) return;
+        function setOpen(open) {
+          trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          dropdown.hidden = !open;
+        }
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setOpen(dropdown.hidden);
+        });
+        dropdown.addEventListener('click', function (e) {
+          if (e.target.closest('a.special-item')) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('click', function (e) {
+          if (!dropdown.hidden && !menu.contains(e.target)) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !dropdown.hidden) {
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+      })();
+      /* ---------- About gallery evaluator filter ---------- */
+      (function () {
+        var viewAbout = document.getElementById('view-about');
+        if (!viewAbout) return;
+        var bar = viewAbout.querySelector('.gallery-filter');
+        if (!bar) return;
+        var pills = bar.querySelectorAll('.gallery-pill');
+        var sections = viewAbout.querySelectorAll('.gallery-section[data-evaluator]');
+        bar.addEventListener('click', function (e) {
+          var btn = e.target.closest('.gallery-pill');
+          if (!btn) return;
+          var key = btn.getAttribute('data-filter');
+          for (var i = 0; i < pills.length; i++) {
+            var active = pills[i] === btn;
+            pills[i].classList.toggle('is-active', active);
+            pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
+          for (var j = 0; j < sections.length; j++) {
+            var ev = sections[j].getAttribute('data-evaluator');
+            sections[j].hidden = (key !== 'all' && ev !== key);
+          }
+        });
+      })();
+
+/* === [P6-T04] Build Version & Manifest Consistency Guard === */
+(function () {
+  var metaEl = document.querySelector('meta[name="build-version"]');
+  var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
+  var appJsVersion = typeof window.__APP_JS_VERSION__ === 'string' ? window.__APP_JS_VERSION__ : pageVersion;
+
+  function showVersionMismatchBanner(detail) {
+    var banner = document.getElementById('stale-banner');
+    if (!banner) return;
+    banner.hidden = false;
+    banner.textContent = '检测到站点资源版本更新（' + detail + '），请刷新页面以获取最新完整内容。';
+  }
+
+  // 1. 校验关键 JS (app.js) 与宿主 index.html 版本是否一致
+  if (pageVersion && appJsVersion && pageVersion !== appJsVersion) {
+    showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
+    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
+    window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion); }, 30000);
+  }
+
+  // 2. 校验业务导航索引 (data/issues-manifest.json) 版本一致性（仅在 split-static 模式下异步核验）
+  // file:// 下 fetch 不支持 file: 协议（会报控制台错误），直接静默降级为原生静态 DOM 导航（与 search.js 守护一致）。
+  if (window.location.protocol === 'file:') {
+    window.__MANIFEST_DEGRADED__ = true;
+  } else if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
+    window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion))
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (manifest) {
+        window.__VERIFIED_MANIFEST__ = manifest;
+        if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
+          showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+          window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion); }, 30000);
+        }
+      })
+      .catch(function () {
+        // 降级边界：split-static 下全部期数与导航 DOM 已静态内联在 index.html 中，
+        // manifest 校验请求失败（如 file:// 跨域或断网）时静默降级为原生静态 DOM 导航，不阻断阅读。
+        window.__MANIFEST_DEGRADED__ = true;
+      });
+  }
+
+  window.YumengApp = Object.freeze({
+    getBuildVersion: function () { return pageVersion; },
+    getAppJsVersion: function () { return appJsVersion; },
+    getDeployMode: function () { return document.documentElement.getAttribute('data-deploy-mode') || 'split-static'; },
+    isMonolith: function () { return Boolean(window.__MONOLITH_MODE__); }
+  });
+})();

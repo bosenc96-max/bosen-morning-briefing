@@ -1,0 +1,57 @@
+      /* Share button 2026-11-09 (additive): Web Share API on mobile opens the
+         system share sheet (WeChat, Weibo, ...); where navigator.share is
+         unavailable it falls back to copying the issue link, like the
+         copy-link button. No login, no third-party SDK. */
+      (function () {
+        var SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/';
+        function issueUrl(date) { return SITE + '#' + date; }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        var btns = document.querySelectorAll('.share-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {
+            var btn = this;
+            var date = btn.getAttribute('data-share-date');
+            var title = btn.getAttribute('data-share-title');
+            var url = issueUrl(date);
+            var text = window.__issueShareText ? window.__issueShareText(date) : title;
+            function flash(label) {
+              if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
+              btn.textContent = label;
+              btn.classList.add('shared');
+              btn.dataset.timer = String(setTimeout(function () {
+                btn.textContent = '\u2197 \u5206\u4eab';
+                btn.classList.remove('shared');
+              }, 2000));
+            }
+            function copyFallback() {
+              var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25'); };
+              var full = text + '\n' + url;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(full).then(function () { done(true); },
+                  function () { done(fallbackCopy(full)); });
+              } else { done(fallbackCopy(full)); }
+            }
+            if (navigator.share) {
+              navigator.share({ title: title, text: text, url: url }).then(
+                function () { flash('\u5df2\u5206\u4eab'); },
+                function (err) {
+                  if (err && err.name === 'AbortError') { return; }
+                  copyFallback();
+                });
+            } else {
+              copyFallback();
+            }
+          });
+        }
+      })();

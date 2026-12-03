@@ -1,0 +1,145 @@
+      /* Table of contents 2026-11-09 (additive): the 「目录」 button pinned
+         at the right end of the sticky section nav opens a drop-down panel listing all sections of the
+         issue currently on screen, grouped under the seven categories (read
+         from that issue's .cat-group wrappers, so it always matches the
+         open issue). Every section is always visible, so tapping one
+         simply closes the panel and smooth-scrolls the section into
+         view — its scroll-margin-top leaves it clear of the 52px sticky
+         nav, and the nav's scrollspy pill follows the scroll to the
+         section. Tapping the button again, tapping outside, or
+         pressing Escape closes the panel. */
+      (function () {
+        var wraps = document.querySelectorAll('.toc-wrap');
+        if (!wraps.length) { return; }
+        var pairs = [];
+
+        var NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十',
+          '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '二十一', '二十二', '二十三', '二十四', '二十五'];
+        var SHORT = {
+          weather: '五城天气', news: '五城近期新闻与民生', headlines: '今日要闻', highlights: '今日看点', events: '今日活动预告',
+          finance: '金融市场早报', sports: '体育速递', gossip: '娱乐圈八卦',
+          astro: '月相与当日一卦', tarot: '今日塔罗', history: '历史上的今天',
+          quote: '每日金句', wellness: '每日养生小技巧', meal: '健身减脂餐',
+          english: '每日英语', poem: '每日一诗', ai: 'AI 每日一招', agent: 'Agent 每日一课',
+          song: '每日一曲', anime: '每日一漫', flashnews: '新番快讯', reading: '每日阅读',
+          campus: '校园日历', astronomy: '天文知识'
+        };
+        function keyOf(sec) {
+          var i = sec.id.lastIndexOf('-');
+          return i === -1 ? sec.id : sec.id.slice(i + 1);
+        }
+        /* The issue on screen right now: the latest view, or whichever
+           archive panel is open; fall back to the latest issue. */
+        function currentBox() {
+          var latest = document.getElementById('view-latest');
+          if (latest && !latest.hidden) { return latest; }
+          var panels = document.querySelectorAll('.issue-panel');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden) { return panels[i]; }
+          }
+          return latest;
+        }
+        /* The issue whose sticky bar holds this 目录 control. */
+        function boxOf(wrap) {
+          var box = wrap;
+          while (box && box !== document.body) {
+            if (box.id === 'view-latest' ||
+              (box.classList && box.classList.contains('issue-panel'))) { return box; }
+            box = box.parentNode;
+          }
+          return currentBox();
+        }
+        function buildPanel(panel, box) {
+          panel.innerHTML = '';
+          if (!box) { return; }
+          var hint = document.createElement('div');
+          hint.className = 'toc-hint';
+          hint.textContent = '本期目录 · 在此面板内向下滚动可查看全部';
+          panel.appendChild(hint);
+          var groups = box.querySelectorAll('.cat-group');
+          var n = 0;
+          for (var g = 0; g < groups.length; g++) {
+            var nameEl = groups[g].querySelector('.cat-head .cat-name');
+            var block = document.createElement('div');
+            block.className = 'toc-group';
+            var title = document.createElement('div');
+            title.className = 'toc-group-title';
+            title.textContent = nameEl ? nameEl.textContent : (groups[g].getAttribute('data-cat-name') || '');
+            block.appendChild(title);
+            var secs = groups[g].querySelectorAll('section.blk[id]');
+            for (var s = 0; s < secs.length; s++) {
+              (function (sec, idx) {
+                var item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'toc-item';
+                item.setAttribute('role', 'menuitem');
+                var no = document.createElement('span');
+                no.className = 'toc-no';
+                no.textContent = '其' + (NUMS[idx] || String(idx + 1));
+                var label = document.createElement('span');
+                var h2 = sec.querySelector('.blk-head h2');
+                label.textContent = SHORT[keyOf(sec)] || (h2 ? h2.textContent : sec.id);
+                item.appendChild(no);
+                item.appendChild(label);
+                item.addEventListener('click', function () { jumpTo(sec); });
+                block.appendChild(item);
+              })(secs[s], n);
+              n++;
+            }
+            panel.appendChild(block);
+          }
+          hint.textContent = '本期 ' + n + ' 节 · 在此面板内向下滚动可查看全部';
+        }
+        function jumpTo(sec) {
+          closePanel();
+          /* Nothing is collapsed, so the section's position is already
+             final; a short delay lets the panel close first. */
+          window.setTimeout(function () {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 40);
+        }
+        function closePanel() {
+          for (var i = 0; i < pairs.length; i++) {
+            pairs[i].panel.hidden = true;
+            pairs[i].btn.setAttribute('aria-expanded', 'false');
+          }
+        }
+        function anyOpen() {
+          for (var i = 0; i < pairs.length; i++) {
+            if (!pairs[i].panel.hidden) { return pairs[i]; }
+          }
+          return null;
+        }
+        function openPanel(pair) {
+          var wasHidden = pair.panel.hidden;
+          closePanel();
+          if (!wasHidden) { return; } /* tapping the button again closes it */
+          buildPanel(pair.panel, boxOf(pair.wrap));
+          var sp = document.getElementById('site-search-panel');
+          if (sp) { sp.hidden = true; } /* never stack the two panels */
+          pair.panel.hidden = false;
+          pair.btn.setAttribute('aria-expanded', 'true');
+        }
+        for (var w = 0; w < wraps.length; w++) {
+          (function (wrap) {
+            var pair = {
+              wrap: wrap,
+              btn: wrap.querySelector('.toc-btn'),
+              panel: wrap.querySelector('.toc-panel')
+            };
+            if (!pair.btn || !pair.panel) { return; }
+            pairs.push(pair);
+            pair.btn.addEventListener('click', function () { openPanel(pair); });
+          })(wraps[w]);
+        }
+        document.addEventListener('click', function (e) {
+          var open = anyOpen();
+          if (open && !open.wrap.contains(e.target)) { closePanel(); }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            var open = anyOpen();
+            if (open) { closePanel(); open.btn.focus(); }
+          }
+        });
+      })();

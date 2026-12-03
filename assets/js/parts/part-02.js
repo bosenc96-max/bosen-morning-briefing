@@ -1,0 +1,44 @@
+      /* Sticky-bar layout (additive): wrap each issue nav's 23 section
+         links in a horizontally scrolling strip and pin a 「目录」
+         control at the bar's right end, outside the strip. The bar is
+         sticky, so the 目录 button stays at the top of the screen for
+         the whole read — no scrolling back up to reach it. Runs before
+         the section-nav script below, which then wires the strip. */
+      (function () {
+        var ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="2.4" cy="3.4" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="8" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="12.6" r="1" fill="currentColor" stroke="none" /><path d="M6 3.4h7.6M6 8h7.6M6 12.6h7.6" /></svg>目录';
+        var navs = document.querySelectorAll('.secnav');
+        for (var i = 0; i < navs.length; i++) {
+          var nav = navs[i];
+          var scroller = document.createElement('div');
+          scroller.className = 'secnav-scroll';
+          var links = nav.querySelectorAll('a');
+          nav.insertBefore(scroller, nav.firstChild);
+          for (var j = 0; j < links.length; j++) { scroller.appendChild(links[j]); }
+          var wrap = document.createElement('div');
+          wrap.className = 'toc-wrap';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toc-btn';
+          btn.setAttribute('aria-haspopup', 'true');
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-label', '打开本期目录');
+          btn.innerHTML = ICON;
+          var panel = document.createElement('div');
+          panel.className = 'toc-panel';
+          panel.setAttribute('role', 'menu');
+          panel.setAttribute('aria-label', '本期目录');
+          panel.hidden = true;
+          wrap.appendChild(btn);
+          wrap.appendChild(panel);
+          nav.appendChild(wrap);
+          /* No ◀ ▶ paging buttons (removed in the 2026-11-09 review
+             pass): however they were placed they ended up covering
+             section names. The strip is swipe/scroll only, and the
+             「目录」 control sits in its own fixed cluster outside
+             the strip, so nothing ever overlaps a section name. */
+          var tools = document.createElement('div');
+          tools.className = 'secnav-tools';
+          nav.appendChild(tools);
+          tools.appendChild(wrap);
+        }
+      })();

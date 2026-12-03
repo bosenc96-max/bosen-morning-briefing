@@ -1,0 +1,1090 @@
+      /* Mint 100-Point Architectural Shell (2026-11-30):
+         1) Logical 7-Chapter Reordering of all 24 sections across all 30 issues
+            (syncing DOM sections, mobile .secnav links, TOC, and Desktop Left Rail)
+         2) Anti-Text-Wall Scannability Layer:
+            - §1 Weather cards: core temp/condition/clothing upfront, 7 spec rows in clean <details>
+            - §3/§4/§5/§8/§11/§21 list items: Title -> Body -> Mint Commentary -> Quiet Source
+            - §7 Sports: bold scoreline promoted to its own header line
+         3) Plain-Chinese micro-hints for first-time readers
+         4) Desktop (>=1280px) Left Sticky Directory Rail with live scrollspy & reading progress
+         5) Monthly Newspaper Archive Timeline for #view-archive */
+      (function () {
+        var wrap = document.querySelector('main.wrap');
+        if (!wrap) return;
+
+        var LOGICAL_CHAPTERS = [
+          { name: '晨间本地与日程', suffixes: ['-weather', '-news', '-events', '-campus'] },
+          { name: '天下大事与财经', suffixes: ['-headlines', '-highlights', '-finance'] },
+          { name: '体育与文娱', suffixes: ['-sports', '-gossip'] },
+          { name: '日常健康', suffixes: ['-wellness', '-meal'] },
+          { name: '每日充电', suffixes: ['-english', '-ai', '-agent'] },
+          { name: '人文书房', suffixes: ['-history', '-quote', '-poem', '-reading'] },
+          { name: '观星与占卜', suffixes: ['-astronomy', '-astro', '-tarot'] },
+          { name: '曲漫与新番', suffixes: ['-song', '-anime', '-flashnews'] }
+        ];
+
+        var HINTS = {
+          '-weather': 'AQI 越低空气越好（≤50 优，51–100 良）。',
+          '-finance': '1 基点 = 0.01%；涨跌按中文习惯红涨绿跌标注；国际金价按当日中间价折算人民币。',
+          '-astro': '按年内天数推演《周易》一卦（文化参考）；行星「视星等」数值越小越亮（负数最亮，肉眼极限约 6 等）。',
+          '-tarot': '按年内天数 mod 22 轮抽大阿卡纳正位，作每日灵感提醒。',
+          '-meal': '按周一至周日碳水循环配餐，蛋白锚点约 150 克（仅计必吃项）。',
+          '-agent': '手把手讲清 AI 智能体怎么用，零基础也能看懂。',
+          '-campus': '只收官方公布的辽宁及全国重要考试、招录与校园时间节点。',
+          '-flashnews': '只收 48 小时内官方确认的新动画动态（无消息也会注明）。'
+        };
+
+        var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四'];
+
+        function getSuffix(id) {
+          var idx = id.indexOf('-');
+          return idx >= 0 ? id.slice(idx) : id;
+        }
+
+        /* 1) Reorder all 30 issue panels into 7 logical chapters */
+        function reorderAllIssues() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var p = 0; p < panels.length; p++) {
+            var panel = panels[p];
+            if (!(panel.id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(panel.id))) continue;
+            if (panel.getAttribute('data-reordered')) continue;
+            panel.setAttribute('data-reordered', '1');
+
+            var allSecs = Array.prototype.slice.call(panel.querySelectorAll('section.blk[id]'));
+            if (!allSecs.length) continue;
+
+            // Map sections by suffix
+            var bySuf = {};
+            var leftovers = [];
+            allSecs.forEach(function (sec) {
+              var suf = getSuffix(sec.id);
+              if (!bySuf[suf]) bySuf[suf] = sec;
+              else leftovers.push(sec);
+            });
+
+            // Find insertion anchor (where first .cat-group or first section.blk sits)
+            var firstAnchor = panel.querySelector('.cat-group') || allSecs[0];
+            var insertParent = firstAnchor.parentNode;
+            var marker = document.createComment('mint-logical-start');
+            insertParent.insertBefore(marker, firstAnchor);
+
+            // Remove old .cat-group wrappers and standalone .news-bigtitle
+            var oldGroups = Array.prototype.slice.call(panel.querySelectorAll('.cat-group'));
+            oldGroups.forEach(function (g) {
+              while (g.firstChild) g.removeChild(g.firstChild);
+              if (g.parentNode) g.parentNode.removeChild(g);
+            });
+
+            var orderedSecs = [];
+            var secCounter = 0;
+
+            LOGICAL_CHAPTERS.forEach(function (ch) {
+              var chSecs = [];
+              ch.suffixes.forEach(function (suf) {
+                if (bySuf[suf]) {
+                  chSecs.push(bySuf[suf]);
+                  delete bySuf[suf];
+                }
+              });
+              if (!chSecs.length) return;
+
+              var grp = document.createElement('div');
+              grp.className = 'cat-group';
+              var head = document.createElement('div');
+              head.className = 'cat-head';
+              var startNo = secCounter + 1;
+              var endNo = secCounter + chSecs.length;
+              var rangeStr = (startNo < 10 ? '0' + startNo : startNo) + '–' + (endNo < 10 ? '0' + endNo : endNo);
+              head.innerHTML = '<span class="cat-name">' + ch.name + '</span><span class="cat-range">' + rangeStr + '</span>';
+              grp.appendChild(head);
+
+              chSecs.forEach(function (sec) {
+                secCounter++;
+                var noEl = sec.querySelector(':scope > .blk-head .no');
+                if (noEl) noEl.textContent = secCounter <= CN_NUM.length ? ('其' + CN_NUM[secCounter - 1]) : String(secCounter);
+                grp.appendChild(sec);
+                orderedSecs.push(sec);
+              });
+
+              insertParent.insertBefore(grp, marker);
+            });
+
+            // Append any unexpected extra sections so nothing is ever lost
+            Object.keys(bySuf).forEach(function (k) { leftovers.push(bySuf[k]); });
+            leftovers.forEach(function (sec) {
+              insertParent.insertBefore(sec, marker);
+              orderedSecs.push(sec);
+            });
+            insertParent.removeChild(marker);
+
+            // Sync .secnav link order to match new logical order
+            var navStrip = panel.querySelector('.secnav-scroll') || panel.querySelector('.secnav');
+            if (navStrip) {
+              var linkMap = {};
+              Array.prototype.slice.call(navStrip.querySelectorAll('a[href^="#"]')).forEach(function (a) {
+                linkMap[a.getAttribute('href').slice(1)] = a;
+              });
+              orderedSecs.forEach(function (sec) {
+                if (linkMap[sec.id]) navStrip.appendChild(linkMap[sec.id]);
+              });
+            }
+          }
+        }
+
+        /* 2) Scannability transforms (zero lost words/links) */
+        function enhanceScannability() {
+          // A) §1 Weather: wrap <dl> + .wx-src into clean collapsible <details class="wx-more">
+          var wxCards = document.querySelectorAll('article.wx');
+          for (var i = 0; i < wxCards.length; i++) {
+            var card = wxCards[i];
+            if (card.getAttribute('data-wx-clean')) continue;
+            var dl = card.querySelector(':scope > dl');
+            if (!dl) continue;
+            card.setAttribute('data-wx-clean', '1');
+            var det = document.createElement('details');
+            det.className = 'wx-more';
+            var sum = document.createElement('summary');
+            sum.textContent = '展开逐时 · 风力 · 湿度 · 空气质量 · 明日详情';
+            det.appendChild(sum);
+            var tip = card.querySelector(':scope > .tip');
+            var warn = card.querySelector(':scope > .warn');
+            var src = card.querySelector(':scope > .wx-src');
+            det.appendChild(dl);
+            if (src) det.appendChild(src);
+            if (warn) card.appendChild(warn);
+            if (tip) card.appendChild(tip);
+            card.appendChild(det);
+          }
+
+          // B) Structured list anatomy for §3, §4, §5, §8, §11, §21 (Title -> Body -> Commentary -> Source)
+          var items = document.querySelectorAll('.hl ol > li, .mod[data-mod="events"] ol > li, .mod[data-mod="gossip"] ol > li, .hist ol > li');
+          for (var j = 0; j < items.length; j++) {
+            var li = items[j];
+            if (li.getAttribute('data-li-clean')) continue;
+            var firstEl = li.firstElementChild;
+            if (!firstEl || firstEl.tagName !== 'B') continue;
+            li.setAttribute('data-li-clean', '1');
+
+            firstEl.classList.add('li-head');
+            // Clean leading colon or em-dash right after <b>title</b>
+            var nextNode = firstEl.nextSibling;
+            if (nextNode && nextNode.nodeType === 3) {
+              nextNode.nodeValue = nextNode.nodeValue.replace(/^(?:[：:]|——)\s*/, '');
+            }
+
+            // Separate trailing （来源：...） and ——commentary cleanly via innerHTML safe split
+            var restHtml = li.innerHTML.slice(firstEl.outerHTML.length).replace(/^\s*(?:[：:]|——)\s*/, '');
+            var srcPart = '';
+            var takePart = '';
+
+            // Extract trailing source block （来源：...） or (来源：...)
+            var srcMatch = restHtml.match(/([（(]\s*来源[：:][\s\S]*[）)])\s*$/);
+            if (srcMatch) {
+              srcPart = srcMatch[1];
+              restHtml = restHtml.slice(0, srcMatch.index).trim();
+            }
+
+            // Extract leading source parenthetical right after <b>title</b> (e.g. §5 headlines)
+            if (!srcPart && /^[（(]/.test(restHtml)) {
+              var depth = 0, endIdx = -1, inTag = false;
+              for (var ci = 0; ci < restHtml.length; ci++) {
+                var ch = restHtml.charAt(ci);
+                if (ch === '<') { inTag = true; continue; }
+                if (ch === '>') { inTag = false; continue; }
+                if (inTag) continue;
+                if (ch === '（' || ch === '(') depth++;
+                else if (ch === '）' || ch === ')') {
+                  depth--;
+                  if (depth === 0) { endIdx = ci; break; }
+                }
+              }
+              if (endIdx > 0) {
+                var leadParen = restHtml.slice(0, endIdx + 1);
+                if (leadParen.indexOf('<a ') !== -1) {
+                  srcPart = leadParen;
+                  restHtml = restHtml.slice(endIdx + 1).replace(/^\s*(?:[：:]|——)\s*/, '').trim();
+                }
+              }
+            }
+
+            // Extract ——commentary line (in §4 highlights; match first —— after sentence end)
+            var takeMatch = restHtml.match(/([。！？!?\n])\s*(——[\s\S]*)$/);
+            if (takeMatch) {
+              takePart = takeMatch[2].trim();
+              restHtml = (restHtml.slice(0, takeMatch.index) + takeMatch[1]).trim();
+            } else {
+              var takeIdx = restHtml.lastIndexOf('——');
+              if (takeIdx > 10) {
+                takePart = restHtml.slice(takeIdx).trim();
+                restHtml = restHtml.slice(0, takeIdx).trim();
+              }
+            }
+
+            restHtml = restHtml.replace(/^\s*(?:[：:]|——)\s*/, '').trim();
+            var out = firstEl.outerHTML;
+            if (restHtml.replace(/<[^>]+>/g, '').trim()) {
+              out += '<span class="li-body">' + restHtml + '</span>';
+            }
+            if (takePart) out += '<span class="li-take">' + takePart + '</span>';
+            if (srcPart) out += '<span class="li-src">' + srcPart + '</span>';
+            li.innerHTML = out;
+          }
+
+          // C) §7 Sports: promote bold scoreline to its own clean header line
+          var sportPs = document.querySelectorAll('.sport > p');
+          for (var k = 0; k < sportPs.length; k++) {
+            var sp = sportPs[k];
+            if (sp.getAttribute('data-sp-clean')) continue;
+            var sb = sp.firstElementChild;
+            if (sb && sb.tagName === 'B') {
+              sp.setAttribute('data-sp-clean', '1');
+              sb.classList.add('sport-score-head');
+              var sn = sb.nextSibling;
+              if (sn && sn.nodeType === 3) sn.nodeValue = sn.nodeValue.replace(/^[：:]\s*/, '');
+            }
+          }
+        }
+
+        /* 3) Plain-Chinese micro-hints for first-time readers */
+        function injectReaderHints() {
+          var secs = document.querySelectorAll('section.blk[id]');
+          for (var i = 0; i < secs.length; i++) {
+            var sid = secs[i].id;
+            var head = secs[i].querySelector(':scope > .blk-head');
+            if (!head || secs[i].querySelector(':scope > .blk-hint')) continue;
+            var suf = getSuffix(sid);
+            if (HINTS[suf]) {
+              var p = document.createElement('p');
+              p.className = 'blk-hint';
+              p.textContent = HINTS[suf];
+              head.parentNode.insertBefore(p, head.nextSibling);
+            }
+          }
+        }
+
+        /* 4) Desktop Left Sticky Directory Rail */
+        var rail = document.createElement('aside');
+        rail.className = 'mint-rail';
+        rail.setAttribute('aria-label', '本期目录轨');
+        wrap.insertBefore(rail, wrap.firstChild);
+
+        var activeLinks = [];
+        var activeSecs = [];
+        var pctEl = null;
+        var barEl = null;
+
+        function getVisiblePanel() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
+          }
+          return null;
+        }
+
+        function getVisiblePanel() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
+          }
+          return null;
+        }
+
+        /* Assign a stable anchor id to an element that lacks one, so the
+           rail can link to it. Ids are deterministic per view + index. */
+        function ensureAnchorId(el, prefix, idx) {
+          if (!el) return null;
+          if (!el.id) el.id = prefix + '-' + idx;
+          return el.id;
+        }
+
+        function extractIssueAnchors(panel) {
+          var groups = panel.querySelectorAll('.cat-group');
+          var out = [];
+          var total = 0;
+          for (var g = 0; g < groups.length; g++) {
+            var gTitle = groups[g].querySelector('.cat-name');
+            var gName = gTitle ? gTitle.textContent.trim() : '';
+            var secs = groups[g].querySelectorAll('section.blk[id]');
+            if (!secs.length) continue;
+            var items = [];
+            for (var s = 0; s < secs.length; s++) {
+              var h2 = secs[s].querySelector('.blk-head h2');
+              items.push({ id: secs[s].id, label: h2 ? h2.textContent.trim() : secs[s].id, level: 1 });
+            }
+            total += items.length;
+            out.push({ name: gName, items: items });
+          }
+          return total ? { title: '本期目录', groups: out, total: total } : null;
+        }
+
+        function extractArchiveAnchors(panel) {
+          var heads = panel.querySelectorAll('.arch-month-head');
+          if (!heads.length) return null;
+          var items = [];
+          for (var i = 0; i < heads.length; i++) {
+            var id = ensureAnchorId(heads[i], 'arch-month', i);
+            items.push({ id: id, label: heads[i].textContent.trim().replace(/\s+/g, ' '), level: 1 });
+          }
+          return { title: '往期归档', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function escRail(s) {
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function extractBreakingAnchors(panel) {
+          var list = panel.querySelector('#breaking-list');
+          var detail = panel.querySelector('#breaking-detail');
+          if (detail && !detail.hidden) {
+            var activeArt = detail.querySelector('.brk-item:not([hidden])');
+            if (activeArt) {
+              var h3 = activeArt.querySelector('h3');
+              var id = ensureAnchorId(activeArt, 'brk-art', 0);
+              return { title: '号外正文', groups: [{ name: '', items: [{ id: id, label: h3 ? h3.textContent.trim() : id, level: 1 }] }], total: 1 };
+            }
+          }
+          if (list && !list.hidden) {
+            var rows = list.querySelectorAll('.brk-row[data-brk-open]');
+            if (rows.length) {
+              var items = [];
+              for (var i = 0; i < rows.length; i++) {
+                var id = ensureAnchorId(rows[i], 'brk-row', i);
+                var t = rows[i].querySelector('.coll-title');
+                items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
+              }
+              return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+            }
+          }
+          var arts = panel.querySelectorAll('.brk-item[id]');
+          if (!arts.length) return null;
+          var items = [];
+          for (var j = 0; j < arts.length; j++) {
+            var h3b = arts[j].querySelector('h3');
+            items.push({ id: arts[j].id, label: h3b ? h3b.textContent.trim() : arts[j].id, level: 1 });
+          }
+          return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractAboutAnchors(panel) {
+          var h2s = panel.querySelectorAll('h2');
+          if (!h2s.length) return null;
+          var items = [];
+          for (var i = 0; i < h2s.length; i++) {
+            var id = ensureAnchorId(h2s[i], 'about-h2', i);
+            items.push({ id: id, label: h2s[i].textContent.trim(), level: 1 });
+          }
+          return { title: '关于', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractTutorialAnchors(panel) {
+          var heads = panel.querySelectorAll('.tut-body h2, .tut-body h3');
+          var items = [];
+          var n = 0;
+          for (var i = 0; i < heads.length; i++) {
+            var h = heads[i];
+            if (h.offsetParent === null) continue;
+            var id = ensureAnchorId(h, 'tut-h', n);
+            items.push({ id: id, label: h.textContent.trim(), level: h.tagName === 'H3' ? 2 : 1 });
+            n++;
+          }
+          if (!items.length) return null;
+          return { title: 'Antigravity 教程', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractCollectionsAnchors(panel) {
+          var heads = panel.querySelectorAll('#coll-root .coll-h h3');
+          if (!heads.length) return null;
+          var items = [];
+          for (var i = 0; i < heads.length; i++) {
+            var id = ensureAnchorId(heads[i], 'coll-h', i);
+            items.push({ id: id, label: heads[i].textContent.trim(), level: 1 });
+          }
+          return { title: '合集分类', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractWeeklyAnchors(panel) {
+          var root = panel.querySelector('#wk-root');
+          if (!root) return null;
+          var items = [];
+          var children = root.children;
+          var dIdx = 0, hIdx = 0;
+          for (var i = 0; i < children.length; i++) {
+            var el = children[i];
+            if (el.classList && el.classList.contains('coll-h')) {
+              var h3 = el.querySelector('h3');
+              if (h3) {
+                var hid = ensureAnchorId(h3, 'weekly-h', hIdx++);
+                items.push({ id: hid, label: h3.textContent.trim(), level: 1 });
+              }
+            } else if (el.classList && el.classList.contains('wk-day')) {
+              var dEl = el.querySelector('.wk-day-head .d');
+              if (dEl) {
+                var did = ensureAnchorId(el, 'weekly-day', dIdx++);
+                items.push({ id: did, label: dEl.textContent.trim(), level: 2 });
+              }
+            }
+          }
+          if (!items.length) return null;
+          return { title: '本周回顾', groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractListItemsAnchors(panel, rootSelector, title, prefix) {
+          var rows = panel.querySelectorAll(rootSelector + ' .coll-list > .coll-item');
+          if (!rows.length) return null;
+          var items = [];
+          for (var i = 0; i < rows.length; i++) {
+            var id = ensureAnchorId(rows[i], prefix, i);
+            var t = rows[i].querySelector('.coll-title');
+            items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
+          }
+          return { title: title, groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        function extractHeadingsAnchors(panel, title, prefix) {
+          var heads = panel.querySelectorAll('h2, h3');
+          var items = [];
+          var n = 0;
+          for (var i = 0; i < heads.length; i++) {
+            var h = heads[i];
+            if (h.offsetParent === null) continue;
+            var id = ensureAnchorId(h, prefix, n);
+            items.push({ id: id, label: h.textContent.trim(), level: h.tagName === 'H3' ? 2 : 1 });
+            n++;
+          }
+          if (!items.length) return null;
+          return { title: title, groups: [{ name: '', items: items }], total: items.length };
+        }
+
+        var railData = null;
+        var railViewId = '';
+
+        function clearRail() {
+          wrap.classList.remove('has-rail');
+          rail.classList.remove('mint-rail-short');
+          rail.innerHTML = '';
+          activeLinks = [];
+          activeSecs = [];
+          pctEl = null;
+          barEl = null;
+          railData = null;
+          railViewId = '';
+          syncTocFab();
+        }
+
+        function rebuildMintRail() {
+          var panel = getVisiblePanel();
+          if (!panel) { clearRail(); return; }
+          var id = panel.id;
+          railViewId = id;
+          var data = null;
+          if (id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id)) data = extractIssueAnchors(panel);
+          else if (id === 'view-archive') data = extractArchiveAnchors(panel);
+          else if (id === 'view-breaking') data = extractBreakingAnchors(panel);
+          else if (id === 'view-about') data = extractAboutAnchors(panel);
+          else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
+          else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
+          else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
+          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '每日一漫', 'anime-item');
+          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 合集', 'agent-lesson');
+          railData = data;
+          syncTocFab();
+          if (!data || !data.total) { clearRail(); return; }
+          rail.classList.remove('mint-rail-short');
+          wrap.classList.add('has-rail');
+          var isIssue = id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id);
+          var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
+                    '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
+          if (!isIssue && data.title) {
+            out += '<div class="mint-rail-subhead"><span>' + escRail(data.title) + '</span><small>' + data.total + ' 项</small></div>';
+          }
+          var idx = 0;
+          for (var g = 0; g < data.groups.length; g++) {
+            var grp = data.groups[g];
+            if (!grp.items.length) continue;
+            out += '<div class="mint-rail-grp">';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + escRail(grp.name) + '</div>';
+            for (var s = 0; s < grp.items.length; s++) {
+              idx++;
+              var it = grp.items[s];
+              var no = idx < 10 ? '0' + idx : String(idx);
+              var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '">' +
+                     '<span class="mint-rail-no">' + no + '</span><span>' + escRail(it.label) + '</span></a>';
+            }
+            out += '</div>';
+          }
+          out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
+          rail.innerHTML = out;
+          var topLink = rail.querySelector('[data-rail-top]');
+          if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          pctEl = document.getElementById('mint-rail-pct');
+          barEl = document.getElementById('mint-rail-fill');
+          activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
+          activeSecs = activeLinks.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
+          updateScroll();
+        }
+
+        /* Mobile: the 目录 entry in the fab menu. Issue views already have
+           their per-secnav 目录 button, so the fab entry only shows for
+           non-issue views with 3+ anchors. */
+        function syncTocFab() {
+          var btn = document.querySelector('.fab-item[data-fab="toc"]');
+          if (!btn) return;
+          var isIssue = railViewId === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(railViewId);
+          var show = !!(railData && railData.total >= 3 && !isIssue);
+          btn.hidden = !show;
+          if (!show) {
+            var p = document.getElementById('rail-toc-panel');
+            if (p) p.hidden = true;
+          }
+        }
+
+        window.openRailTocPanel = function () {
+          var p = document.getElementById('rail-toc-panel');
+          if (!p) return;
+          if (!p.hidden) { p.hidden = true; return; }
+          if (!railData || !railData.total) { p.hidden = true; return; }
+          var out = '<div class="mint-rail-head"><span>' + escRail(railData.title) + '</span><span class="mint-rail-pct">' + railData.total + ' 项</span></div>';
+          var idx = 0;
+          for (var g = 0; g < railData.groups.length; g++) {
+            var grp = railData.groups[g];
+            if (!grp.items.length) continue;
+            out += '<div class="mint-rail-grp">';
+            if (grp.name) out += '<div class="mint-rail-grp-title">' + escRail(grp.name) + '</div>';
+            for (var s = 0; s < grp.items.length; s++) {
+              idx++;
+              var it = grp.items[s];
+              var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-toc-sec="' + escRail(it.id) + '">' +
+                     '<span class="mint-rail-no">' + (idx < 10 ? '0' + idx : String(idx)) + '</span><span>' + escRail(it.label) + '</span></a>';
+            }
+            out += '</div>';
+          }
+          p.innerHTML = out;
+          p.hidden = false;
+          var links = p.querySelectorAll('[data-toc-sec]');
+          for (var i = 0; i < links.length; i++) {
+            links[i].addEventListener('click', function (e) {
+              e.preventDefault();
+              var t = document.getElementById(this.getAttribute('data-toc-sec'));
+              p.hidden = true;
+              if (t) {
+                window.setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+              }
+            });
+          }
+        };
+
+        document.addEventListener('click', function (e) {
+          var p = document.getElementById('rail-toc-panel');
+          if (p && !p.hidden && !p.contains(e.target)) { p.hidden = true; }
+        });
+
+        function updateScroll() {
+          if (!activeSecs.length) return;
+          var docH = document.documentElement.scrollHeight - window.innerHeight;
+          var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
+          if (pctEl) pctEl.textContent = pct + '%';
+          if (barEl) barEl.style.width = pct + '%';
+
+          var cur = 0;
+          var offset = 120;
+          if (docH > 0 && window.scrollY >= docH - 60) {
+            cur = activeSecs.length - 1;
+          } else {
+            for (var i = 0; i < activeSecs.length; i++) {
+              if (!activeSecs[i]) continue;
+              var r = activeSecs[i].getBoundingClientRect();
+              if (r.top <= offset) cur = i;
+            }
+          }
+          for (var j = 0; j < activeLinks.length; j++) {
+            activeLinks[j].classList.toggle('is-active', j === cur);
+          }
+          var activeLink = activeLinks[cur];
+          if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
+            var rRect = rail.getBoundingClientRect();
+            var lRect = activeLink.getBoundingClientRect();
+            var pad = 44;
+            if (lRect.top < rRect.top + pad) {
+              rail.scrollTop += (lRect.top - (rRect.top + pad));
+            } else if (lRect.bottom > rRect.bottom - pad) {
+              rail.scrollTop += (lRect.bottom - (rRect.bottom - pad));
+            }
+          }
+        }
+
+        /* 5) Monthly Newspaper Archive Timeline */
+        function enhanceArchive() {
+          var archList = document.querySelector('#view-archive .arch-list');
+          if (!archList || archList.getAttribute('data-timeline-built')) return;
+          archList.setAttribute('data-timeline-built', '1');
+          var items = Array.prototype.slice.call(archList.querySelectorAll('.arch-item[data-open-date]'));
+          var counts = {};
+          items.forEach(function (btn) {
+            var ym = (btn.getAttribute('data-open-date') || '').slice(0, 7);
+            counts[ym] = (counts[ym] || 0) + 1;
+          });
+          var lastYm = '';
+          items.forEach(function (btn) {
+            var ym = (btn.getAttribute('data-open-date') || '').slice(0, 7);
+            if (ym && ym !== lastYm) {
+              lastYm = ym;
+              var parts = ym.split('-');
+              var hdr = document.createElement('div');
+              hdr.className = 'arch-month-head';
+              hdr.innerHTML = '<span>' + parts[0] + ' 年 ' + parseInt(parts[1], 10) + ' 月</span>' +
+                              '<span class="arch-month-count">共 ' + counts[ym] + ' 期</span>';
+              archList.insertBefore(hdr, btn);
+            }
+          });
+        }
+
+        /* 6) Creative Editorial Moon Phase Renderer (pure SVG, non-watch-dial) */
+        var moonUid = 0;
+        function buildMoonSvg(illum, trend, uid) {
+          var f = Math.max(0, Math.min(1, illum / 100));
+          var isFull = trend === 'full' || f >= 0.995;
+          var isNew = trend === 'new' || f <= 0.005;
+          var waxing = trend === 'waxing';
+          var cx = 50, cy = 50, R = 34;
+          var topY = cy - R, botY = cy + R;
+          var rx = +(R * Math.abs(1 - 2 * f)).toFixed(3);
+          var litPath = '';
+          var termArc = '';
+
+          if (isFull) {
+            litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 1 1 ' + cx + ',' + botY + ' A ' + R + ',' + R + ' 0 1 1 ' + cx + ',' + topY + ' Z';
+          } else if (!isNew) {
+            var outerSweep = waxing ? 1 : 0;
+            var isQuarter = Math.abs(f - 0.5) < 0.003;
+            if (isQuarter) {
+              litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 0 ' + outerSweep + ' ' + cx + ',' + botY + ' L ' + cx + ',' + topY + ' Z';
+              termArc = 'M ' + cx + ',' + topY + ' L ' + cx + ',' + botY;
+            } else {
+              var termSweep = waxing ? (f < 0.5 ? 0 : 1) : (f < 0.5 ? 1 : 0);
+              litPath = 'M ' + cx + ',' + topY + ' A ' + R + ',' + R + ' 0 0 ' + outerSweep + ' ' + cx + ',' + botY + ' A ' + rx + ',' + R + ' 0 0 ' + termSweep + ' ' + cx + ',' + topY + ' Z';
+              termArc = 'M ' + cx + ',' + botY + ' A ' + rx + ',' + R + ' 0 0 ' + termSweep + ' ' + cx + ',' + topY;
+            }
+          }
+
+          var gLit = 'moon-lit-g-' + uid;
+          var gDark = 'moon-dark-g-' + uid;
+          var cLit = 'moon-lit-c-' + uid;
+
+          var svg = '<svg viewBox="0 0 100 100" role="img" aria-label="月相示意：照亮 ' + illum + '%">' +
+            '<defs>' +
+              '<radialGradient id="' + gLit + '" cx="38%" cy="34%" r="68%">' +
+                '<stop offset="0%" stop-color="#FFFDF7"/>' +
+                '<stop offset="68%" stop-color="#F2E9D4"/>' +
+                '<stop offset="100%" stop-color="#DDD0B3"/>' +
+              '</radialGradient>' +
+              '<radialGradient id="' + gDark + '" cx="60%" cy="62%" r="72%">' +
+                '<stop offset="0%" stop-color="#2B313D"/>' +
+                '<stop offset="100%" stop-color="#191D26"/>' +
+              '</radialGradient>' +
+              (litPath ? '<clipPath id="' + cLit + '"><path d="' + litPath + '"/></clipPath>' : '') +
+            '</defs>' +
+            /* Minimal astronomical coordinate frame (hairline compass ring + axis ticks) */
+            '<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="0.7" stroke-dasharray="2 3"/>' +
+            '<circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="0.6"/>' +
+            '<line x1="50" y1="1.5" x2="50" y2="6.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="50" y1="93.5" x2="50" y2="98.5" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="1.5" y1="50" x2="6.5" y2="50" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            '<line x1="93.5" y1="50" x2="98.5" y2="50" stroke="currentColor" stroke-opacity="0.32" stroke-width="0.8"/>' +
+            /* Unlit lunar sphere with subtle earthshine */
+            '<circle cx="50" cy="50" r="' + R + '" fill="url(#' + gDark + ')"/>' +
+            /* Subtle earthshine limb */
+            '<circle cx="50" cy="50" r="' + (R - 0.5) + '" fill="none" stroke="#9A742B" stroke-opacity="0.22" stroke-width="0.6"/>';
+
+          if (litPath) {
+            svg += '<path d="' + litPath + '" fill="url(#' + gLit + ')"/>' +
+              /* Delicate ink-wash lunar maria clipped strictly to lit region */
+              '<g clip-path="url(#' + cLit + ')" opacity="0.11" fill="#6F6554">' +
+                '<path d="M 33,38 C 35,30 46,28 51,34 C 54,38 50,45 43,46 C 36,47 31,44 33,38 Z"/>' +
+                '<path d="M 52,37 C 56,33 64,36 65,43 C 66,48 61,51 56,49 C 51,47 49,41 52,37 Z"/>' +
+                '<path d="M 56,52 C 61,50 68,53 67,59 C 66,64 60,65 56,61 C 53,58 53,53 56,52 Z"/>' +
+                '<path d="M 29,48 C 33,46 39,50 39,58 C 39,64 34,67 30,63 C 26,59 26,50 29,48 Z"/>' +
+                '<circle cx="48" cy="66" r="3.6" opacity="0.65"/>' +
+              '</g>';
+          }
+          if (termArc) {
+            svg += '<path d="' + termArc + '" fill="none" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.85"/>';
+          }
+          /* Crisp final rim */
+          svg += '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="#9A742B" stroke-opacity="0.38" stroke-width="0.8"/>' +
+            '</svg>';
+          return svg;
+        }
+
+        function microMoonGlyph(kind) {
+          var s = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">';
+          if (kind === 'new') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>';
+          } else if (kind === 'first') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>' +
+                 '<path d="M 6,1.4 A 4.6,4.6 0 0 1 6,10.6 Z" fill="#F2E9D4"/>';
+          } else if (kind === 'full') {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#F2E9D4" stroke="#9A742B" stroke-opacity="0.65" stroke-width="0.9"/>';
+          } else {
+            s += '<circle cx="6" cy="6" r="4.6" fill="#232833" stroke="#9A742B" stroke-opacity="0.55" stroke-width="0.9"/>' +
+                 '<path d="M 6,1.4 A 4.6,4.6 0 0 0 6,10.6 Z" fill="#F2E9D4"/>';
+          }
+          return s + '</svg>';
+        }
+
+        function inferTrend(phase, illum, age, explicit) {
+          if (explicit === 'waxing' || explicit === 'waning' || explicit === 'full' || explicit === 'new') return explicit;
+          var p = phase || '';
+          if (illum <= 0.8 || /新月|朔/.test(p)) return 'new';
+          if (illum >= 99.2 || /满月|望月/.test(p)) return 'full';
+          if (/盈|上弦|娥眉|峨眉/.test(p)) return 'waxing';
+          if (/亏|下弦|残月|晦/.test(p)) return 'waning';
+          if (!isNaN(age)) return age <= 14.8 ? 'waxing' : 'waning';
+          return 'waxing';
+        }
+
+        function computeCyclePct(illum, trend, age) {
+          if (!isNaN(age) && age >= 0 && age <= 30) {
+            return Math.max(0, Math.min(100, (age / 29.53) * 100));
+          }
+          var f = Math.max(0, Math.min(1, illum / 100));
+          if (trend === 'new') return f < 0.01 ? 0 : 2;
+          if (trend === 'full') return 50;
+          var alpha = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * f))) / Math.PI;
+          var p = trend === 'waxing' ? (0.5 * alpha) : (1 - 0.5 * alpha);
+          return Math.max(0, Math.min(100, p * 100));
+        }
+
+        function populateMoonPlate(el) {
+          if (!el || el.getAttribute('data-moon-rendered')) return;
+          var illum = parseFloat(el.getAttribute('data-illum'));
+          if (isNaN(illum)) return;
+          var phase = (el.getAttribute('data-phase') || '').trim() || '月相';
+          var age = parseFloat(el.getAttribute('data-age'));
+          var trend = inferTrend(phase, illum, age, (el.getAttribute('data-trend') || '').trim().toLowerCase());
+          var rise = (el.getAttribute('data-rise') || '').trim();
+          var transit = (el.getAttribute('data-transit') || '').trim();
+          var mset = (el.getAttribute('data-set') || '').trim();
+          var cyclePct = computeCyclePct(illum, trend, age);
+          var trendLabel = trend === 'waxing' ? '盈 · 渐盈' : (trend === 'waning' ? '亏 · 渐亏' : (trend === 'full' ? '望 · 满月' : '朔 · 新月'));
+
+          var icoRise = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5h9"/><path d="M6 8V2.5"/><path d="M3.5 5 6 2.5 8.5 5"/></svg>';
+          var icoTop = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5a4.5 4.5 0 0 1 9 0"/><circle cx="6" cy="3" r="1.2" fill="currentColor" stroke="none"/></svg>';
+          var icoSet = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1.5px;margin-right:2px"><path d="M1.5 9.5h9"/><path d="M6 2.5V8"/><path d="M3.5 5.5 6 8l2.5-2.5"/></svg>';
+          var timesHtml = '';
+          if (rise) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoRise + '月出</span><span class="moon-time-val">' + rise + '</span></span>';
+          if (transit) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoTop + '上中天</span><span class="moon-time-val">' + transit + '</span></span>';
+          if (mset) timesHtml += '<span class="moon-time-item"><span class="moon-time-lbl">' + icoSet + '月落</span><span class="moon-time-val">' + mset + '</span></span>';
+
+          var uid = ++moonUid;
+          el.setAttribute('data-moon-rendered', '1');
+          el.innerHTML =
+            '<div class="moon-stage">' +
+              '<div class="moon-visual">' + buildMoonSvg(illum, trend, uid) + '</div>' +
+              '<div class="moon-meta">' +
+                '<div class="moon-eyebrow">' +
+                  '<span class="moon-trend">' + trendLabel + '</span>' +
+                  (!isNaN(age) ? '<span class="moon-age">月龄 ' + age + ' 天</span>' : '') +
+                '</div>' +
+                '<div class="moon-headline">' +
+                  '<span class="moon-phase-name">' + phase + '</span>' +
+                  '<span class="moon-illum-wrap"><span class="moon-illum-val">' + illum + '%</span><span class="moon-illum-lbl">照亮</span></span>' +
+                '</div>' +
+                (timesHtml ? '<div class="moon-times">' + timesHtml + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="moon-cycle" aria-label="朔望月周期位置">' +
+              '<div class="moon-cycle-track">' +
+                '<div class="moon-cycle-rail"><div class="moon-cycle-fill" style="width:' + cyclePct.toFixed(1) + '%"></div></div>' +
+                '<div class="moon-cycle-stops">' +
+                  '<span class="moon-stop-dot" title="朔（新月）">' + microMoonGlyph('new') + '</span>' +
+                  '<span class="moon-stop-dot" title="上弦月">' + microMoonGlyph('first') + '</span>' +
+                  '<span class="moon-stop-dot" title="望（满月）">' + microMoonGlyph('full') + '</span>' +
+                  '<span class="moon-stop-dot" title="下弦月">' + microMoonGlyph('last') + '</span>' +
+                  '<span class="moon-stop-dot" title="晦">' + microMoonGlyph('new') + '</span>' +
+                '</div>' +
+                '<span class="moon-cycle-beacon" style="left:calc(7px + (100% - 14px) * ' + (cyclePct / 100).toFixed(4) + ')" title="今日月相位置"></span>' +
+              '</div>' +
+              '<div class="moon-cycle-labels"><span>朔</span><span>上弦</span><span>望</span><span>下弦</span><span>晦</span></div>' +
+            '</div>';
+        }
+
+        function renderMoonPlates() {
+          /* First render any explicit declarative .moon-plate (030 template & 031+ issues) */
+          var plates = document.querySelectorAll('.moon-plate');
+          for (var i = 0; i < plates.length; i++) {
+            populateMoonPlate(plates[i]);
+          }
+          /* Auto-enhance existing issues (001-029) & fallback if an issue omits .moon-plate */
+          var astroSecs = document.querySelectorAll('section[id$="-astro"]');
+          for (var j = 0; j < astroSecs.length; j++) {
+            var card = astroSecs[j].querySelector('.astro-grid > article.astro');
+            if (!card || card.querySelector('.moon-plate')) continue;
+            var h3 = card.querySelector('h3');
+            var raw = (card.textContent || '').replace(/\s+/g, ' ');
+            var rawNoHead = h3 ? raw.replace(h3.textContent || '', '') : raw;
+            var illumM = rawNoHead.match(/(?:月照|照亮)(?:比例)?(?:约)?\s*([\d.]+)%/);
+            if (!illumM) continue;
+            var phaseM = rawNoHead.match(/(?:月相[：:\s]+)([^，。；\s（(]+)/) ||
+                         rawNoHead.match(/(新月|娥眉月|峨眉月|上弦月|盈凸月|满月|亏凸月|下弦月|残月)/);
+            var ageM = rawNoHead.match(/月龄(?:约)?\s*([\d.]+)\s*天/);
+            var riseM = rawNoHead.match(/月出\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var setM = rawNoHead.match(/月落\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var transM = rawNoHead.match(/上中天\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+
+            var plate = document.createElement('div');
+            plate.className = 'moon-plate';
+            plate.setAttribute('data-illum', illumM[1]);
+            plate.setAttribute('data-phase', phaseM ? phaseM[1] : '月相');
+            if (ageM) plate.setAttribute('data-age', ageM[1]);
+            if (riseM) plate.setAttribute('data-rise', riseM[1]);
+            if (transM) plate.setAttribute('data-transit', transM[1]);
+            if (setM) plate.setAttribute('data-set', setM[1]);
+            if (h3 && h3.parentNode === card) {
+              card.insertBefore(plate, h3.nextSibling);
+            } else {
+              card.insertBefore(plate, card.firstChild);
+            }
+            populateMoonPlate(plate);
+          }
+        }
+        window.renderMoonPlates = renderMoonPlates;
+
+        /* 7) Top Tabs Strip: auto-center active pill & lift right fade at end */
+        function initTabsStrip() {
+          var tabsScroll = document.querySelector('.tabs-scroll');
+          if (!tabsScroll) return;
+          function updateEnd() {
+            var end = tabsScroll.scrollLeft + tabsScroll.clientWidth >= tabsScroll.scrollWidth - 4;
+            tabsScroll.classList.toggle('at-end', end);
+          }
+          function centerActive(instant) {
+            var active = tabsScroll.querySelector('.tab-btn[aria-selected="true"]');
+            if (!active) { updateEnd(); return; }
+            var maxScroll = Math.max(0, tabsScroll.scrollWidth - tabsScroll.clientWidth);
+            if (maxScroll <= 2) { updateEnd(); return; }
+            var target = Math.max(0, Math.min(maxScroll, active.offsetLeft - (tabsScroll.clientWidth - active.offsetWidth) / 2));
+            if (instant) {
+              tabsScroll.scrollLeft = target;
+              updateEnd();
+            } else {
+              try { tabsScroll.scrollTo({ left: target, behavior: 'smooth' }); }
+              catch (e) { tabsScroll.scrollLeft = target; }
+              updateEnd();
+              setTimeout(updateEnd, 280);
+            }
+          }
+          tabsScroll.addEventListener('scroll', updateEnd, { passive: true });
+          window.addEventListener('resize', updateEnd);
+          var btns = tabsScroll.querySelectorAll('.tab-btn');
+          var tmo = new MutationObserver(function () { centerActive(false); });
+          for (var i = 0; i < btns.length; i++) {
+            tmo.observe(btns[i], { attributes: true, attributeFilter: ['aria-selected'] });
+          }
+          centerActive(true);
+          window.syncTabsStrip = function () { centerActive(false); };
+        }
+
+        /* 8) Unified History pushState + popstate/hashchange + Deep-Link Router */
+        var suppressHistory = false;
+        var lastRecordedHash = '';
+        var pushTimer = null;
+        var TAB_HASH_MAP = {
+          latest: 'tab-latest',
+          archive: 'tab-archive',
+          collections: 'tab-collections',
+          weekly: 'tab-weekly',
+          breaking: 'tab-breaking',
+          anime: 'tab-anime',
+          agent: 'tab-agent',
+          about: 'tab-about',
+          tutorial: 'tab-tutorial'
+        };
+
+        function getCurrentCanonicalHash() {
+          var panel = getVisiblePanel();
+          if (!panel || !panel.id) return '#latest';
+          if (panel.id === 'view-latest') return '#latest';
+          if (panel.id === 'view-breaking') {
+            var bd = document.getElementById('breaking-detail');
+            if (bd && !bd.hidden) {
+              var openBrk = bd.querySelector('.brk-item:not([hidden])');
+              if (openBrk && openBrk.id) return '#' + openBrk.id;
+            }
+            return '#breaking';
+          }
+          var mDate = panel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+          if (mDate) return '#' + mDate[1];
+          var slug = panel.id.replace(/^view-/, '');
+          return '#' + slug;
+        }
+
+        function scheduleHistorySync() {
+          if (suppressHistory) return;
+          if (pushTimer) clearTimeout(pushTimer);
+          pushTimer = setTimeout(function () {
+            pushTimer = null;
+            if (suppressHistory) return;
+            var nextHash = getCurrentCanonicalHash();
+            if (nextHash === lastRecordedHash) return;
+            lastRecordedHash = nextHash;
+            if (window.location.hash !== nextHash) {
+              try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
+            }
+          }, 0);
+        }
+
+        function applyRouteHash(rawHash, isInitial) {
+          var h = (rawHash || '').trim();
+          var id = h.replace(/^#/, '');
+          suppressHistory = true;
+          try {
+            if (!id || id === 'latest') {
+              var vp = getVisiblePanel();
+              if (!vp || vp.id !== 'view-latest') {
+                var tl = document.getElementById('tab-latest');
+                if (tl) tl.click();
+              }
+            } else if (TAB_HASH_MAP[id]) {
+              var tb = document.getElementById(TAB_HASH_MAP[id]);
+              if (tb) tb.click();
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(id)) {
+              var archBtn = document.querySelector('.arch-item[data-open-date="' + id + '"]');
+              if (archBtn) {
+                archBtn.click();
+              } else {
+                var tl2 = document.getElementById('tab-latest');
+                if (tl2) tl2.click();
+              }
+            } else if (/^brk-[a-z0-9-]+$/i.test(id)) {
+              var tBrk = document.getElementById('tab-breaking');
+              if (tBrk) tBrk.click();
+              var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+              if (brkRow) brkRow.click();
+            } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
+              var tTut = document.getElementById('tab-tutorial');
+              if (tTut) tTut.click();
+              var vm = id.match(/^tut-(?:sec-)?([abc])/i);
+              if (vm) {
+                var vKey = vm[1].toLowerCase();
+                var vBody = document.getElementById('tut-' + vKey);
+                var vOpen = document.getElementById('tut-open-' + vKey);
+                if (vBody && vBody.hidden && vOpen) vOpen.click();
+              }
+              var tutTarget = document.getElementById(id);
+              if (tutTarget) {
+                setTimeout(function () {
+                  tutTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+                }, 60);
+              }
+            } else {
+              var targetEl = document.getElementById(id);
+              if (targetEl) {
+                var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
+                if (ownerPanel && ownerPanel.hidden) {
+                  window.__skipNextSettleScroll = true;
+                  var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+                  if (dm) {
+                    var ab = document.querySelector('.arch-item[data-open-date="' + dm[1] + '"]');
+                    if (ab) ab.click();
+                  } else if (ownerPanel.id === 'view-latest') {
+                    var tl3 = document.getElementById('tab-latest');
+                    if (tl3) tl3.click();
+                  } else {
+                    var pSlug = ownerPanel.id.replace(/^view-/, '');
+                    if (TAB_HASH_MAP[pSlug]) {
+                      var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
+                      if (tb2) tb2.click();
+                    }
+                  }
+                }
+                setTimeout(function () {
+                  targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+                  updateScroll();
+                  if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+                }, isInitial ? 80 : 40);
+              }
+            }
+            lastRecordedHash = getCurrentCanonicalHash();
+          } finally {
+            setTimeout(function () { suppressHistory = false; }, 60);
+          }
+        }
+        window.applyRouteHash = applyRouteHash;
+
+        var ticking = false;
+        var railEndTimer = null;
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(function () { ticking = false; updateScroll(); });
+          }
+          /* Scroll-end re-check (batch 1, 2026-12-01, D12): a smooth
+             anchor jump's last frame can move a section across the
+             120px line after the final scroll event, leaving the rail
+             highlight one section behind; one re-evaluation once the
+             page has been still ~160ms keeps the resting highlight
+             exact (mirrors the section-nav spy's endTimer). */
+          if (railEndTimer) { clearTimeout(railEndTimer); }
+          railEndTimer = setTimeout(function () { railEndTimer = null; updateScroll(); }, 160);
+        }, { passive: true });
+
+        var mo = new MutationObserver(function () {
+          rebuildMintRail();
+          if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+          scheduleHistorySync();
+        });
+        /* JS-generated views (collections / weekly / anime / agent) build
+           their content after the tab switch; re-run the rail build when
+           a panel gains children, debounced. */
+        var railChildTimer = null;
+        var moChild = new MutationObserver(function () {
+          if (railChildTimer) { clearTimeout(railChildTimer); }
+          railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
+        });
+        var railPanels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+        for (var ci = 0; ci < railPanels.length; ci++) {
+          moChild.observe(railPanels[ci], { childList: true, subtree: true });
+        }
+        var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+        for (var i = 0; i < panels.length; i++) {
+          mo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
+        }
+        /* Tutorial A/B/C version bodies toggle hidden on switch; the rail
+           must rebuild then too (the panel itself does not change). */
+        var tutBodies = document.querySelectorAll('.tut-body');
+        for (var ti = 0; ti < tutBodies.length; ti++) {
+          mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
+        }
+        var brkDetail = document.getElementById('breaking-detail');
+        if (brkDetail) {
+          mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+          var brkArticles = brkDetail.querySelectorAll('.brk-item');
+          for (var b = 0; b < brkArticles.length; b++) {
+            mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+          }
+        }
+
+        reorderAllIssues();
+        if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
+        enhanceScannability();
+        injectReaderHints();
+        enhanceArchive();
+        renderMoonPlates();
+        initTabsStrip();
+        rebuildMintRail();
+
+        lastRecordedHash = getCurrentCanonicalHash();
+        if (window.location.hash && window.location.hash !== '#') {
+          applyRouteHash(window.location.hash, true);
+        }
+        window.addEventListener('popstate', function () {
+          applyRouteHash(window.location.hash, false);
+        });
+        window.addEventListener('hashchange', function () {
+          applyRouteHash(window.location.hash, false);
+        });
+
+        window.__mintShell = { rebuild: rebuildMintRail, update: updateScroll };
+      })();

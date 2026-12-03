@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" data-deploy-mode="{{DEPLOY_MODE}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="build-version" content="{{BUILD_VERSION}}" />
+    <link rel="icon" href="moments-header.png" />
+    <title>雨梦 · 朝间读物（公开版）</title>
+    <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
+    <meta property="og:title" content="雨梦 · 朝间读物" />
+    <meta property="og:description" content="鞍山 · 卡尔加里 · 沈阳 · 京都 · 海斯，每日更新" />
+    <meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/" />
+    <link rel="alternate" type="application/rss+xml" title="雨梦 · 朝间读物" href="feed.xml" />
+    <script>
+      /* Fresh opens and refreshes start at the very top: drop any
+         #fragment carried in by the incoming link and scroll to 0.
+         When the page is revived from the back/forward cache
+         (pageshow with persisted === true), do nothing at all — do
+         not drop the hash and do not scroll — so the browser can
+         restore the reader's previous scroll position (e.g. after
+         returning from a news link). In-page nav links are not
+         affected — tapping one still jumps to its section. */
+      if ('scrollRestoration' in history) { history.scrollRestoration = 'auto'; }
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) { return; }
+        if (!window.location.hash) {
+          window.scrollTo(0, 0);
+        }
+      });
+    </script>
+    <script>
+      /* Theme bootstrap: apply the reader's saved choice (localStorage)
+         before first paint; with no saved choice, follow the system
+         preference. html.dark / html.light (defined below) override the
+         prefers-color-scheme media query. */
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark'
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+      })();
+    </script>
+    <!-- {{STYLES_SLOT}} -->
+</head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <header class="masthead">
+      <div class="mast-date">
+        <span>北京时间 · 每日更新，数据截至 11:00</span>
+        <span class="nw">鞍山 · 卡尔加里 · 沈阳 · 京都 · 海斯</span>
+      </div>
+      <div class="mast-row">
+        <h1>雨梦 · 朝间读物</h1>
+        <div class="mast-meta-group">
+          <p class="mast-sub" id="mast-sub"><span>最新一期：<b class="nw">2026 年 12 月 03 日（星期四）</b></span></p>
+          <div class="special-menu" id="special-menu">
+            <button class="special-trigger" id="special-trigger" type="button" aria-expanded="false" aria-controls="special-dropdown">
+              <span class="special-trigger-dot" aria-hidden="true"></span>
+              <span>精选特刊</span>
+              <span class="special-trigger-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="special-dropdown" id="special-dropdown" role="region" aria-label="精选特刊清单" hidden>
+              <div class="special-dropdown-head">
+                <span>精选特刊</span>
+                <span>共 2 篇</span>
+              </div>
+              <div class="special-dropdown-list">
+                <a class="special-item" href="buffett.html">
+                  <span class="special-item-body">
+                    <span class="special-tag">人物特稿</span>
+                    <span class="special-item-title">股神巴菲特传奇的一生</span>
+                    <span class="special-item-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</span>
+                  </span>
+                  <span class="special-item-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="special-item" href="#tutorial">
+                  <span class="special-item-body">
+                    <span class="special-tag">教程长文</span>
+                    <span class="special-item-title">Antigravity 实战教程：从入门到超全手册</span>
+                    <span class="special-item-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</span>
+                  </span>
+                  <span class="special-item-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <details class="mast-colophon">
+        <summary>每日 11:00 更新的五城晨间读物 · 点此展开五城说明与阅读指南</summary>
+        <div class="mast-colophon-body">
+                    <p class="mast-intro mast-intro-cities"><span class="intro-lead">覆盖</span><span class="nw">中国辽宁鞍山<span class="city-note">（钢都·我的故乡）</span></span><span class="intro-sep"> · </span><span class="nw">加拿大阿尔伯塔卡尔加里<span class="city-note">（阿尔伯塔省最大城市）</span></span><span class="intro-sep"> · </span><span class="nw">中国辽宁沈阳<span class="city-note">（省会）</span></span><span class="intro-sep"> · </span><span class="nw">日本京都府京都市<span class="city-note">（京阿尼工作室所在地）</span></span><span class="intro-sep"> · </span><span class="nw">美国堪萨斯海斯<span class="city-note">（富特海斯州立大学所在地）</span></span><span class="intro-tail">的朝间读物</span></p>
+          <p class="mast-intro">这五座城市都与笔者息息相关。</p>
+          <p class="mast-guide"><b>第一次来怎么看：</b>顶部可切换「最新简报 / 往期归档 / 合集 / 号外」或直接站内搜索；电脑端左侧目录轨、手机端「目录」按钮可一键跳到 24 节；带「（需翻墙）」的链接为境外来源。</p>
+        </div>
+      </details>
+    </header>
+
+    <div id="stale-banner" role="status" hidden></div>
+
+    <div class="tabs">
+      <div id="read-progress" aria-hidden="true"></div>
+      <div class="tabs-scroll" role="tablist" aria-label="简报视图">
+        <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">最新简报</button>
+        <button class="tab-btn" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">往期归档</button>
+        <button class="tab-btn" role="tab" id="tab-collections" aria-selected="false" aria-controls="view-collections">合集</button>
+        <button class="tab-btn" role="tab" id="tab-weekly" aria-selected="false" aria-controls="view-weekly">本周回顾</button>
+        <button class="tab-btn" role="tab" id="tab-breaking" aria-selected="false" aria-controls="view-breaking">号外合集</button>
+        <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime" style="display:none">每日一漫</button>
+        <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent" style="display:none">Agent 合集</button>
+        <button class="tab-btn" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about">关于</button>
+        <button class="tab-btn" role="tab" id="tab-tutorial" aria-selected="false" aria-controls="view-tutorial">Antigravity 教程</button>
+      </div>
+      <div class="tabs-actions">
+        <div class="site-search" role="search">
+          <span class="site-search-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+          <input type="search" id="site-search-input" placeholder="搜索简报、城市、栏目…" aria-label="搜索简报、城市、栏目" autocomplete="off" />
+          <div class="site-search-panel" id="site-search-panel" role="listbox" aria-label="搜索结果" hidden></div>
+        </div>
+        <button class="theme-toggle" id="global-theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      </div>
+      <span class="upd" id="mast-upd">本期数据截至 11 月 30 日 11:00 前后</span>
+    </div>
+
+    <main class="wrap" id="main" tabindex="-1">
+      <!-- ================= 最新简报 ================= -->
+      <!-- {{ISSUES_SLOT}} -->
+      <!-- {{EXTRAS_SLOT}} -->
+
+</main>
+
+    <footer>
+      <div class="f-title">雨梦 · 朝间读物（公开版）</div>
+      <p>每日 11:00（北京时间）刊发 · 鞍山 / 卡尔加里 / 沈阳 / 京都 / 海斯五城天气与新闻、金融市场、体育、月相卦象与娱乐资讯<span id="footer-issue-line"><br />本期 <span id="footer-issue-date"></span>，天气与榜单数据截至当日 <span id="footer-cutoff">11:00</span> 前后。</span></p>
+      <nav class="footer-links" aria-label="页脚快捷入口">
+        <button type="button" id="footer-search-link">搜索简报</button>
+        <button type="button" id="footer-archive-link">往期归档</button>
+        <a href="feed.xml" type="application/rss+xml">RSS 订阅</a>
+        <a href="https://github.com/bosenc96-max/bosen-morning-briefing/issues" target="_blank" rel="noopener noreferrer">纠错反馈（GitHub Issues）</a>
+        <span class="footer-note">反馈为公开提交，请勿填写私人信息；由 Lemon 查看并处理。</span>
+      </nav>
+    </footer>
+
+    <nav id="fab-menu" aria-label="快捷功能菜单" hidden>
+      <button class="fab-item" type="button" data-fab="top" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span>回到顶部</span></button>
+      <button class="fab-item" type="button" data-fab="toc" role="menuitem" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="2.4" cy="3.4" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="8" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="12.6" r="1" fill="currentColor" stroke="none" /><path d="M6 3.4h7.6M6 8h7.6M6 12.6h7.6" /></svg><span>本页目录</span></button>
+      <button class="fab-item" type="button" data-fab="search" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>搜索简报</span></button>
+      <button class="fab-item" type="button" data-fab="theme" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span id="fab-theme-label">深色模式</span></button>
+    </nav>
+    <div id="rail-toc-panel" class="toc-panel" role="menu" aria-label="本页目录" hidden></div>
+    <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
+    <!-- {{SCRIPTS_SLOT}} -->
+  </body>
+</html>

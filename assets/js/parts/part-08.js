@@ -1,0 +1,186 @@
+      /* UX additions 2026-11-09: reading progress bar, back-to-top button,
+         dark-mode toggle, per-issue copy link, archive date quick-jump,
+         and #YYYY-MM-DD deep links (so a copied issue link opens that
+         issue). All additive; the scroll-restoration handling above is
+         untouched — a deep link only acts on a fresh load, never on a
+         bfcache restore, where the browser keeps the reader's position. */
+      (function () {
+        var root = document.documentElement;
+
+        /* ---------- dark mode toggle ---------- */
+        /* One toggle only, in the header tabs row (batch 1, 2026-12-01:
+           the per-issue toggles were removed); it drives the page theme,
+           and the fab menu's theme item calls the same toggleSiteTheme. */
+        var themeBtns = document.querySelectorAll('.theme-toggle');
+        function effectiveTheme() { return root.classList.contains('dark') ? 'dark' : 'light'; }
+        /* Line icons (lucide style, 16px, 1.5 stroke, currentColor):
+           moon in light mode, sun in dark mode. */
+        var ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        var ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        function paintThemeBtn() {
+          var dark = effectiveTheme() === 'dark';
+          for (var t = 0; t < themeBtns.length; t++) {
+            themeBtns[t].innerHTML = dark ? ICON_SUN : ICON_MOON;
+            themeBtns[t].setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+            themeBtns[t].title = dark ? '切换到浅色模式' : '切换到深色模式';
+          }
+          var fabLbl = document.getElementById('fab-theme-label');
+          if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
+        }
+        function toggleSiteTheme() {
+          var dark = effectiveTheme() !== 'dark';
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (e) {}
+          paintThemeBtn();
+        }
+        window.toggleSiteTheme = toggleSiteTheme;
+        for (var t = 0; t < themeBtns.length; t++) {
+          themeBtns[t].addEventListener('click', toggleSiteTheme);
+        }
+        paintThemeBtn();
+
+        /* ---------- reading progress + back-to-top (one rAF-throttled listener) ---------- */
+        var bar = document.getElementById('read-progress');
+        var topBtn = document.getElementById('back-to-top');
+        var ticking = false;
+        function onScroll() {
+          var doc = document.documentElement;
+          var max = doc.scrollHeight - window.innerHeight;
+          var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          if (bar) { bar.style.width = (p * 100).toFixed(2) + '%'; }
+          /* Back-to-top (2026-11-10, revised the same day at the
+             reader's request): once the reader is ~400px down the
+             button appears and STAYS — visible and tappable for as
+             long as they remain below that line, however long they
+             stop scrolling; the old ~2.5s idle fade-out is gone
+             (the reader stopped mid-issue to find it missing). It
+             hides again only when they scroll back within ~400px
+             of the top. Idle opacity stays the quiet 0.55 from the
+             batch-11 CSS, full opacity on hover/touch. */
+          if (topBtn) {
+            if (window.scrollY > 400) { topBtn.classList.add('visible'); }
+            else { topBtn.classList.remove('visible'); }
+          }
+          ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+        }, { passive: true });
+        window.addEventListener('resize', function () {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+        });
+        onScroll();
+        /* The circle's own click no longer scrolls directly: it now
+           toggles the floating function menu (see the FAB script at
+           the end of the body), whose first item — 回到顶部 — does
+           the scrolling, exactly as this button used to. The scroll
+           listener above still owns the .visible show/hide. */
+
+        /* ---------- copy issue link ---------- */
+        /* Always copy the canonical public-site URL (the same base the
+           share script and the Weibo links use) — never the address of
+           whatever frame the page happens to be viewed in, so the
+           copied link opens this issue on the public site. */
+        function issueUrl(date) {
+          return 'https://bosenc96-max.github.io/bosen-morning-briefing/' + '#' + date;
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        /* Share/copy text (batch 1, 2026-12-01, X12): "雨梦 · 朝间读物 ·
+           第 XXX 期 · 日期 · 头条" + link. The headline is the first
+           item of the issue's 今日要闻 at click time; the issue number
+           comes from the panel's colophon. Shared with the share script
+           below via window.__issueShareText. */
+        function panelOfIssue(btn) {
+          var el = btn;
+          while (el && el !== document.body) {
+            if (el.id === 'view-latest' || (el.classList && el.classList.contains('issue-panel'))) { return el; }
+            el = el.parentNode;
+          }
+          return document.getElementById('view-latest');
+        }
+        function fmtDateCn(ds) {
+          var pp = ds.split('-');
+          return pp[0] + ' 年 ' + Number(pp[1]) + ' 月 ' + Number(pp[2]) + ' 日';
+        }
+        function issueShareText(date) {
+          var btn = document.querySelector('.copy-link-btn[data-copy-date="' + date + '"], .share-btn[data-share-date="' + date + '"]');
+          var panel = btn ? panelOfIssue(btn) : document.getElementById('view-latest');
+          var no = '';
+          var head = '';
+          if (panel) {
+            var col = panel.querySelector('.colophon');
+            var cm = col ? col.textContent.match(/第\s*(\d+)\s*期/) : null;
+            if (cm) { no = '第 ' + cm[1] + ' 期'; }
+            var hb = panel.querySelector('[data-mod="headlines"] .hl li b');
+            if (hb) { head = hb.textContent.replace(/\s+/g, ' ').trim(); }
+          }
+          var line = '雨梦 · 朝间读物' + (no ? ' · ' + no : '') + ' · ' + fmtDateCn(date);
+          if (head) { line += ' · ' + head; }
+          return line;
+        }
+        window.__issueShareText = issueShareText;
+
+        var copyBtns = document.querySelectorAll('.copy-link-btn');
+        for (var i = 0; i < copyBtns.length; i++) {
+          copyBtns[i].addEventListener('click', function () {
+            var btn = this;
+            var date = btn.getAttribute('data-copy-date');
+            var url = issueUrl(date);
+            var text = (window.__issueShareText ? window.__issueShareText(date) : '雨梦 · 朝间读物') + '\n' + url;
+            var done = function (ok) {
+              if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
+              btn.textContent = ok ? '已复制' : '复制失败';
+              btn.classList.toggle('copied', ok);
+              btn.dataset.timer = String(setTimeout(function () {
+                btn.textContent = '复制链接';
+                btn.classList.remove('copied');
+              }, 2000));
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { done(true); },
+                function () { done(fallbackCopy(text)); });
+            } else {
+              done(fallbackCopy(text));
+            }
+          });
+        }
+
+        /* ---------- archive date quick-jump ---------- */
+        var dateInput = document.getElementById('date-jump-input');
+        var dateNote = document.getElementById('date-jump-note');
+        if (dateInput) {
+          var today = new Date();
+          var ty = today.getFullYear();
+          var tm = ('0' + (today.getMonth() + 1)).slice(-2);
+          var td = ('0' + today.getDate()).slice(-2);
+          dateInput.max = ty + '-' + tm + '-' + td;
+          dateInput.addEventListener('change', function () {
+            var v = dateInput.value;
+            if (!v) { if (dateNote) { dateNote.hidden = true; } return; }
+            var target = document.querySelector('.arch-item[data-open-date="' + v + '"]');
+            if (target) {
+              if (dateNote) { dateNote.hidden = true; }
+              target.click(); /* same mechanism as tapping the archive entry */
+            } else if (dateNote) {
+              dateNote.hidden = false;
+            }
+          });
+        }
+
+        /* ---------- deep links & history routing ---------- */
+        /* Handled by the unified router in #mint-arch-shell (supports
+           #YYYY-MM-DD, section anchors, #brk-*, #tutorial/#about/etc.
+           and browser Back/Forward via pushState + popstate). */
+      })();
