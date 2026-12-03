@@ -518,7 +518,7 @@
       }
       /* Mobile directory panel (opened from the fab menu) */
       #rail-toc-panel {
-        position: fixed; right: 16px; bottom: 76px; z-index: 80;
+        position: fixed; right: 16px; bottom: 76px; top: auto; z-index: 80;
         width: min(320px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto;
       }
       #rail-toc-panel[hidden] { display: none; }
@@ -26839,7 +26839,7 @@ asyncio.run(main())</code></pre>
         }
 
         function escRail(s) {
-          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function extractBreakingAnchors(panel) {
