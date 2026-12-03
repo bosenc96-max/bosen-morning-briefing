@@ -1545,6 +1545,10 @@
       }
       .reading p, .song p, .anime p, .learn p { font-size: 14.5px; line-height: 1.9; color: var(--ink-2); margin: 0 0 11px; }
       .reading p:last-child, .song p:last-child, .anime p:last-child, .learn p:last-child { margin-bottom: 0; }
+      .song p.song-links,.anime p.anime-links { margin: 4px 0 11px; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+      .song p.song-links:last-child,.anime p.anime-links:last-child { margin-bottom: 0; }
+      .song span.anime-links,.anime span.anime-links,.sub-flashnews span.anime-links { display: inline; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+      .song p.song-links a,.anime p.anime-links a,.song span.anime-links a,.anime span.anime-links a,.sub-flashnews span.anime-links a { color: var(--mint); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
       .reading p b, .song p b, .anime p b, .learn p b { color: var(--ink); }
       .reading .pick { font-size: 12.5px; color: var(--ink-3); margin: 0 0 10px; }
       .reading blockquote.excerpt {
@@ -2161,6 +2165,7 @@
       .footer-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
       .footer-links button, .footer-links a { appearance: none; background: none; border: 0; padding: 4px 0; color: var(--mint); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
       .footer-links button:hover, .footer-links a:hover { text-decoration: underline; }
+      .footer-links .footer-note { font-size: 12.5px; color: var(--ink-3); padding: 4px 0; }
 
       #back-to-top {
         position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 50;
@@ -9040,6 +9045,7 @@ git commit -m "改首页之前"</pre>
 <p class="ttl"><b>《元气囝仔》（ばらかもん / Barakamon）（出品 · Kinema Citrus ｜ 原作 · 吉野五月同名漫画（累计发行突破 1000 万部） ｜ 2014 年 7 月–9 月播出，全 12 话）</b>（<a href="https://zh.wikipedia.org/wiki/%E5%85%83%E6%B0%A3%E5%9B%9D%E4%BB%94" target="_blank" rel="noopener noreferrer">维基百科《元气囝仔》</a>（需翻墙）））</p>
 <p><b>推荐理由</b>：前两天分别聊了 A-1 Pictures 和 P.A.WORKS，今天跨工作室换到 Kinema Citrus 这部治愈度拉满的宝藏日常番。年轻自负的东京书法家半田清舟在获奖宴会上挥拳打了批评自己作品的馆长，被父亲“流放”到与世隔绝的五岛列岛。在那里，他遇见了天真烂漫的元气少女琴石奈留、温柔的渔村少年们，慢慢学会放下执念、重新握起笔。没有狗血反转，只有海风、蝉鸣与人情味，适合在冬夜里慢慢看。</p>
 <p><b>圣地巡礼小注</b>：故事原型舞台为作者吉野五月的故乡与居住地——日本长崎县五岛列岛（片名“ばらかもん”即五岛方言“元气满满的孩子”，<a href="https://zh.wikipedia.org/wiki/%E5%85%83%E6%B0%A3%E5%9B%9D%E4%BB%94" target="_blank" rel="noopener noreferrer">维基百科</a>（需翻墙））。</p>
+<p class="anime-links">正版动画：<a href="https://www.iqiyi.com/a_19rrgif715.html" target="_blank" rel="noopener noreferrer">爱奇艺观看《元气囝仔》</a>（部分剧集暂无法观看）</p>
 </div>
 </section>
 <section class="blk" id="d1202-flashnews">
@@ -20879,12 +20885,9 @@ codex exec &quot;检查 index.html 中是否有未闭合的 section 标签，只
             <div class="about-body">
               <p class="about-kicker">ABOUT</p>
               <h2 class="about-name">深眠秋巷雨梦</h2>
-              <p>游走在代码与日常之间。</p>
-              <p>日常靠手冲咖啡和索尼耳机续航，歌单成分是 40% 轻音乐、30% 乡村与 30% 流行。</p>
-              <p>热衷于探索 AI 技术的无垠边界，却也极度迷恋京阿尼画笔下那些细碎、温暖的日常——《轻音少女》是我反复重温的避难所。</p>
-              <p>比起走马观花，我更喜欢带上相机，用快门去捕捉真实的城市肌理。</p>
-              <p>在这个网站，我用理性的视角整理朝间读物，也用感性的镜头记录生活。</p>
-              <p>这份简报的很多想法与建议，来自作者的女朋友兼领导 Lemon。</p>
+              <p>《雨梦 · 朝间读物》是一份面向鞍山、卡尔加里、沈阳、京都、海斯五城的晨间简报，涵盖五城天气与新闻、金融、体育、月相卦象与娱乐资讯。</p>
+              <p>简报由 Mint 写初稿，Lemon 审查核对；每日事实交叉核对由 Xiaosen 协助，每周另有一期交叉复审（2026 年 12 月 12 日前由 ChatGPT（Orange），2026 年 12 月 13 日起由 Dasen）；意见不一致时，由 Lemon 做最后的决定和审查。读者可通过顶部视图切换浏览各页，用期内栏目导航见各栏，在搜索简报检索关键词或往期简报查阅历史内容，RSS 订阅主要期报更新（未覆盖全部号外）。</p>
+              <p>游走在代码与日常之间。日常靠手冲咖啡和索尼耳机续航，听歌比例约为 40% 轻音乐、30% 乡村与 30% 流行，关注 AI 技术、喜欢京阿尼与《轻音少女》，也用相机记录城市与日常；在这个网站，我用理性的视角整理朝间读物，也用感性的镜头记录生活。这份简报的很多想法与建议，来自作者的女朋友兼领导 Lemon。</p>
             </div>
           </div>
         </section>
@@ -22803,6 +22806,8 @@ asyncio.run(main())</code></pre>
         <button type="button" id="footer-search-link">搜索简报</button>
         <button type="button" id="footer-archive-link">往期归档</button>
         <a href="feed.xml" type="application/rss+xml">RSS 订阅</a>
+        <a href="https://github.com/bosenc96-max/bosen-morning-briefing/issues" target="_blank" rel="noopener noreferrer">纠错反馈（GitHub Issues）</a>
+        <span class="footer-note">反馈为公开提交，请勿填写私人信息；由 Lemon 查看并处理。</span>
       </nav>
     </footer>
 
@@ -22828,14 +22833,21 @@ asyncio.run(main())</code></pre>
          group wrappers. Groups are plain visual dividers: every section
          stays visible and the page reads as one continuous scroll. */
       (function () {
+        /* CATS 分组键名表（包二补审补齐，2026-12-03；大森包二补审第 1、5 条要求）。
+           033 期起 6 个合并栏沿用首栏 slug 作 section id（§3·4=headlines、§5·21=events、
+           §9·10=astro、§15·16=quote、§18·19=ai、§22·24=song），首栏键均已在表中。
+           数字键为防御性兜底：若合并栏 id 改用双号组合（如 d1203-3-4），keyOf 取末段
+           数字，仍能落入正确分组、不成孤儿栏。旧期（001–032）一律用 slug id，数字键
+           不影响旧期分组。§5·21 必须用 events 作 id（campus 在「每日学习」组，误用
+           会错组），见 6-160。 */
         var CATS = [
           { name: '天气新闻', keys: ['weather', 'news'] },
-          { name: '新闻速览', keys: ['headlines', 'highlights', 'events'], big: '新闻速览' },
+          { name: '新闻速览', keys: ['headlines', 'highlights', 'events', '4', '21'], big: '新闻速览' },
           { name: '财经娱乐', keys: ['finance', 'sports', 'gossip'] },
-          { name: '运势', keys: ['astro', 'tarot', 'history'] },
+          { name: '运势', keys: ['astro', 'tarot', 'history', '10'] },
           { name: '健康生活', keys: ['wellness', 'meal'] },
-          { name: '每日学习', keys: ['english', 'quote', 'poem', 'reading', 'ai', 'agent', 'astronomy', 'campus'] },
-          { name: '曲漫新番', keys: ['song', 'anime', 'flashnews'] }
+          { name: '每日学习', keys: ['english', 'quote', 'poem', 'reading', 'ai', 'agent', 'astronomy', 'campus', '16', '19'] },
+          { name: '曲漫新番', keys: ['song', 'anime', 'flashnews', '24'] }
         ];
         function keyOf(sec) {
           var i = sec.id.lastIndexOf('-');
