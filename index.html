@@ -23889,14 +23889,49 @@ asyncio.run(main())</code></pre>
         }
 
         /* snippet: the text around the first hit, keyword wrapped in <mark> */
-        function snippetHtml(entry, q, pos) {
+        /* 包一补审 B1-04：摘要高亮与匹配口径统一——匹配是按分词（全部
+           关键词分别存在），旧版摘要却按整串查询高亮，两个不连续的词
+           会标错一段。现在按每个分词分别标出（重叠取最长者）。 */
+        /* 包一至包三补审 R03（B1-04）：摘要与正文共用同一套重叠区间合并口径——
+           收集全部命中区间，按起点升序、同起点长度降序排，重叠的合并成一个
+           区间。查询 "abc bcd" 在 "abcd" 上两边都标成一个完整的 "abcd"。 */
+        function mergeTokSpans(spans) {
+          spans.sort(function (a, b) { return a[0] - b[0] || (b[1] - b[0]) - (a[1] - a[0]); });
+          var merged = [];
+          for (var si = 0; si < spans.length; si++) {
+            var sp = spans[si];
+            if (merged.length && sp[0] < merged[merged.length - 1][1]) {
+              if (sp[1] > merged[merged.length - 1][1]) { merged[merged.length - 1][1] = sp[1]; }
+              continue;
+            }
+            merged.push(sp);
+          }
+          return merged;
+        }
+        function snippetHtml(entry, toks, pos) {
+          var firstLen = toks.length ? toks[0].length : 0;
           var start = Math.max(0, pos - 26);
-          var end = Math.min(entry.text.length, pos + q.length + 46);
-          var before = entry.text.slice(start, pos);
-          var hit = entry.text.slice(pos, pos + q.length);
-          var after = entry.text.slice(pos + q.length, end);
-          return (start > 0 ? '…' : '') + esc(before) + '<mark>' + esc(hit) +
-            '</mark>' + esc(after) + (end < entry.text.length ? '…' : '');
+          var end = Math.min(entry.text.length, pos + firstLen + 46);
+          var win = entry.text.slice(start, end);
+          var lowerWin = win.toLowerCase();
+          var spans = [];
+          for (var t = 0; t < toks.length; t++) {
+            var tk = toks[t];
+            if (!tk) { continue; }
+            var from = 0, ix;
+            while ((ix = lowerWin.indexOf(tk, from)) !== -1) {
+              spans.push([ix, ix + tk.length]);
+              from = ix + tk.length;
+            }
+          }
+          var merged = mergeTokSpans(spans);
+          var html = '', last = 0;
+          for (var mi = 0; mi < merged.length; mi++) {
+            html += esc(win.slice(last, merged[mi][0])) + '<mark>' + esc(win.slice(merged[mi][0], merged[mi][1])) + '</mark>';
+            last = merged[mi][1];
+          }
+          html += esc(win.slice(last));
+          return (start > 0 ? '…' : '') + html + (end < entry.text.length ? '…' : '');
         }
 
         function hidePanel() { panel.hidden = true; panel.innerHTML = ''; }
@@ -23931,10 +23966,18 @@ asyncio.run(main())</code></pre>
           if (!q) { return; }
           var sec = document.getElementById(entry.id);
           if (!sec) { return; }
-          var ql = q.toLowerCase();
+          /* 包一补审 B1-04：正文高亮与匹配口径统一——旧版按整串查询
+             找文本，两个不连续的词拼出的整串在正文里根本不存在，
+             跳过去一个高亮都没有。现在按每个分词分别标出。 */
+          var toks = q.toLowerCase().split(/\s+/).filter(function (t) { return t; });
+          if (!toks.length) { return; }
+          function hasTok(s) {
+            for (var hi = 0; hi < toks.length; hi++) { if (s.indexOf(toks[hi]) !== -1) { return true; } }
+            return false;
+          }
           var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
             acceptNode: function (n) {
-              if (!n.nodeValue || n.nodeValue.toLowerCase().indexOf(ql) === -1) { return NodeFilter.FILTER_REJECT; }
+              if (!n.nodeValue || !hasTok(n.nodeValue.toLowerCase())) { return NodeFilter.FILTER_REJECT; }
               var el = n.parentNode;
               while (el && el !== sec) {
                 var tag = el.tagName;
@@ -23950,22 +23993,31 @@ asyncio.run(main())</code></pre>
             var node = nodes[i];
             var text = node.nodeValue;
             var lower = text.toLowerCase();
+            /* 与 snippetHtml 同一套口径：收集全部命中区间再合并重叠区间，
+               不再按“最早出现、跳过已消费字符”逐段取——那样会把重叠的后一
+               个词漏掉（"abc bcd" 在 "abcd" 上只标 "abc"）。 */
+            var spans = [];
+            for (var ti = 0; ti < toks.length; ti++) {
+              var from = 0, ix;
+              while ((ix = lower.indexOf(toks[ti], from)) !== -1) {
+                spans.push([ix, ix + toks[ti].length]);
+                from = ix + toks[ti].length;
+              }
+            }
+            if (!spans.length) { continue; }
+            var merged = mergeTokSpans(spans);
             var frag = document.createDocumentFragment();
-            var last = 0, pos = lower.indexOf(ql), hitAny = false;
-            while (pos !== -1) {
-              hitAny = true;
-              frag.appendChild(document.createTextNode(text.slice(last, pos)));
+            var last = 0;
+            for (var mi = 0; mi < merged.length; mi++) {
+              frag.appendChild(document.createTextNode(text.slice(last, merged[mi][0])));
               var mk = document.createElement('mark');
               mk.className = 'sr-hit';
-              mk.textContent = text.slice(pos, pos + q.length);
+              mk.textContent = text.slice(merged[mi][0], merged[mi][1]);
               frag.appendChild(mk);
-              last = pos + q.length;
-              pos = lower.indexOf(ql, last);
+              last = merged[mi][1];
             }
-            if (hitAny) {
-              frag.appendChild(document.createTextNode(text.slice(last)));
-              node.parentNode.replaceChild(frag, node);
-            }
+            frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
           }
         }
 
@@ -23999,6 +24051,11 @@ asyncio.run(main())</code></pre>
              whose title contains every token first, then by date
              (tutorials by version order A < B < C, so an 入门 query
              lands on the A 版 instead of the C 版). */
+          /* 包一至包三补审 R02（B1-04）：比较函数改成一条全序——先按标题命中，
+             再按组（日报/号外 → 教程 → 其他），组内方向固定（日报/号外按
+             sortKey 降序、教程按版本升序、其他按 sortKey 降序）。字典序比较
+             天生可传递，混合结果再也不会循环；组顺序沿用旧的混合口径，
+             旧的可观测顺序不变。 */
           matches.sort(function (a, b) {
             function nameHit(e) {
               var n = e.name.toLowerCase();
@@ -24007,10 +24064,13 @@ asyncio.run(main())</code></pre>
             }
             var ah = nameHit(a.entry) ? 0 : 1, bh = nameHit(b.entry) ? 0 : 1;
             if (ah !== bh) { return ah - bh; }
-            var at = a.entry.type === 'tutorial', bt = b.entry.type === 'tutorial';
-            if (at && bt) { return a.entry.sortKey < b.entry.sortKey ? -1 : 1; }
-            if (a.entry.type === b.entry.type && a.entry.type !== 'issue' && a.entry.type !== 'breaking') { return 0; }
-            return a.entry.sortKey < b.entry.sortKey ? 1 : -1;
+            function grp(t) { return t === 'issue' || t === 'breaking' ? 0 : (t === 'tutorial' ? 1 : 2); }
+            var ag = grp(a.entry.type), bg = grp(b.entry.type);
+            if (ag !== bg) { return ag - bg; }
+            var ak = a.entry.sortKey, bk = b.entry.sortKey;
+            if (ak === bk) { return 0; }
+            if (a.entry.type === 'tutorial') { return ak < bk ? -1 : 1; }
+            return ak < bk ? 1 : -1;
           });
           panel.innerHTML = '';
           var sbar = document.createElement('div');
@@ -24051,7 +24111,7 @@ asyncio.run(main())</code></pre>
               meta.appendChild(d); meta.appendChild(s);
               var snip = document.createElement('span');
               snip.className = 'sr-snippet';
-              snip.innerHTML = snippetHtml(m.entry, q, m.pos);
+              snip.innerHTML = snippetHtml(m.entry, toks, m.pos);
               btn.appendChild(meta); btn.appendChild(snip);
               btn.addEventListener('click', function () { goTo(m.entry); });
               panel.appendChild(btn);
@@ -24837,20 +24897,31 @@ asyncio.run(main())</code></pre>
         var col = document.querySelector('#view-latest .colophon');
         var cm = col ? col.textContent.match(/第\s*(\d+)\s*期/) : null;
         var label = cm ? '第 ' + cm[1] + ' 期' : '最新一期';
-        var now = new Date();
-        var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
         function dsOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-        var today = dsOf(bj);
-        if (LATEST >= today) { banner.hidden = true; return; }
-        var lp = LATEST.split('-');
-        var tp = today.split('-');
-        var gap = Math.round((new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])) - new Date(Number(lp[0]), Number(lp[1]) - 1, Number(lp[2]))) / 86400000);
-        if (gap === 1) {
-          banner.textContent = '今日刊尚未发布，当前展示昨日' + label + '｜每日 11:00 截稿后更新';
-        } else {
-          banner.textContent = '今日刊尚未发布，当前展示' + label + '（' + Number(lp[1]) + ' 月 ' + Number(lp[2]) + ' 日）｜每日 11:00 截稿后更新';
+        /* 包一补审 B1-03：横幅状态必须跟着北京时间走——旧版只在加载时
+           算一次，页面开着跨了午夜就显示过期状态。每分钟重算一次，
+           回到前台时也立刻重算（visibilitychange 单独不够，后台标签页
+           的定时器会被节流；两者合用才覆盖“开着跨日”和“切回前台”）。 */
+        function updateStaleBanner() {
+          var now = new Date();
+          var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+          var today = dsOf(bj);
+          if (LATEST >= today) { banner.hidden = true; return; }
+          var lp = LATEST.split('-');
+          var tp = today.split('-');
+          var gap = Math.round((new Date(Number(tp[0]), Number(tp[1]) - 1, Number(tp[2])) - new Date(Number(lp[0]), Number(lp[1]) - 1, Number(lp[2]))) / 86400000);
+          if (gap === 1) {
+            banner.textContent = '今日刊尚未发布，当前展示昨日' + label + '｜每日 11:00 截稿后更新';
+          } else {
+            banner.textContent = '今日刊尚未发布，当前展示' + label + '（' + Number(lp[1]) + ' 月 ' + Number(lp[2]) + ' 日）｜每日 11:00 截稿后更新';
+          }
+          banner.hidden = false;
         }
-        banner.hidden = false;
+        updateStaleBanner();
+        window.setInterval(updateStaleBanner, 60000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { updateStaleBanner(); }
+        });
       })();
     </script>
     <script>
@@ -25135,11 +25206,27 @@ asyncio.run(main())</code></pre>
           if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
           closeCollDetail();
           var sec = sectionFor(boxFor(ds), key);
+          var jumpKey = key;
+          if (!sec) {
+            /* 033 期起的合并栏（包二 P2-01）：后并入的栏没有独立
+               section，内容在前栏的子块里（.sub-poem / .sub-agent /
+               .sub-flashnews）。只展开子块本身、不展开整栏；
+               「在当期查看」跳父栏。旧期仍走独立栏，不变。 */
+            var subMap = { poem: ['quote', '.sub-poem'], agent: ['ai', '.sub-agent'], flashnews: ['song', '.sub-flashnews'] };
+            var sm = subMap[key];
+            if (sm) { sec = subBlk(boxFor(ds), sm[0], sm[1]); jumpKey = sm[0]; }
+          }
           if (!sec) { openIssue(ds, sectionIdFor(ds, key), origin); return; }
           var box = document.createElement('div');
           box.className = 'coll-detail';
           var clone = sec.cloneNode(true);
           clone.removeAttribute('id');
+          /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
+             AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
+             带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
+             本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
+          var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
+          if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
           var ids = clone.querySelectorAll('[id]');
           for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
           box.appendChild(clone);
@@ -25157,7 +25244,7 @@ asyncio.run(main())</code></pre>
           jump.textContent = '在当期查看 →';
           jump.addEventListener('click', function (ev) {
             ev.stopPropagation();
-            openIssue(ds, sectionIdFor(ds, key), origin);
+            openIssue(ds, sectionIdFor(ds, jumpKey), origin);
           });
           foot.appendChild(jump);
           box.appendChild(foot);
@@ -25384,27 +25471,40 @@ asyncio.run(main())</code></pre>
             var sundayDs = dsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6));
             if (sundayDs < dates[0]) { break; } /* whole span predates the first issue */
             var span = [];
-            var ok = true;
             for (var k = 0; k < 7; k++) {
               var day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
               if (day < first || day > latest) { continue; } /* outside the archive span: not a gap */
               var dayDs = dsOf(day);
-              if (!have[dayDs]) { ok = false; break; }
+              /* 包三补审 P3-04 / 包一 B1-10：缺一天不丢整周，只跳过缺失的那天。 */
+              if (!have[dayDs]) { continue; }
               span.push(dayDs);
             }
-            if (ok && span.length) { out.unshift(span); }
+            if (span.length) { out.unshift(span); }
           }
           return out;
         }
         /* "11 月 2–8 日" within one month; full dates across a
            month or year boundary. */
+        /* 包一至包三补审 R04（B1-10/P3-04）：周的自然起止——span 里只有已发
+           期的日子，周一或周日缺期时起止会被缩短。按 span 首日的星期推回
+           自然周一，周日 = 周一 + 6 天；标签与状态都按自然周算。 */
+        function weekBounds(span) {
+          var d0 = parseDate(span[0]);
+          var dow = (d0.getDay() + 6) % 7; /* Monday = 0 */
+          var mon = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - dow);
+          var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+          return { mon: dsOf(mon), sun: dsOf(sun) };
+        }
+        /* 北京时间今天（与 updateStaleBanner 同一套换算）。 */
+        function bjTodayDs() {
+          var now = new Date();
+          var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+          return dsOf(bj);
+        }
         function weekLabel(span) {
-          if (span.length === 1) {
-            var only = span[0].split('-');
-            return Number(only[1]) + ' 月 ' + Number(only[2]) + ' 日';
-          }
-          var a = span[0].split('-');
-          var b = span[span.length - 1].split('-');
+          var wb = weekBounds(span);
+          var a = wb.mon.split('-');
+          var b = wb.sun.split('-');
           if (a[0] === b[0] && a[1] === b[1]) {
             return Number(a[1]) + ' 月 ' + Number(a[2]) + '–' + Number(b[2]) + ' 日';
           }
@@ -25420,10 +25520,20 @@ asyncio.run(main())</code></pre>
         function renderWeek(week, isLatest) {
           closeCollDetail(); /* a detail opened under the old week dies with its rows; drop the stale reference */
           if (wkRange) {
-            var rangeTxt = week.length === 1 ? fmtDayW(week[0]) : fmtDayW(week[0]) + ' – ' + fmtDayW(week[week.length - 1]);
+            /* R04：范围按自然周一到周日，不按已发期的首尾日子；状态按日历
+               判，不按“不到 7 期就是进行中”——已结束的缺期周不能再叫本周。 */
+            var wb = weekBounds(week);
+            var rangeTxt = fmtDayW(wb.mon) + ' – ' + fmtDayW(wb.sun);
             var rangeNote = ' · 往期回顾';
             if (isLatest) {
-              rangeNote = week.length < 7 ? ' · 本周进行中（已发布 ' + week.length + ' 期），新一期发布后自动更新' : ' · 最近一个完整周，新一周完成时自动更新';
+              var today = bjTodayDs();
+              if (today >= wb.mon && today <= wb.sun) {
+                rangeNote = ' · 本周进行中（已发布 ' + week.length + ' 期），新一期发布后自动更新';
+              } else if (week.length === 7) {
+                rangeNote = ' · 最近一个完整周，新一期发布后切换到本周';
+              } else {
+                rangeNote = ' · 已结束（实际发布 ' + week.length + ' 期）';
+              }
             }
             wkRange.textContent = rangeTxt + rangeNote;
           }
@@ -25837,12 +25947,20 @@ asyncio.run(main())</code></pre>
         var ICON_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
         function isOpen() { return !menu.hidden; }
+        /* 包三 P3-01：只换按钮里的 SVG 图标，绝不动后面的
+           <span class="fab-label">菜单</span>——旧版用 innerHTML
+           整段替换，第一次开关菜单就把「菜单」两个字永久删掉了。 */
+        function setBtnIcon(html) {
+          var svg = btn.querySelector('svg');
+          if (svg) { svg.outerHTML = html; return; }
+          btn.insertAdjacentHTML('afterbegin', html);
+        }
         function openMenu() {
           menu.hidden = false;
           btn.setAttribute('aria-expanded', 'true');
           btn.setAttribute('aria-label', '关闭快捷功能菜单');
           btn.title = '关闭菜单';
-          btn.innerHTML = ICON_X;
+          setBtnIcon(ICON_X);
         }
         function closeMenu() {
           if (menu.hidden) { return; }
@@ -25850,7 +25968,7 @@ asyncio.run(main())</code></pre>
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-label', '打开快捷功能菜单');
           btn.title = '快捷功能';
-          btn.innerHTML = ICON_UP;
+          setBtnIcon(ICON_UP);
         }
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
