@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-2e3d4e68";
+window.__SEARCH_JS_VERSION__ = "v6-a-eabe2637";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -437,7 +437,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-2e3d4e68";
             more.type = 'button';
             more.className = 'search-more-btn';
             more.textContent = '加载更多（还剩 ' + (matches.length - shown) + ' 条，共 ' + matches.length + ' 条）';
-            more.addEventListener('click', function (e) { e.stopPropagation(); shownCount += LIMIT; runSearch(); });
+            more.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var prevShown = shown;
+              shownCount += LIMIT;
+              runSearch();
+              var hits = panel.querySelectorAll('.search-hit');
+              if (hits[prevShown]) { hits[prevShown].focus(); }
+            });
             panel.appendChild(more);
           }
           panel.hidden = false;
@@ -639,7 +646,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-2e3d4e68";
                 no.textContent = '其' + (NUMS[idx] || String(idx + 1));
                 var label = document.createElement('span');
                 var h2 = sec.querySelector('.blk-head h2');
-                label.textContent = SHORT[keyOf(sec)] || (h2 ? h2.textContent : sec.id);
+                label.textContent = (h2 ? h2.textContent.trim() : '') || SHORT[keyOf(sec)] || sec.id;
                 item.appendChild(no);
                 item.appendChild(label);
                 item.addEventListener('click', function () { jumpTo(sec); });

@@ -13,14 +13,14 @@
         if (!wrap) return;
 
         var LOGICAL_CHAPTERS = [
-          { name: '晨间本地与日程', suffixes: ['-weather', '-news', '-events', '-campus'] },
-          { name: '天下大事与财经', suffixes: ['-headlines', '-highlights', '-finance'] },
-          { name: '体育与文娱', suffixes: ['-sports', '-gossip'] },
-          { name: '日常健康', suffixes: ['-wellness', '-meal'] },
-          { name: '每日充电', suffixes: ['-english', '-ai', '-agent'] },
-          { name: '人文书房', suffixes: ['-history', '-quote', '-poem', '-reading'] },
-          { name: '观星与占卜', suffixes: ['-astronomy', '-astro', '-tarot'] },
-          { name: '曲漫与新番', suffixes: ['-song', '-anime', '-flashnews'] }
+          { name: '五城晨事', suffixes: ['-weather', '-news', '-events', '-campus'] },
+          { name: '时闻与市潮', suffixes: ['-headlines', '-highlights', '-finance'] },
+          { name: '赛场与光影', suffixes: ['-sports', '-gossip'] },
+          { name: '起居与三餐', suffixes: ['-wellness', '-meal'] },
+          { name: '案头日课', suffixes: ['-english', '-ai', '-agent'] },
+          { name: '诗书一隅', suffixes: ['-history', '-quote', '-poem', '-reading'] },
+          { name: '观星与清占', suffixes: ['-astronomy', '-astro', '-tarot'] },
+          { name: '清音与番影', suffixes: ['-song', '-anime', '-flashnews'] }
         ];
 
         var HINTS = {

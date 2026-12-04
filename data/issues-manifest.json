@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-2e3d4e68",
+  "buildVersion": "v6-a-eabe2637",
   "deployMode": "split-static",
   "totalIssues": 33,
   "issues": [
@@ -458,7 +458,8 @@
         "d1203-ai",
         "d1203-astronomy",
         "d1203-song",
-        "d1203-anime"
+        "d1203-anime",
+        "d1203-flashnews"
       ]
     },
     {

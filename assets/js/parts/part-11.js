@@ -78,7 +78,7 @@
                 no.textContent = '其' + (NUMS[idx] || String(idx + 1));
                 var label = document.createElement('span');
                 var h2 = sec.querySelector('.blk-head h2');
-                label.textContent = SHORT[keyOf(sec)] || (h2 ? h2.textContent : sec.id);
+                label.textContent = (h2 ? h2.textContent.trim() : '') || SHORT[keyOf(sec)] || sec.id;
                 item.appendChild(no);
                 item.appendChild(label);
                 item.addEventListener('click', function () { jumpTo(sec); });

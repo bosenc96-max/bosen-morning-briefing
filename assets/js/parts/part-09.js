@@ -436,7 +436,14 @@
             more.type = 'button';
             more.className = 'search-more-btn';
             more.textContent = '加载更多（还剩 ' + (matches.length - shown) + ' 条，共 ' + matches.length + ' 条）';
-            more.addEventListener('click', function (e) { e.stopPropagation(); shownCount += LIMIT; runSearch(); });
+            more.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var prevShown = shown;
+              shownCount += LIMIT;
+              runSearch();
+              var hits = panel.querySelectorAll('.search-hit');
+              if (hits[prevShown]) { hits[prevShown].focus(); }
+            });
             panel.appendChild(more);
           }
           panel.hidden = false;
