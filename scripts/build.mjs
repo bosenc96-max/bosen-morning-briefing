@@ -620,6 +620,7 @@ function main() {
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'manifest.webmanifest')) ? ['manifest.webmanifest'] : []),
   ];
   const contentMap = new Map(outputs.map((o) => [o.rel, o.content]));
   const fileRecords = trackedFiles.map((rel) => {

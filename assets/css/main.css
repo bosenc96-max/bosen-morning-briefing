@@ -198,6 +198,7 @@
       .mast-colophon > summary {
         list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
         color: var(--ink-3); font-size: 12px; letter-spacing: .03em; user-select: none;
+        min-height: 44px; /* 95+ P1: 折叠开关热区 44px（原约 35px） */
         padding: 8px 12px 8px 0;
       }
       .mast-colophon > summary::-webkit-details-marker { display: none; }
@@ -210,7 +211,7 @@
       .mast-colophon[open] > summary::before { content: "−"; }
       .mast-colophon > summary:hover { color: var(--ink); }
       /* Batch 1 (2026-12-01): skip link (O4) + stale-issue banner (D1) */
-      .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; text-decoration: none; transition: top .15s ease; }
+      .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; display: inline-flex; align-items: center; min-height: 44px; /* 95+ P1: 键盘跳链热区 44px（原约 36px） */ padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 700; text-decoration: none; transition: top .15s ease; }
       .skip-link:focus { top: 12px; }
       #stale-banner { max-width: var(--shell-w); margin: 10px auto 0; padding: 10px 14px; border: 1px solid var(--line-strong); border-left: 4px solid var(--mint); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-2); font-size: 13.5px; line-height: 1.6; }
       #stale-banner[hidden] { display: none; }
@@ -243,7 +244,7 @@
       /* ---------- primary view tabs & site search ---------- */
       .tabs {
         max-width: var(--shell-w); margin: 0 auto;
-        padding: 10px 28px;
+        padding: 7px 28px; /* 95+ P1: 7px 上下内边距 + 44px 标签 = 59px，与 --tabs-h 对齐 */
         display: flex; gap: 8px; flex-wrap: nowrap; align-items: center;
         border-bottom: 1px solid var(--line);
         position: sticky; top: 0; z-index: 50;
@@ -260,6 +261,7 @@
       .tab-btn {
         appearance: none; border: 1px solid var(--line); background: var(--surface);
         color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600;
+        min-height: 44px; /* 95+ P1: 触控热区 44px（原约 38px） */
         padding: 6px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
         transition: background-color .16s ease, color .16s ease, border-color .16s ease;
       }
@@ -293,6 +295,7 @@
         width: 100%; font: inherit; font-size: 13px; color: var(--ink);
         background: var(--surface); border: 1px solid var(--line);
         border-radius: 999px; padding: 6px 12px 6px 32px;
+        min-height: 44px; /* 95+ P1: 搜索框热区 44px（原约 38px） */
         appearance: none; -webkit-appearance: none;
         transition: border-color .16s ease, box-shadow .16s ease;
       }
@@ -319,6 +322,7 @@
         appearance: none; background: none; border: none; font: inherit;
         font-size: 13px; font-weight: 700; color: var(--accent);
         cursor: pointer; padding: 4px 10px; border-radius: 999px;
+        min-height: 44px; min-width: 44px; /* 95+ P1: 取消按钮热区 44px（原约 28px） */
       }
       .search-cancel:hover { background: var(--accent-soft); }
       .search-result {
@@ -335,7 +339,7 @@
       .search-result mark { background: var(--gold-soft); color: var(--gold); border-radius: 2px; padding: 0 2px; }
       .search-empty { padding: 16px 10px; font-size: 13.5px; color: var(--ink-3); text-align: center; }
       .search-more { padding: 8px 10px; font-size: 12px; color: var(--ink-3); text-align: center; }
-      .search-more-btn { display: block; width: 100%; margin: 4px 0 2px; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--mint); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+      .search-more-btn { display: block; width: 100%; margin: 4px 0 2px; padding: 9px 10px; min-height: 44px; /* 95+ P1: 原约 38px */ border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--mint); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
       mark.sr-hit { background: #ffe066; color: #191c1e; border-radius: 2px; padding: 0 2px; box-shadow: 0 0 0 1px rgba(201, 162, 0, .45); }
 
       /* Mobile: clean 2-row non-sticky top bar (Row 1: full-width scrollable tabs;
@@ -453,6 +457,7 @@
         display: flex; align-items: baseline; gap: 8px;
         width: 100%; text-align: left; text-decoration: none;
         font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        min-height: 40px; /* 95+ P1: 密集目录行取 40px 保底（原约 29px）；44px 会让 18 节目录过长，见报告 */
         padding: 5px 8px; border-radius: 6px;
         border-left: 2px solid transparent;
         transition: background-color .15s ease, color .15s ease, border-color .15s ease;
@@ -510,7 +515,8 @@
       .theme-toggle {
         appearance: none; border: 1px solid var(--line); background: var(--surface);
         color: var(--ink-2); font: inherit; font-size: 15px; line-height: 1;
-        width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+        width: 44px; height: 44px; /* 95+ P1: 原 32×32，扩到 44×44 */
+        border-radius: 50%; cursor: pointer;
         display: inline-flex; align-items: center; justify-content: center;
         transition: border-color .16s ease, color .16s ease;
       }
@@ -518,6 +524,7 @@
       .copy-link-btn, .share-btn {
         appearance: none; border: 1px solid var(--line); background: var(--surface);
         color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600;
+        min-height: 44px; /* 95+ P1: 原约 34px */
         padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
         transition: border-color .16s ease, color .16s ease;
       }
@@ -535,7 +542,8 @@
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
         display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0;
-        height: 48px; min-height: 48px; margin: 10px 0 16px;
+        height: 56px; min-height: 56px; /* 95+ P1: 原 48px；44px 链接 + 上下各 6px 内边距 */
+        margin: 10px 0 16px;
       }
       .secnav.pinned {
         position: fixed; top: var(--tabs-h); margin: 0; border-top: none;
@@ -558,7 +566,8 @@
       .secnav a {
         position: relative; z-index: 1;
         color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600;
-        height: 34px; padding: 0 11px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto;
+        min-height: 44px; /* 95+ P1: 原 height: 34px；不用写死 height，防字体放大时撑坏 */
+        padding: 0 11px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto;
         display: inline-flex; align-items: center;
       }
       .secnav a:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
@@ -577,7 +586,8 @@
       .toc-btn {
         appearance: none; border: 1px solid var(--line); background: var(--surface);
         color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 700;
-        height: 34px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+        min-height: 44px; /* 95+ P1: 原 height: 34px */
+        padding: 0 10px; border-radius: 999px; cursor: pointer;
         display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
       }
       .toc-btn:hover, .toc-btn[aria-expanded="true"] { border-color: var(--mint); color: var(--mint); }
@@ -598,6 +608,7 @@
         appearance: none; display: flex; align-items: baseline; gap: 8px;
         width: 100%; text-align: left; font: inherit; font-size: 12.5px; line-height: 1.25;
         background: transparent; border: none; border-radius: var(--radius-sm);
+        min-height: 40px; /* 95+ P1: 目录清单行取 40px 保底（原约 24px）；44px 会让目录面板过长，见报告 */
         padding: 2px 10px; cursor: pointer; color: var(--ink-2);
       }
       .toc-item:hover { background: var(--surface-2); color: var(--ink); }
@@ -643,6 +654,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        min-height: 40px; /* 95+ P1: 原约 30px；取 40px 保底——它嵌在 11.5px 字号的 masthead 日期行里，44px 会撑高首屏 masthead，见报告 */
         padding: 4px 12px;
         background: var(--accent-soft);
         border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
@@ -720,6 +732,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        min-height: 40px; /* 95+ P1: 下拉清单行保底 40px（实测多为双行、本身已超 40px） */
         padding: 10px 12px;
         border-radius: var(--radius-sm);
         text-decoration: none;
@@ -918,6 +931,7 @@
       .wx-toggle, .wx-home, .wx-all-toggle {
         appearance: none; border: 1px solid var(--line); background: var(--surface-2);
         color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 700;
+        min-height: 44px; /* 95+ P1: 原约 32px */
         padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
       }
       .wx-toggle:hover, .wx-home:hover, .wx-all-toggle:hover { border-color: var(--line-strong); color: var(--ink); }
@@ -2138,7 +2152,7 @@
       }
       footer .f-title { font-family: var(--serif); font-weight: 900; color: var(--ink); font-size: 15px; letter-spacing: .14em; margin-bottom: 4px; }
       .footer-links { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
-      .footer-links button, .footer-links a { appearance: none; background: none; border: 0; padding: 4px 0; color: var(--mint); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
+      .footer-links button, .footer-links a { appearance: none; background: none; border: 0; display: inline-flex; align-items: center; min-height: 44px; /* 95+ P1: 页脚按钮热区 44px（原约 28px） */ padding: 4px 8px; color: var(--mint); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
       .footer-links button:hover, .footer-links a:hover { text-decoration: underline; }
       .footer-links .footer-note { font-size: 12.5px; color: var(--ink-3); padding: 4px 0; }
 
@@ -2834,3 +2848,79 @@
         .timeline-card,
         .flash-card { padding: 20px 18px; }
       }
+
+/* =========================================================================
+   95+ Phase 1 — CSS only (2026-12-04): touch targets, tablet top bar,
+   touch-action, reduced motion, print, :focus-visible fallback.
+   Desktop >=1280px 与手机 <=860px 的既有表现一律不动；--tabs-h 保持 59px。
+   ========================================================================= */
+
+/* --- touch-action: 去 300ms 点击延迟、防双击缩放误触 --- */
+a, button, input, select, summary, [role="button"] { touch-action: manipulation; }
+
+/* --- :focus-visible 全局兜底（已有单项规则特异度更高，不会被覆盖） --- */
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+/* 审计补齐：此前无焦点规则的控件（其余控件由上方全局兜底覆盖） */
+.secnav a:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.mint-rail-link:focus-visible,
+.toc-btn:focus-visible, .toc-item:focus-visible,
+.theme-toggle:focus-visible, .copy-link-btn:focus-visible, .share-btn:focus-visible,
+.fab-item:focus-visible, #back-to-top:focus-visible,
+.issue-nav-btn:focus-visible, .search-cancel:focus-visible, .search-more-btn:focus-visible,
+.mast-colophon > summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+
+/* --- 平板 861–1140px 顶栏过渡态：收紧间隙与内边距，让 8 个标签单行放下 ---
+   基线实测：900px 下标签折成 2 行、.tabs 高 101px（--tabs-h 仍是 59px，顶栏与
+   secnav 错位）。收紧后 861–1140px 均为单行、.tabs 高 59px。 */
+@media (min-width: 861px) and (max-width: 1140px) {
+  .tabs { padding: 7px 16px; gap: 6px; }
+  .tabs-scroll { gap: 3px; flex-wrap: nowrap; }
+  .tabs > .tab-btn, .tabs-scroll > .tab-btn { padding: 6px 10px; }
+  .tabs-actions { gap: 6px; width: 210px; /* 95+ P1: 定宽 160+6+44——搜索框内 <input> 的固有宽度（约 222px）会把 .tabs-actions 的 max-content 撑到 272px，挤占标签区，861px 下末个标签会与搜索框重叠；定宽后不再参与挤占 */ }
+  .site-search { flex: 0 0 160px; min-width: 150px; }
+  .masthead { padding: 12px 16px; }
+  .mast-row { gap: 8px 14px; }
+  .secnav a { padding: 0 9px; }
+  .secnav-tools { padding-left: 8px; }
+}
+
+/* --- prefers-reduced-motion：动画/过渡压到 0.01ms，滚动改 auto --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* --- @media print：隐藏导航/悬浮件，内容单栏展开、黑字白底、合理分页 --- */
+@media print {
+  .tabs, .secnav, .secnav-pin-spacer, .mint-rail,
+  #read-progress, #back-to-top, #fab-menu, #rail-toc-panel,
+  .site-search, .site-search-panel, .toc-panel, .special-dropdown,
+  .issue-tools, .issue-nav, .theme-toggle,
+  .wx-toggle, .wx-home, .wx-all-toggle,
+  .mast-colophon, .skip-link, #stale-banner { display: none !important; }
+  .wrap, .wrap.has-rail {
+    display: block; max-width: none; padding: 0 10mm; /* 打印留白：无 max-width 时内容会贴边 */
+  }
+  .wrap.has-rail > [role="tabpanel"] { grid-column: auto; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body { font-size: 12pt; line-height: 1.6; }
+  .masthead, .lead-in, section.blk, .wx, .fin, .astro, .reading,
+  .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city,
+  .news-col, .hl, .sport, .well, .quote-card, .poem-card, .event-card,
+  .timeline-card, .flash-card, .about-card, .brief-card {
+    background: #fff !important; color: #000 !important;
+    box-shadow: none !important; border-color: #999 !important;
+  }
+  section.blk, .wx, .fin, .astro, .lead-in, .quote-card, .poem-card,
+  .event-card, .timeline-card, .flash-card, .brk-item {
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .blk-head, .issue-head { break-after: avoid; page-break-after: avoid; }
+  a { color: #000 !important; text-decoration: underline; }
+  img, svg { max-width: 100% !important; }
+}

@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
+window.__APP_JS_VERSION__ = "v6-a-599a5e06";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -1615,7 +1615,7 @@ window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
           var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
           for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
         }
-        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-03';
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-04';
         var lp2 = latestDs.split('-');
         ySel.innerHTML = '';
         for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }
@@ -1759,7 +1759,7 @@ window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
         if (!sub || !upd) { return; }
-        var LATEST = '2026-12-03';
+        var LATEST = '2026-12-04';
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];

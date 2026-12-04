@@ -3,13 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="moments-header.png">
 <title>Antigravity 实战教程：从入门到超全手册｜雨梦 · 朝间读物</title>
 <meta name="description" content="Antigravity 零基础入门（A 版）、进阶实战（B 版）与超全手册（C 版）三版本教程，Xiaosen（Gemini）执笔、Lemon（muse）审核。雨梦 · 朝间读物。">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return saved ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
 <style>
-      /* 教程独立页常驻深色，与巴菲特特刊（buffett.html）同色 */
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark); html.light is new,
+         copied from the main site light set (assets/css/main.css :root).
+         :root keeps only the shared, theme-independent tokens. */
       :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
         color-scheme: dark;
         --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
         --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
@@ -19,11 +59,19 @@
         --gold: #d4ad4e; --gold-soft: #2d281a;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
         --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
-        --radius: 10px; --radius-sm: 6px;
-        --read-w: 820px;
-        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
-        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #7a7e86;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #946d14; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -141,6 +189,19 @@
       .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
       .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
       .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-group { margin: 0; }
+      .rail-row { display: flex; align-items: center; gap: 2px; }
+      .rail-row > .rail-link { flex: 1 1 0; min-width: 0; width: auto; }
+      .rail-toggle {
+        flex: 0 0 auto; appearance: none; border: 0; background: transparent;
+        color: var(--ink-3); font: inherit; font-size: 11px; line-height: 1;
+        width: 18px; height: 18px; padding: 0; margin: 0; cursor: pointer; border-radius: 4px;
+      }
+      .rail-toggle:hover { color: var(--mint); background: var(--surface-2); }
+      .rail-subs { margin: 0 0 2px; }
+      .rail-subs[hidden] { display: none; }
+      .rail-link--sub { font-size: 12px; padding: 4px 8px 4px 28px; color: var(--ink-3); }
+      .rail-link--sub:hover { color: var(--ink); }
       .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
       .page-fab {
         position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
@@ -1535,6 +1596,20 @@ asyncio.run(main())</code></pre>
     for (var hi = 0; hi < heads.length; hi++) {
       if (!heads[hi].id) { heads[hi].id = "tut-sec-" + p.ver + "-" + hi; }
     }
+    /* Assign deterministic IDs to h3s: tut-sec-<ver>-<parent h2 index>-<index within group> */
+    var hNodes = p.body.querySelectorAll("h2, h3");
+    var curH2 = -1;
+    var subIdx = 0;
+    for (var ni = 0; ni < hNodes.length; ni++) {
+      var node = hNodes[ni];
+      if (node.tagName === "H2") {
+        curH2 = Array.prototype.indexOf.call(heads, node);
+        subIdx = 0;
+      } else if (node.tagName === "H3" && curH2 >= 0) {
+        if (!node.id) { node.id = "tut-sec-" + p.ver + "-" + curH2 + "-" + subIdx; }
+        subIdx++;
+      }
+    }
   });
 
   var rail = document.getElementById("page-rail");
@@ -1554,16 +1629,23 @@ asyncio.run(main())</code></pre>
     var subTitle = "版本选择";
     if (activePanel && activePanel.body) {
       subTitle = activePanel.name;
-      var h2s = activePanel.body.querySelectorAll("h2:not(.tut-version-title)");
-      for (var i = 0; i < h2s.length; i++) {
-        items.push({ id: h2s[i].id, label: h2s[i].textContent.trim() });
+      var nodes = activePanel.body.querySelectorAll("h2:not(.tut-version-title), h3");
+      var cur = null;
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (el.tagName === "H2") {
+          cur = { id: el.id, label: el.textContent.trim(), subs: [] };
+          items.push(cur);
+        } else if (cur) {
+          cur.subs.push({ id: el.id, label: el.textContent.trim() });
+        }
       }
     } else {
       for (var p = 0; p < panels.length; p++) {
-        items.push({ ver: panels[p].ver, label: panels[p].name });
+        items.push({ ver: panels[p].ver, label: panels[p].name, subs: [] });
       }
     }
-    if (sourcesEl) { items.push({ id: sourcesEl.id, label: "主要来源" }); }
+    if (sourcesEl) { items.push({ id: sourcesEl.id, label: "主要来源", subs: [] }); }
 
     var linksHtml = "";
     for (var idx = 0; idx < items.length; idx++) {
@@ -1571,6 +1653,16 @@ asyncio.run(main())</code></pre>
       var it = items[idx];
       if (it.ver) {
         linksHtml += '<a class="rail-link" href="#tut-' + it.ver + '" data-open-ver="' + it.ver + '" title="' + esc(it.label) + '"><span class="rail-no">' + no + '</span><span>' + esc(it.label) + '</span></a>';
+      } else if (it.subs && it.subs.length) {
+        linksHtml += '<div class="rail-group"><div class="rail-row">' +
+          '<button type="button" class="rail-toggle" aria-expanded="false" aria-label="展开子目录">\u25b8</button>' +
+          '<a class="rail-link" href="#' + esc(it.id) + '" data-target="' + esc(it.id) + '" title="' + esc(it.label) + '"><span class="rail-no">' + no + '</span><span>' + esc(it.label) + '</span></a></div>' +
+          '<div class="rail-subs" hidden>';
+        for (var si = 0; si < it.subs.length; si++) {
+          var sub = it.subs[si];
+          linksHtml += '<a class="rail-link rail-link--sub" href="#' + esc(sub.id) + '" title="' + esc(sub.label) + '"><span>' + esc(sub.label) + '</span></a>';
+        }
+        linksHtml += '</div></div>';
       } else {
         linksHtml += '<a class="rail-link" href="#' + esc(it.id) + '" data-target="' + esc(it.id) + '" title="' + esc(it.label) + '"><span class="rail-no">' + no + '</span><span>' + esc(it.label) + '</span></a>';
       }
@@ -1599,6 +1691,8 @@ asyncio.run(main())</code></pre>
               if (panels[k].ver === ver) { showPanel(panels[k], true); break; }
             }
           }
+          var href = this.getAttribute("href") || "";
+          if (href.charAt(0) === "#" && href.length > 1) { expandTocFor(href.slice(1)); }
           if (closeDrawer && drawer) {
             drawer.hidden = true;
             if (tocBtn) { tocBtn.setAttribute("aria-expanded", "false"); }
@@ -1608,10 +1702,48 @@ asyncio.run(main())</code></pre>
     }
     wireContainer(rail, false);
     wireContainer(drawer, true);
+    wireToggles(rail);
+    wireToggles(drawer);
+
+    function wireToggles(box) {
+      if (!box) { return; }
+      var ts = box.querySelectorAll("button.rail-toggle");
+      for (var t = 0; t < ts.length; t++) {
+        ts[t].addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var grp = this.closest ? this.closest(".rail-group") : null;
+          if (!grp) { return; }
+          var subs = grp.querySelector(".rail-subs");
+          setGroupOpen(grp, !!(subs && subs.hidden));
+        });
+      }
+    }
 
     railLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll("a.rail-link[data-target]")) : [];
     railTargets = railLinks.map(function (a) { return document.getElementById(a.getAttribute("data-target")); });
     updateScrollState();
+  }
+
+  function setGroupOpen(grp, open) {
+    var subs = grp.querySelector(".rail-subs");
+    var btn = grp.querySelector("button.rail-toggle");
+    if (subs) { subs.hidden = !open; }
+    if (btn) {
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "\u25be" : "\u25b8";
+    }
+  }
+
+  function expandTocFor(id) {
+    var boxes = [rail, drawer];
+    for (var b = 0; b < boxes.length; b++) {
+      var box = boxes[b];
+      if (!box) { continue; }
+      var a = box.querySelector('a[href="#' + id + '"]');
+      var grp = a && a.closest ? a.closest(".rail-group") : null;
+      if (grp) { setGroupOpen(grp, true); }
+    }
   }
 
   function updateScrollState() {
@@ -1704,6 +1836,7 @@ asyncio.run(main())</code></pre>
     }
     if (matchedPanel) {
       showPanel(matchedPanel, false);
+      expandTocFor(h);
       if (targetEl) {
         window.requestAnimationFrame(function () {
           targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
