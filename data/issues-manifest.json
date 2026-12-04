@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-5e513456",
+  "buildVersion": "v6-a-bea7e15e",
   "deployMode": "split-static",
   "totalIssues": 34,
   "issues": [
@@ -1239,19 +1239,6 @@
       "sourcePath": "data/extras/about.html",
       "anchors": [
         "view-about"
-      ]
-    },
-    {
-      "moduleId": "tutorial",
-      "sourcePath": "data/extras/tutorial.html",
-      "anchors": [
-        "view-tutorial",
-        "tut-open-a",
-        "tut-open-b",
-        "tut-open-c",
-        "tut-a",
-        "tut-b",
-        "tut-c"
       ]
     }
   ]

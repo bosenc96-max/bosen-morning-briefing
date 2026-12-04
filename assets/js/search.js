@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-5e513456";
+window.__SEARCH_JS_VERSION__ = "v6-a-bea7e15e";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -65,34 +65,65 @@ window.__SEARCH_JS_VERSION__ = "v6-a-5e513456";
             text: btext, lower: btext.toLowerCase()
           });
         }
-        /* Index Antigravity Tutorial A / B / C sections */
+        /* Index Antigravity Tutorial A / B / C sections (DOM or standalone tutorial-antigravity.html) */
         var tutVers = [
           { ver: 'a', id: 'tut-a', label: '教程 A 版' },
           { ver: 'b', id: 'tut-b', label: '教程 B 版' },
           { ver: 'c', id: 'tut-c', label: '教程 C 版' }
         ];
-        for (var tv = 0; tv < tutVers.length; tv++) {
-          var tBox = document.getElementById(tutVers[tv].id);
-          if (!tBox) { continue; }
-          var tHeads = tBox.querySelectorAll('h2');
-          for (var th = 0; th < tHeads.length; th++) {
-            var hEl = tHeads[th];
-            if (!hEl.id) { hEl.id = 'tut-sec-' + tutVers[tv].ver + '-' + th; }
-            var chunks = [norm(hEl.textContent)];
-            var sib = hEl.nextElementSibling;
-            while (sib && sib.tagName !== 'H2') {
-              chunks.push(norm(sib.textContent));
-              sib = sib.nextElementSibling;
+        var tutIndexed = false;
+        var tutFetchStarted = false;
+        function indexTutorialFromDoc(doc) {
+          if (tutIndexed || !doc) { return 0; }
+          var added = 0;
+          for (var tv = 0; tv < tutVers.length; tv++) {
+            var tBox = doc.getElementById ? doc.getElementById(tutVers[tv].id) : doc.querySelector('#' + tutVers[tv].id);
+            if (!tBox) { continue; }
+            var tHeads = tBox.querySelectorAll('h2');
+            for (var th = 0; th < tHeads.length; th++) {
+              var hEl = tHeads[th];
+              var hId = hEl.id || ('tut-sec-' + tutVers[tv].ver + '-' + th);
+              if (!hEl.id && doc === document) { hEl.id = hId; }
+              var chunks = [norm(hEl.textContent)];
+              var sib = hEl.nextElementSibling;
+              while (sib && sib.tagName !== 'H2') {
+                chunks.push(norm(sib.textContent));
+                sib = sib.nextElementSibling;
+              }
+              var tText = chunks.join(' ').trim();
+              if (!tText) { continue; }
+              index.push({
+                type: 'tutorial', sortKey: '0000-tut-' + tutVers[tv].ver,
+                date: tutVers[tv].label, name: norm(hEl.textContent), id: hId,
+                tutVer: tutVers[tv].ver, tutBoxId: tutVers[tv].id,
+                text: tText, lower: tText.toLowerCase()
+              });
+              added++;
             }
-            var tText = chunks.join(' ').trim();
-            if (!tText) { continue; }
-            index.push({
-              type: 'tutorial', sortKey: '0000-tut-' + tutVers[tv].ver,
-              date: tutVers[tv].label, name: norm(hEl.textContent), id: hEl.id,
-              tutVer: tutVers[tv].ver, tutBoxId: tutVers[tv].id,
-              text: tText, lower: tText.toLowerCase()
-            });
           }
+          if (added > 0) { tutIndexed = true; }
+          return added;
+        }
+        function loadExternalTutorialIndex() {
+          if (tutIndexed || tutFetchStarted) { return; }
+          if (typeof window.fetch !== 'function' || typeof window.DOMParser !== 'function') { return; }
+          if (window.location.protocol === 'file:') { return; }
+          tutFetchStarted = true;
+          window.fetch('./tutorial-antigravity.html')
+            .then(function (res) {
+              if (!res.ok) { throw new Error('HTTP ' + res.status); }
+              return res.text();
+            })
+            .then(function (html) {
+              var doc = new window.DOMParser().parseFromString(html, 'text/html');
+              if (indexTutorialFromDoc(doc) > 0 && input.value.trim()) {
+                runSearch();
+              }
+            })
+            .catch(function () {});
+        }
+        if (indexTutorialFromDoc(document) === 0) {
+          loadExternalTutorialIndex();
         }
         /* Batch 1 (2026-12-01, O1): also index the About page, the
            seven 合集 groups, the 每日一漫 tab and the Agent 合集 tab.
@@ -467,10 +498,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-5e513456";
             var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
             if (row) { row.click(); }
           } else if (entry.type === 'tutorial') {
+            var tBox = document.getElementById(entry.tutBoxId);
+            if (!tBox) {
+              window.location.href = 'tutorial-antigravity.html#' + encodeURIComponent(entry.id);
+              return;
+            }
             var tt = document.getElementById('tab-tutorial');
             if (tt) { tt.click(); }
-            var tBox = document.getElementById(entry.tutBoxId);
-            if (tBox && tBox.hidden) {
+            if (tBox.hidden) {
               var tBtn = document.getElementById('tut-open-' + entry.tutVer);
               if (tBtn) { tBtn.click(); }
             }
@@ -521,6 +556,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-5e513456";
           timer = setTimeout(runSearch, 120);
         });
         input.addEventListener('focus', function () {
+          buildIndex();
           if (input.value.trim()) { runSearch(); }
         });
         input.addEventListener('keydown', function (e) {
@@ -862,7 +898,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-5e513456";
           anime: function () { clickTab('tab-anime'); },
           agent: function () { clickTab('tab-agent'); },
           about: function () { clickTab('tab-about'); },
-          tutorial: function () { clickTab('tab-tutorial'); },
+          tutorial: function () { window.location.href = 'tutorial-antigravity.html'; },
           theme: function () { if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); } },
           toc: function () { if (typeof window.openRailTocPanel === 'function') { window.openRailTocPanel(); } },
           search: function () {
