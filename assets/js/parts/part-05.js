@@ -325,7 +325,7 @@
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-breaking', 'tab-weekly', 'tab-archive', 'tab-collections', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
