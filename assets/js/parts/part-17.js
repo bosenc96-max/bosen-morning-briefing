@@ -764,10 +764,8 @@
         var tabTutorial = document.getElementById('tab-tutorial');
         var viewColl = document.getElementById('view-collections');
         var viewWk = document.getElementById('view-weekly');
-        var viewBreaking = document.getElementById('view-breaking');
         var viewAnime = document.getElementById('view-anime');
         var viewAgent = document.getElementById('view-agent');
-        var viewAbout = document.getElementById('view-about');
         var viewTutorial = document.getElementById('view-tutorial');
         var viewLatest = document.getElementById('view-latest');
         var viewArchive = document.getElementById('view-archive');
@@ -779,10 +777,15 @@
         function hideMine() {
           if (viewColl) { viewColl.hidden = true; }
           if (viewWk) { viewWk.hidden = true; }
-          if (viewBreaking) { viewBreaking.hidden = true; }
+          /* [95+ P3-I1] 号外/关于现取：懒加载后占位 div 被片段根 replaceWith，
+             静态引用会指向已离树的空 div（设计 §2.4“按 id 查，加载前后都命中”）；
+             其余 5 个视图常驻壳内，仍用静态引用；函数职责与调用点不变。 */
+          var vb = document.getElementById('view-breaking');
+          if (vb) { vb.hidden = true; }
           if (viewAnime) { viewAnime.hidden = true; }
           if (viewAgent) { viewAgent.hidden = true; }
-          if (viewAbout) { viewAbout.hidden = true; }
+          var va = document.getElementById('view-about');
+          if (va) { va.hidden = true; }
           if (viewTutorial) { viewTutorial.hidden = true; }
           if (tabColl) { tabColl.setAttribute('aria-selected', 'false'); }
           if (tabWk) { tabWk.setAttribute('aria-selected', 'false'); }
@@ -793,6 +796,10 @@
           if (tabTutorial) { tabTutorial.setAttribute('aria-selected', 'false'); }
         }
         function showMine(view, tab) {
+          /* [95+ P3-I1] 号外/关于异步化：view 传 'breaking' | 'about' 时先 await
+             ensureExtra 取面板，成功才 hideMine＋显示，失败停在原视图＋状态条
+             （设计 §2.4/§4）；其余 5 个常驻视图仍走同步分支。 */
+          if (view === 'breaking' || view === 'about') { return showExtraMine(view, tab); }
           /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           rememberScroll();
@@ -807,14 +814,49 @@
           tab.setAttribute('aria-selected', 'true');
           settleScroll(view.id);
         }
+        /* [95+ P3-I1] extras 异步切换：加载中 200ms 后出状态条（与 showIssue 同款
+           规则，文案见设计 §4）；成功才切视图，失败留原视图＋失败条＋重试按钮
+           （重试重新跑 ensureExtra，不是 showIssue）。 */
+        function showExtraMine(key, tab) {
+          if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
+          var tok = (typeof window.__getNavToken === 'function') ? window.__getNavToken() : undefined;
+          rememberScroll();
+          var label = key === 'breaking' ? '号外合集' : '关于';
+          if (typeof window.__showLoadingSoon === 'function') {
+            window.__showLoadingSoon('正在加载 ' + label + '…');
+          }
+          var loader = (typeof window.__ensureExtraPanel === 'function') ? window.__ensureExtraPanel : null;
+          var p = loader ? Promise.resolve(loader(key)) : Promise.resolve(null);
+          return p.then(function (panel) {
+            if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(tok); }
+            if (typeof window.__getNavToken === 'function' && tok !== window.__getNavToken()) { return null; }
+            if (!panel) {
+              if (typeof window.__showLoadStatus === 'function') {
+                window.__showLoadStatus('error', '加载失败：' + label + '无法加载，请重试。', function () { showMine(key, tab); });
+              }
+              return null;
+            }
+            hideMine();
+            viewLatest.hidden = true;
+            viewArchive.hidden = true;
+            var _ps = allPanels();
+            for (var i = 0; i < _ps.length; i++) { _ps[i].hidden = true; }
+            tabLatest.setAttribute('aria-selected', 'false');
+            tabArchive.setAttribute('aria-selected', 'false');
+            panel.hidden = false;
+            tab.setAttribute('aria-selected', 'true');
+            settleScroll(panel.id);
+            return panel;
+          });
+        }
         if (tabColl && viewColl) {
           tabColl.addEventListener('click', function () { showMine(viewColl, tabColl); });
         }
         if (tabWk && viewWk) {
           tabWk.addEventListener('click', function () { showMine(viewWk, tabWk); });
         }
-        if (tabBreaking && viewBreaking) {
-          tabBreaking.addEventListener('click', function () { showMine(viewBreaking, tabBreaking); });
+        if (tabBreaking) {
+          tabBreaking.addEventListener('click', function () { showMine('breaking', tabBreaking); });
         }
         if (tabAnime && viewAnime) {
           tabAnime.addEventListener('click', function () { showMine(viewAnime, tabAnime); });
@@ -822,8 +864,8 @@
         if (tabAgent && viewAgent) {
           tabAgent.addEventListener('click', function () { showMine(viewAgent, tabAgent); });
         }
-        if (tabAbout && viewAbout) {
-          tabAbout.addEventListener('click', function () { showMine(viewAbout, tabAbout); });
+        if (tabAbout) {
+          tabAbout.addEventListener('click', function () { showMine('about', tabAbout); });
         }
         if (tabTutorial && viewTutorial) {
           tabTutorial.addEventListener('click', function () { showMine(viewTutorial, tabTutorial); });

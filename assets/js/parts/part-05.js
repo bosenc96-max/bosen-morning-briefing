@@ -73,7 +73,7 @@
           loadStatusEl = el;
           return el;
         }
-        function showLoadStatus(kind, text, retryDate) {
+        function showLoadStatus(kind, text, retry) {
           var el = getLoadStatusEl();
           el.hidden = false;
           el.textContent = '';
@@ -82,12 +82,17 @@
           var span = document.createElement('span');
           span.textContent = text;
           el.appendChild(span);
-          if (kind === 'error' && retryDate) {
+          if (kind === 'error' && retry) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.textContent = '重试';
             btn.style.marginLeft = '12px';
-            btn.addEventListener('click', function () { showIssue(retryDate); });
+            btn.addEventListener('click', function () {
+              /* [95+ P3-I1] 重试参数泛化：函数直接调（号外/关于走 ensureExtra），
+                 字符串仍按旧口径调 showIssue（期数调用兼容不变）。 */
+              if (typeof retry === 'function') { retry(); }
+              else { showIssue(retry); }
+            });
             el.appendChild(btn);
           }
         }
@@ -98,15 +103,21 @@
         }
         /* [95+ L2] 供 part-09 goTo 的失败提示复用同一条状态条。 */
         window.__showLoadStatus = showLoadStatus;
-        function showLoadingSoon(date) {
+        function showLoadingSoon(text) {
+          /* [95+ P3-I1] 参数改为完整加载文案（期数调用方拼 '正在加载 <date> 的简报…'，
+             号外/关于调用方拼设计 §4 文案）；200ms 规则与令牌作废逻辑不变。 */
           if (loadStatusTimer) { clearTimeout(loadStatusTimer); }
           var tok = navToken;
           loadStatusTimer = setTimeout(function () {
             loadStatusTimer = null;
             if (tok !== navToken) { return; }
-            showLoadStatus('loading', '正在加载 ' + date + ' 的简报…');
+            showLoadStatus('loading', text);
           }, 200);
         }
+        /* [95+ P3-I1] 供 part-17 extras 异步切换复用同一条状态条与令牌：
+           __showLoadingSoon（200ms 延迟显示）、__hideLoadStatus（带令牌守卫）。 */
+        window.__showLoadingSoon = showLoadingSoon;
+        window.__hideLoadStatus = hideLoadStatus;
 
         /* ---------- [95+ L2] manifest 共享读取 ---------- */
         /* APP_T04_GUARD 已在 app.js 末尾把首屏校验请求存进 window.__MANIFEST_PROMISE__；
@@ -259,6 +270,113 @@
         }
         window.__ensureIssuePanel = ensurePanel;
 
+        /* ---------- [95+ P3-I1] 按需加载 extras：ensureExtra + hydrateExtra ----------
+           与 ensurePanel 同构（manifest 查源路径 → fetch → createContextualFragment
+           插入 → 水合 → 缓存），只认 'breaking' | 'about' 两个 key，永不 reject。
+           占位 div 由片段根原位 replaceWith（位置由壳保证，不用日期排序）。
+           file:// 下默认走失败路径（与期数一致）：getManifest() 返回 null → null，
+           不做 data-lazy-src 兜底（设计 §8 待定项 5，默认口径）。 */
+        var extraCache = {};
+        var extraInflight = {};
+        function extraSourcePath(manifest, key) {
+          if (!manifest || !manifest.extras) return null;
+          for (var i = 0; i < manifest.extras.length; i++) {
+            if (manifest.extras[i].moduleId === key) return manifest.extras[i].sourcePath;
+          }
+          return null;
+        }
+        function hydrateExtra(panel, key) {
+          if (!panel || panel.getAttribute('data-hydrated')) return;
+          if (key === 'breaking') {
+            if (typeof window.__wireBreakingPanel === 'function') window.__wireBreakingPanel(panel);
+            /* 目录轨/history 观察：面板本身（hidden 变化；与 hydrateIssue 的 o 步
+               同款——否则号外↔关于直切时 rail/hash 不刷新，见实现报告 §待定项外记）＋
+               #breaking-detail 与各 .brk-item（#breaking ↔ #brk-<id> 同步）。 */
+            if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel);
+            if (typeof window.__part21ObserveBreaking === 'function') window.__part21ObserveBreaking(panel);
+          } else if (key === 'about') {
+            if (typeof window.__wireAboutGallery === 'function') window.__wireAboutGallery(panel);
+            if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel);
+          }
+          if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
+          if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild();
+          panel.setAttribute('data-hydrated', '1');
+          extraCache[key] = panel;
+        }
+        window.__hydrateExtraPanel = hydrateExtra;
+        function ensureExtra(key) {
+          if (key !== 'breaking' && key !== 'about') return Promise.resolve(null);
+          if (extraCache[key]) return Promise.resolve(extraCache[key]);
+          var existing = document.getElementById('view-' + key);
+          if (existing && !existing.hasAttribute('data-lazy-src')) {
+            /* 面板已在 DOM 里（monolith 内联，或 split-static 拆分前内联）：
+               直接返回现存面板；非 monolith 下未水合过则补水合（失败仍返回面板本身，
+               与 ensurePanel 的已在 DOM 分支一致）。 */
+            if (!window.__MONOLITH_MODE__ && !existing.getAttribute('data-hydrated')) {
+              try { hydrateExtra(existing, key); } catch (e) { /* 已在 DOM 里的面板：水合失败仍返回面板本身 */ }
+            }
+            return Promise.resolve(existing);
+          }
+          if (extraInflight[key]) return extraInflight[key];
+          if (window.__MONOLITH_MODE__) return Promise.resolve(null);
+          var p = getManifest().then(function (manifest) {
+            var src = extraSourcePath(manifest, key);
+            if (!src) return null;
+            return window.fetch('./' + src).then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.text();
+            }).then(function (html) {
+              var dup = document.getElementById('view-' + key);
+              if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
+              /* createContextualFragment：插行内 <script> 时脚本随插入执行
+                 （innerHTML 插入的 script 不执行）；breaking.html L170 的
+                 #breaking-empty 脚本即靠此执行，与 ensurePanel 同款。 */
+              var frag;
+              if (document.createRange && document.createRange().createContextualFragment) {
+                frag = document.createRange().createContextualFragment(html);
+              } else {
+                var tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                frag = document.createDocumentFragment();
+                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
+              }
+              var panel = frag.querySelector ? frag.querySelector('#view-' + key) : frag.firstElementChild;
+              if (!panel) return null;
+              panel.hidden = true;
+              /* 占位 div 原位替换；记下父节点与下一兄弟，供水合失败时原位恢复占位。 */
+              var placeholder = document.getElementById('view-' + key);
+              var phParent = placeholder ? placeholder.parentNode : null;
+              var phNext = placeholder ? placeholder.nextSibling : null;
+              var lazySrc = placeholder ? placeholder.getAttribute('data-lazy-src') : null;
+              if (placeholder) { placeholder.replaceWith(panel); }
+              else {
+                var wrap = document.querySelector('main.wrap');
+                if (wrap) { wrap.appendChild(panel); } else { document.body.appendChild(panel); }
+              }
+              try {
+                hydrateExtra(panel, key);
+              } catch (e) {
+                panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
+                if (phParent) {
+                  var ph = document.createElement('div');
+                  ph.id = 'view-' + key;
+                  ph.setAttribute('role', 'tabpanel');
+                  ph.setAttribute('aria-labelledby', 'tab-' + key);
+                  ph.hidden = true;
+                  if (lazySrc) { ph.setAttribute('data-lazy-src', lazySrc); }
+                  phParent.insertBefore(ph, phNext);
+                }
+                throw e;
+              }
+              return panel;
+            });
+          }).catch(function () { return null; });
+          extraInflight[key] = p;
+          p.then(function () { delete extraInflight[key]; }, function () { delete extraInflight[key]; });
+          return p;
+        }
+        window.__ensureExtraPanel = ensureExtra;
+
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
         var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
         /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
@@ -266,6 +384,8 @@
            用户已去了别处，本次切换直接作废，不再改 hidden。 */
         var navToken = 0;
         window.__bumpNavToken = function () { navToken++; };
+        /* [95+ P3-I1] 读当前令牌，供 part-17 extras 异步切换完成时判 stale。 */
+        window.__getNavToken = function () { return navToken; };
         function showLatest(fromOrigin) {
           navToken++;
           if (!fromOrigin) {
@@ -295,7 +415,7 @@
             settleScroll('view-' + date);
             return Promise.resolve(p);
           }
-          showLoadingSoon(date);
+          showLoadingSoon('正在加载 ' + date + ' 的简报…');
           return ensurePanel(date).then(function (panel) {
             hideLoadStatus(tok);
             if (tok !== navToken) { return null; }
@@ -325,7 +445,7 @@
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-breaking', 'tab-weekly', 'tab-archive', 'tab-collections', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
@@ -366,7 +486,7 @@
               var b = document.createElement('button');
               b.type = 'button';
               b.className = 'tab-btn back-archive';
-              b.textContent = '← 返回往期归档';
+              b.textContent = '← 返回往期藏卷';
               head.appendChild(b);
             }
           }
@@ -377,13 +497,13 @@
               lb.type = 'button';
               lb.className = 'tab-btn back-archive latest-origin-back';
               lb.hidden = true;
-              lb.textContent = '← 返回往期归档';
+              lb.textContent = '← 返回往期藏卷';
               lhead.appendChild(lb);
             }
           }
         })();
         var issueOrigin = 'archive';
-        var backLabels = { archive: '← 返回往期归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        var backLabels = { archive: '← 返回往期藏卷', collections: '← 返回清赏雅集', weekly: '← 返回七日回望', anime: '← 返回番影留帧', agent: '← 返回 Agent 课札' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
           for (var b = 0; b < tops.length; b++) {
