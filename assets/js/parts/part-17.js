@@ -16,7 +16,12 @@
          archive mechanism —
          it clicks that issue's .arch-item, then scrolls to the
          section — so the masthead / footer / search scripts follow
-         along exactly as they do for archive navigation. */
+         along exactly as they do for archive navigation.
+         [95+ L3, 2026-12-04: the rows/counts/weeks above are now
+         pre-generated at build time into data/collections.json
+         (scripts/build.mjs); this script reads the JSON and no longer
+         scans the issue DOM at parse time. The inline expansion still
+         clones the live section DOM on demand (getSectionNode).] */
       (function () {
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
         function parseDate(ds) {
@@ -32,235 +37,172 @@
         }
         /* Issue titles in the same format as the title line at the
            top of every issue: 公历日期 · 星期 · 农历日期. The lunar
-           day is read from the archive list, which already carries
-           it in every entry's title line; nothing is invented here. */
-        var lunarByDate = {};
-        (function () {
-          var its = document.querySelectorAll('.arch-item[data-open-date]');
-          for (var li = 0; li < its.length; li++) {
-            var lm = its[li].textContent.match(/农历([^ —·]+)/);
-            if (lm) { lunarByDate[its[li].getAttribute('data-open-date')] = lm[1]; }
-          }
-        })();
+           day comes from data/collections.json (built from the archive
+           list, which already carries it in every entry's title line);
+           nothing is invented here. */
+        var lunarByDate = {}; /* ds -> 农历日（如“十月廿五”），来自 collections.json */
+        var dates = []; /* 归档日期，升序；来自 collections.json（与旧版读 .arch-item 的口径一致：最新一期不在归档里时不含它） */
+        var latestDate = null;
+        var data = {}; /* ds -> { reading, song, anime, poem, agent, astronomy, quote, quoteColl, headlines, flashnews, quickread } */
+        var COLL = null; /* data/collections.json 的 payload（或 monolith 下的 window.__COLLECTIONS_DATA__） */
         function fmtTitle(ds) {
           var p = ds.split('-');
           var s = p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日 · 星期' + WD[parseDate(ds).getDay()];
           if (lunarByDate[ds]) { s += ' · 农历' + lunarByDate[ds]; }
           return s;
         }
-        function text(el) {
-          return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
-        }
 
-        /* ---------- collect the issues ---------- */
+        /* ---------- data: build-time pregen (95+ L3, 2026-12-04) ----------
+           （旧版：解析时扫全部 34 期 DOM 现采 data[ds]，见本文件旧 :56-265。）
+           现在：构建时由 scripts/build.mjs 产出 data/collections.json
+           （标题元数据 only；全文展开仍走运行时克隆，见 getSectionNode），
+           运行时只读 JSON，不再全局扫描期数 DOM。english / ai 两字段
+           没有任何视图渲染，故 JSON 里没有，data 里也不重建。 */
         var latestBox = document.getElementById('view-latest');
-        var latestBtn = latestBox ? latestBox.querySelector('.copy-link-btn[data-copy-date]') : null;
-        var latestDate = latestBtn ? latestBtn.getAttribute('data-copy-date') : null;
-        var archItems = document.querySelectorAll('.arch-item[data-open-date]');
-        var dates = [];
-        for (var i = 0; i < archItems.length; i++) {
-          dates.push(archItems[i].getAttribute('data-open-date'));
+        function buildDataFromCollections(c) {
+          dates = (c.dates || []).slice().sort();
+          latestDate = c.latestDate || (dates.length ? dates[dates.length - 1] : null);
+          lunarByDate = c.lunarByDate || {};
+          var byKey = {};
+          function put(ds, key, v) {
+            if (!byKey[ds]) { byKey[ds] = {}; }
+            byKey[ds][key] = v;
+          }
+          (c.groups || []).forEach(function (g) {
+            (g.rows || []).forEach(function (r) {
+              put(r.ds, g.key, { title: r.title, sub: r.sub || '' });
+            });
+          });
+          ((c.anime && c.anime.rows) || []).forEach(function (r) {
+            var v = { title: r.title, sub: r.sub || '' };
+            if (r.syn) { v.syn = r.syn; }
+            put(r.ds, 'anime', v);
+          });
+          ((c.agent && c.agent.rows) || []).forEach(function (r) {
+            var v2 = { title: r.title, sub: r.sub || '' };
+            if (r.tool) { v2.tool = r.tool; }
+            put(r.ds, 'agent', v2);
+          });
+          data = {};
+          for (var i = 0; i < dates.length; i++) {
+            var ds = dates[i];
+            var e = byKey[ds] || {};
+            var rec = {};
+            if (e.reading) { rec.reading = e.reading; }
+            if (e.song) { rec.song = e.song; }
+            if (e.anime) { rec.anime = e.anime; }
+            if (e.poem) { rec.poem = e.poem; }
+            if (e.agent) { rec.agent = e.agent; }
+            if (e.astronomy) { rec.astronomy = e.astronomy; }
+            if (e.quoteColl) {
+              rec.quote = { q: e.quoteColl.title, from: e.quoteColl.sub };
+              rec.quoteColl = e.quoteColl;
+            }
+            var bd = (c.byDate && c.byDate[ds]) || {};
+            if (bd.headlines) { rec.headlines = bd.headlines; }
+            if (bd.flashnews) { rec.flashnews = bd.flashnews; }
+            if (bd.quickread) { rec.quickread = bd.quickread; }
+            data[ds] = rec;
+          }
         }
-        dates.sort(); /* ISO dates sort lexicographically, ascending */
-        if (!latestDate && dates.length) { latestDate = dates[dates.length - 1]; }
-
-        function boxFor(ds) {
+        /* ---------- section lookup (panel-scoped, no global scan) ----------
+           详情展开的克隆源：先找本期已在页上的面板（split-static 现状：
+           全部期数都内联在页上）；不在页上时，若 L1 的面板加载器已挂
+           window.__ensureIssuePanel 就用它，否则按需取期文件、离线解析
+           （不插进页面，不与加载器将来的插入冲突）。 */
+        function panelEl(ds) {
           if (ds === latestDate) { return latestBox; }
           return document.getElementById('view-' + ds);
         }
-        function sectionFor(box, key) {
-          if (!box) { return null; }
-          var secs = box.querySelectorAll('section.blk[id]');
+        function findSectionIn(root, key) {
+          var secs = root.querySelectorAll('section.blk[id]');
           for (var i = 0; i < secs.length; i++) {
             var id = secs[i].id;
             if (id === 's-' + key || id.slice(id.length - key.length - 1) === '-' + key) { return secs[i]; }
           }
           return null;
         }
+        function findDetailNode(root, key) {
+          var sec = findSectionIn(root, key);
+          if (sec) { return { node: sec, jumpKey: key }; }
+          /* 033 期起的合并栏（包二 P2-01）：后并入的栏没有独立 section，
+             内容在前栏的子块里（.sub-poem / .sub-agent / .sub-flashnews）。
+             只展开子块本身、不展开整栏；「在当期查看」跳父栏。旧期仍走独立栏，不变。 */
+          var subMap = { poem: ['quote', '.sub-poem'], agent: ['ai', '.sub-agent'], flashnews: ['song', '.sub-flashnews'] };
+          var sm = subMap[key];
+          if (sm) {
+            var parent = findSectionIn(root, sm[0]);
+            if (parent) {
+              var sub = parent.querySelector(sm[1]);
+              if (sub) { return { node: sub, jumpKey: sm[0] }; }
+            }
+          }
+          return null;
+        }
+        function getSectionNode(ds, key) {
+          var panel = panelEl(ds);
+          if (panel) { return Promise.resolve(findDetailNode(panel, key)); }
+          if (typeof window.__ensureIssuePanel === 'function') {
+            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (p) {
+              return p ? findDetailNode(p, key) : null;
+            }).catch(function () { return null; });
+          }
+          var url = (COLL && COLL.files) ? COLL.files[ds] : null;
+          if (!url || typeof window.DOMParser === 'undefined' || typeof window.fetch !== 'function') {
+            return Promise.resolve(null);
+          }
+          return window.fetch(url).then(function (res) {
+            if (!res.ok) { throw new Error('HTTP ' + res.status); }
+            return res.text();
+          }).then(function (html) {
+            var doc = new window.DOMParser().parseFromString(html, 'text/html');
+            return findDetailNode(doc, key);
+          }).catch(function () { return null; });
+        }
         function sectionIdFor(ds, key) {
-          var sec = sectionFor(boxFor(ds), key);
+          var panel = panelEl(ds);
+          if (!panel) { return null; }
+          var sec = findSectionIn(panel, key);
           return sec ? sec.id : null;
         }
-        /* "《平凡的世界》——路遥" / "今日推荐：《暖暖》——梁静茹" /
-           "今日推荐：《冰菓》（TV 动画 22 集，2012 年，已完结）" */
-        function stripOuterParens(s) {
-          if (!s) { return s; }
-          var open = s.charAt(0);
-          var close = open === '（' ? '）' : (open === '(' ? ')' : '');
-          if (!close || s.charAt(s.length - 1) !== close) { return s; }
-          var depth = 0;
-          for (var i = 0; i < s.length; i++) {
-            var ch = s.charAt(i);
-            if (ch === '（' || ch === '(') { depth++; }
-            else if (ch === '）' || ch === ')') {
-              depth--;
-              if (depth === 0 && i < s.length - 1) { return s; }
+        /* ---------- pregen render entry ---------- */
+        function setLoadingNotes() {
+          var notes = [
+            ['coll-root', '正在加载合集…'],
+            ['anime-root', '正在加载每日一漫…'],
+            ['agent-root', '正在加载 Agent 合集…'],
+            ['wk-root', '正在加载本周回顾…']
+          ];
+          for (var i = 0; i < notes.length; i++) {
+            var root = document.getElementById(notes[i][0]);
+            if (root) {
+              var p = document.createElement('p');
+              p.className = 'note';
+              p.textContent = notes[i][1];
+              root.appendChild(p);
             }
           }
-          return depth === 0 ? s.slice(1, -1).trim() : s;
         }
-        function parseTtl(raw) {
-          var t = raw.replace(/^今日推荐：/, '').replace(/^今日书目：/, '').trim();
-          var m = t.match(/《([^》]+)》([\s\S]*)$/);
-          if (!m) { return { title: t, sub: '' }; }
-          var rest = m[2].trim();
-          var sub = '';
-          if (rest.indexOf('——') === 0) { sub = rest.slice(2).trim(); }
-          else if (rest) {
-            sub = rest.replace(/^[·・]\s*/, '');
-            sub = stripOuterParens(sub);
+        function setLoadErrorNotes() {
+          var msg = '合集数据未能加载（data/collections.json），请检查网络后刷新页面。';
+          var ids = ['coll-root', 'anime-root', 'agent-root', 'wk-root'];
+          for (var i = 0; i < ids.length; i++) {
+            var root = document.getElementById(ids[i]);
+            if (!root) { continue; }
+            while (root.firstChild) { root.removeChild(root.firstChild); }
+            var p = document.createElement('p');
+            p.className = 'note';
+            p.textContent = msg;
+            root.appendChild(p);
           }
-          return { title: '《' + m[1] + '》', sub: sub };
         }
-        function ttlOf(sec) {
-          if (!sec) { return null; }
-          var el = sec.querySelector('.ttl');
-          return el ? parseTtl(text(el)) : null;
-        }
-        /* Plain .ttl lines with a fixed lead-in （今日英语：/ 今日一招：/
-           今日主题：): the entry title is the line minus the lead-in. */
-        function ttlTextOf(sec, lead) {
-          if (!sec) { return null; }
-          var el = sec.querySelector('.ttl');
-          if (!el) { return null; }
-          var t = text(el);
-          if (lead && t.indexOf(lead) === 0) { t = t.slice(lead.length); }
-          return t ? { title: t, sub: '' } : null;
-        }
-        /* 033 期起的合并栏（包二）：后并入的栏不再有独立 section，
-           内容包在前栏的一个子块里（.sub-poem / .sub-agent /
-           .sub-flashnews）。合集抓取先找独立栏、找不到再找子块，
-           旧期走独立栏、新期走子块，两边都兼容。 */
-        function subBlk(box, key, cls) {
-          var sec = sectionFor(box, key);
-          if (!sec) { return null; }
-          return sec.querySelector(cls);
-        }
-
-        var data = {}; /* ds -> { reading, song, anime, quote, headlines, flashnews } */
-        for (var d = 0; d < dates.length; d++) {
-          var ds = dates[d];
-          var box = boxFor(ds);
-          if (!box) { continue; }
-          var entry = {};
-          entry.reading = ttlOf(sectionFor(box, 'reading'));
-          entry.song = ttlOf(sectionFor(box, 'song'));
-          entry.anime = ttlOf(sectionFor(box, 'anime'));
-          if (entry.anime) {
-            /* The anime title line carries format / year specs, not
-               the maker. The maker-side credit lives in the section
-               text in the unified form "出品 · 公司 ｜ 原作 · 类型"
-               (an original work's prose reads "出品 · 公司 ｜ 原创"
-               instead; the entry normalizes that to the same unified
-               form, "出品 · 公司 ｜ 原创"); the entry takes
-               that credit verbatim. When no such
-               credit is stated, the entry honestly shows none rather
-               than passing the format specs off as one. */
-            var aText = text(sectionFor(box, 'anime'));
-            var um = aText.match(/出品 · ([^｜，。；]+) ｜ 原作 · ([^，。；]+)/);
-            var uo = aText.match(/出品 · ([^｜，。；]+) ｜ 原创/);
-            if (um) { entry.anime.sub = '出品 · ' + um[1].replace(/\s+/g, ' ').trim() + ' ｜ 原作 · ' + um[2].replace(/\s+/g, ''); }
-            else if (uo) { entry.anime.sub = '出品 · ' + uo[1].replace(/\s+/g, ' ').trim() + ' ｜ 原创'; }
-            else { entry.anime.sub = ''; }
-            /* The one-line synopsis shown under the title in the 每日一漫
-               tab (batch 1, 2026-12-01, M39): prefer the 推荐理由
-               paragraph (label stripped), else the first body paragraph
-               after the title that is not the theme / credit / pilgrimage
-               note. */
-            var asec2 = sectionFor(box, 'anime');
-            var aps = asec2 ? asec2.querySelectorAll('p:not(.ttl):not(.ttl-link)') : [];
-            var syn = '';
-            for (var ap = 0; ap < aps.length; ap++) {
-              var pt = text(aps[ap]);
-              if (!pt) { continue; }
-              if (pt.indexOf('推荐理由') === 0) { syn = pt.replace(/^推荐理由[：:]\s*/, ''); break; }
-            }
-            if (!syn) {
-              for (var ap2 = 0; ap2 < aps.length; ap2++) {
-                var pt2 = text(aps[ap2]);
-                if (!pt2) { continue; }
-                if (pt2.indexOf('本周主题') === 0 || pt2.indexOf('圣地巡礼') === 0 || pt2.indexOf('出品 ·') !== -1) { continue; }
-                syn = pt2;
-                break;
-              }
-            }
-            if (syn) { entry.anime.syn = syn.replace(/^(推荐理由|理由)[：:]\s*/, ''); }
-          }
-          entry.english = ttlTextOf(sectionFor(box, 'english'), '今日英语：');
-          entry.poem = ttlOf(sectionFor(box, 'poem')) || ttlOf(subBlk(box, 'quote', '.sub-poem'));
-          entry.ai = ttlTextOf(sectionFor(box, 'ai'), '今日一招：');
-          var agentEl = sectionFor(box, 'agent') || subBlk(box, 'ai', '.sub-agent');
-          entry.agent = ttlTextOf(agentEl, '今日一课：');
-          if (entry.agent) {
-            /* The lesson's tool (Claude Code / Muse Code / Codex …):
-               first tool name mentioned in the section text. Used to
-               tell repeated lesson titles apart in the Agent 合集. */
-            var agentSec = agentEl;
-            var agentTxt = agentSec ? text(agentSec) : '';
-            var agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
-            var agentBest = -1, agentBestTool = '';
-            for (var at2 = 0; at2 < agentTools.length; at2++) {
-              var atp = agentTxt.indexOf(agentTools[at2]);
-              if (atp !== -1 && (agentBest === -1 || atp < agentBest)) { agentBest = atp; agentBestTool = agentTools[at2]; }
-            }
-            if (agentBestTool) { entry.agent.tool = agentBestTool; }
-          }
-          entry.astronomy = ttlTextOf(sectionFor(box, 'astronomy'), '今日主题：');
-          var qsec = sectionFor(box, 'quote');
-          if (qsec) {
-            var q = qsec.querySelector('.quote-card .q');
-            var f = qsec.querySelector('.quote-card .from');
-            if (q) { entry.quote = { q: text(q), from: text(f).replace(/^——\s*/, '') }; }
-          }
-          if (entry.quote) { entry.quoteColl = { title: entry.quote.q, sub: entry.quote.from }; }
-          var nsec = sectionFor(box, 'headlines');
-          var hmod = nsec ? nsec.querySelector('[data-mod="headlines"]') : null;
-          if (hmod) {
-            entry.headlines = [];
-            var arts = hmod.querySelectorAll('.hl');
-            for (var a = 0; a < arts.length; a++) {
-              var bs = arts[a].querySelectorAll('li b');
-              var titles = [];
-              for (var b = 0; b < bs.length; b++) { titles.push(text(bs[b])); }
-              if (titles.length) {
-                entry.headlines.push({ cat: text(arts[a].querySelector('h3')), titles: titles });
-              }
-            }
-          }
-          /* §24 新番快讯：一行一条。三种历史写法都要能读：
-             (a) <li><b>标题＋关键信息</b>（来源）——描述（11-08/11/17 起）取 <b> 全文；
-             (b) <li><b>作品名</b>：新闻……（11-01～07）取 <b> 的作品名；
-             (c) <li>《作品》（出品信息）——描述……（11-09/12～15）取第一个 —— 之前。
-             无消息的日子没有 <li>，不建字段，回顾里直接跳过那天。 */
-          var fsec = sectionFor(box, 'flashnews') || subBlk(box, 'song', '.sub-flashnews');
-          if (fsec) {
-            var flis = fsec.querySelectorAll('ul.flash li');
-            var ftitles = [];
-            for (var fi = 0; fi < flis.length; fi++) {
-              var fb = flis[fi].querySelector('b');
-              var ft = fb ? text(fb) : text(flis[fi]);
-              if (!fb) { var cut = ft.indexOf('——'); if (cut >= 0) { ft = ft.slice(0, cut); } }
-              ft = ft.replace(/\s+/g, ' ').trim();
-              if (ft) { ftitles.push(ft); }
-            }
-            if (ftitles.length) { entry.flashnews = ftitles; }
-          }
-          /* 03-06 关键条目摘编：033 期起优先读期头 <details class="quickread"> 的 <li>（4–6 条核心要事＋锚点）；
-             001–032 旧期无 quickread，渲染时回退读每期头条。 */
-          var qrEl = box.querySelector('details.quickread');
-          if (qrEl) {
-            var qlis = qrEl.querySelectorAll('ul li');
-            var qitems = [];
-            for (var qi = 0; qi < qlis.length; qi++) {
-              var qa = qlis[qi].querySelector('a');
-              var qt = qa ? text(qa) : text(qlis[qi]);
-              var qh = qa ? qa.getAttribute('href') : '';
-              qt = qt.replace(/\s+/g, ' ').trim();
-              if (qt) { qitems.push({ t: qt, href: qh }); }
-            }
-            if (qitems.length) { entry.quickread = qitems; }
-          }
-          data[ds] = entry;
+        function renderFromCollections(c) {
+          COLL = c;
+          buildDataFromCollections(c);
+          renderCollections();
+          renderAnime();
+          renderAgent();
+          renderWeekly();
         }
 
         /* ---------- open an issue at a section (archive mechanism) ---------- */
@@ -268,11 +210,16 @@
           if (origin && window.__setIssueOrigin) { window.__setIssueOrigin(origin); }
           var item = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
           if (item) { item.click(); }
-          if (secId) {
-            window.setTimeout(function () {
-              var el = document.getElementById(secId);
-              if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-            }, 480);
+          function doScroll() {
+            if (!secId) { return; }
+            var el = document.getElementById(secId);
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          }
+          /* [95+ L3] 面板按需加载后，滚动须等面板就位；加载器未挂时沿用旧 480ms。 */
+          if (typeof window.__ensureIssuePanel === 'function') {
+            Promise.resolve(window.__ensureIssuePanel(ds)).then(function () { window.setTimeout(doScroll, 60); });
+          } else {
+            window.setTimeout(doScroll, 480);
           }
         }
         /* ---------- collections: inline full text (2026-11-19) ----------
@@ -297,18 +244,12 @@
         function toggleCollDetail(btn, ds, key, origin, anchor) {
           if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
           closeCollDetail();
-          var sec = sectionFor(boxFor(ds), key);
-          var jumpKey = key;
-          if (!sec) {
-            /* 033 期起的合并栏（包二 P2-01）：后并入的栏没有独立
-               section，内容在前栏的子块里（.sub-poem / .sub-agent /
-               .sub-flashnews）。只展开子块本身、不展开整栏；
-               「在当期查看」跳父栏。旧期仍走独立栏，不变。 */
-            var subMap = { poem: ['quote', '.sub-poem'], agent: ['ai', '.sub-agent'], flashnews: ['song', '.sub-flashnews'] };
-            var sm = subMap[key];
-            if (sm) { sec = subBlk(boxFor(ds), sm[0], sm[1]); jumpKey = sm[0]; }
-          }
-          if (!sec) { openIssue(ds, sectionIdFor(ds, key), origin); return; }
+          /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
+             不在页上时取期文件再克隆；取不到则回落到在当期查看。 */
+          getSectionNode(ds, key).then(function (found) {
+          if (!found) { openIssue(ds, sectionIdFor(ds, key), origin); return; }
+          var sec = found.node;
+          var jumpKey = found.jumpKey;
           var box = document.createElement('div');
           box.className = 'coll-detail';
           var clone = sec.cloneNode(true);
@@ -344,11 +285,20 @@
           host.parentNode.insertBefore(box, host.nextSibling);
           btn.setAttribute('aria-expanded', 'true');
           openCollDetail = { btn: btn, box: box };
+          });
         }
         function makeRow(ds, key, title, sub, origin, syn) {
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'coll-item';
+          /* [95+ L2] 合集/一漫/Agent 三个标签页的行给确定性 id（与
+             data/search-index.json 里同类条目的 anchorId 同一规则：
+             coll-<栏 key>-<日期>；金句行 key 为 'quote'，见调用处
+             grp.sec），搜索结果跳转靠它定位行；每周回顾行（origin
+             'weekly'）不给 id，避免与合集页同 (key, ds) 的行重复 id。 */
+          if (origin === 'collections' || origin === 'anime' || origin === 'agent') {
+            btn.id = 'coll-' + key + '-' + ds;
+          }
           var main = document.createElement('span');
           main.className = 'coll-main';
           var line = document.createElement('span');
@@ -401,8 +351,10 @@
         /* ---------- collections: 读过 / 听过 / 一诗 / 金句 / 天文（共 5 组）----------
            （每日一漫与 Agent 合集各有独立标签页，见下方「每日一漫」「Agent 合集」
            两节，分别渲染自同一 entry.anime、entry.agent 字段。） */
+        function renderCollections() {
         var collRoot = document.getElementById('coll-root');
         if (collRoot) {
+          while (collRoot.firstChild) { collRoot.removeChild(collRoot.firstChild); } /* 清掉“正在加载…”占位 */
           var groups = [
             { key: 'reading', h: '读过', note: '每日阅读推荐过的书' },
             { key: 'song', h: '听过', note: '每日一曲推荐过的歌' },
@@ -436,6 +388,9 @@
                 var moreBtn = document.createElement('button');
                 moreBtn.type = 'button';
                 moreBtn.className = 'coll-more-btn';
+                /* [95+ L2] 确定性 id，与 search-index.json 里该组条目的
+                   moreBtnId 同一规则，供搜索结果跳转时先展开隐藏行。 */
+                moreBtn.id = 'coll-more-' + (grp.sec || grp.key);
                 moreBtn.setAttribute('aria-expanded', 'false');
                 var expandTxt = '展开其余 ' + extras.length + ' 条（共 ' + rows.length + ' 条） ↓';
                 var collapseTxt = '收起至前 ' + LIMIT_SHOW + ' 条 ↑';
@@ -443,7 +398,11 @@
                 moreBtn.addEventListener('click', function () {
                   var expanded = moreBtn.getAttribute('aria-expanded') === 'true';
                   if (expanded) {
-                    if (openCollDetail && extras.indexOf(openCollDetail.btn) !== -1) { closeCollDetail(); }
+                    /* [95+ fix C16] 收起时：只要打开的详情属于本组
+                       （首 5 行＋extras，即其按钮仍在本组 .coll-list 内），
+                       一律先关详情再隐藏 extras；旧条件只覆盖 extras 行，
+                       首 5 行的详情收起后会残留在已收起的列表里。 */
+                    if (openCollDetail && list.contains(openCollDetail.btn)) { closeCollDetail(); }
                     for (var k = 0; k < extras.length; k++) { extras[k].hidden = true; }
                     moreBtn.setAttribute('aria-expanded', 'false');
                     moreBtn.textContent = expandTxt;
@@ -457,6 +416,7 @@
               }
             })(groups[g]);
           }
+        }
         }
 
         /* ---------- 每日一漫：§23 的独立合集 ----------
@@ -473,8 +433,10 @@
            is written from the same rows, so it always matches
            the list. §24 新番快讯 is news and stays out of
            this tab. */
+        function renderAnime() {
         var animeRoot = document.getElementById('anime-root');
         if (animeRoot) {
+          while (animeRoot.firstChild) { animeRoot.removeChild(animeRoot.firstChild); } /* 清掉“正在加载…”占位 */
           var arows = [];
           for (var ai2 = dates.length - 1; ai2 >= 0; ai2--) {
             var ae = data[dates[ai2]];
@@ -489,6 +451,7 @@
           }
           animeRoot.appendChild(alist);
         }
+        }
 
         /* ---------- Agent 合集：§19 的独立合集 ----------
            One row per issue, newest first, in the collections'
@@ -501,8 +464,10 @@
            so the footer's 「在当期查看 →」 jump lands back with
            「← 返回 Agent 合集」. The header count is written from
            the same rows, so it always matches the list. */
+        function renderAgent() {
         var agentRoot = document.getElementById('agent-root');
         if (agentRoot) {
+          while (agentRoot.firstChild) { agentRoot.removeChild(agentRoot.firstChild); } /* 清掉“正在加载…”占位 */
           var grows = [];
           for (var gi2 = 0; gi2 < dates.length; gi2++) {
             var ge = data[dates[gi2]];
@@ -536,6 +501,7 @@
           }
           agentRoot.appendChild(glist);
         }
+        }
 
         /* ---------- weekly review ---------- */
         /* Every Monday–Sunday week with issues on this page, oldest
@@ -545,35 +511,13 @@
            (from the first issue, 2026-11-01) and the current week in
            progress both appear, and a newly published issue joins the
            current week automatically on the next daily update. */
+        function renderWeekly() {
         function dsOf(dt) {
           return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
         }
-        function allWindows() {
-          if (!dates.length) { return []; }
-          var have = {};
-          for (var i = 0; i < dates.length; i++) { have[dates[i]] = true; }
-          var out = [];
-          var first = parseDate(dates[0]);
-          var latest = parseDate(dates[dates.length - 1]);
-          var dow = (latest.getDay() + 6) % 7; /* Monday = 0 */
-          var monday = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - dow);
-          for (var back = 0; back < 520; back++) {
-            var start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - back * 7);
-            var sundayDs = dsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6));
-            if (sundayDs < dates[0]) { break; } /* whole span predates the first issue */
-            var span = [];
-            for (var k = 0; k < 7; k++) {
-              var day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
-              if (day < first || day > latest) { continue; } /* outside the archive span: not a gap */
-              var dayDs = dsOf(day);
-              /* 包三补审 P3-04 / 包一 B1-10：缺一天不丢整周，只跳过缺失的那天。 */
-              if (!have[dayDs]) { continue; }
-              span.push(dayDs);
-            }
-            if (span.length) { out.unshift(span); }
-          }
-          return out;
-        }
+        /* allWindows() 已删：周跨度改由构建时算好、随 collections.json
+           的 weeks.spans 下发（见 build.mjs 的 pregenAllWindows，与旧
+           版同一算法）；渲染只读 spans。 */
         /* "11 月 2–8 日" within one month; full dates across a
            month or year boundary. */
         /* 包一至包三补审 R04（B1-10/P3-04）：周的自然起止——span 里只有已发
@@ -607,8 +551,10 @@
         var wkRoot = document.getElementById('wk-root');
         var wkRange = document.getElementById('wk-range');
         var wkPicker = document.getElementById('wk-picker');
-        var allWks = allWindows();
-        function renderWeek(week, isLatest) {
+        var allWks = (COLL.weeks && COLL.weeks.spans) || [];
+        if (wkRoot) { while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); } } /* 清掉“正在加载…”占位 */
+        function renderWeek(span, isLatest) {
+          var week = span.days || [];
           closeCollDetail(); /* a detail opened under the old week dies with its rows; drop the stale reference */
           if (wkRange) {
             /* R04：范围按自然周一到周日，不按已发期的首尾日子；状态按日历
@@ -629,28 +575,10 @@
             wkRange.textContent = rangeTxt + rangeNote;
           }
           while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); }
-          /* 03-06 关键条目摘编（最多 3–5 条）：033 期起优先取各期 quickread，001–032 回退取每期头条；去重后取 3–5 条。 */
+          /* 03-06 关键条目摘编（最多 3–5 条）：构建时已按同一取法算好
+             （见 build.mjs 的 pregenKeyItems），这里只读 span.keyItems。 */
           (function () {
-            var seen = {};
-            var items = [];
-            for (var di = 0; di < week.length && items.length < 5; di++) {
-              var de = data[week[di]];
-              if (!de) { continue; }
-              var cands = [];
-              if (de.quickread && de.quickread.length) {
-                for (var qj = 0; qj < de.quickread.length && cands.length < 2; qj++) {
-                  cands.push({ t: de.quickread[qj].t, href: de.quickread[qj].href, ds: week[di] });
-                }
-              } else if (de.headlines && de.headlines.length && de.headlines[0].titles && de.headlines[0].titles.length) {
-                cands.push({ t: de.headlines[0].titles[0], href: '', ds: week[di] });
-              }
-              for (var ck = 0; ck < cands.length && items.length < 5; ck++) {
-                var key = cands[ck].t.replace(/\s+/g, '');
-                if (seen[key]) { continue; }
-                seen[key] = true;
-                items.push(cands[ck]);
-              }
-            }
+            var items = (span.keyItems || []).slice();
             if (items.length) {
               subHead(wkRoot, '关键条目摘编', '本周最值得读的 ' + items.length + ' 条（取自各期「3 分钟快读」或头条）');
               var dl = document.createElement('div');
@@ -811,7 +739,7 @@
               var pb = document.createElement('button');
               pb.type = 'button';
               pb.className = 'wk-pick';
-              pb.textContent = weekLabel(allWks[idx]);
+              pb.textContent = weekLabel(allWks[idx].days);
               pb.setAttribute('aria-pressed', idx === allWks.length - 1 ? 'true' : 'false');
               pb.addEventListener('click', function () {
                 for (var pj = 0; pj < pickBtns.length; pj++) { pickBtns[pj].setAttribute('aria-pressed', 'false'); }
@@ -823,6 +751,7 @@
             })(pi);
           }
           renderWeek(allWks[allWks.length - 1], true);
+        }
         }
 
         /* ---------- the new views join the tab switching ---------- */
@@ -844,7 +773,9 @@
         var viewArchive = document.getElementById('view-archive');
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
-        var panels = document.querySelectorAll('.issue-panel');
+        /* [95+ L3] 旧版这里存静态 NodeList；按需加载后新面板不在快照里，
+           showMine 会漏藏。改为每次现取（预研 §1 共性第 2 点）。 */
+        function allPanels() { return document.querySelectorAll('.issue-panel'); }
         function hideMine() {
           if (viewColl) { viewColl.hidden = true; }
           if (viewWk) { viewWk.hidden = true; }
@@ -862,11 +793,14 @@
           if (tabTutorial) { tabTutorial.setAttribute('aria-selected', 'false'); }
         }
         function showMine(view, tab) {
+          /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
+          if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           rememberScroll();
           hideMine();
           viewLatest.hidden = true;
           viewArchive.hidden = true;
-          for (var i = 0; i < panels.length; i++) { panels[i].hidden = true; }
+          var _ps = allPanels();
+          for (var i = 0; i < _ps.length; i++) { _ps[i].hidden = true; }
           tabLatest.setAttribute('aria-selected', 'false');
           tabArchive.setAttribute('aria-selected', 'false');
           view.hidden = false;
@@ -905,10 +839,16 @@
             }
           });
           var watched = [viewLatest, viewArchive];
-          for (var p = 0; p < panels.length; p++) { watched.push(panels[p]); }
+          var _ap = allPanels();
+          for (var p = 0; p < _ap.length; p++) { watched.push(_ap[p]); }
           for (var wv = 0; wv < watched.length; wv++) {
             if (watched[wv]) { mo.observe(watched[wv], { attributes: true, attributeFilter: ['hidden'] }); }
           }
+          /* [95+ L3] 按需加载的面板由加载器（L1）在插入后调此钩子补注册，
+             否则切到它时本视图关不掉（预研 §5.3(o)）。 */
+          window.__part17ObservePanel = function (panel) {
+            if (panel) { mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); }
+          };
         }
 
         /* ---------- archive: 随便看看 ---------- */
@@ -920,6 +860,26 @@
             var item = document.querySelector('.arch-item[data-open-date="' + pick + '"]');
             if (item) { item.click(); }
           });
+        }
+
+        /* ---------- pregen data load (95+ L3) ---------- */
+        setLoadingNotes();
+        if (window.__COLLECTIONS_DATA__) {
+          /* monolith：数据已内联进页面，同步渲染。 */
+          renderFromCollections(window.__COLLECTIONS_DATA__);
+        } else if (window.location.protocol === 'file:') {
+          /* file:// 下 fetch 不支持 file: 协议（会报控制台错误），与
+             manifest / search-index 的守护一致：不发请求，直接显示提示。 */
+          setLoadErrorNotes();
+        } else if (typeof window.fetch === 'function') {
+          var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
+            ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
+          window.fetch('./data/collections.json' + _ver).then(function (res) {
+            if (!res.ok) { throw new Error('HTTP ' + res.status); }
+            return res.json();
+          }).then(function (c) { renderFromCollections(c); }).catch(function () { setLoadErrorNotes(); });
+        } else {
+          setLoadErrorNotes();
         }
 
       })();

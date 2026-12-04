@@ -17,9 +17,14 @@
           document.body.removeChild(ta);
           return ok;
         }
-        var btns = document.querySelectorAll('.share-btn');
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].addEventListener('click', function () {
+        /* [95+ L2] 分享按钮绑定（root 内）：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           dataset.shareBound 守卫使绑定幂等。 */
+        function wireShareButtons(root) {
+          var btns = root.querySelectorAll('.share-btn');
+          for (var i = 0; i < btns.length; i++) {
+            if (btns[i].dataset.shareBound) { continue; }
+            btns[i].dataset.shareBound = '1';
+            btns[i].addEventListener('click', function () {
             var btn = this;
             var date = btn.getAttribute('data-share-date');
             var title = btn.getAttribute('data-share-title');
@@ -53,5 +58,8 @@
               copyFallback();
             }
           });
+          }
         }
+        window.__wireShareButtons = wireShareButtons;
+        wireShareButtons(document);
       })();
