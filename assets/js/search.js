@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-eabe2637";
+window.__SEARCH_JS_VERSION__ = "v6-a-5e513456";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -724,7 +724,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-eabe2637";
         var cut = document.getElementById('footer-cutoff');
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
         var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
-        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : '2026-12-03';
+        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : '2026-12-04';
         function fmt(ds) {
           var p = ds.split('-');
           var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
