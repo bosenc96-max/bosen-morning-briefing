@@ -5,10 +5,13 @@
         var viewArchive = document.getElementById('view-archive');
         var panels = document.querySelectorAll('.issue-panel');
 
+        /* [95+ L2] 藏全部视图：每次现取（静态 NodeList 会漏掉按需加载的新面板，
+           见 pregen part-17 showMine 的同款修正）；连 extras 视图一起藏——
+           深链/搜索结果从 extras 标签页进期数时，旧 hideAll 会漏藏 extras，
+           导致两个面板同时可见。 */
         function hideAll() {
-          viewLatest.hidden = true;
-          viewArchive.hidden = true;
-          for (var i = 0; i < panels.length; i++) { panels[i].hidden = true; }
+          var all = document.querySelectorAll('main.wrap > [role="tabpanel"]');
+          for (var i = 0; i < all.length; i++) { all[i].hidden = true; }
         }
         function setTabs(latestActive) {
           tabLatest.setAttribute('aria-selected', latestActive ? 'true' : 'false');
@@ -27,12 +30,244 @@
         window.settleScroll = function (key) {
           window.__scrollView = key;
           if (window.__skipNextSettleScroll) { window.__skipNextSettleScroll = false; return; }
-          try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
-          catch (e) { window.scrollTo(0, 0); }
+          /* [95+ fix B10/C19/H53/H54/H57] 恢复本视图上次离开时的滚动位置；
+             首次进入（无记忆）仍回顶。rememberScroll 在每次切走前已记下
+             旧视图的 scrollY；回退/前进（popstate）与点按走同一路径。
+             注意：history.scrollRestoration 保持 'auto'（模板 head），
+             浏览器在 popstate 后恢复的是 pushState 时存下的位置——
+             入口创建时页面已在顶部，故存值恒为 0；本函数在 popstate
+             处理中同步执行、随后用一帧后重涂把它盖回去（见下），
+             两者不打架；bfcache（pageshow persisted）不走这里，
+             仍由浏览器恢复（part-07 / 模板 head 的守卫不变）。 */
+          var mem = window.__scrollMemory || {};
+          var y = (typeof mem[key] === 'number') ? mem[key] : 0;
+          function apply() {
+            try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+            catch (e) { window.scrollTo(0, y); }
+          }
+          apply();
+          /* popstate 后浏览器的 'auto' 恢复若在 handler 之后才落下，
+             会把刚恢复的位置顶回 0；下一帧再涂一次，确保我方恢复胜出。
+             非 popstate 的点按路径下浏览器不做恢复，重涂同值，无闪烁。 */
+          if (y !== 0) {
+            window.requestAnimationFrame(function () { apply(); });
+          }
         };
+
+        /* ---------- [95+ L2] 期面板加载状态 ---------- */
+        /* 运行时创建的状态条（#issue-load-status，role=status），插在 .tabs 之后；
+           加载中（200ms 后才显示，缓存命中不闪）与加载失败（含重试按钮）共用。
+           不复用 #stale-banner：part-16 每分钟会把它重新隐藏。 */
+        var loadStatusEl = null;
+        var loadStatusTimer = null;
+        function getLoadStatusEl() {
+          if (loadStatusEl) { return loadStatusEl; }
+          var el = document.createElement('div');
+          el.id = 'issue-load-status';
+          el.setAttribute('role', 'status');
+          el.hidden = true;
+          el.style.cssText = 'text-align:center;padding:10px 16px;font-size:14px;';
+          var tabs = document.querySelector('.tabs');
+          if (tabs && tabs.parentNode) { tabs.parentNode.insertBefore(el, tabs.nextSibling); }
+          else if (document.body) { document.body.insertBefore(el, document.body.firstChild); }
+          loadStatusEl = el;
+          return el;
+        }
+        function showLoadStatus(kind, text, retryDate) {
+          var el = getLoadStatusEl();
+          el.hidden = false;
+          el.textContent = '';
+          if (kind === 'error') { el.setAttribute('data-load-error', ''); }
+          else { el.removeAttribute('data-load-error'); }
+          var span = document.createElement('span');
+          span.textContent = text;
+          el.appendChild(span);
+          if (kind === 'error' && retryDate) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = '重试';
+            btn.style.marginLeft = '12px';
+            btn.addEventListener('click', function () { showIssue(retryDate); });
+            el.appendChild(btn);
+          }
+        }
+        function hideLoadStatus(tok) {
+          if (tok !== undefined && tok !== navToken) { return; }
+          if (loadStatusTimer) { clearTimeout(loadStatusTimer); loadStatusTimer = null; }
+          if (loadStatusEl) { loadStatusEl.hidden = true; loadStatusEl.removeAttribute('data-load-error'); }
+        }
+        /* [95+ L2] 供 part-09 goTo 的失败提示复用同一条状态条。 */
+        window.__showLoadStatus = showLoadStatus;
+        function showLoadingSoon(date) {
+          if (loadStatusTimer) { clearTimeout(loadStatusTimer); }
+          var tok = navToken;
+          loadStatusTimer = setTimeout(function () {
+            loadStatusTimer = null;
+            if (tok !== navToken) { return; }
+            showLoadStatus('loading', '正在加载 ' + date + ' 的简报…');
+          }, 200);
+        }
+
+        /* ---------- [95+ L2] manifest 共享读取 ---------- */
+        /* APP_T04_GUARD 已在 app.js 末尾把首屏校验请求存进 window.__MANIFEST_PROMISE__；
+           这里复用它（同一页面只发一次请求）；若守护未建（如 file://、monolith），
+           按需自建；monolith 下直接用内联 __INLINE_MANIFEST__。
+           解析期调用（初始深链）时 guard 尚未执行：推迟一个微任务再读，
+           微任务执行时同一脚本的同步执行已完成、guard 一定已创建，
+           避免自建与 guard 各发一次请求；guard 因条件未创建时再走自建分支。 */
+        function getManifest() {
+          if (window.__MONOLITH_MODE__ && window.__INLINE_MANIFEST__) {
+            return Promise.resolve(window.__INLINE_MANIFEST__);
+          }
+          if (window.__VERIFIED_MANIFEST__) return Promise.resolve(window.__VERIFIED_MANIFEST__);
+          if (window.__MANIFEST_PROMISE__) return window.__MANIFEST_PROMISE__;
+          if (window.location.protocol === 'file:' || typeof window.fetch !== 'function') {
+            return Promise.resolve(null);
+          }
+          return Promise.resolve().then(function () {
+            if (window.__VERIFIED_MANIFEST__) return window.__VERIFIED_MANIFEST__;
+            if (window.__MANIFEST_PROMISE__) return window.__MANIFEST_PROMISE__;
+            if (window.location.protocol === 'file:' || typeof window.fetch !== 'function') {
+              return null;
+            }
+            var metaEl = document.querySelector('meta[name="build-version"]');
+            var v = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
+            window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v))
+              .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+              .then(function (m) { window.__VERIFIED_MANIFEST__ = m; return m; })
+              .catch(function () { return null; });
+            return window.__MANIFEST_PROMISE__;
+          });
+        }
+
+        /* ---------- [95+ L2] 按需加载：ensurePanel + hydrateIssue ---------- */
+        var panelCache = {};
+        var panelInflight = {};
+        function panelSourcePath(manifest, date) {
+          if (!manifest || !manifest.issues) return null;
+          for (var i = 0; i < manifest.issues.length; i++) {
+            if (manifest.issues[i].date === date) return manifest.issues[i].sourcePath;
+          }
+          return null;
+        }
+        /* 新面板按日期顺序插入：日期升序、view-latest 保持最后；extras 面板不受影响。 */
+        function insertPanelInOrder(panel) {
+          var wrap = document.querySelector('main.wrap');
+          if (!wrap) { document.body.appendChild(panel); return; }
+          var m = panel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+          var ds = m ? m[1] : '';
+          var siblings = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var i = 0; i < siblings.length; i++) {
+            var s = siblings[i];
+            if (s.id === 'view-latest') { wrap.insertBefore(panel, s); return; }
+            var sm = s.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+            if (sm && ds && sm[1] > ds) { wrap.insertBefore(panel, s); return; }
+          }
+          wrap.appendChild(panel);
+        }
+        function hydrateIssue(panel) {
+          if (!panel || panel.getAttribute('data-hydrated')) return;
+          var ds = panel.id === 'view-latest'
+            ? latestDate
+            : (panel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/) || [])[1] || '';
+          /* §5.3 顺序 a–p：与首屏解析时各 part 的执行顺序一致。 */
+          var nav = panel.querySelector('.secnav');
+          if (typeof window.__groupPanel === 'function') window.__groupPanel(panel); // a part-01
+          if (nav && typeof window.__wrapSecnav === 'function') window.__wrapSecnav(nav); // b part-02
+          if (nav && typeof window.__registerTocWrap === 'function') { // b2 part-11 补注册
+            var tw = nav.querySelector('.toc-wrap');
+            if (tw) window.__registerTocWrap(tw);
+          }
+          if (nav && typeof window.__pinSecnav === 'function') window.__pinSecnav(nav); // c part-03
+          if (nav && typeof window.__bindSecnav === 'function') window.__bindSecnav(nav); // d part-06
+          if (typeof window.__reorderPanel === 'function') window.__reorderPanel(panel); // e part-21
+          if (typeof window.__enhancePanel === 'function') window.__enhancePanel(panel); // f part-21 scannability
+          if (typeof window.__injectPanelHints === 'function') window.__injectPanelHints(panel); // f part-21 hints
+          if (typeof window.__renderPanelMoon === 'function') window.__renderPanelMoon(panel); // f part-21 moon
+          if (typeof window.__plantBackButton === 'function') window.__plantBackButton(panel); // g part-04
+          if (typeof window.__wirePanelButtons === 'function') window.__wirePanelButtons(panel); // h part-05
+          if (typeof window.__wireCopyButtons === 'function') window.__wireCopyButtons(panel); // i part-08
+          if (typeof window.__wireShareButtons === 'function') window.__wireShareButtons(panel); // i part-10
+          if (typeof window.__linkifyPanel === 'function') window.__linkifyPanel(panel); // j part-12
+          if (typeof window.__fixPanel === 'function') window.__fixPanel(panel, ds); // k part-15
+          if (nav && typeof window.__registerSecnavStrip === 'function') { // l part-19
+            var strip = nav.querySelector('.secnav-scroll');
+            if (strip) window.__registerSecnavStrip(strip);
+          }
+          if (typeof window.__hydrateWeatherPanel === 'function') window.__hydrateWeatherPanel(panel); // m part-22
+          if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy(); // n
+          if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild(); // n
+          if (typeof window.__part13ObservePanel === 'function') window.__part13ObservePanel(panel); // o fmo
+          if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel); // o mo/moChild
+          if (typeof window.__part17ObservePanel === 'function') window.__part17ObservePanel(panel); // o part-17 mo
+          panel.setAttribute('data-hydrated', '1'); // p
+          if (ds) { panelCache[ds] = panel; }
+        }
+        /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
+           view-YYYY-MM-DD 互斥（最新日期永远走 view-latest，不取期文件）。
+           失败时解析为 null（永不 reject，避免未处理 rejection 进 console）。 */
+        function ensurePanel(date) {
+          if (!date) return Promise.resolve(null);
+          if (date === latestDate) return Promise.resolve(viewLatest);
+          if (panelCache[date]) return Promise.resolve(panelCache[date]);
+          var existing = document.getElementById('view-' + date);
+          if (existing) {
+            if (!window.__MONOLITH_MODE__ && !existing.getAttribute('data-hydrated')) {
+              try { hydrateIssue(existing); } catch (e) { /* 已在 DOM 里的面板：水合失败仍返回面板本身 */ }
+            }
+            return Promise.resolve(existing);
+          }
+          if (panelInflight[date]) return panelInflight[date];
+          if (window.__MONOLITH_MODE__) return Promise.resolve(null);
+          var p = getManifest().then(function (manifest) {
+            var src = panelSourcePath(manifest, date);
+            if (!src) return null;
+            return window.fetch('./' + src).then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.text();
+            }).then(function (html) {
+              var dup = document.getElementById('view-' + date);
+              if (dup) return dup;
+              /* createContextualFragment：插行内 <script> 时脚本随插入执行
+                 （innerHTML 插入的 script 不执行）；034 期的减脂计算器脚本
+                 即属此类，035 起 034 变归档期后仍靠它工作。 */
+              var frag;
+              if (document.createRange && document.createRange().createContextualFragment) {
+                frag = document.createRange().createContextualFragment(html);
+              } else {
+                var tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                frag = document.createDocumentFragment();
+                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
+              }
+              var panel = frag.querySelector ? frag.querySelector('#view-' + date) : frag.firstElementChild;
+              if (!panel) return null;
+              panel.hidden = true;
+              insertPanelInOrder(panel);
+              try {
+                hydrateIssue(panel);
+              } catch (e) {
+                panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
+                throw e;
+              }
+              return panel;
+            });
+          }).catch(function () { return null; });
+          panelInflight[date] = p;
+          p.then(function () { delete panelInflight[date]; }, function () { delete panelInflight[date]; });
+          return p;
+        }
+        window.__ensureIssuePanel = ensurePanel;
+
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
         var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
+        /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
+           extras 标签页）都递增；在途的异步 showIssue 回来时若令牌已变，说明
+           用户已去了别处，本次切换直接作废，不再改 hidden。 */
+        var navToken = 0;
+        window.__bumpNavToken = function () { navToken++; };
         function showLatest(fromOrigin) {
+          navToken++;
           if (!fromOrigin) {
             issueOrigin = 'archive';
             applyBackLabels();
@@ -42,18 +277,47 @@
           settleScroll('view-latest');
         }
         function showArchive() {
+          navToken++;
           rememberScroll();
           hideAll(); viewArchive.hidden = false; setTabs(false);
           settleScroll('view-archive');
         }
+        /* [95+ L2] 异步化：先 await ensurePanel 再改 hidden；返回 Promise<面板|null>。
+           同一日期只加载一份（ensurePanel 内去重）；view-latest 与 view-YYYY-MM-DD 互斥。 */
         function showIssue(date) {
-          if (date === latestDate) { showLatest(issueOrigin !== 'archive'); return; }
+          navToken++;
+          var tok = navToken;
+          if (date === latestDate) { showLatest(issueOrigin !== 'archive'); return Promise.resolve(viewLatest); }
           var p = document.getElementById('view-' + date);
-          if (!p) { showArchive(); return; }
-          rememberScroll();
-          hideAll(); p.hidden = false; setTabs(false);
-          settleScroll('view-' + date);
+          if (p && p.getAttribute('data-hydrated')) {
+            rememberScroll();
+            hideAll(); p.hidden = false; setTabs(false);
+            settleScroll('view-' + date);
+            return Promise.resolve(p);
+          }
+          showLoadingSoon(date);
+          return ensurePanel(date).then(function (panel) {
+            hideLoadStatus(tok);
+            if (tok !== navToken) { return null; }
+            if (!panel) {
+              /* 未知日期（不在 manifest 里）：沿用旧行为回归档；
+                 已知日期但取文件失败：留原视图，状态条给重试。 */
+              var m = window.__VERIFIED_MANIFEST__;
+              var known = !!(m && m.issues && m.issues.some(function (it) { return it.date === date; }));
+              if (known) {
+                showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
+              } else {
+                showArchive();
+              }
+              return null;
+            }
+            rememberScroll();
+            hideAll(); panel.hidden = false; setTabs(false);
+            settleScroll('view-' + date);
+            return panel;
+          });
         }
+        window.__showIssue = showIssue;
         tabLatest.addEventListener('click', function () { showLatest(false); });
         tabArchive.addEventListener('click', showArchive);
 
@@ -153,16 +417,26 @@
           }
           showArchive();
         }
-        var backBtns = document.querySelectorAll('.back-archive');
-        for (var j = 0; j < backBtns.length; j++) {
-          backBtns[j].addEventListener('click', function () {
-            if (this.classList.contains('tab-btn')) { goBack(); } else { showArchive(); }
-          });
+        /* [95+ L2] 单面板按钮绑定：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           dataset.navBound 守卫使绑定幂等；issue-nav 的 data-nav-date 点击走异步 showIssue。 */
+        function wirePanelButtons(panel) {
+          var backBtns = panel.querySelectorAll('.back-archive');
+          for (var j = 0; j < backBtns.length; j++) {
+            if (backBtns[j].dataset.navBound) { continue; }
+            backBtns[j].dataset.navBound = '1';
+            backBtns[j].addEventListener('click', function () {
+              if (this.classList.contains('tab-btn')) { goBack(); } else { showArchive(); }
+            });
+          }
+          var issueNavBtns = panel.querySelectorAll('.issue-nav-btn[data-nav-date]');
+          for (var k = 0; k < issueNavBtns.length; k++) {
+            if (issueNavBtns[k].dataset.navBound) { continue; }
+            issueNavBtns[k].dataset.navBound = '1';
+            issueNavBtns[k].addEventListener('click', function () {
+              showIssue(this.getAttribute('data-nav-date'));
+            });
+          }
         }
-        var issueNavBtns = document.querySelectorAll('.issue-nav-btn[data-nav-date]');
-        for (var k = 0; k < issueNavBtns.length; k++) {
-          issueNavBtns[k].addEventListener('click', function () {
-            showIssue(this.getAttribute('data-nav-date'));
-          });
-        }
+        window.__wirePanelButtons = wirePanelButtons;
+        wirePanelButtons(document);
       })();

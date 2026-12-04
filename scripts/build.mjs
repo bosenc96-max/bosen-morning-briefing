@@ -129,6 +129,447 @@ function scanSections(html) {
   return { sections, strays, unclosed };
 }
 
+// =====================================================================
+// [95+ L3] 合集 / 每周回顾 / 每日一漫 / Agent 合集：构建时预生成
+// （2026-12-04，预研报告 §3.2 的接口：data/collections.json，标题元数据 only）
+// 目的：part-17.js 运行时不再全局扫描 34 期 DOM，改为读本文件。
+// 忠实口径：本段逐字复现 part-17.js :56-265 的采集逻辑（parseTtl /
+// stripOuterParens / ttlOf / ttlTextOf / subBlk / quickread / headlines /
+// flashnews / anime syn / agent tool），只是把 DOM 查询换成等价的
+// 正则 / 平衡标签扫描。日期表与农历与运行时一致，取自归档条目
+// （.arch-item[data-open-date]），不取期数清单——实测基线：归档
+// 34 条（2026-11-01–12-04，含 034 期；034 归档行由 035 修复补进），
+// 故合集各组实测 34 条、一漫 34 条、Agent 16 条。
+// 全文展开仍走运行时克隆（见 part-17.js 的 getSectionNode）：本 JSON
+// 只含标题元数据，绝不塞整栏 HTML。english / ai 两字段运行时没有任何
+// 视图渲染，故不进 JSON（将来有视图要用时再加）。
+// 文本口径：浏览器 textContent 在标签边界不插空格（如“原文（需翻墙）”），
+// 而本文件既有的 stripHtmlToText 会把每个标签换成一个空格（搜索索引用，
+// 不动它）；预生成必须用下述 pregenText 才能与运行时逐字一致。
+function pregenText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+// =====================================================================
+// 平衡标签扫描：从 start（开标签之后）起数同名标签嵌套深度，返回 inner HTML；未闭合返回 null。
+function pregenBalancedInner(html, start, tag) {
+  const re = new RegExp('<' + tag + '\\b[^>]*>|</' + tag + '\\s*>', 'gi');
+  re.lastIndex = start;
+  let depth = 1;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    if (m[0].startsWith('</')) {
+      depth--;
+      if (depth === 0) return html.slice(start, m.index);
+    } else if (!/\/>$/.test(m[0])) {
+      depth++;
+    }
+  }
+  return null;
+}
+// 找第一个 <tag ... class="... cls ...">...</tag>，返回 inner HTML（平衡匹配）；找不到返回 null。
+function pregenElByClass(html, tag, cls) {
+  if (!html) return null;
+  const re = new RegExp('<' + tag + '\\b[^>]*>', 'gi');
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const cm = m[0].match(/\bclass="([^"]*)"/);
+    if (!cm || !cm[1].split(/\s+/).includes(cls)) continue;
+    return pregenBalancedInner(html, m.index + m[0].length, tag);
+  }
+  return null;
+}
+// 全部 <tag ... class="... cls ...">...</tag> 的 inner HTML 数组（平衡匹配）。
+function pregenAllByClass(html, tag, cls) {
+  const out = [];
+  if (!html) return out;
+  const re = new RegExp('<' + tag + '\\b[^>]*>', 'gi');
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const cm = m[0].match(/\bclass="([^"]*)"/);
+    if (!cm || !cm[1].split(/\s+/).includes(cls)) continue;
+    const inner = pregenBalancedInner(html, m.index + m[0].length, tag);
+    if (inner !== null) out.push(inner);
+    re.lastIndex = m.index + m[0].length + (inner === null ? 0 : inner.length);
+  }
+  return out;
+}
+// 找第一个带 attr="value" 的元素，返回 { tag, inner }；找不到返回 null。
+function pregenElByAttr(html, attr, value) {
+  if (!html) return null;
+  const esc = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('<([a-zA-Z][a-zA-Z0-9]*)\\b[^>]*\\b' + attr + '="' + esc + '"[^>]*>', 'gi');
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    return { tag: m[1], inner: pregenBalancedInner(html, m.index + m[0].length, m[1]) };
+  }
+  return null;
+}
+// 全部 <p ...>...</p>：返回 [{ cls（class 属性原文或 ''）, inner }]（p 不可嵌套，非贪婪匹配即可）。
+function pregenAllP(html) {
+  const out = [];
+  if (!html) return out;
+  const re = /<p\b([^>]*)>([\s\S]*?)<\/p>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const cm = m[1].match(/\bclass="([^"]*)"/);
+    out.push({ cls: cm ? cm[1] : '', inner: m[2] });
+  }
+  return out;
+}
+// 全部 <li ...>...</li> 的 inner HTML（li 不可嵌套）。
+function pregenAllLi(html) {
+  const out = [];
+  if (!html) return out;
+  const re = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) out.push(m[1]);
+  return out;
+}
+// 深度感知 section 扫描（与 scanSections 同一套 token 规则），另记 class，
+// 只保留 class 含 blk 且有 id 的 section（与 part-17 的 section.blk[id] 同口径）。
+function pregenSections(html) {
+  const sections = [];
+  const stack = [];
+  const tokenRe = /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<section\b[^>]*>|<\/section>/g;
+  let m;
+  while ((m = tokenRe.exec(html)) !== null) {
+    const tok = m[0];
+    if (tok.startsWith('<!--') || tok.startsWith('<script') || tok.startsWith('<style')) continue;
+    if (tok === '</section>') {
+      if (stack.length > 0) {
+        const open = stack.pop();
+        if (open.id && open.cls.split(/\s+/).includes('blk')) {
+          sections.push({ id: open.id, html: html.slice(open.contentStart, m.index) });
+        }
+      }
+      continue;
+    }
+    const idM = tok.match(/\bid="([^"]+)"/);
+    const clsM = tok.match(/\bclass="([^"]*)"/);
+    stack.push({ id: idM ? idM[1] : null, cls: clsM ? clsM[1] : '', contentStart: m.index + tok.length });
+  }
+  return sections;
+}
+// 以下两函数逐字移植自 part-17.js（parseTtl / stripOuterParens）。
+function pregenStripOuterParens(s) {
+  if (!s) { return s; }
+  const open = s.charAt(0);
+  const close = open === '（' ? '）' : (open === '(' ? ')' : '');
+  if (!close || s.charAt(s.length - 1) !== close) { return s; }
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch === '（' || ch === '(') { depth++; }
+    else if (ch === '）' || ch === ')') {
+      depth--;
+      if (depth === 0 && i < s.length - 1) { return s; }
+    }
+  }
+  return depth === 0 ? s.slice(1, -1).trim() : s;
+}
+function pregenParseTtl(raw) {
+  const t = raw.replace(/^今日推荐：/, '').replace(/^今日书目：/, '').trim();
+  const m = t.match(/《([^》]+)》([\s\S]*)$/);
+  if (!m) { return { title: t, sub: '' }; }
+  const rest = m[2].trim();
+  let sub = '';
+  if (rest.indexOf('——') === 0) { sub = rest.slice(2).trim(); }
+  else if (rest) {
+    sub = rest.replace(/^[·・]\s*/, '');
+    sub = pregenStripOuterParens(sub);
+  }
+  return { title: '《' + m[1] + '》', sub };
+}
+// 单期采集：逐字复现 part-17.js :56-265 对一期的抓取（DOM 查询换成上列扫描函数）。
+function pregenExtractIssue(html) {
+  const secs = pregenSections(html);
+  const sectionFor = (key) => {
+    for (const s of secs) {
+      if (s.id === 's-' + key || s.id.slice(s.id.length - key.length - 1) === '-' + key) return s.html;
+    }
+    return null;
+  };
+  const subBlk = (key, cls) => {
+    const sec = sectionFor(key);
+    return sec ? pregenElByClass(sec, 'div', cls) : null;
+  };
+  const ttlOf = (secHtml) => {
+    if (!secHtml) return null;
+    const p = pregenElByClass(secHtml, 'p', 'ttl');
+    return p ? pregenParseTtl(pregenText(p)) : null;
+  };
+  const ttlTextOf = (secHtml, lead) => {
+    if (!secHtml) return null;
+    const p = pregenElByClass(secHtml, 'p', 'ttl');
+    if (!p) return null;
+    let t = pregenText(p);
+    if (lead && t.indexOf(lead) === 0) t = t.slice(lead.length);
+    return t ? { title: t, sub: '' } : null;
+  };
+  const entry = {};
+  entry.reading = ttlOf(sectionFor('reading'));
+  entry.song = ttlOf(sectionFor('song'));
+  entry.anime = ttlOf(sectionFor('anime'));
+  if (entry.anime) {
+    const aText = pregenText(sectionFor('anime'));
+    const um = aText.match(/出品 · ([^｜，。；]+) ｜ 原作 · ([^，。；]+)/);
+    const uo = aText.match(/出品 · ([^｜，。；]+) ｜ 原创/);
+    if (um) { entry.anime.sub = '出品 · ' + um[1].replace(/\s+/g, ' ').trim() + ' ｜ 原作 · ' + um[2].replace(/\s+/g, ''); }
+    else if (uo) { entry.anime.sub = '出品 · ' + uo[1].replace(/\s+/g, ' ').trim() + ' ｜ 原创'; }
+    else { entry.anime.sub = ''; }
+    const aps = pregenAllP(sectionFor('anime')).filter((p) => {
+      const toks = p.cls.split(/\s+/);
+      return !toks.includes('ttl') && !toks.includes('ttl-link');
+    });
+    let syn = '';
+    for (const p of aps) {
+      const pt = pregenText(p.inner);
+      if (!pt) { continue; }
+      if (pt.indexOf('推荐理由') === 0) { syn = pt.replace(/^推荐理由[：:]\s*/, ''); break; }
+    }
+    if (!syn) {
+      for (const p of aps) {
+        const pt2 = pregenText(p.inner);
+        if (!pt2) { continue; }
+        if (pt2.indexOf('本周主题') === 0 || pt2.indexOf('圣地巡礼') === 0 || pt2.indexOf('出品 ·') !== -1) { continue; }
+        syn = pt2;
+        break;
+      }
+    }
+    if (syn) { entry.anime.syn = syn.replace(/^(推荐理由|理由)[：:]\s*/, ''); }
+  }
+  entry.poem = ttlOf(sectionFor('poem')) || ttlOf(subBlk('quote', 'sub-poem'));
+  entry.ai = ttlTextOf(sectionFor('ai'), '今日一招：');
+  const agentEl = sectionFor('agent') || subBlk('ai', 'sub-agent');
+  entry.agent = ttlTextOf(agentEl, '今日一课：');
+  if (entry.agent) {
+    const agentTxt = agentEl ? pregenText(agentEl) : '';
+    const agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
+    let agentBest = -1, agentBestTool = '';
+    for (const tool of agentTools) {
+      const atp = agentTxt.indexOf(tool);
+      if (atp !== -1 && (agentBest === -1 || atp < agentBest)) { agentBest = atp; agentBestTool = tool; }
+    }
+    if (agentBestTool) { entry.agent.tool = agentBestTool; }
+  }
+  entry.astronomy = ttlTextOf(sectionFor('astronomy'), '今日主题：');
+  const qsec = sectionFor('quote');
+  if (qsec) {
+    const card = pregenElByClass(qsec, 'div', 'quote-card');
+    if (card) {
+      const q = pregenElByClass(card, 'p', 'q');
+      const f = pregenElByClass(card, 'p', 'from');
+      if (q) { entry.quote = { q: pregenText(q), from: pregenText(f || '').replace(/^——\s*/, '') }; }
+    }
+  }
+  if (entry.quote) { entry.quoteColl = { title: entry.quote.q, sub: entry.quote.from }; }
+  const nsec = sectionFor('headlines');
+  const hmod = nsec ? pregenElByAttr(nsec, 'data-mod', 'headlines') : null;
+  if (hmod) {
+    entry.headlines = [];
+    const arts = pregenAllByClass(hmod.inner, 'article', 'hl');
+    for (const art of arts) {
+      const h3 = art.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/i);
+      const titles = [];
+      for (const li of pregenAllLi(art)) {
+        for (const b of li.matchAll(/<b\b[^>]*>([\s\S]*?)<\/b>/gi)) titles.push(pregenText(b[1]));
+      }
+      if (titles.length) { entry.headlines.push({ cat: pregenText(h3 ? h3[1] : ''), titles }); }
+    }
+  }
+  const fsec = sectionFor('flashnews') || subBlk('song', 'sub-flashnews');
+  if (fsec) {
+    const ul = pregenElByClass(fsec, 'ul', 'flash');
+    const ftitles = [];
+    if (ul) {
+      for (const li of pregenAllLi(ul)) {
+        const fb = li.match(/<b\b[^>]*>([\s\S]*?)<\/b>/i);
+        let ft = fb ? pregenText(fb[1]) : pregenText(li);
+        if (!fb) { const cut = ft.indexOf('——'); if (cut >= 0) { ft = ft.slice(0, cut); } }
+        ft = ft.replace(/\s+/g, ' ').trim();
+        if (ft) { ftitles.push(ft); }
+      }
+    }
+    if (ftitles.length) { entry.flashnews = ftitles; }
+  }
+  const qrEl = pregenElByClass(html, 'details', 'quickread');
+  if (qrEl) {
+    const qitems = [];
+    for (const li of pregenAllLi(qrEl)) {
+      const qa = li.match(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/i);
+      const qt0 = qa ? pregenText(qa[2]) : pregenText(li);
+      const qh = qa ? qa[1] : '';
+      const qt = qt0.replace(/\s+/g, ' ').trim();
+      if (qt) { qitems.push({ t: qt, href: qh }); }
+    }
+    if (qitems.length) { entry.quickread = qitems; }
+  }
+  return entry;
+}
+// 周跨度 / 周标签：逐字移植自 part-17.js（allWindows / weekBounds / weekLabel）。
+function pregenParseDate(ds) {
+  const p = ds.split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function pregenDsOf(dt) {
+  return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+}
+function pregenAllWindows(dates) {
+  if (!dates.length) { return []; }
+  const have = {};
+  for (let i = 0; i < dates.length; i++) { have[dates[i]] = true; }
+  const out = [];
+  const first = pregenParseDate(dates[0]);
+  const latest = pregenParseDate(dates[dates.length - 1]);
+  const dow = (latest.getDay() + 6) % 7;
+  const monday = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - dow);
+  for (let back = 0; back < 520; back++) {
+    const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - back * 7);
+    const sundayDs = pregenDsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6));
+    if (sundayDs < dates[0]) { break; }
+    const span = [];
+    for (let k = 0; k < 7; k++) {
+      const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k);
+      if (day < first || day > latest) { continue; }
+      const dayDs = pregenDsOf(day);
+      if (!have[dayDs]) { continue; }
+      span.push(dayDs);
+    }
+    if (span.length) { out.unshift(span); }
+  }
+  return out;
+}
+function pregenWeekBounds(span) {
+  const d0 = pregenParseDate(span[0]);
+  const dow = (d0.getDay() + 6) % 7;
+  const mon = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - dow);
+  const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  return { mon: pregenDsOf(mon), sun: pregenDsOf(sun) };
+}
+function pregenWeekLabel(span) {
+  const wb = pregenWeekBounds(span);
+  const a = wb.mon.split('-');
+  const b = wb.sun.split('-');
+  if (a[0] === b[0] && a[1] === b[1]) {
+    return Number(a[1]) + ' 月 ' + Number(a[2]) + '–' + Number(b[2]) + ' 日';
+  }
+  if (a[0] === b[0]) {
+    return Number(a[1]) + ' 月 ' + Number(a[2]) + ' 日 – ' + Number(b[1]) + ' 月 ' + Number(b[2]) + ' 日';
+  }
+  return a[0] + ' 年 ' + Number(a[1]) + ' 月 ' + Number(a[2]) + ' 日 – ' + b[0] + ' 年 ' + Number(b[1]) + ' 月 ' + Number(b[2]) + ' 日';
+}
+// 关键条目摘编：逐字移植自 part-17.js renderWeek 内的去重取法（每期 quickread 前 2 条，
+// 无 quickread 则取首条头条；去重后最多 5 条）。
+function pregenKeyItems(week, data) {
+  const seen = {};
+  const items = [];
+  for (let di = 0; di < week.length && items.length < 5; di++) {
+    const de = data[week[di]];
+    if (!de) { continue; }
+    const cands = [];
+    if (de.quickread && de.quickread.length) {
+      for (let qj = 0; qj < de.quickread.length && cands.length < 2; qj++) {
+        cands.push({ t: de.quickread[qj].t, href: de.quickread[qj].href, ds: week[di] });
+      }
+    } else if (de.headlines && de.headlines.length && de.headlines[0].titles && de.headlines[0].titles.length) {
+      cands.push({ t: de.headlines[0].titles[0], href: '', ds: week[di] });
+    }
+    for (let ck = 0; ck < cands.length && items.length < 5; ck++) {
+      const key = cands[ck].t.replace(/\s+/g, '');
+      if (seen[key]) { continue; }
+      seen[key] = true;
+      items.push(cands[ck]);
+    }
+  }
+  return items;
+}
+// 组装 data/collections.json（不含 buildVersion / deployMode / generatedAt，由 main() 盖戳）。
+function buildCollectionsData(issuesData, extrasData) {
+  const archive = extrasData.find((e) => e.key === 'archive');
+  if (!archive) fail('预生成合集：缺少 archive extra，无法取归档日期表');
+  const archRe = /<button\b[^>]*\bclass="[^"]*\barch-item\b[^"]*"[^>]*\bdata-open-date="([^"]+)"[^>]*>([\s\S]*?)<\/button>/gi;
+  const lunarByDate = {};
+  const dates = [];
+  let am;
+  while ((am = archRe.exec(archive.html)) !== null) {
+    dates.push(am[1]);
+    const lm = pregenText(am[2]).match(/农历([^ —·]+)/);
+    if (lm) { lunarByDate[am[1]] = lm[1]; }
+  }
+  if (!dates.length) fail('预生成合集：归档条目为 0');
+  dates.sort();
+  const byDateIssue = Object.fromEntries(issuesData.map((i) => [i.date, i]));
+  const latestDate = issuesData.map((i) => i.date).sort().pop();
+  const data = {};
+  for (const ds of dates) {
+    const it = byDateIssue[ds];
+    if (!it) fail(`预生成合集：归档日期 ${ds} 在期数清单里没有对应期文件`);
+    data[ds] = pregenExtractIssue(it.html);
+  }
+  const files = {};
+  for (const ds of dates) { files[ds] = byDateIssue[ds].file; }
+  const groupsDef = [
+    { key: 'reading', title: '读过', note: '每日阅读推荐过的书' },
+    { key: 'song', title: '听过', note: '每日一曲推荐过的歌' },
+    { key: 'poem', title: '一诗', note: '每日一诗读过的诗' },
+    { key: 'quoteColl', title: '金句', note: '每日金句收录的句子' },
+    { key: 'astronomy', title: '天文', note: '天文知识讲过的主题' },
+  ];
+  const groups = groupsDef.map((g) => {
+    const rows = [];
+    for (let i = dates.length - 1; i >= 0; i--) {
+      const e = data[dates[i]];
+      if (e && e[g.key]) { rows.push({ ds: dates[i], title: e[g.key].title, sub: e[g.key].sub || '' }); }
+    }
+    return { key: g.key, title: g.title, note: g.note, total: rows.length, rows };
+  });
+  const animeRows = [];
+  for (let i = dates.length - 1; i >= 0; i--) {
+    const e = data[dates[i]];
+    if (e && e.anime) { animeRows.push({ ds: dates[i], title: e.anime.title, sub: e.anime.sub || '', syn: e.anime.syn || '' }); }
+  }
+  const agentRows = [];
+  for (let i = 0; i < dates.length; i++) {
+    const e = data[dates[i]];
+    if (e && e.agent) { agentRows.push({ ds: dates[i], title: e.agent.title, sub: e.agent.sub || '', tool: e.agent.tool || '' }); }
+  }
+  const spans = pregenAllWindows(dates);
+  const weeks = {
+    total: spans.length,
+    spans: spans.map((span, idx) => {
+      const wb = pregenWeekBounds(span);
+      return { mon: wb.mon, sun: wb.sun, label: pregenWeekLabel(span), days: span, isLatest: idx === spans.length - 1, keyItems: pregenKeyItems(span, data) };
+    }),
+  };
+  const byDate = {};
+  for (const ds of dates) {
+    const e = data[ds];
+    const rec = {};
+    if (e.headlines) { rec.headlines = e.headlines; }
+    if (e.flashnews) { rec.flashnews = e.flashnews; }
+    if (e.quickread) { rec.quickread = e.quickread; }
+    byDate[ds] = rec;
+  }
+  return {
+    totalIssues: issuesData.length, totalDates: dates.length, latestDate,
+    dates, lunarByDate, files,
+    groups, anime: { total: animeRows.length, rows: animeRows },
+    agent: { total: agentRows.length, rows: agentRows },
+    weeks, byDate,
+  };
+}
+
 // RFC 2822（+0800）日期格式：'Thu, 03 Dec 2026 11:00:00 +0800'
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -222,6 +663,11 @@ function main() {
     }
     return { ...entry, html, anchors: ids };
   });
+  // [95+ L3] 构建会复活已删的 tutorial 条目（教训）：extras 里出现 tutorial 即拒绝构建。
+  if (extrasData.some((e) => e.key === 'tutorial')) {
+    fail('extras 里出现已剥离的 tutorial 条目（构建会复活已删条目）：请先核对 build-meta/extract-manifest.json 的 extras / extrasAssembly');
+  }
+
   const extrasByKey = Object.fromEntries(extrasData.map((e) => [e.key, e]));
 
   // 脚本 parts（extract 已切分；缺失即报错，不静默跳过）
@@ -265,10 +711,12 @@ function main() {
 
   // 2. 校验业务导航索引 (data/issues-manifest.json) 版本一致性（仅在 split-static 模式下异步核验）
   // file:// 下 fetch 不支持 file: 协议（会报控制台错误），直接静默降级为原生静态 DOM 导航（与 search.js 守护一致）。
+  // [95+ L2] manifest 请求由 window.__MANIFEST_PROMISE__ 共享：ensurePanel 取期文件
+  // 前先读同一份 manifest，同一页面只发一次请求。
   if (window.location.protocol === 'file:') {
     window.__MANIFEST_DEGRADED__ = true;
   } else if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion))
+    window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion))
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -279,11 +727,13 @@ function main() {
           showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
           window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion); }, 30000);
         }
+        return manifest;
       })
       .catch(function () {
-        // 降级边界：split-static 下全部期数与导航 DOM 已静态内联在 index.html 中，
-        // manifest 校验请求失败（如 file:// 跨域或断网）时静默降级为原生静态 DOM 导航，不阻断阅读。
+        // 降级边界：manifest 校验请求失败（如 file:// 跨域或断网）时静默降级，
+        // ensurePanel 无法取期文件路径，只读已内联的最新一期与静态导航，不阻断阅读。
         window.__MANIFEST_DEGRADED__ = true;
+        return null;
       });
   }
 
@@ -297,7 +747,11 @@ function main() {
 `;
   // A-04：search.js 末尾搜索索引版本一致性校验钩子（原 DOM 扫描逻辑不动）。
   const SEARCH_T04_GUARD = `
-/* === [P6-T04] Search Index Version Check & DOM Fallback Guard === */
+/* === [P6-T04] Search Index Lazy Load & Version Check Guard === */
+/* [95+ L2] 搜索索引改为懒加载：首屏不拉 search-index.json，只在用户第一次
+   触发搜索（输入框 focus/input、FAB、页脚入口）时由 ensureSearchIndex() 发起
+   一次请求；同一份 Promise 防重复；JSON 不可用（file://、断网、版本不一致）
+   时降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果。 */
 (function () {
   var metaEl = document.querySelector('meta[name="build-version"]');
   var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
@@ -309,19 +763,39 @@ function main() {
     degradedToDom: false
   };
 
-  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
-  if (window.__MONOLITH_MODE__) { return; }
-  if (window.location.protocol === 'file:') {
-    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
-    return;
-  }
-
   function showSearchBanner(text) {
     var banner = document.getElementById('stale-banner');
     if (!banner) { return; }
     banner.hidden = false;
     banner.textContent = text;
+  }
+
+  /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示（之前 catch 只置
+     degradedToDom，横幅只在版本不一致时出现，断网降级静默无提示）。
+     只显示一次、不设 30 秒重提示（与版本不一致分支不同）；网络恢复后
+     下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案，不动
+     版本不一致横幅。 */
+  var fetchFailBannerText = '搜索索引加载失败，已切换为本页静态正文检索。';
+  var fetchFailBannerShown = false;
+  function showFetchFailBannerOnce() {
+    if (fetchFailBannerShown) { return; }
+    fetchFailBannerShown = true;
+    showSearchBanner(fetchFailBannerText);
+  }
+  function clearFetchFailBanner() {
+    if (!fetchFailBannerShown) { return; }
+    fetchFailBannerShown = false;
+    var banner = document.getElementById('stale-banner');
+    if (banner && banner.textContent === fetchFailBannerText) { banner.hidden = true; }
+  }
+
+  /* monolith：索引已内联，part-09 直接用 __INLINE_SEARCH_INDEX__，不发请求。 */
+  if (window.__MONOLITH_MODE__) { return; }
+  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
+  if (window.location.protocol === 'file:') {
+    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
+    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+    return;
   }
 
   if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
@@ -331,8 +805,15 @@ function main() {
     window.setInterval(function () { showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。'); }, 30000);
   }
 
-  if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
+  /* 懒加载入口：返回 Promise<索引对象|null>；同一份 Promise 防重复发起；
+     网络失败时把 promise 置空以便下次触发重试；版本不一致时解析为 null
+     并保留版本横幅＋30 秒重提示，part-09 走 DOM 分支。 */
+  var searchIndexPromise = null;
+  window.ensureSearchIndex = function () {
+    if (window.__VERIFIED_SEARCH_INDEX__) return Promise.resolve(window.__VERIFIED_SEARCH_INDEX__);
+    if (searchIndexPromise) return searchIndexPromise;
+    if (!pageVersion || typeof window.fetch !== 'function') return Promise.resolve(null);
+    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -344,18 +825,23 @@ function main() {
           window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
           showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。');
           window.setInterval(function () { showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。'); }, 30000);
-          return;
+          return null;
         }
         window.__VERIFIED_SEARCH_INDEX__ = idx;
         window.__SEARCH_INDEX_STATUS__.source = 'json-verified';
         window.__SEARCH_INDEX_STATUS__.versionMatched = true;
+        clearFetchFailBanner();
+        return idx;
       })
       .catch(function () {
-        // 正确降级：file:// 协议跨域或网络异常时，静默降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果
+        searchIndexPromise = null;
         window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
         window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+        showFetchFailBannerOnce();
+        return null;
       });
-  }
+    return searchIndexPromise;
+  };
 })();
 `;
   const joinParts = (list) => list.map((x) => x.js).join('\n');
@@ -390,7 +876,8 @@ function main() {
   const searchHash = sha256(searchJs).slice(0, 8);
   console.log(`[SCRIPTS] app.js ${countLines(appJs)} 行 md5=${md5(appJs)}；search.js ${countLines(searchJs)} 行 md5=${md5(searchJs)}`);
 
-  // ---- 1. issues-manifest.json（纯业务导航与锚点映射，不含文件 MD5）----
+  // ---- 1. issues-manifest.json 用到的标题元数据（manifest 本体在第 2 节之后组装，
+  //        以便带上每期的 keys 字段；rssMeta 只读一次）----
   let rssMeta = null;
   if (fs.existsSync(path.join(ROOT, 'data/rss-meta.json'))) rssMeta = readJson('data/rss-meta.json');
   const issueTitle = (it) => {
@@ -398,26 +885,52 @@ function main() {
     if (rssMeta && rssMeta.items[link]) return rssMeta.items[link].title;
     return `第 ${String(it.issueNum).padStart(3, '0')} 期`;
   };
-  const issuesManifest = {
-    buildVersion, deployMode,
-    totalIssues: issuesData.length,
-    issues: issuesData.map((it) => ({
-      issueId: String(it.issueNum).padStart(3, '0'),
-      viewId: it.panelId, date: it.date, title: issueTitle(it),
-      sourcePath: it.file, anchors: it.anchors,
-    })),
-    extras: extrasData.map((e) => ({ moduleId: e.key, sourcePath: e.file, anchors: e.anchors })),
+
+  // ---- 1b. collections.json（[95+ L3] 合集 / 每周回顾 / 一漫 / Agent 预生成）----
+  // 放在搜索索引组装之前：搜索 (a) 类条目（合集/一漫/Agent/号外单篇）从同一份
+  // 中间数据派生，不让两个构建步骤各算一遍。
+  const collectionsObj = {
+    buildVersion, deployMode, generatedAt: new Date().toISOString(),
+    ...buildCollectionsData(issuesData, extrasData),
   };
+  // 断言（预研 §7.3.8＋任务第 4 条）：期数一致、最新周含最新归档日期、各组计数与行数一致；
+  // 断言失败则构建失败，不出包。
+  if (collectionsObj.totalIssues !== issuesData.length) fail('预生成合集：totalIssues 与期数不一致');
+  if (!collectionsObj.weeks.spans.length) fail('预生成合集：周跨度为 0');
+  const _lastSpan = collectionsObj.weeks.spans[collectionsObj.weeks.spans.length - 1];
+  if (_lastSpan.days[_lastSpan.days.length - 1] !== collectionsObj.dates[collectionsObj.dates.length - 1]) {
+    fail('预生成合集：最新周不含最新归档日期');
+  }
+  for (const _g of collectionsObj.groups) {
+    if (_g.total !== _g.rows.length) fail(`预生成合集：${_g.key} 组计数与行数不一致`);
+  }
+  if (collectionsObj.anime.total !== collectionsObj.anime.rows.length) fail('预生成合集：一漫计数与行数不一致');
+  if (collectionsObj.agent.total !== collectionsObj.agent.rows.length) fail('预生成合集：Agent 计数与行数不一致');
+  console.log(`[PREGEN] collections.json：归档 ${collectionsObj.totalDates} 期（含最新 ${collectionsObj.latestDate}）| 5 组各 ${collectionsObj.groups.map((g) => g.total).join('/')} 条 | 一漫 ${collectionsObj.anime.total} | Agent ${collectionsObj.agent.total} | 周 ${collectionsObj.weeks.total} 个`);
 
   // ---- 2. search-index.json（D13：深度感知 section 切分）----
   const searchEntries = [];
   let totalStrays = 0;
+  // 每期 section 键（[95+ L2] issues-manifest.json 的 keys 字段：section id 末段，
+  // 与 part-01 的 keyOf 同一规则，供 ensurePanel 跳转/归档定位用）。
+  const keysByDate = {};
+  const sectionKey = (id) => {
+    const i = id.lastIndexOf('-');
+    return i >= 0 ? id.slice(i + 1) : id;
+  };
   for (const item of issuesData) {
     const { sections, strays, unclosed } = scanSections(item.html);
     totalStrays += strays.length;
     if (unclosed.length > 0) {
       throw new Error(`[BUILD ERROR] ${item.file} 有未闭合 <section>：${unclosed.join(', ')}`);
     }
+    const keys = [];
+    for (const sec of sections) {
+      if (!sec.id) continue;
+      const k = sectionKey(sec.id);
+      if (!keys.includes(k)) keys.push(k);
+    }
+    keysByDate[item.date] = keys;
     if (sections.length === 0) {
       searchEntries.push({
         type: 'issue', issueId: String(item.issueNum).padStart(3, '0'),
@@ -445,13 +958,86 @@ function main() {
       title: extra.key, text: stripHtmlToText(extra.html),
     });
   }
+  // ---- 2c. 搜索补齐 (a)（[95+ L2]）：合集/一漫/Agent/号外单篇类条目，
+  // 从与 collections.json 同一份中间数据（collectionsObj）＋ breaking extra 派生，
+  // 不让两个构建步骤各算一遍。anchorId 与 part-17 行 id 同一规则
+  // （coll-<栏 key>-<日期>；金句行 key 为 'quote'）。
+  const baseEntries = searchEntries.length;
+  const COLL_SEC = { quoteColl: 'quote' };
+  const collSec = (gkey) => COLL_SEC[gkey] || gkey;
+  const collText = (title, sub, ds, syn) =>
+    [title, sub || '', cnDate(ds), syn || ''].filter(Boolean).join(' ');
+  for (const g of collectionsObj.groups) {
+    const sec = collSec(g.key);
+    for (const row of g.rows) {
+      searchEntries.push({
+        type: 'collection', group: g.key, ds: row.ds,
+        date: `合集 · ${g.title}`, anchorId: `coll-${sec}-${row.ds}`,
+        title: row.title, text: collText(row.title, row.sub, row.ds),
+        moreBtnId: `coll-more-${sec}`,
+      });
+    }
+  }
+  for (const row of collectionsObj.anime.rows) {
+    searchEntries.push({
+      type: 'anime', ds: row.ds, date: '每日一漫', anchorId: `coll-anime-${row.ds}`,
+      title: row.title, text: collText(row.title, row.sub, row.ds, row.syn),
+    });
+  }
+  for (const row of collectionsObj.agent.rows) {
+    searchEntries.push({
+      type: 'agent', ds: row.ds, date: 'Agent 合集', anchorId: `coll-agent-${row.ds}`,
+      title: row.title, text: collText(row.title, row.sub, row.ds),
+    });
+  }
+  const breakingExtra = extrasData.find((e) => e.key === 'breaking');
+  if (breakingExtra) {
+    const artRe = /<article\b[^>]*\bclass="[^"]*\bbrk-item\b[^"]*"[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/article>/gi;
+    let bm;
+    while ((bm = artRe.exec(breakingExtra.html)) !== null) {
+      const brkId = bm[1];
+      const dm = brkId.match(/(\d{4})-(\d{2})-(\d{2})/);
+      const ds = dm ? `${dm[1]}-${dm[2]}-${dm[3]}` : '';
+      const hMatch = bm[2].match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i);
+      const brkTitle = hMatch ? stripHtmlToText(hMatch[1]) : brkId;
+      searchEntries.push({
+        type: 'breaking', ds, date: ds ? `号外 · ${ds.slice(5)}` : '号外', anchorId: brkId,
+        title: brkTitle, text: stripHtmlToText(bm[2]),
+      });
+    }
+  }
   const searchIndexObj = { buildVersion, deployMode, totalEntries: searchEntries.length, entries: searchEntries };
   if (totalStrays > 0) {
     console.log(`[WARN] 搜索索引切分：共遇到 ${totalStrays} 处游离 </section>（历史遗留，已忽略，未截断任何条目）`);
   }
+  console.log(`[SEARCH] 索引 ${searchIndexObj.totalEntries} 条（基础 ${baseEntries} 条＋合集/一漫/Agent/号外单篇 ${searchIndexObj.totalEntries - baseEntries} 条）`);
+
+  // ---- 1c. issues-manifest.json（纯业务导航与锚点映射，不含文件 MD5）----
+  const issuesManifest = {
+    buildVersion, deployMode,
+    totalIssues: issuesData.length,
+    issues: issuesData.map((it) => ({
+      issueId: String(it.issueNum).padStart(3, '0'),
+      viewId: it.panelId, date: it.date, title: issueTitle(it),
+      sourcePath: it.file, anchors: it.anchors, keys: keysByDate[it.date] || [],
+    })),
+    extras: extrasData.map((e) => ({ moduleId: e.key, sourcePath: e.file, anchors: e.anchors })),
+  };
+  // 断言（任务第 4 条）：collections.json 的 totalIssues 与 issues-manifest.json 一致、
+  // buildVersion 在 collections.json / search-index.json / issues-manifest.json 三文件一致。
+  if (collectionsObj.totalIssues !== issuesManifest.totalIssues) fail('预生成合集：collections.json totalIssues 与 issues-manifest.json 不一致');
+  if (collectionsObj.buildVersion !== buildVersion || searchIndexObj.buildVersion !== buildVersion || issuesManifest.buildVersion !== buildVersion) {
+    fail('构建版本不一致：collections.json / search-index.json / issues-manifest.json 的 buildVersion 必须相同');
+  }
 
   // ---- 3. 组装 index.html ----
-  const issuesContent = issuesData.map((i) => i.html).join('');
+  // [95+ L2] 首屏只内联最新一期；其余 33 期按需加载（ensurePanel 取 data/issues/NNN.html）。
+  // monolith 模式保持整站内联（单文件离线包）。
+  const latestIssues = issuesData.filter((i) => i.panelId === 'view-latest');
+  if (latestIssues.length !== 1) fail(`首屏内联：view-latest 必须恰好 1 期，实得 ${latestIssues.length} 期`);
+  const issuesContent = IS_MONOLITH
+    ? issuesData.map((i) => i.html).join('')
+    : latestIssues.map((i) => i.html).join('');
   let extrasContent = '';
   for (const seg of manifest.extrasAssembly) {
     if (seg.type === 'view') {
@@ -482,7 +1068,7 @@ function main() {
 
   let scriptsContent;
   if (IS_MONOLITH) {
-    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\n</script>`;
+    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${JSON.stringify(collectionsObj).replace(/</g, '\\u003c')};\n</script>`;
     const blocks = parts.map((p) => [p.openTagLine, ...cssLines(p.js), p.closeTagLine].join('\n'));
     let rebuilt = '';
     for (let idx = 0; idx < blocks.length; idx++) {
@@ -608,6 +1194,7 @@ function main() {
     { rel: 'sitemap.xml', content: sitemapXml },
     { rel: 'data/issues-manifest.json', content: JSON.stringify(issuesManifest, null, 2) + '\n' },
     { rel: 'data/search-index.json', content: JSON.stringify(searchIndexObj, null, 2) + '\n' },
+    { rel: 'data/collections.json', content: JSON.stringify(collectionsObj, null, 2) + '\n' },
   ];
   const trackedFiles = [
     'index.html', 'feed.xml', 'sitemap.xml', 'src/index.template.html',
@@ -615,7 +1202,7 @@ function main() {
     'assets/css/main.css', 'assets/css/flcalc.css',
     ...parts.map((p) => p.file),
     'assets/js/app.js', 'assets/js/search.js',
-    'data/issues-manifest.json', 'data/search-index.json',
+    'data/issues-manifest.json', 'data/search-index.json', 'data/collections.json',
     ...issuesData.map((i) => i.file),
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),

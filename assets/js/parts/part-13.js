@@ -47,6 +47,12 @@
             fmo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
           }
         }
+        /* [95+ L2] fmo 补注册：ensurePanel 水合新加载的期面板时复用，页脚日期跟随新面板。 */
+        window.__part13ObservePanel = function (panel) {
+          if (window.MutationObserver && typeof fmo !== 'undefined' && fmo) {
+            fmo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+          }
+        };
         syncFooter();
       })();
       /* Footer quick links (batch 1, 2026-12-01, D45): search focuses
@@ -59,6 +65,9 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
             var inp = document.getElementById('site-search-input');
             if (inp) { inp.focus(); }
+            /* [95+ L2] 页脚搜索入口是四处懒加载触发之一：点它即预拉索引
+               （聚焦输入框本身也会触发 part-09 的 focus 监听，同一份 Promise 防重复）。 */
+            if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
           });
         }
         var a = document.getElementById('footer-archive-link');

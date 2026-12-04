@@ -132,9 +132,14 @@
         }
         window.__issueShareText = issueShareText;
 
-        var copyBtns = document.querySelectorAll('.copy-link-btn');
-        for (var i = 0; i < copyBtns.length; i++) {
-          copyBtns[i].addEventListener('click', function () {
+        /* [95+ L2] 复制按钮绑定（root 内）：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           dataset.copyBound 守卫使绑定幂等：水合时只绑新面板的按钮，已绑过的不重复绑。 */
+        function wireCopyButtons(root) {
+          var copyBtns = root.querySelectorAll('.copy-link-btn');
+          for (var i = 0; i < copyBtns.length; i++) {
+            if (copyBtns[i].dataset.copyBound) { continue; }
+            copyBtns[i].dataset.copyBound = '1';
+            copyBtns[i].addEventListener('click', function () {
             var btn = this;
             var date = btn.getAttribute('data-copy-date');
             var url = issueUrl(date);
@@ -155,7 +160,10 @@
               done(fallbackCopy(text));
             }
           });
+          }
         }
+        window.__wireCopyButtons = wireCopyButtons;
+        wireCopyButtons(document);
 
         /* ---------- archive date quick-jump ---------- */
         var dateInput = document.getElementById('date-jump-input');

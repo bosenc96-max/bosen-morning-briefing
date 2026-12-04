@@ -214,8 +214,10 @@
           return true;
         }
         var states = [];
-        for (var n = 0; n < navs.length; n++) {
-          (function (nav) {
+        /* [95+ L2] 单个 nav 绑定：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           state 进 states[]，spy()/refreshSecnavSpy() 遍历含新项；refs 在 bindLinks()
+           里按绑定时 DOM 解析，与首屏解析时一致（水合顺序先于 part-21 reorder）。 */
+        function bindSecnav(nav) {
             var scroller = nav.querySelector('.secnav-scroll') || nav;
             var links = scroller.querySelectorAll('a');
             var pill = document.createElement('span');
@@ -622,7 +624,10 @@
             fitEndPadding(scroller, links);
             updateFade(scroller);
             states.push(state);
-          })(navs[n]);
+        }
+        window.__bindSecnav = bindSecnav;
+        for (var n = 0; n < navs.length; n++) {
+          bindSecnav(navs[n]);
         }
         /* Scrollspy, computed straight from the scroll position:
            the current section is the last one whose top has passed

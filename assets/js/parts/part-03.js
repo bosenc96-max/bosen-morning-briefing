@@ -16,12 +16,18 @@
         var navs = document.querySelectorAll('.secnav');
         if (!navs.length) { return; }
         var items = [];
-        for (var i = 0; i < navs.length; i++) {
+        /* [95+ L2] 单个 nav 的 pin spacer：ensurePanel 水合新加载的期面板时复用；
+           update() 遍历 items，含水合后新加入的项。 */
+        function pinSecnav(nav) {
           var spacer = document.createElement('div');
           spacer.className = 'secnav-pin-spacer';
           spacer.setAttribute('aria-hidden', 'true');
-          navs[i].parentNode.insertBefore(spacer, navs[i]);
-          items.push({ nav: navs[i], spacer: spacer, pinned: false });
+          nav.parentNode.insertBefore(spacer, nav);
+          items.push({ nav: nav, spacer: spacer, pinned: false });
+        }
+        window.__pinSecnav = pinSecnav;
+        for (var i = 0; i < navs.length; i++) {
+          pinSecnav(navs[i]);
         }
         function getTabsH() {
           var v = window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h');
