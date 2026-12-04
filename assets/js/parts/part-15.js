@@ -76,6 +76,8 @@
             else if (sub.parentNode) { sub.parentNode.removeChild(sub); }
           }
         }
+        /* [95+ L2] fixPanel 已是单面板函数：直接挂 window 供 ensurePanel 水合时复用。 */
+        window.__fixPanel = fixPanel;
         var latest = document.getElementById('view-latest');
         var lb = latest ? latest.querySelector('[data-copy-date]') : null;
         fixPanel(latest, lb ? lb.getAttribute('data-copy-date') : null);

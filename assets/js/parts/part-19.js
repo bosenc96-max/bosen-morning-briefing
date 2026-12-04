@@ -24,6 +24,14 @@
           window.addEventListener('resize', refresh);
           document.addEventListener('click', function () { setTimeout(refresh, 60); });
         }
+        /* [95+ L2] 单条 strip 补注册：ensurePanel 水合新加载的期面板时复用；
+           推入 strips、绑 scroll 监听、立即 upd 一次（已注册过的 strip 不重复推）。 */
+        window.__registerSecnavStrip = function (strip) {
+          if (!strip || strips.indexOf(strip) !== -1) { return; }
+          strips.push(strip);
+          strip.addEventListener('scroll', function () { upd(strip); }, { passive: true });
+          upd(strip);
+        };
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', init);
         } else { init(); }

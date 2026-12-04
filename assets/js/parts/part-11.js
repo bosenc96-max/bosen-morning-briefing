@@ -120,17 +120,24 @@
           pair.panel.hidden = false;
           pair.btn.setAttribute('aria-expanded', 'true');
         }
+        /* [95+ L2] 单个 .toc-wrap 补注册：ensurePanel 水合新加载的期面板时复用；
+           pairs.push＋绑 openPanel；dataset.tocBound 守卫防重复注册。
+           buildPanel 读面板的 .cat-group 分组，水合顺序须在 part-01 groupPanel 之后。 */
+        function registerTocWrap(wrap) {
+          if (wrap.dataset.tocBound) { return; }
+          wrap.dataset.tocBound = '1';
+          var pair = {
+            wrap: wrap,
+            btn: wrap.querySelector('.toc-btn'),
+            panel: wrap.querySelector('.toc-panel')
+          };
+          if (!pair.btn || !pair.panel) { return; }
+          pairs.push(pair);
+          pair.btn.addEventListener('click', function () { openPanel(pair); });
+        }
+        window.__registerTocWrap = registerTocWrap;
         for (var w = 0; w < wraps.length; w++) {
-          (function (wrap) {
-            var pair = {
-              wrap: wrap,
-              btn: wrap.querySelector('.toc-btn'),
-              panel: wrap.querySelector('.toc-panel')
-            };
-            if (!pair.btn || !pair.panel) { return; }
-            pairs.push(pair);
-            pair.btn.addEventListener('click', function () { openPanel(pair); });
-          })(wraps[w]);
+          registerTocWrap(wraps[w]);
         }
         document.addEventListener('click', function (e) {
           var open = anyOpen();

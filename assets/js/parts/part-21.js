@@ -42,16 +42,15 @@
         }
 
         /* 1) Reorder all 30 issue panels into 7 logical chapters */
-        function reorderAllIssues() {
-          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-          for (var p = 0; p < panels.length; p++) {
-            var panel = panels[p];
-            if (!(panel.id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(panel.id))) continue;
-            if (panel.getAttribute('data-reordered')) continue;
-            panel.setAttribute('data-reordered', '1');
+        /* [95+ L2] 单面板重排：ensurePanel 水合新加载的期面板时复用同一逻辑；
+           data-reordered 守卫使重复调用无副作用。 */
+        function reorderPanel(panel) {
+          if (!(panel.id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(panel.id))) return;
+          if (panel.getAttribute('data-reordered')) return;
+          panel.setAttribute('data-reordered', '1');
 
             var allSecs = Array.prototype.slice.call(panel.querySelectorAll('section.blk[id]'));
-            if (!allSecs.length) continue;
+            if (!allSecs.length) return;
 
             // Map sections by suffix
             var bySuf = {};
@@ -128,13 +127,21 @@
                 if (linkMap[sec.id]) navStrip.appendChild(linkMap[sec.id]);
               });
             }
+        }
+        function reorderAllIssues() {
+          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
+          for (var p = 0; p < panels.length; p++) {
+            reorderPanel(panels[p]);
           }
         }
+        window.__reorderPanel = reorderPanel;
 
         /* 2) Scannability transforms (zero lost words/links) */
-        function enhanceScannability() {
+        /* [95+ L2] 单面板版：panel 为 Document（首屏解析）或期面板（水合）；
+           三段子 pass 均有 data-*-clean 守卫，重复调用无副作用。 */
+        function enhanceScannability(panel) {
           // A) §1 Weather: wrap <dl> + .wx-src into clean collapsible <details class="wx-more">
-          var wxCards = document.querySelectorAll('article.wx');
+          var wxCards = panel.querySelectorAll('article.wx');
           for (var i = 0; i < wxCards.length; i++) {
             var card = wxCards[i];
             if (card.getAttribute('data-wx-clean')) continue;
@@ -157,7 +164,7 @@
           }
 
           // B) Structured list anatomy for §3, §4, §5, §8, §11, §21 (Title -> Body -> Commentary -> Source)
-          var items = document.querySelectorAll('.hl ol > li, .mod[data-mod="events"] ol > li, .mod[data-mod="gossip"] ol > li, .hist ol > li');
+          var items = panel.querySelectorAll('.hl ol > li, .mod[data-mod="events"] ol > li, .mod[data-mod="gossip"] ol > li, .hist ol > li');
           for (var j = 0; j < items.length; j++) {
             var li = items[j];
             if (li.getAttribute('data-li-clean')) continue;
@@ -231,7 +238,7 @@
           }
 
           // C) §7 Sports: promote bold scoreline to its own clean header line
-          var sportPs = document.querySelectorAll('.sport > p');
+          var sportPs = panel.querySelectorAll('.sport > p');
           for (var k = 0; k < sportPs.length; k++) {
             var sp = sportPs[k];
             if (sp.getAttribute('data-sp-clean')) continue;
@@ -244,10 +251,13 @@
             }
           }
         }
+        window.__enhancePanel = enhanceScannability;
 
         /* 3) Plain-Chinese micro-hints for first-time readers */
-        function injectReaderHints() {
-          var secs = document.querySelectorAll('section.blk[id]');
+        /* [95+ L2] 单面板版：panel 为 Document（首屏解析）或期面板（水合）；
+           已插 .blk-hint 的节跳过，重复调用无副作用。 */
+        function injectReaderHints(panel) {
+          var secs = panel.querySelectorAll('section.blk[id]');
           for (var i = 0; i < secs.length; i++) {
             var sid = secs[i].id;
             var head = secs[i].querySelector(':scope > .blk-head');
@@ -261,6 +271,7 @@
             }
           }
         }
+        window.__injectPanelHints = injectReaderHints;
 
         /* 4) Desktop Left Sticky Directory Rail */
         var rail = document.createElement('aside');
@@ -810,14 +821,16 @@
             '</div>';
         }
 
-        function renderMoonPlates() {
+        /* [95+ L2] 单面板版：panel 为 Document（首屏解析）或期面板（水合）。
+           已有 .moon-plate 的 astro 卡跳过新建，重复调用无副作用。 */
+        function renderMoonPlates(panel) {
           /* First render any explicit declarative .moon-plate (030 template & 031+ issues) */
-          var plates = document.querySelectorAll('.moon-plate');
+          var plates = panel.querySelectorAll('.moon-plate');
           for (var i = 0; i < plates.length; i++) {
             populateMoonPlate(plates[i]);
           }
           /* Auto-enhance existing issues (001-029) & fallback if an issue omits .moon-plate */
-          var astroSecs = document.querySelectorAll('section[id$="-astro"]');
+          var astroSecs = panel.querySelectorAll('section[id$="-astro"]');
           for (var j = 0; j < astroSecs.length; j++) {
             var card = astroSecs[j].querySelector('.astro-grid > article.astro');
             if (!card || card.querySelector('.moon-plate')) continue;
@@ -850,6 +863,7 @@
           }
         }
         window.renderMoonPlates = renderMoonPlates;
+        window.__renderPanelMoon = renderMoonPlates;
 
         /* 7) Top Tabs Strip: auto-center active pill & lift right fade at end */
         function initTabsStrip() {
@@ -934,70 +948,143 @@
           }, 0);
         }
 
+        /* [95+ L2] 异步路由：期面板按需加载，路由须 await ensurePanel 完成再改 hidden；
+           单调 routeToken 让被超车的导航在每个 await 后自行中止；suppressHistory
+           只由最新一次导航在 finish() 里清除（旧的 60ms 固定窗口太短，异步加载必超时）。
+           固定延时补涂（80/40ms）改成切换完成后的确定性一次＋requestAnimationFrame 后一次。 */
+        var routeToken = 0;
         function applyRouteHash(rawHash, isInitial) {
+          var token = ++routeToken;
           var h = (rawHash || '').trim();
           var id = h.replace(/^#/, '');
           suppressHistory = true;
+          function isStale() { return token !== routeToken; }
+          function finish() {
+            if (isStale()) return;
+            lastRecordedHash = getCurrentCanonicalHash();
+            suppressHistory = false;
+          }
+          function showLatest() {
+            var vp = getVisiblePanel();
+            if (!vp || vp.id !== 'view-latest') {
+              var tl = document.getElementById('tab-latest');
+              if (tl) tl.click();
+            }
+          }
+          function openDate(ds) {
+            var archBtn = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
+            if (archBtn) { archBtn.click(); return true; }
+            return false;
+          }
+          function scrollToEl(el) {
+            el.scrollIntoView({ behavior: 'instant', block: 'start' });
+            updateScroll();
+            if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
+          }
+          /* 目标 section 不在 DOM 里时，从 dMMDD- 前缀反推归档日期并加载该期面板；
+             找不到归档条目时解析为 null（与旧行为一致：静默不做任何事）。 */
+          function ensureOwnerPanel(secId) {
+            var m = secId.match(/^d(\d{2})(\d{2})-/);
+            if (!m) return Promise.resolve(null);
+            var item = document.querySelector('.arch-item[data-open-date$="-' + m[1] + '-' + m[2] + '"]');
+            if (!item) return Promise.resolve(null);
+            var ds = item.getAttribute('data-open-date');
+            if (typeof window.__ensureIssuePanel !== 'function') return Promise.resolve(null);
+            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function () { return ds; }).catch(function () { return null; });
+          }
+          function routeToSection(targetEl) {
+            var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
+            if (ownerPanel && ownerPanel.hidden) {
+              window.__skipNextSettleScroll = true;
+              var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+              if (dm) {
+                if (typeof window.__showIssue === 'function') {
+                  Promise.resolve(window.__showIssue(dm[1])).then(function () {
+                    if (isStale()) return;
+                    scrollToEl(targetEl);
+                    finish();
+                  });
+                  return;
+                }
+                if (!openDate(dm[1])) { finish(); return; }
+              } else if (ownerPanel.id === 'view-latest') {
+                var tl3 = document.getElementById('tab-latest');
+                if (tl3) tl3.click();
+              } else {
+                var pSlug = ownerPanel.id.replace(/^view-/, '');
+                if (TAB_HASH_MAP[pSlug]) {
+                  var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
+                  if (tb2) tb2.click();
+                }
+              }
+            }
+            /* 确定性一次重绘：切换完成后＋一帧后各涂一次，替代固定 80/40ms 延时。 */
+            window.requestAnimationFrame(function () {
+              if (isStale()) return;
+              scrollToEl(targetEl);
+              finish();
+            });
+          }
           try {
             if (!id || id === 'latest') {
-              var vp = getVisiblePanel();
-              if (!vp || vp.id !== 'view-latest') {
-                var tl = document.getElementById('tab-latest');
-                if (tl) tl.click();
-              }
+              showLatest();
+              finish();
             } else if (/^tutorial$/i.test(id)) {
               window.location.replace('tutorial-antigravity.html');
               return;
             } else if (TAB_HASH_MAP[id]) {
               var tb = document.getElementById(TAB_HASH_MAP[id]);
               if (tb) tb.click();
+              finish();
             } else if (/^\d{4}-\d{2}-\d{2}$/.test(id)) {
-              var archBtn = document.querySelector('.arch-item[data-open-date="' + id + '"]');
-              if (archBtn) {
-                archBtn.click();
+              if (typeof window.__ensureIssuePanel === 'function') {
+                Promise.resolve(window.__ensureIssuePanel(id)).then(function (panel) {
+                  if (isStale()) return;
+                  if (!panel) {
+                    /* 已知日期（归档有此条）但取文件失败：留原视图，状态条给重试，
+                       不静默跳最新；未知日期（归档无此条）：沿用旧行为回最新。 */
+                    if (document.querySelector('.arch-item[data-open-date="' + id + '"]')) {
+                      if (typeof window.__showLoadStatus === 'function') {
+                        window.__showLoadStatus('error', '加载失败：' + id + ' 的简报无法加载，请重试。', id);
+                      }
+                      finish(); return;
+                    }
+                    showLatest(); finish(); return;
+                  }
+                  openDate(id);
+                  finish();
+                }).catch(function () { if (!isStale()) { showLatest(); finish(); } });
+              } else if (!openDate(id)) {
+                showLatest();
+                finish();
               } else {
-                var tl2 = document.getElementById('tab-latest');
-                if (tl2) tl2.click();
+                finish();
               }
             } else if (/^brk-[a-z0-9-]+$/i.test(id)) {
               var tBrk = document.getElementById('tab-breaking');
               if (tBrk) tBrk.click();
               var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
               if (brkRow) brkRow.click();
+              finish();
             } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
               window.location.replace('tutorial-antigravity.html#' + encodeURIComponent(id));
               return;
             } else {
               var targetEl = document.getElementById(id);
               if (targetEl) {
-                var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
-                if (ownerPanel && ownerPanel.hidden) {
-                  window.__skipNextSettleScroll = true;
-                  var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
-                  if (dm) {
-                    var ab = document.querySelector('.arch-item[data-open-date="' + dm[1] + '"]');
-                    if (ab) ab.click();
-                  } else if (ownerPanel.id === 'view-latest') {
-                    var tl3 = document.getElementById('tab-latest');
-                    if (tl3) tl3.click();
-                  } else {
-                    var pSlug = ownerPanel.id.replace(/^view-/, '');
-                    if (TAB_HASH_MAP[pSlug]) {
-                      var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
-                      if (tb2) tb2.click();
-                    }
-                  }
-                }
-                setTimeout(function () {
-                  targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
-                  updateScroll();
-                  if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
-                }, isInitial ? 80 : 40);
+                routeToSection(targetEl);
+              } else {
+                ensureOwnerPanel(id).then(function (ds) {
+                  if (isStale()) return;
+                  if (!ds) { finish(); return; }
+                  var el2 = document.getElementById(id);
+                  if (el2) { routeToSection(el2); }
+                  else { finish(); }
+                });
               }
             }
-            lastRecordedHash = getCurrentCanonicalHash();
-          } finally {
-            setTimeout(function () { suppressHistory = false; }, 60);
+          } catch (e) {
+            finish();
           }
         }
         window.applyRouteHash = applyRouteHash;
@@ -1054,13 +1141,20 @@
             mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
           }
         }
+        /* [95+ L2] observer 补注册：ensurePanel 水合新加载的期面板时复用；
+           mo 管 hidden 变化（rail 重建＋spy 同步＋history 同步），
+           moChild 管面板内子节点变化（合集等 JS 生成内容，防抖重建 rail）。 */
+        window.__part21ObservePanel = function (panel) {
+          mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+          moChild.observe(panel, { childList: true, subtree: true });
+        };
 
         reorderAllIssues();
         if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
-        enhanceScannability();
-        injectReaderHints();
+        enhanceScannability(document);
+        injectReaderHints(document);
         enhanceArchive();
-        renderMoonPlates();
+        renderMoonPlates(document);
         initTabsStrip();
         rebuildMintRail();
 

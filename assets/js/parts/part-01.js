@@ -40,8 +40,11 @@
         var panels = document.querySelectorAll('.issue-panel');
         for (var p = 0; p < panels.length; p++) { containers.push(panels[p]); }
 
-        for (var c = 0; c < containers.length; c++) {
-          (function (box) {
+        /* [95+ L2] 单面板分组：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           注意：groupPanel 在水合时调用，面板里的 section 尚未进 .cat-group，
+           与首屏解析时状态一致；已分组的面板不再重复调用（hydrateIssue 有
+           data-hydrated 守卫，见 part-05）。 */
+        function groupPanel(box) {
             var sections = box.querySelectorAll('section.blk[id]');
             if (!sections.length) { return; }
             var byKey = {};
@@ -98,7 +101,10 @@
             /* The issue's nav keeps its per-section links exactly as
                authored in the HTML; the groups are only visual dividers
                on the page and the grouping used by the 目录 panel. */
-          })(containers[c]);
+        }
+        window.__groupPanel = groupPanel;
+        for (var c = 0; c < containers.length; c++) {
+          groupPanel(containers[c]);
         }
 
       })();
