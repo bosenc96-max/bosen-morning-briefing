@@ -386,13 +386,6 @@
       "startLine": 20881,
       "endLine": 21450,
       "fileLines": 570
-    },
-    {
-      "key": "tutorial",
-      "file": "data/extras/tutorial.html",
-      "startLine": 21452,
-      "endLine": 22798,
-      "fileLines": 1347
     }
   ],
   "extrasAssembly": [
@@ -514,17 +507,6 @@
       "type": "view",
       "key": "about",
       "file": "data/extras/about.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        ""
-      ]
-    },
-    {
-      "type": "view",
-      "key": "tutorial",
-      "file": "data/extras/tutorial.html"
     }
   ],
   "styles": [

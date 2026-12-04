@@ -181,7 +181,7 @@ function main() {
   }
 
   // ---- 3. 分类：期数 / 常青模块 ----
-  const EXTRA_KEYS = ['archive', 'collections', 'weekly', 'breaking', 'anime', 'agent', 'about', 'tutorial'];
+  const EXTRA_KEYS = ['archive', 'collections', 'weekly', 'breaking', 'anime', 'agent', 'about'];
   const issues = []; // 按文件出现顺序
   const extras = [];
   for (const v of views) {

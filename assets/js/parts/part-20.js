@@ -75,7 +75,7 @@
           anime: function () { clickTab('tab-anime'); },
           agent: function () { clickTab('tab-agent'); },
           about: function () { clickTab('tab-about'); },
-          tutorial: function () { clickTab('tab-tutorial'); },
+          tutorial: function () { window.location.href = 'tutorial-antigravity.html'; },
           theme: function () { if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); } },
           toc: function () { if (typeof window.openRailTocPanel === 'function') { window.openRailTocPanel(); } },
           search: function () {
