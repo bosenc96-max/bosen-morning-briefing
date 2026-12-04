@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-bea7e15e";
+window.__APP_JS_VERSION__ = "v6-a-52fdf031";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -4030,6 +4030,7 @@ window.__APP_JS_VERSION__ = "v6-a-bea7e15e";
         var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
         for (var n = 0; n < notes.length; n++) {
           var note = notes[n];
+          if (note.closest('details')) { continue; } /* already inside a <details> (e.g. §24 筛选口径): do not double-wrap */
           var det = document.createElement('details');
           det.className = 'sec-note-details';
           if (wide) { det.open = true; }

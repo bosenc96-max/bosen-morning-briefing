@@ -2577,6 +2577,10 @@
         color: var(--accent);
         margin-bottom: 16px;
       }
+      .poem-card .card-kicker {
+        color: var(--accent);
+        align-self: center;
+      }
       .poem-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -2655,6 +2659,9 @@
         border-radius: var(--radius);
         box-shadow: var(--shadow);
         padding: 24px 28px;
+      }
+      .timeline-card {
+        border-top: 2px solid var(--accent);
       }
       .event-card ol {
         list-style: none;
