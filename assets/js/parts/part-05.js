@@ -46,7 +46,7 @@
           settleScroll('view-archive');
         }
         function showIssue(date) {
-          if (date === '2026-12-03') { showLatest(issueOrigin !== 'archive'); return; }
+          if (date === '2026-12-04') { showLatest(issueOrigin !== 'archive'); return; }
           var p = document.getElementById('view-' + date);
           if (!p) { showArchive(); return; }
           rememberScroll();
