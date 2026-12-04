@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="build-version" content="v6-a-0afb6f2f" />
+    <meta name="build-version" content="v6-a-2636b77a" />
     <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
@@ -55,7 +55,7 @@
         document.documentElement.classList.add(dark ? 'dark' : 'light');
       })();
     </script>
-<link rel="stylesheet" href="./assets/css/main.css?v=12fc659e">
+<link rel="stylesheet" href="./assets/css/main.css?v=04085008">
 <link rel="stylesheet" href="./assets/css/flcalc.css?v=b85bba45">
 </head>
   <body>
@@ -70,28 +70,33 @@
         <div class="mast-meta-group">
           <p class="mast-sub" id="mast-sub"><span>最新一期：<b class="nw">2026 年 12 月 04 日（星期五）</b></span></p>
           <div class="special-menu" id="special-menu">
-            <button class="special-trigger" id="special-trigger" type="button" aria-expanded="false" aria-controls="special-dropdown">
-              <span class="special-trigger-dot" aria-hidden="true"></span>
-              <span>精选特刊</span>
-              <span class="special-trigger-caret" aria-hidden="true">▾</span>
-            </button>
-            <div class="special-dropdown" id="special-dropdown" role="region" aria-label="精选特刊清单" hidden>
-              <div class="special-dropdown-head">
+            <div class="special-split">
+              <a class="special-link" id="special-link" href="specials.html">
+                <span class="special-trigger-dot" aria-hidden="true"></span>
+                <span>精选特刊</span>
+              </a>
+              <button class="special-toggle" id="special-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="special-dropdown" aria-label="展开精选特刊清单" title="展开精选特刊清单">
+                <span class="special-trigger-caret" aria-hidden="true">▾</span>
+              </button>
+            </div>
+            <!-- 维护规则：新增、下线或调整任何一篇特刊时，须在同一提交中同步更新首页下拉、specials.html 顶栏下拉与 specials.html 三栏卡片区 -->
+            <div class="special-dropdown" id="special-dropdown" role="menu" aria-label="精选特刊清单" hidden>
+              <div class="special-dropdown-head" aria-hidden="true">
                 <span>精选特刊</span>
                 <span>共 2 篇</span>
               </div>
               <div class="special-dropdown-list">
-                <a class="special-item" href="buffett.html">
+                <a class="special-item" role="menuitem" href="buffett.html">
                   <span class="special-item-body">
-                    <span class="special-tag">人物特稿</span>
+                    <span class="special-tag">大人物生平特稿</span>
                     <span class="special-item-title">股神巴菲特传奇的一生</span>
                     <span class="special-item-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</span>
                   </span>
                   <span class="special-item-arrow" aria-hidden="true">→</span>
                 </a>
-                <a class="special-item" href="tutorial-antigravity.html">
+                <a class="special-item" role="menuitem" href="tutorial-antigravity.html">
                   <span class="special-item-body">
-                    <span class="special-tag">教程长文</span>
+                    <span class="special-tag">教程类长文</span>
                     <span class="special-item-title">Antigravity 实战教程：从入门到超全手册</span>
                     <span class="special-item-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</span>
                   </span>
@@ -19639,9 +19644,9 @@ if __name__ == &quot;__main__&quot;:
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-0afb6f2f";
+window.__BUILD_VERSION__ = "v6-a-2636b77a";
 </script>
-<script src="./assets/js/app.js?v=fe5a1e07" defer></script>
-<script src="./assets/js/search.js?v=6aca228d" defer></script>
+<script src="./assets/js/app.js?v=bd2b12d4" defer></script>
+<script src="./assets/js/search.js?v=a2f910fe" defer></script>
   </body>
 </html>

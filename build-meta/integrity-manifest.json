@@ -1,28 +1,28 @@
 {
-  "buildVersion": "v6-a-0afb6f2f",
+  "buildVersion": "v6-a-2636b77a",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 34,
     "totalExtraModules": 7,
-    "logicalContentLines": 21517,
-    "totalHrefLinks": 5935,
-    "totalAnchorIds": 917,
+    "logicalContentLines": 22533,
+    "totalHrefLinks": 5951,
+    "totalAnchorIds": 930,
     "totalBylineStamps": 36
   },
   "files": [
     {
       "path": "index.html",
-      "lines": 19647,
-      "bytes": 3025379,
-      "md5": "9004326a78befd7ef275d08c3c76cbde",
-      "sha256": "ffefc7167e2d1866d1e097a60a4f92a47a5295d672510755efb04d2874596e12"
+      "lines": 19652,
+      "bytes": 3025889,
+      "md5": "99c5a0a9e09fba6aa1dd30abf7ca3c28",
+      "sha256": "9f0efefc49680a88d952353650c5cb8ff040ff04c6f7d121def08a879d9fa018"
     },
     {
       "path": "feed.xml",
       "lines": 255,
       "bytes": 29857,
-      "md5": "75bb8e58ca21bb5ab20cb73a2e894131",
-      "sha256": "735a3c0ad1232c4684bd40c1d14901f5bb848aff579a0e0276d9597f788e3459"
+      "md5": "7a1cd1ba8981079a96e317501df765f2",
+      "sha256": "5afe49214261bd78e45fa9e2977012e9c8cc524ee0712d3b8c6756b9733b150e"
     },
     {
       "path": "sitemap.xml",
@@ -33,17 +33,17 @@
     },
     {
       "path": "src/index.template.html",
-      "lines": 168,
-      "bytes": 12955,
-      "md5": "e4423d7ec84ea1a1e7e17cdb18317e17",
-      "sha256": "35f2a9123a6328c6285a3fc5a49ada8887b1e106b690782d77bf8447994b389a"
+      "lines": 173,
+      "bytes": 13465,
+      "md5": "66a8d15ad0d45e8b019bfce8871eff74",
+      "sha256": "c4e85408500d83231646f727c5b243435970022099f8cfead34b4d5d3f913310"
     },
     {
       "path": "assets/css/main.css",
-      "lines": 2836,
-      "bytes": 133031,
-      "md5": "d6d3103e3d69f6cf0715107a1fcd8b72",
-      "sha256": "12fc659e25df93d794097db60928506f24cdd8bb936e8bce6e16250bc7fb477a"
+      "lines": 2871,
+      "bytes": 133981,
+      "md5": "875184c751def7641e0188629640c73d",
+      "sha256": "0408500837e8352f8da6738efafbd15c933ba26cbef175555dd31f28ab39bf15"
     },
     {
       "path": "assets/css/flcalc.css",
@@ -103,17 +103,17 @@
     },
     {
       "path": "assets/js/parts/part-08.js",
-      "lines": 186,
-      "bytes": 10156,
-      "md5": "8fe6b22c65b278ac27d2cb09b59d211b",
-      "sha256": "38239d350d698a09cd43c374573897c7dd947f0d7a5aa0fd6ac1aa3fc58ef0af"
+      "lines": 202,
+      "bytes": 10858,
+      "md5": "4f7a177cd3843bd5b17fd81a6b8b269a",
+      "sha256": "095c39904a21cc4f6364e4f085a75f22d60a4193f35520fac194316b5f824815"
     },
     {
       "path": "assets/js/parts/part-09.js",
-      "lines": 602,
-      "bytes": 29328,
-      "md5": "ede7c6272f3f5f0a686fb7231640a9cf",
-      "sha256": "97ea4383767c181ed6bc5c45a99cdda222d191e70a3933e539a21462b82ca773"
+      "lines": 603,
+      "bytes": 29440,
+      "md5": "9f174899c66f1d45fdeafc6872768365",
+      "sha256": "9e68b3d10b9a3ac392db2d801620eef1b06c1dc1f69b65bf2ba744ff5adfe6c2"
     },
     {
       "path": "assets/js/parts/part-10.js",
@@ -201,38 +201,38 @@
     },
     {
       "path": "assets/js/parts/part-22.js",
-      "lines": 220,
-      "bytes": 10287,
-      "md5": "e4743890a1d7958ecea15a1ec6444833",
-      "sha256": "4cebf31730839c3240be22fd175195eaffd4532fb8090612d7cedeaa0d766ef1"
+      "lines": 311,
+      "bytes": 13550,
+      "md5": "9c081973d90f897807773fd4d185b0b6",
+      "sha256": "44724fc870db35cd8c697c035997679b5ee3128b12b1fe33bcc71e546afbae02"
     },
     {
       "path": "assets/js/app.js",
-      "lines": 4201,
-      "bytes": 218484,
-      "md5": "817dce2c284160c2418ebfedacf498ea",
-      "sha256": "fe5a1e075f91bc8d4937f53add63ab55e96bea39190baf70f483ca6c18448dbd"
+      "lines": 4308,
+      "bytes": 222449,
+      "md5": "fc8d79bb1fe45f8dbae8763bc587be63",
+      "sha256": "bd2b12d497782245493c617e97121f5b55b669585452d394f87c0feb2a717795"
     },
     {
       "path": "assets/js/search.js",
-      "lines": 985,
-      "bytes": 48253,
-      "md5": "334ff661de17fbfd1150ee9e8e517356",
-      "sha256": "6aca228d7e3a042e43895a503b5ceef0eb9e8bbf73422489da5e0e88f62d6c70"
+      "lines": 986,
+      "bytes": 48365,
+      "md5": "6c7ce38cdfbf84b3e85142f8d0b1c566",
+      "sha256": "a2f910fe3903d495d1367a3a8eb723d7ff757ae5315f20c9bb287910fe63a2bb"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 1245,
       "bytes": 30472,
-      "md5": "c3b8d18a78a802b34080d31111f1b762",
-      "sha256": "453d6e2eff0277a18e36a6c5ceae7abcca0fbb0c3d72151ab4a200572a9e8ec0"
+      "md5": "fc2caaccee00ab710d12377926418b5f",
+      "sha256": "b2cd35ffef14ef0b8f6dac7443d293bf2252ed0b49125d3d6ac85acb732c4318"
     },
     {
       "path": "data/search-index.json",
       "lines": 7144,
       "bytes": 1872725,
-      "md5": "c75cceed9f7f3ecaa02ba09046963da9",
-      "sha256": "9a1d38256a5ab7f335cc69a03df3f064cdb44695cc46fe5b0ab0be93612064ec"
+      "md5": "de9345937c8fc881158bbc3f5344827d",
+      "sha256": "629317b39434e6e355d7ecf7e7dc1d32090cc8ea10fdb07cc3084556be540b7c"
     },
     {
       "path": "data/issues/021.html",
@@ -523,17 +523,24 @@
     },
     {
       "path": "buffett.html",
-      "lines": 374,
-      "bytes": 73448,
-      "md5": "53ebb1f97b1be6bee2e98f389342bd0f",
-      "sha256": "b2f9e7bcd1107173928984a6d1b377f877859400320eca0a136e35bc67863408"
+      "lines": 397,
+      "bytes": 74803,
+      "md5": "c45b396606ce1e3c93c1d525d3bdf07f",
+      "sha256": "9dc96d538c0d28a9dd995328d1fe4fe401577333a0dadf3b50a581ccc7654497"
     },
     {
       "path": "tutorial-antigravity.html",
-      "lines": 1721,
-      "bytes": 401923,
-      "md5": "a1436e375c37e4347f7e806c4673d4b3",
-      "sha256": "8cc5d602ee3c4b6032776a36495f356da2ba3741aa1d754a9120dff1b8309a0d"
+      "lines": 1743,
+      "bytes": 403332,
+      "md5": "ddabfc05426e86af1732d9a29cefac77",
+      "sha256": "944ca1f2011a9c7c23f7b223e656b6e8ee7a1dbd4f88b3d78880a0201000df24"
+    },
+    {
+      "path": "specials.html",
+      "lines": 971,
+      "bytes": 35275,
+      "md5": "111359b188f5a292d7dad90f245f0841",
+      "sha256": "713ec2742093160ba8c550e5d8407684197bfa6429e9f32a24ba819a999e857a"
     }
   ]
 }

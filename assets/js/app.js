@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
+window.__APP_JS_VERSION__ = "v6-a-2636b77a";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -1221,6 +1221,15 @@ window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
           var fabLbl = document.getElementById('fab-theme-label');
           if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
         }
+        function syncSiteTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          var dark = saved ? saved === 'dark'
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          paintThemeBtn();
+        }
         function toggleSiteTheme() {
           var dark = effectiveTheme() !== 'dark';
           root.classList.toggle('dark', dark);
@@ -1229,9 +1238,16 @@ window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
           paintThemeBtn();
         }
         window.toggleSiteTheme = toggleSiteTheme;
+        window.syncSiteTheme = syncSiteTheme;
         for (var t = 0; t < themeBtns.length; t++) {
           themeBtns[t].addEventListener('click', toggleSiteTheme);
         }
+        window.addEventListener('pageshow', syncSiteTheme);
+        window.addEventListener('storage', function (e) {
+          if (!e || e.key === null || e.key === 'briefing-theme') {
+            syncSiteTheme();
+          }
+        });
         paintThemeBtn();
 
         /* ---------- reading progress + back-to-top (one rAF-throttled listener) ---------- */
@@ -4093,35 +4109,126 @@ window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
         }
       })();
 
-      /* ---------- masthead special issues dropdown ---------- */
+      /* ---------- masthead special issues dropdown (S-03/S-04/S-05) ---------- */
       (function () {
         var menu = document.getElementById('special-menu');
         var trigger = document.getElementById('special-trigger');
         var dropdown = document.getElementById('special-dropdown');
         if (!menu || !trigger || !dropdown) return;
+        var items = Array.prototype.slice.call(dropdown.querySelectorAll('a.special-item'));
+        var hoverMq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+        var openTimer = null;
+        var closeTimer = null;
+
+        function canHover() {
+          return !!(hoverMq && hoverMq.matches);
+        }
+        function clearTimers() {
+          if (openTimer) { window.clearTimeout(openTimer); openTimer = null; }
+          if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
+        }
+        function isOpen() {
+          return !dropdown.hidden;
+        }
         function setOpen(open) {
+          clearTimers();
           trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          trigger.setAttribute('aria-label', open ? '收起精选特刊清单' : '展开精选特刊清单');
+          trigger.title = open ? '收起精选特刊清单' : '展开精选特刊清单';
           dropdown.hidden = !open;
         }
+        function focusItem(idx) {
+          if (!items.length) return;
+          var next = (idx + items.length) % items.length;
+          items[next].focus();
+        }
+
         trigger.addEventListener('click', function (e) {
           e.stopPropagation();
-          setOpen(dropdown.hidden);
+          setOpen(!isOpen());
         });
+        trigger.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!isOpen()) setOpen(true);
+            focusItem(0);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!isOpen()) setOpen(true);
+            focusItem(items.length - 1);
+          } else if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+
         dropdown.addEventListener('click', function (e) {
           if (e.target.closest('a.special-item')) {
             setOpen(false);
           }
         });
+        dropdown.addEventListener('keydown', function (e) {
+          var idx = items.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            focusItem(idx < 0 ? 0 : idx + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            focusItem(idx < 0 ? items.length - 1 : idx - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            focusItem(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            focusItem(items.length - 1);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+
+        menu.addEventListener('mouseenter', function () {
+          if (!canHover()) return;
+          clearTimers();
+          if (!isOpen()) {
+            openTimer = window.setTimeout(function () { setOpen(true); }, 120);
+          }
+        });
+        menu.addEventListener('mouseleave', function () {
+          if (!canHover()) return;
+          clearTimers();
+          closeTimer = window.setTimeout(function () {
+            if (!menu.contains(document.activeElement)) {
+              setOpen(false);
+            }
+          }, 220);
+        });
+        menu.addEventListener('focusout', function (e) {
+          if (!isOpen()) return;
+          var next = e.relatedTarget;
+          if (!next || !menu.contains(next)) {
+            setOpen(false);
+          }
+        });
+
         document.addEventListener('click', function (e) {
-          if (!dropdown.hidden && !menu.contains(e.target)) {
+          if (isOpen() && !menu.contains(e.target)) {
             setOpen(false);
           }
         });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !dropdown.hidden) {
+          if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
             setOpen(false);
             trigger.focus();
           }
+        });
+        window.addEventListener('pageshow', function () {
+          setOpen(false);
         });
       })();
       /* ---------- About gallery evaluator filter ---------- */
