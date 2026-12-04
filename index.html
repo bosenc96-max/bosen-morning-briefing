@@ -7,7 +7,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="build-version" content="v6-a-53363582" />
+    <meta name="build-version" content="v6-a-2f196874" />
     <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
@@ -1396,13 +1396,13 @@ if __name__ == &quot;__main__&quot;:
       </div>
     
 
-      <!-- ================= 合集：读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 =================
+      <!-- ================= 清赏雅集：读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 =================
            The seven lists are filled at runtime by the collections
            script at the end of the body, generated from each issue's
            sections — a new issue adds its entries automatically.
-           （「看过」已于 2026-11-12 移出：每日一漫另有独立标签页
-           「每日一漫」，见下方 view-anime；「Agent 合集」已于
-           2026-11-19 移出：另有独立标签页「Agent 合集」，见下方
+           （「看过」已于 2026-11-12 移出：一帧好番另有独立标签页
+           「番影留帧」，见下方 view-anime；「Agent 课札」已于
+           2026-11-19 移出：另有独立标签页「Agent 课札」，见下方
            view-agent。） -->
       <div id="view-collections" role="tabpanel" aria-labelledby="tab-collections" hidden>
         <section class="blk">
@@ -1419,7 +1419,7 @@ if __name__ == &quot;__main__&quot;:
         </section>
       </div>
 
-      <!-- ================= 本周回顾 =================
+      <!-- ================= 七日回望 =================
            Filled at runtime by the same script: every complete
            Monday–Sunday week whose seven issues are all on this
            page, with a week picker at the top of the view; the
@@ -1440,14 +1440,14 @@ if __name__ == &quot;__main__&quot;:
         </section>
       </div>
 
-      <!-- ================= 号外合集 =================
+      <!-- ================= 号外急笺 =================
            突发新闻号外（加急短讯）的独立合集，与读过 / 听过 / 看过
            合集分开收录。2026-11-12 起改为列表式：条目按时间倒序
            （最新在最前），一篇一行，只显示红色「号外」徽章 +
            标题 + 日期 + 一句话摘要（行样式与合集 .coll-item
            同一套）；点哪篇才展开哪篇全文（#breaking-detail，
            全文仍是 .brk-item 卡片，上下各有一个「← 返回号外
-           合集」，其中顶部那个装在吸顶条 .brk-backbar 里，全文
+           急笺」，其中顶部那个装在吸顶条 .brk-backbar 里，全文
            再长也常驻在视口顶端，随时能点回列表）。新增号外时：
            在 #breaking-list 里照样加一行
            （data-brk-open 指向新文章的 id），并把新文章
@@ -2262,8 +2262,8 @@ if __name__ == &quot;__main__&quot;:
         </section>
       </div>
 
-      <!-- ================= 每日一漫 =================
-           §23 每日一漫的独立合集（2026-11-12 应作者要求单独成页，
+      <!-- ================= 番影留帧 =================
+           §23 一帧好番的独立合集（2026-11-12 应作者要求单独成页，
            合集里的「看过」组同时移除，避免两处重复）：一行一期
            —— 日期 + 片名 + 出品/原作行，最新在最前，右侧
            「阅读全文 →」在原地展开那一期的 §23 全文。行由文末的合集脚本从
@@ -2279,13 +2279,13 @@ if __name__ == &quot;__main__&quot;:
         <section class="blk">
           <div class="blk-head">
             <h2 class="serif">番影留帧</h2>
-            <span class="note">各期「每日一漫」推荐 · 按作者平时的看番类型筛选 · <span id="anime-count"></span></span>
+            <span class="note">各期「一帧好番」推荐 · 按作者平时的看番类型筛选 · <span id="anime-count"></span></span>
           </div>
           <div id="anime-root"></div>
         </section>
       </div>
 
-      <!-- ============ Agent 合集（独立标签页）============
+      <!-- ============ Agent 课札（独立标签页）============
            §19 Agent 每日一课的独立合集（2026-11-19 应作者要求单独成页，
            合集里的「Agent 合集」组同时移除，避免两处重复）：一行一期
            —— 日期 + 课名，最新在最前，右侧「阅读全文 →」在原地展开
@@ -2306,10 +2306,10 @@ if __name__ == &quot;__main__&quot;:
         </section>
       </div>
 
-      <!-- ============ 关于（独立视图）============
+      <!-- ============ 刊记与人（独立视图）============
            原页脚上方的 About 区整体搬入：头像、笔名、四段
            自我介绍、Lemon 那句、审查说明与发刊说明，文字与
-           顺序一字未改。点顶栏「关于」像其他标签一样切换到
+           顺序一字未改。点顶栏「刊记与人」像其他标签一样切换到
            本视图，不再整页滑到页脚。 -->
             <div id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden>
         <section class="about" aria-label="关于">
@@ -2921,9 +2921,9 @@ if __name__ == &quot;__main__&quot;:
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-53363582";
+window.__BUILD_VERSION__ = "v6-a-2f196874";
 </script>
-<script src="./assets/js/app.js?v=9dff8a84" defer></script>
-<script src="./assets/js/search.js?v=6e7fa482" defer></script>
+<script src="./assets/js/app.js?v=4bde3730" defer></script>
+<script src="./assets/js/search.js?v=91fd43b5" defer></script>
   </body>
 </html>
