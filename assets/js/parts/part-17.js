@@ -83,14 +83,33 @@
         }
         /* "《平凡的世界》——路遥" / "今日推荐：《暖暖》——梁静茹" /
            "今日推荐：《冰菓》（TV 动画 22 集，2012 年，已完结）" */
+        function stripOuterParens(s) {
+          if (!s) { return s; }
+          var open = s.charAt(0);
+          var close = open === '（' ? '）' : (open === '(' ? ')' : '');
+          if (!close || s.charAt(s.length - 1) !== close) { return s; }
+          var depth = 0;
+          for (var i = 0; i < s.length; i++) {
+            var ch = s.charAt(i);
+            if (ch === '（' || ch === '(') { depth++; }
+            else if (ch === '）' || ch === ')') {
+              depth--;
+              if (depth === 0 && i < s.length - 1) { return s; }
+            }
+          }
+          return depth === 0 ? s.slice(1, -1).trim() : s;
+        }
         function parseTtl(raw) {
-          var t = raw.replace(/^今日推荐：/, '').trim();
+          var t = raw.replace(/^今日推荐：/, '').replace(/^今日书目：/, '').trim();
           var m = t.match(/《([^》]+)》([\s\S]*)$/);
           if (!m) { return { title: t, sub: '' }; }
           var rest = m[2].trim();
           var sub = '';
           if (rest.indexOf('——') === 0) { sub = rest.slice(2).trim(); }
-          else if (rest) { sub = rest.replace(/^[（(]/, '').replace(/[）)]$/, ''); }
+          else if (rest) {
+            sub = rest.replace(/^[·・]\s*/, '');
+            sub = stripOuterParens(sub);
+          }
           return { title: '《' + m[1] + '》', sub: sub };
         }
         function ttlOf(sec) {
@@ -379,10 +398,9 @@
           parent.appendChild(head);
         }
 
-        /* ---------- collections: 读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 ----------
-           （看过、Agent 合集不在此列：每日一漫与 Agent 合集各有独立
-           标签页，见下方「每日一漫」「Agent 合集」两节，分别渲染自
-           同一 entry.anime、entry.agent 字段。） */
+        /* ---------- collections: 读过 / 听过 / 一诗 / 金句 / 天文（共 5 组）----------
+           （每日一漫与 Agent 合集各有独立标签页，见下方「每日一漫」「Agent 合集」
+           两节，分别渲染自同一 entry.anime、entry.agent 字段。） */
         var collRoot = document.getElementById('coll-root');
         if (collRoot) {
           var groups = [

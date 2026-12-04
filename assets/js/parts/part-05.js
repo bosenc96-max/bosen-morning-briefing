@@ -25,12 +25,13 @@
           if (window.__scrollView) { window.__scrollMemory[window.__scrollView] = window.scrollY; }
         };
         window.settleScroll = function (key) {
-          var y = window.__scrollMemory[key];
           window.__scrollView = key;
           if (window.__skipNextSettleScroll) { window.__skipNextSettleScroll = false; return; }
-          if (typeof y === 'number') { window.scrollTo(0, y); }
-          else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+          catch (e) { window.scrollTo(0, 0); }
         };
+        var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
+        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
         function showLatest(fromOrigin) {
           if (!fromOrigin) {
             issueOrigin = 'archive';
@@ -46,7 +47,7 @@
           settleScroll('view-archive');
         }
         function showIssue(date) {
-          if (date === '2026-12-03') { showLatest(issueOrigin !== 'archive'); return; }
+          if (date === latestDate) { showLatest(issueOrigin !== 'archive'); return; }
           var p = document.getElementById('view-' + date);
           if (!p) { showArchive(); return; }
           rememberScroll();
@@ -60,7 +61,7 @@
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
@@ -92,8 +93,33 @@
             showIssue(this.getAttribute('data-open-date'));
           });
         }
+        /* Ensure every archived issue panel has a top 「← 返回往期归档」 button inside .issue-head,
+           and #view-latest has a hidden origin-back button for returning to collections/anime/agent/weekly. */
+        (function () {
+          for (var p = 0; p < panels.length; p++) {
+            var head = panels[p].querySelector('.issue-head');
+            if (head && !head.querySelector('.tab-btn.back-archive')) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tab-btn back-archive';
+              b.textContent = '← 返回往期归档';
+              head.appendChild(b);
+            }
+          }
+          if (viewLatest) {
+            var lhead = viewLatest.querySelector('.issue-head');
+            if (lhead && !lhead.querySelector('.tab-btn.back-archive')) {
+              var lb = document.createElement('button');
+              lb.type = 'button';
+              lb.className = 'tab-btn back-archive latest-origin-back';
+              lb.hidden = true;
+              lb.textContent = '← 返回往期归档';
+              lhead.appendChild(lb);
+            }
+          }
+        })();
         var issueOrigin = 'archive';
-        var backLabels = { archive: '← 返回归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        var backLabels = { archive: '← 返回往期归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
           for (var b = 0; b < tops.length; b++) {

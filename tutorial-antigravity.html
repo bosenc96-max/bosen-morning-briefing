@@ -96,11 +96,74 @@
         .tut-body .price-table, .tut-body .price-table thead, .tut-body .price-table tbody,
         .tut-body .price-table tr, .tut-body .price-table td { display: block; width: 100%; }
         .tut-body .price-table thead { display: none; }
-        .tut-body .price-table tr { padding: 10px 12px; border-bottom: 1px dashed var(--line); }
+        .tut-body .price-table tr { padding: 12px 12px; border-bottom: 1px dashed var(--line); }
         .tut-body .price-table tr:last-child { border-bottom: none; }
         .tut-body .price-table td { padding: 2px 0; border-bottom: none; white-space: normal; }
-        .tut-body .price-table td:first-child { font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+        .tut-body .price-table td:first-child { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+        .tut-body .price-table td[data-label]:not(:first-child)::before {
+          content: attr(data-label);
+          display: block; font-size: 11.5px; font-weight: 700; color: var(--mint);
+          margin-top: 6px; margin-bottom: 1px; letter-spacing: .02em;
+        }
       }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -112,6 +175,8 @@
     </div>
   </div>
 </header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
 <main class="feat">
         <section class="tut" aria-label="Antigravity 教程">
           <h2 class="tut-title">Antigravity 教程</h2>
@@ -1421,40 +1486,185 @@ asyncio.run(main())</code></pre>
 </ul>
 </div>
 </main>
+</div>
 <footer class="feat-foot">
   <a class="back" href="index.html">← 返回雨梦 · 朝间读物首页</a>
   <p class="colophon">雨梦 · 朝间读物 · Antigravity 教程<br>核验基准 · 2026-11-28</p>
 </footer>
+<div class="page-toc-drawer" id="page-toc-drawer" role="navigation" aria-label="本页目录" hidden></div>
+<div class="page-fab">
+  <button type="button" class="fab-btn" id="page-toc-btn" aria-expanded="false" aria-controls="page-toc-drawer">☰ 目录</button>
+  <button type="button" class="fab-btn" id="page-top-btn" aria-label="回到顶部" hidden>↑ 顶部</button>
+</div>
 <script>
 (function () {
   var panels = [
-    { ver: "a", body: document.getElementById("tut-a"), btn: document.getElementById("tut-open-a") },
-    { ver: "b", body: document.getElementById("tut-b"), btn: document.getElementById("tut-open-b") },
-    { ver: "c", body: document.getElementById("tut-c"), btn: document.getElementById("tut-open-c") }
+    { ver: "a", name: "A 入门版", body: document.getElementById("tut-a"), btn: document.getElementById("tut-open-a") },
+    { ver: "b", name: "B 进阶版", body: document.getElementById("tut-b"), btn: document.getElementById("tut-open-b") },
+    { ver: "c", name: "C 超全手册版", body: document.getElementById("tut-c"), btn: document.getElementById("tut-open-c") }
   ];
-  /* Wrap every bare tutorial table in .tut-table-wrap & assign deterministic section IDs for site search deep links */
+  var sourcesEl = document.querySelector(".tut-sources");
+  if (sourcesEl && !sourcesEl.id) { sourcesEl.id = "tut-sources"; }
+
+  /* Wrap bare tables, attach data-label from thead th for mobile card view, and assign deterministic section IDs */
   panels.forEach(function (p) {
     if (!p.body) { return; }
     var tables = p.body.querySelectorAll("table");
     for (var ti = 0; ti < tables.length; ti++) {
       var tbl = tables[ti];
-      if (tbl.parentNode && tbl.parentNode.classList && tbl.parentNode.classList.contains("tut-table-wrap")) { continue; }
-      var wrap = document.createElement("div");
-      wrap.className = "tut-table-wrap";
-      tbl.parentNode.insertBefore(wrap, tbl);
-      wrap.appendChild(tbl);
+      var ths = tbl.querySelectorAll("thead th");
+      if (ths.length) {
+        var labels = [];
+        for (var k = 0; k < ths.length; k++) { labels.push(ths[k].textContent.replace(/\s+/g, " ").trim()); }
+        var rows = tbl.querySelectorAll("tbody tr");
+        for (var r = 0; r < rows.length; r++) {
+          var tds = rows[r].querySelectorAll("td");
+          for (var c = 0; c < tds.length; c++) {
+            if (labels[c]) { tds[c].setAttribute("data-label", labels[c]); }
+          }
+        }
+      }
+      if (!tbl.parentNode || !tbl.parentNode.classList || !tbl.parentNode.classList.contains("tut-table-wrap")) {
+        var wrap = document.createElement("div");
+        wrap.className = "tut-table-wrap";
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      }
     }
     var heads = p.body.querySelectorAll("h2");
     for (var hi = 0; hi < heads.length; hi++) {
       if (!heads[hi].id) { heads[hi].id = "tut-sec-" + p.ver + "-" + hi; }
     }
   });
+
+  var rail = document.getElementById("page-rail");
+  var drawer = document.getElementById("page-toc-drawer");
+  var tocBtn = document.getElementById("page-toc-btn");
+  var topBtn = document.getElementById("page-top-btn");
+  var activePanel = null;
+  var railLinks = [];
+  var railTargets = [];
+
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function buildToc() {
+    var items = [];
+    var subTitle = "版本选择";
+    if (activePanel && activePanel.body) {
+      subTitle = activePanel.name;
+      var h2s = activePanel.body.querySelectorAll("h2:not(.tut-version-title)");
+      for (var i = 0; i < h2s.length; i++) {
+        items.push({ id: h2s[i].id, label: h2s[i].textContent.trim() });
+      }
+    } else {
+      for (var p = 0; p < panels.length; p++) {
+        items.push({ ver: panels[p].ver, label: panels[p].name });
+      }
+    }
+    if (sourcesEl) { items.push({ id: sourcesEl.id, label: "主要来源" }); }
+
+    var linksHtml = "";
+    for (var idx = 0; idx < items.length; idx++) {
+      var no = idx + 1 < 10 ? "0" + (idx + 1) : String(idx + 1);
+      var it = items[idx];
+      if (it.ver) {
+        linksHtml += '<a class="rail-link" href="#tut-' + it.ver + '" data-open-ver="' + it.ver + '" title="' + esc(it.label) + '"><span class="rail-no">' + no + '</span><span>' + esc(it.label) + '</span></a>';
+      } else {
+        linksHtml += '<a class="rail-link" href="#' + esc(it.id) + '" data-target="' + esc(it.id) + '" title="' + esc(it.label) + '"><span class="rail-no">' + no + '</span><span>' + esc(it.label) + '</span></a>';
+      }
+    }
+    var headHtml = '<div class="rail-head"><span>INDEX · 目录</span><span class="rail-pct" id="rail-pct">0%</span></div>' +
+      '<div class="rail-bar"><i id="rail-fill"></i></div>' +
+      '<div class="rail-sub"><span>' + esc(subTitle) + '</span><small>' + items.length + ' 项</small></div>';
+    var footHtml = '<div class="rail-foot"><a class="rail-link" href="#" data-go-top="1"><span class="rail-no">↑</span><span>回到顶部</span></a></div>';
+
+    if (rail) { rail.innerHTML = headHtml + linksHtml + footHtml; }
+    if (drawer) { drawer.innerHTML = '<div class="rail-sub"><span>' + esc(subTitle) + '</span><small>' + items.length + ' 项</small></div>' + linksHtml; }
+
+    function wireContainer(box, closeDrawer) {
+      if (!box) { return; }
+      var ls = box.querySelectorAll("a.rail-link");
+      for (var j = 0; j < ls.length; j++) {
+        ls[j].addEventListener("click", function (ev) {
+          var goTop = this.getAttribute("data-go-top");
+          var ver = this.getAttribute("data-open-ver");
+          if (goTop) {
+            ev.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else if (ver) {
+            ev.preventDefault();
+            for (var k = 0; k < panels.length; k++) {
+              if (panels[k].ver === ver) { showPanel(panels[k], true); break; }
+            }
+          }
+          if (closeDrawer && drawer) {
+            drawer.hidden = true;
+            if (tocBtn) { tocBtn.setAttribute("aria-expanded", "false"); }
+          }
+        });
+      }
+    }
+    wireContainer(rail, false);
+    wireContainer(drawer, true);
+
+    railLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll("a.rail-link[data-target]")) : [];
+    railTargets = railLinks.map(function (a) { return document.getElementById(a.getAttribute("data-target")); });
+    updateScrollState();
+  }
+
+  function updateScrollState() {
+    var doc = document.documentElement;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var pct = Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
+    var pctEl = document.getElementById("rail-pct");
+    var fillEl = document.getElementById("rail-fill");
+    if (pctEl) { pctEl.textContent = pct + "%"; }
+    if (fillEl) { fillEl.style.width = pct + "%"; }
+    if (topBtn) { topBtn.hidden = window.scrollY < 240; }
+    if (railLinks.length) {
+      var activeIdx = 0;
+      for (var i = 0; i < railTargets.length; i++) {
+        var el = railTargets[i];
+        if (el && el.getBoundingClientRect().top <= 120) { activeIdx = i; }
+      }
+      for (var j = 0; j < railLinks.length; j++) {
+        railLinks[j].classList.toggle("is-active", j === activeIdx);
+      }
+    }
+  }
+
+  if (tocBtn && drawer) {
+    tocBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = drawer.hidden;
+      drawer.hidden = !open;
+      tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (ev) {
+      if (!drawer.hidden && !drawer.contains(ev.target) && ev.target !== tocBtn) {
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  if (topBtn) {
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  window.addEventListener("resize", updateScrollState);
+
   function showPanel(target, shouldScroll) {
+    activePanel = target;
     panels.forEach(function (q) {
       var isTarget = q === target;
       if (q.body) { q.body.hidden = !isTarget; }
       if (q.btn) { q.btn.setAttribute("aria-expanded", isTarget ? "true" : "false"); }
     });
+    buildToc();
     if (shouldScroll && target && target.body) {
       window.requestAnimationFrame(function () {
         target.body.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1475,7 +1685,7 @@ asyncio.run(main())</code></pre>
   });
   function openFromHash() {
     var h = (window.location.hash || "").replace(/^#/, "").trim();
-    if (!h) { return; }
+    if (!h) { buildToc(); return; }
     var targetEl = document.getElementById(h);
     var vm = h.match(/^tut-(?:sec-)?([abc])(?:-|$)/i);
     var matchedPanel = null;
@@ -1499,6 +1709,8 @@ asyncio.run(main())</code></pre>
           targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
+    } else {
+      buildToc();
     }
   }
   openFromHash();
