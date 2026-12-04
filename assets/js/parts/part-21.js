@@ -898,8 +898,7 @@
           breaking: 'tab-breaking',
           anime: 'tab-anime',
           agent: 'tab-agent',
-          about: 'tab-about',
-          tutorial: 'tab-tutorial'
+          about: 'tab-about'
         };
 
         function getCurrentCanonicalHash() {
@@ -946,6 +945,9 @@
                 var tl = document.getElementById('tab-latest');
                 if (tl) tl.click();
               }
+            } else if (/^tutorial$/i.test(id)) {
+              window.location.replace('tutorial-antigravity.html');
+              return;
             } else if (TAB_HASH_MAP[id]) {
               var tb = document.getElementById(TAB_HASH_MAP[id]);
               if (tb) tb.click();
@@ -963,21 +965,8 @@
               var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
               if (brkRow) brkRow.click();
             } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
-              var tTut = document.getElementById('tab-tutorial');
-              if (tTut) tTut.click();
-              var vm = id.match(/^tut-(?:sec-)?([abc])/i);
-              if (vm) {
-                var vKey = vm[1].toLowerCase();
-                var vBody = document.getElementById('tut-' + vKey);
-                var vOpen = document.getElementById('tut-open-' + vKey);
-                if (vBody && vBody.hidden && vOpen) vOpen.click();
-              }
-              var tutTarget = document.getElementById(id);
-              if (tutTarget) {
-                setTimeout(function () {
-                  tutTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
-                }, 60);
-              }
+              window.location.replace('tutorial-antigravity.html#' + encodeURIComponent(id));
+              return;
             } else {
               var targetEl = document.getElementById(id);
               if (targetEl) {
