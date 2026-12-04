@@ -168,10 +168,10 @@
         /* ---------- pregen render entry ---------- */
         function setLoadingNotes() {
           var notes = [
-            ['coll-root', '正在加载合集…'],
-            ['anime-root', '正在加载每日一漫…'],
-            ['agent-root', '正在加载 Agent 合集…'],
-            ['wk-root', '正在加载本周回顾…']
+            ['coll-root', '正在加载清赏雅集…'],
+            ['anime-root', '正在加载番影留帧…'],
+            ['agent-root', '正在加载 Agent 课札…'],
+            ['wk-root', '正在加载七日回望…']
           ];
           for (var i = 0; i < notes.length; i++) {
             var root = document.getElementById(notes[i][0]);
