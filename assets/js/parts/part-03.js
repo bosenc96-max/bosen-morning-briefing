@@ -23,7 +23,13 @@
           navs[i].parentNode.insertBefore(spacer, navs[i]);
           items.push({ nav: navs[i], spacer: spacer, pinned: false });
         }
+        function getTabsH() {
+          var v = window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h');
+          var n = parseFloat(v);
+          return isNaN(n) ? 0 : n;
+        }
         function update() {
+          var tabsH = getTabsH();
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
             if (it.spacer.getClientRects().length === 0) {
@@ -37,15 +43,17 @@
               continue;
             }
             var top = it.spacer.getBoundingClientRect().top;
-            var docTop = top + window.scrollY;
-            if (window.scrollY >= docTop - 0.5) {
+            if (top <= tabsH + 0.5) {
               if (!it.pinned) {
-                it.spacer.style.height = '78px';
+                var cs = window.getComputedStyle(it.nav);
+                var h = it.nav.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                it.spacer.style.height = h + 'px';
                 it.nav.classList.add('pinned');
                 it.pinned = true;
               }
-              it.nav.style.left = it.spacer.getBoundingClientRect().left + 'px';
-              it.nav.style.width = it.spacer.getBoundingClientRect().width + 'px';
+              var rect = it.spacer.getBoundingClientRect();
+              it.nav.style.left = rect.left + 'px';
+              it.nav.style.width = rect.width + 'px';
             } else if (it.pinned) {
               it.nav.classList.remove('pinned');
               it.nav.style.left = '';
