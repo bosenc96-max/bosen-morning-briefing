@@ -1,4 +1,118 @@
-      <div id="view-tutorial" role="tabpanel" aria-labelledby="tab-tutorial" hidden>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="moments-header.png">
+<title>Antigravity 实战教程：从入门到超全手册｜雨梦 · 朝间读物</title>
+<meta name="description" content="Antigravity 零基础入门（A 版）、进阶实战（B 版）与超全手册（C 版）三版本教程，Xiaosen（Gemini）执笔、Lemon（muse）审核。雨梦 · 朝间读物。">
+<style>
+      /* 教程独立页常驻深色，与巴菲特特刊（buffett.html）同色 */
+      :root {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; word-break: break-word; }
+      pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      pre code { overflow-wrap: normal; word-break: normal; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .brief-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 28px 32px; overflow-wrap: break-word; }
+      .brief-card p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
+      .brief-card p:last-child { margin-bottom: 0; }
+      .price-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 8px; }
+      .price-table th, .price-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      .price-table th { color: var(--ink-3); font-weight: 700; font-size: 11.5px; background: var(--surface-2); white-space: nowrap; }
+      .price-table td:first-child { white-space: nowrap; font-weight: 600; color: var(--ink); }
+      .tut { max-width: none; padding: 4px 0 8px; }
+      .tut-title { font-family: var(--serif); font-weight: 900; font-size: clamp(24px, 3.6vw, 32px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 12px; color: var(--ink); }
+      .tut-intro { margin: 0 0 18px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
+      .tut-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 22px; }
+      .tut-version { padding: 18px 20px; border-top: 2px solid var(--mint); transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+      button.tut-version { font: inherit; text-align: left; width: 100%; cursor: pointer; }
+      button.tut-version:hover { border-color: var(--mint); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+      button.tut-version[aria-expanded="true"] { border-color: var(--mint); background: var(--mint-soft); }
+      .tut-vtitle { display: block; font-family: var(--serif); font-weight: 900; font-size: 17px; color: var(--ink); margin: 0 0 6px; }
+      .tut-vmeta { display: block; font-size: 14px; color: var(--ink-2); }
+      .tut-vhint { display: block; font-size: 12.5px; color: var(--mint); font-weight: 600; margin-top: 6px; }
+      .tut-body { margin: 0 0 24px; border-top: 2px solid var(--mint); overflow-wrap: anywhere; word-break: break-word; scroll-margin-top: 16px; }
+      .tut-body[hidden] { display: none; }
+      .tut-body h2.tut-version-title { font-family: var(--serif); font-weight: 900; font-size: 21px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--ink); }
+      .tut-body h2 { font-family: var(--serif); font-weight: 900; font-size: 18px; margin: 22px 0 10px; color: var(--ink); scroll-margin-top: 16px; }
+      .tut-body h3 { font-family: var(--serif); font-weight: 700; font-size: 16px; margin: 16px 0 8px; color: var(--ink); }
+      .tut-body p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; overflow-wrap: anywhere; word-break: break-word; }
+      .tut-body p b, .tut-body li b { color: var(--ink); }
+      .tut-body ol, .tut-body ul { margin: 0 0 10px; padding-left: 22px; font-size: 14.5px; color: var(--ink-2); line-height: 1.85; }
+      .tut-body li { margin-bottom: 8px; overflow-wrap: anywhere; word-break: break-word; }
+      .tut-body a, .tut-sources a { overflow-wrap: anywhere; word-break: break-word; }
+      .tut-body blockquote { margin: 10px 0 14px; padding: 12px 16px; border-left: 3px solid var(--mint); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      .tut-byline, .tut-missing { font-size: 12.5px; color: var(--ink-3); }
+      .tut-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 16px; }
+      .tut-body .price-table { width: 100%; min-width: 0; }
+      .tut-body .price-table th { white-space: normal; }
+      .tut-body pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 14px; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+      .tut-body pre code { font-family: var(--mono); white-space: pre; overflow-wrap: normal; word-break: normal; }
+      .tut-check { display: block; margin: 0 0 8px; font-size: 14.5px; color: var(--ink-2); cursor: pointer; }
+      .tut-check input { margin-right: 8px; accent-color: var(--mint); }
+      .tut-sources { margin: 24px 0 0; overflow-wrap: anywhere; }
+      .tut-sources h2 { font-family: var(--serif); font-weight: 900; font-size: 18px; margin: 0 0 10px; color: var(--ink); }
+      .tut-sources ul { margin: 0; padding-left: 22px; font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+      }
+      @media (max-width: 640px) {
+        .brief-card { padding: 18px 16px; }
+        .tut-versions { grid-template-columns: 1fr; }
+        .tut-body .price-table, .tut-body .price-table thead, .tut-body .price-table tbody,
+        .tut-body .price-table tr, .tut-body .price-table td { display: block; width: 100%; }
+        .tut-body .price-table thead { display: none; }
+        .tut-body .price-table tr { padding: 10px 12px; border-bottom: 1px dashed var(--line); }
+        .tut-body .price-table tr:last-child { border-bottom: none; }
+        .tut-body .price-table td { padding: 2px 0; border-bottom: none; white-space: normal; }
+        .tut-body .price-table td:first-child { font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+      }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><span class="seal">教程</span></span>
+      <a class="home" href="index.html">← 返回首页</a>
+    </div>
+  </div>
+</header>
+<main class="feat">
         <section class="tut" aria-label="Antigravity 教程">
           <h2 class="tut-title">Antigravity 教程</h2>
           <p class="tut-intro">✦ AI 撰写：Xiaosen（Gemini）执笔、Lemon（muse）审核的零基础教程，核验基准 2026 年 11 月 28 日，全文实测可点链接 407 处（含行内来源链接；核心官网来源 7 个见文末「主要来源」）。</p>
@@ -1306,42 +1420,90 @@ asyncio.run(main())</code></pre>
 <li><a href="https://antigravity.google/docs/models?hl=en" target="_blank" rel="noopener">模型清单（Antigravity 官网文档）</a></li>
 </ul>
 </div>
-<script>(function () {
+</main>
+<footer class="feat-foot">
+  <a class="back" href="index.html">← 返回雨梦 · 朝间读物首页</a>
+  <p class="colophon">雨梦 · 朝间读物 · Antigravity 教程<br>核验基准 · 2026-11-28</p>
+</footer>
+<script>
+(function () {
   var panels = [
-    { body: document.getElementById('tut-a'), btn: document.getElementById('tut-open-a') },
-    { body: document.getElementById('tut-b'), btn: document.getElementById('tut-open-b') },
-    { body: document.getElementById('tut-c'), btn: document.getElementById('tut-open-c') }
+    { ver: "a", body: document.getElementById("tut-a"), btn: document.getElementById("tut-open-a") },
+    { ver: "b", body: document.getElementById("tut-b"), btn: document.getElementById("tut-open-b") },
+    { ver: "c", body: document.getElementById("tut-c"), btn: document.getElementById("tut-open-c") }
   ];
-  /* Wrap every bare tutorial table in .tut-table-wrap so tables scroll inside the card on mobile */
+  /* Wrap every bare tutorial table in .tut-table-wrap & assign deterministic section IDs for site search deep links */
   panels.forEach(function (p) {
     if (!p.body) { return; }
-    var tables = p.body.querySelectorAll('table');
+    var tables = p.body.querySelectorAll("table");
     for (var ti = 0; ti < tables.length; ti++) {
       var tbl = tables[ti];
-      if (tbl.parentNode && tbl.parentNode.classList && tbl.parentNode.classList.contains('tut-table-wrap')) { continue; }
-      var wrap = document.createElement('div');
-      wrap.className = 'tut-table-wrap';
+      if (tbl.parentNode && tbl.parentNode.classList && tbl.parentNode.classList.contains("tut-table-wrap")) { continue; }
+      var wrap = document.createElement("div");
+      wrap.className = "tut-table-wrap";
       tbl.parentNode.insertBefore(wrap, tbl);
       wrap.appendChild(tbl);
     }
+    var heads = p.body.querySelectorAll("h2");
+    for (var hi = 0; hi < heads.length; hi++) {
+      if (!heads[hi].id) { heads[hi].id = "tut-sec-" + p.ver + "-" + hi; }
+    }
   });
+  function showPanel(target, shouldScroll) {
+    panels.forEach(function (q) {
+      var isTarget = q === target;
+      if (q.body) { q.body.hidden = !isTarget; }
+      if (q.btn) { q.btn.setAttribute("aria-expanded", isTarget ? "true" : "false"); }
+    });
+    if (shouldScroll && target && target.body) {
+      window.requestAnimationFrame(function () {
+        target.body.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }
   panels.forEach(function (p) {
     if (p.btn && p.body) {
-      p.btn.addEventListener('click', function () {
+      p.btn.addEventListener("click", function () {
         var willShow = p.body.hidden;
-        panels.forEach(function (q) {
-          if (q.body) { q.body.hidden = true; }
-          if (q.btn) { q.btn.setAttribute('aria-expanded', 'false'); }
-        });
-        p.body.hidden = !willShow;
-        p.btn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
         if (willShow) {
-          window.requestAnimationFrame(function () {
-            p.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
+          showPanel(p, true);
+        } else {
+          showPanel(null, false);
         }
       });
     }
   });
-})();</script>
-      </div>
+  function openFromHash() {
+    var h = (window.location.hash || "").replace(/^#/, "").trim();
+    if (!h) { return; }
+    var targetEl = document.getElementById(h);
+    var vm = h.match(/^tut-(?:sec-)?([abc])(?:-|$)/i);
+    var matchedPanel = null;
+    if (vm) {
+      var vKey = vm[1].toLowerCase();
+      for (var i = 0; i < panels.length; i++) {
+        if (panels[i].ver === vKey) { matchedPanel = panels[i]; break; }
+      }
+    } else if (targetEl && targetEl.closest) {
+      var bodyEl = targetEl.closest(".tut-body");
+      if (bodyEl) {
+        for (var j = 0; j < panels.length; j++) {
+          if (panels[j].body === bodyEl) { matchedPanel = panels[j]; break; }
+        }
+      }
+    }
+    if (matchedPanel) {
+      showPanel(matchedPanel, false);
+      if (targetEl) {
+        window.requestAnimationFrame(function () {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    }
+  }
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+})();
+</script>
+</body>
+</html>
