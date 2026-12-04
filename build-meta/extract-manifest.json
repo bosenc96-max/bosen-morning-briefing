@@ -162,9 +162,9 @@
    "date": "2026-12-04",
    "panelId": "view-latest",
    "file": "data/issues/034.html",
-   "startLine": 7177,
-   "endLine": 8219,
-   "fileLines": 1043
+   "startLine": 7178,
+   "endLine": 8221,
+   "fileLines": 1044
   },
   {
    "issueNum": 20,
@@ -396,13 +396,6 @@
    "startLine": 20881,
    "endLine": 21450,
    "fileLines": 570
-  },
-  {
-   "key": "tutorial",
-   "file": "data/extras/tutorial.html",
-   "startLine": 21452,
-   "endLine": 22798,
-   "fileLines": 1347
   }
  ],
  "extrasAssembly": [
@@ -524,17 +517,6 @@
    "type": "view",
    "key": "about",
    "file": "data/extras/about.html"
-  },
-  {
-   "type": "raw",
-   "lines": [
-    ""
-   ]
-  },
-  {
-   "type": "view",
-   "key": "tutorial",
-   "file": "data/extras/tutorial.html"
   }
  ],
  "styles": [
