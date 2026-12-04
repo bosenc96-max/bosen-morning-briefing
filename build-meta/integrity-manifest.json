@@ -1,42 +1,42 @@
 {
-  "buildVersion": "v6-a-eabe2637",
+  "buildVersion": "v6-a-5e513456",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
-    "totalIssues": 33,
+    "totalIssues": 34,
     "totalExtraModules": 8,
-    "logicalContentLines": 20236,
-    "totalHrefLinks": 5660,
-    "totalAnchorIds": 876,
-    "totalBylineStamps": 35
+    "logicalContentLines": 20759,
+    "totalHrefLinks": 5845,
+    "totalAnchorIds": 895,
+    "totalBylineStamps": 36
   },
   "files": [
     {
       "path": "index.html",
-      "lines": 20453,
-      "bytes": 3324738,
-      "md5": "eb09b951a35e53c042dc7a6d5c97c4e9",
-      "sha256": "240d2f3d5531977dd1fb9d381acb8bd496554ff84d7cb49201f2192c9a05a1a7"
+      "lines": 20975,
+      "bytes": 3404271,
+      "md5": "bd1fd4090d71e525e12147c116153a6e",
+      "sha256": "10e2ee1a81c866b4fa1b5ce1220c91a7304c6e1062d606167414d0fc869e33c8"
     },
     {
       "path": "feed.xml",
-      "lines": 248,
-      "bytes": 29008,
-      "md5": "daa610001879355a040b53d32d25321c",
-      "sha256": "b084cd39040c8b3348b26961691236d6f4b63d6aee39de30c0ea47a0f0ae7898"
+      "lines": 255,
+      "bytes": 29857,
+      "md5": "d1cf3201b85daa9c255571764ef3affc",
+      "sha256": "10e631a13741b06ce42f063023e06492411ddd2d09b5ea524cf58dad0d46ed2a"
     },
     {
       "path": "sitemap.xml",
-      "lines": 207,
-      "bytes": 6796,
-      "md5": "6120d877bf7c5644a2a7c2d017d9deda",
-      "sha256": "ee4794017332663fa8b1d366f7a1e9d11e794fad9c2cd6ac6bb944ebc35ddda5"
+      "lines": 213,
+      "bytes": 6993,
+      "md5": "4fd3bb853173771085e24ef2d518da78",
+      "sha256": "ab5b42aba5a13d1bb815e9ea8ff7199c7d439ce979dce01876b78d1f3c86b67b"
     },
     {
       "path": "src/index.template.html",
       "lines": 158,
       "bytes": 12680,
-      "md5": "744af9b71d2d0ecc64a1012899b81428",
-      "sha256": "5b08ab77c3a2482758f7fb01f0e534d3ce44769c2b179eb592daaf5db4c6404d"
+      "md5": "4e1f27ea8fb48e232c1f5e0c6071dc40",
+      "sha256": "28ecb2e3c55716cec8525d03c2807951713893b1aa8209f2f723d90aabc2916a"
     },
     {
       "path": "assets/css/main.css",
@@ -84,8 +84,8 @@
       "path": "assets/js/parts/part-05.js",
       "lines": 142,
       "bytes": 6696,
-      "md5": "82f89ed122826e2b01505160e700af08",
-      "sha256": "27353c5e56ec7501c9cde0417d4ae4d6328ddb93c3341b9c986cfa6c86dee3ce"
+      "md5": "ea9730374d61deb9f62a441b0ed036b3",
+      "sha256": "4489085d195c409ab44f6aa495afc1f2ae386a9f0c4fde34d23ffb68e054e5d4"
     },
     {
       "path": "assets/js/parts/part-06.js",
@@ -140,15 +140,15 @@
       "path": "assets/js/parts/part-13.js",
       "lines": 72,
       "bytes": 3264,
-      "md5": "d6ce74e43135545c16914d33e2565408",
-      "sha256": "decfc175832ded98fe471b2d9f74b040eee7b4054b0ecb6b5625bd1e60b7e269"
+      "md5": "d08a806629ee5903beac7351b2d91e00",
+      "sha256": "12b18b37850acade40bf68fbb70fee713bd56f5be31f13375c864dad9c2e730c"
     },
     {
       "path": "assets/js/parts/part-14.js",
       "lines": 86,
       "bytes": 4219,
-      "md5": "ff1a40fe2ecb628d74be4f083897b953",
-      "sha256": "c1c0f3199cee14b483e0612c9024cbadbc252892e480235c13b0a0672e306cc7"
+      "md5": "5d94988e588d8e7c778d8621b6aca3b1",
+      "sha256": "b8effb130eee27c918979d366b3170ec437b81822867f3db7321ae90ddbab35f"
     },
     {
       "path": "assets/js/parts/part-15.js",
@@ -161,8 +161,8 @@
       "path": "assets/js/parts/part-16.js",
       "lines": 87,
       "bytes": 4995,
-      "md5": "9705e85809e06725db8bdd192ecd593a",
-      "sha256": "97c0bb97b6c5a167afab6b40b9d4da7a53cd00140e98520da3a933c8be62a017"
+      "md5": "4c23d62270b2f8a06bbf8fc16b9c1fa8",
+      "sha256": "f651a03dec8885cffc0f61cff0e74a79cac5fd3f728eb352c44974849907525e"
     },
     {
       "path": "assets/js/parts/part-17.js",
@@ -210,29 +210,29 @@
       "path": "assets/js/app.js",
       "lines": 4160,
       "bytes": 216458,
-      "md5": "1d6f7611ec9b8f81dd8ea41e4c09d2af",
-      "sha256": "23feea3c6f3439d5570e95198040a93304ff94e6948a6a45427e0def42e406a2"
+      "md5": "d141cd9805d538e21f79935a1eec0861",
+      "sha256": "f2aa1077b3139863f9d935dced3de3b34d4a4608c704af13fa5f358a78ec5dba"
     },
     {
       "path": "assets/js/search.js",
       "lines": 949,
       "bytes": 46640,
-      "md5": "3d68d9ad4a7dae8512f786215bb0caa9",
-      "sha256": "613a96444aaf90c5aeceeec492b6c03b7b5da36e24ab327c4a3ac25dfaecfcc4"
+      "md5": "e45170c3149d93b717d070a28d418e90",
+      "sha256": "fc0f366585ea61ca3d5e8f0eaa14818e3dd2ae5c82c1a3288a23781d71f9f6de"
     },
     {
       "path": "data/issues-manifest.json",
-      "lines": 1230,
-      "bytes": 30040,
-      "md5": "18ee799b620e007c5e30b6848ffcc762",
-      "sha256": "ee901d624eecbbb20b4c72b1cb20b2c94701220fb5f03f1df8ada234404fdae3"
+      "lines": 1258,
+      "bytes": 30732,
+      "md5": "fa4f8dc3730e8729ea74b598c2284806",
+      "sha256": "85c4f20bfc72eb75641d490043b97c0da319caf8e5b50f833af7fabb1a179c4f"
     },
     {
       "path": "data/search-index.json",
-      "lines": 6991,
-      "bytes": 2129038,
-      "md5": "dbc5dc6c21f9a8c4e01c448f9da324a2",
-      "sha256": "c09d25bb74eeed6c2ba0d7755633f2affa2d4b6a7c323848cbb452de318525d4"
+      "lines": 7153,
+      "bytes": 2176164,
+      "md5": "2b2cac377be2d0718fa50c6ccf01253a",
+      "sha256": "a8e43a7b10451795041f7812474106785aa15144766c1389585d2bd8bdc49629"
     },
     {
       "path": "data/issues/021.html",
@@ -320,10 +320,17 @@
     },
     {
       "path": "data/issues/033.html",
-      "lines": 1030,
-      "bytes": 108753,
-      "md5": "4d4d5e4a7fc55b5f3351a1adfdd39827",
-      "sha256": "3fd7a47f645bbc629b00712b343c58dd378a7043b387f701c6f4ac481eb2b176"
+      "lines": 504,
+      "bytes": 75074,
+      "md5": "801b3b69fb85248a8bba78deef1a5f21",
+      "sha256": "a43f2f66e15ab0ce6fe60e01bad8c6872c419e7c6e41745aca812e19a45ea95f"
+    },
+    {
+      "path": "data/issues/034.html",
+      "lines": 1043,
+      "bytes": 112620,
+      "md5": "a7b5123278dec2f7bbaf7914f0fb7625",
+      "sha256": "f5ec30a2566c8b1288fb06e3cf4dd99c4d1a3bb6f538a13d3cb59440a07f2eac"
     },
     {
       "path": "data/issues/020.html",
@@ -467,10 +474,10 @@
     },
     {
       "path": "data/extras/archive.html",
-      "lines": 200,
-      "bytes": 19681,
-      "md5": "8d31b30c773e7af14ba9881a4baf7c97",
-      "sha256": "076b76f7ea9f6954136b78ed6a14bca81dc4f5e0900f31c6f7cf4de1bbad6d98"
+      "lines": 206,
+      "bytes": 20273,
+      "md5": "366a74ff8c5fbb27c97d1e420724593b",
+      "sha256": "162387247849e197edbeea897c9505a760c1748f7872bdf3f35614ba43a2c77f"
     },
     {
       "path": "data/extras/collections.html",

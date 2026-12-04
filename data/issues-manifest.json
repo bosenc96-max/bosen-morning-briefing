@@ -1,7 +1,7 @@
 {
-  "buildVersion": "v6-a-eabe2637",
+  "buildVersion": "v6-a-5e513456",
   "deployMode": "split-static",
-  "totalIssues": 33,
+  "totalIssues": 34,
   "issues": [
     {
       "issueId": "021",
@@ -413,12 +413,12 @@
     },
     {
       "issueId": "033",
-      "viewId": "view-latest",
+      "viewId": "view-2026-12-03",
       "date": "2026-12-03",
       "title": "雨梦 · 朝间读物 · 2026年12月03日",
       "sourcePath": "data/issues/033.html",
       "anchors": [
-        "view-latest",
+        "view-2026-12-03",
         "d1203-weather",
         "d1203-news",
         "d1203-headlines",
@@ -429,6 +429,34 @@
         "d1203-astro",
         "d1203-wellness",
         "d1203-meal",
+        "d1203-english",
+        "d1203-quote",
+        "d1203-reading",
+        "d1203-ai",
+        "d1203-astronomy",
+        "d1203-song",
+        "d1203-anime",
+        "d1203-flashnews"
+      ]
+    },
+    {
+      "issueId": "034",
+      "viewId": "view-latest",
+      "date": "2026-12-04",
+      "title": "雨梦 · 朝间读物 · 2026年12月4日",
+      "sourcePath": "data/issues/034.html",
+      "anchors": [
+        "view-latest",
+        "d1204-weather",
+        "d1204-news",
+        "d1204-headlines",
+        "d1204-events",
+        "d1204-finance",
+        "d1204-sports",
+        "d1204-gossip",
+        "d1204-astro",
+        "d1204-wellness",
+        "d1204-meal",
         "flcalc-details",
         "flcalc",
         "fl-age",
@@ -452,14 +480,14 @@
         "fl-mealOut",
         "fl-sliderVal",
         "fl-slider",
-        "d1203-english",
-        "d1203-quote",
-        "d1203-reading",
-        "d1203-ai",
-        "d1203-astronomy",
-        "d1203-song",
-        "d1203-anime",
-        "d1203-flashnews"
+        "d1204-english",
+        "d1204-quote",
+        "d1204-reading",
+        "d1204-ai",
+        "d1204-astronomy",
+        "d1204-song",
+        "d1204-anime",
+        "d1204-flashnews"
       ]
     },
     {
