@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-52fdf031";
+window.__APP_JS_VERSION__ = "v6-a-0afb6f2f";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -174,7 +174,13 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
           navs[i].parentNode.insertBefore(spacer, navs[i]);
           items.push({ nav: navs[i], spacer: spacer, pinned: false });
         }
+        function getTabsH() {
+          var v = window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h');
+          var n = parseFloat(v);
+          return isNaN(n) ? 0 : n;
+        }
         function update() {
+          var tabsH = getTabsH();
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
             if (it.spacer.getClientRects().length === 0) {
@@ -188,15 +194,17 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
               continue;
             }
             var top = it.spacer.getBoundingClientRect().top;
-            var docTop = top + window.scrollY;
-            if (window.scrollY >= docTop - 0.5) {
+            if (top <= tabsH + 0.5) {
               if (!it.pinned) {
-                it.spacer.style.height = '78px';
+                var cs = window.getComputedStyle(it.nav);
+                var h = it.nav.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                it.spacer.style.height = h + 'px';
                 it.nav.classList.add('pinned');
                 it.pinned = true;
               }
-              it.nav.style.left = it.spacer.getBoundingClientRect().left + 'px';
-              it.nav.style.width = it.spacer.getBoundingClientRect().width + 'px';
+              var rect = it.spacer.getBoundingClientRect();
+              it.nav.style.left = rect.left + 'px';
+              it.nav.style.width = rect.width + 'px';
             } else if (it.pinned) {
               it.nav.classList.remove('pinned');
               it.nav.style.left = '';
@@ -260,10 +268,9 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
           var head = boxes[j].querySelector('.issue-head');
           if (!head || head.querySelector('.tab-btn.back-archive')) { continue; }
           var btn = document.createElement('button');
-          btn.className = 'tab-btn back-archive latest-origin-back';
+          btn.className = 'tab-btn back-archive';
           btn.setAttribute('type', 'button');
-          btn.textContent = '← 返回合集';
-          btn.hidden = true;
+          btn.textContent = '← 返回往期归档';
           var tools = head.querySelector('.issue-tools');
           if (tools) { head.insertBefore(btn, tools); }
           else { head.appendChild(btn); }
@@ -297,12 +304,13 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
           if (window.__scrollView) { window.__scrollMemory[window.__scrollView] = window.scrollY; }
         };
         window.settleScroll = function (key) {
-          var y = window.__scrollMemory[key];
           window.__scrollView = key;
           if (window.__skipNextSettleScroll) { window.__skipNextSettleScroll = false; return; }
-          if (typeof y === 'number') { window.scrollTo(0, y); }
-          else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+          catch (e) { window.scrollTo(0, 0); }
         };
+        var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
+        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
         function showLatest(fromOrigin) {
           if (!fromOrigin) {
             issueOrigin = 'archive';
@@ -318,7 +326,7 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
           settleScroll('view-archive');
         }
         function showIssue(date) {
-          if (date === '2026-12-04') { showLatest(issueOrigin !== 'archive'); return; }
+          if (date === latestDate) { showLatest(issueOrigin !== 'archive'); return; }
           var p = document.getElementById('view-' + date);
           if (!p) { showArchive(); return; }
           rememberScroll();
@@ -332,7 +340,7 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
@@ -364,8 +372,33 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
             showIssue(this.getAttribute('data-open-date'));
           });
         }
+        /* Ensure every archived issue panel has a top 「← 返回往期归档」 button inside .issue-head,
+           and #view-latest has a hidden origin-back button for returning to collections/anime/agent/weekly. */
+        (function () {
+          for (var p = 0; p < panels.length; p++) {
+            var head = panels[p].querySelector('.issue-head');
+            if (head && !head.querySelector('.tab-btn.back-archive')) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'tab-btn back-archive';
+              b.textContent = '← 返回往期归档';
+              head.appendChild(b);
+            }
+          }
+          if (viewLatest) {
+            var lhead = viewLatest.querySelector('.issue-head');
+            if (lhead && !lhead.querySelector('.tab-btn.back-archive')) {
+              var lb = document.createElement('button');
+              lb.type = 'button';
+              lb.className = 'tab-btn back-archive latest-origin-back';
+              lb.hidden = true;
+              lb.textContent = '← 返回往期归档';
+              lhead.appendChild(lb);
+            }
+          }
+        })();
         var issueOrigin = 'archive';
-        var backLabels = { archive: '← 返回归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        var backLabels = { archive: '← 返回往期归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
           for (var b = 0; b < tops.length; b++) {
@@ -1582,7 +1615,7 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
           var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
           for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
         }
-        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-04';
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-03';
         var lp2 = latestDs.split('-');
         ySel.innerHTML = '';
         for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }
@@ -1726,7 +1759,7 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
         if (!sub || !upd) { return; }
-        var LATEST = '2026-12-04';
+        var LATEST = '2026-12-03';
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1885,14 +1918,33 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
         }
         /* "《平凡的世界》——路遥" / "今日推荐：《暖暖》——梁静茹" /
            "今日推荐：《冰菓》（TV 动画 22 集，2012 年，已完结）" */
+        function stripOuterParens(s) {
+          if (!s) { return s; }
+          var open = s.charAt(0);
+          var close = open === '（' ? '）' : (open === '(' ? ')' : '');
+          if (!close || s.charAt(s.length - 1) !== close) { return s; }
+          var depth = 0;
+          for (var i = 0; i < s.length; i++) {
+            var ch = s.charAt(i);
+            if (ch === '（' || ch === '(') { depth++; }
+            else if (ch === '）' || ch === ')') {
+              depth--;
+              if (depth === 0 && i < s.length - 1) { return s; }
+            }
+          }
+          return depth === 0 ? s.slice(1, -1).trim() : s;
+        }
         function parseTtl(raw) {
-          var t = raw.replace(/^今日推荐：/, '').trim();
+          var t = raw.replace(/^今日推荐：/, '').replace(/^今日书目：/, '').trim();
           var m = t.match(/《([^》]+)》([\s\S]*)$/);
           if (!m) { return { title: t, sub: '' }; }
           var rest = m[2].trim();
           var sub = '';
           if (rest.indexOf('——') === 0) { sub = rest.slice(2).trim(); }
-          else if (rest) { sub = rest.replace(/^[（(]/, '').replace(/[）)]$/, ''); }
+          else if (rest) {
+            sub = rest.replace(/^[·・]\s*/, '');
+            sub = stripOuterParens(sub);
+          }
           return { title: '《' + m[1] + '》', sub: sub };
         }
         function ttlOf(sec) {
@@ -2181,10 +2233,9 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
           parent.appendChild(head);
         }
 
-        /* ---------- collections: 读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 ----------
-           （看过、Agent 合集不在此列：每日一漫与 Agent 合集各有独立
-           标签页，见下方「每日一漫」「Agent 合集」两节，分别渲染自
-           同一 entry.anime、entry.agent 字段。） */
+        /* ---------- collections: 读过 / 听过 / 一诗 / 金句 / 天文（共 5 组）----------
+           （每日一漫与 Agent 合集各有独立标签页，见下方「每日一漫」「Agent 合集」
+           两节，分别渲染自同一 entry.anime、entry.agent 字段。） */
         var collRoot = document.getElementById('coll-root');
         if (collRoot) {
           var groups = [
@@ -3164,7 +3215,7 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
         }
 
         function extractAboutAnchors(panel) {
-          var h2s = panel.querySelectorAll('h2');
+          var h2s = panel.querySelectorAll('h2.brief-title');
           if (!h2s.length) return null;
           var items = [];
           for (var i = 0; i < h2s.length; i++) {
@@ -3306,7 +3357,7 @@ window.__APP_JS_VERSION__ = "v6-a-52fdf031";
               var it = grp.items[s];
               var no = idx < 10 ? '0' + idx : String(idx);
               var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
-              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '">' +
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '" title="' + escRail(it.label) + '">' +
                      '<span class="mint-rail-no">' + no + '</span><span>' + escRail(it.label) + '</span></a>';
             }
             out += '</div>';

@@ -338,26 +338,32 @@
       .search-more-btn { display: block; width: 100%; margin: 4px 0 2px; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--mint); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
       mark.sr-hit { background: #ffe066; color: #191c1e; border-radius: 2px; padding: 0 2px; box-shadow: 0 0 0 1px rgba(201, 162, 0, .45); }
 
-      /* Mobile: single-row sticky bar (horizontal-scroll tabs + compact search + theme toggle) */
+      /* Mobile: clean 2-row non-sticky top bar (Row 1: full-width scrollable tabs;
+         Row 2: full-width search + theme toggle) so tabs and search never cram or truncate,
+         leaving .secnav as the single compact sticky bar on mobile. */
       @media (max-width: 860px) {
         .tabs {
-          padding: 4px 12px; gap: 8px;
-          flex-direction: row; align-items: center;
+          position: static;
+          padding: 8px 12px 10px; gap: 8px;
+          flex-direction: column; align-items: stretch;
           overflow: visible;
         }
+        #read-progress {
+          position: fixed; top: 0; bottom: auto; left: 0; z-index: 70;
+        }
         .tabs-scroll {
-          flex: 1 1 auto; min-width: 0; width: auto;
+          flex: 0 0 auto; min-width: 0; width: 100%;
           flex-wrap: nowrap; gap: 6px;
           overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;
           -webkit-overflow-scrolling: touch;
-          padding-right: 0;
+          padding: 2px 24px 2px 0;
         }
         .tabs-scroll::-webkit-scrollbar { display: none; }
-        .tabs-actions { width: auto; flex: 0 0 auto; margin-left: 0; gap: 6px; }
-        .site-search { flex: 0 0 118px; width: 118px; min-width: 0; margin-left: 0; }
-        .site-search input[type="search"] { padding: 6px 10px 6px 30px; font-size: 13px; }
+        .tabs-actions { width: 100%; flex: 0 0 auto; margin-left: 0; gap: 8px; }
+        .site-search { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 0; }
+        .site-search input[type="search"] { padding: 7px 12px 7px 32px; font-size: 13.5px; }
         .site-search-panel {
-          position: fixed; top: 54px; left: 16px; right: 16px;
+          position: absolute; top: calc(100% + 8px); left: 0; right: 0;
           width: auto; max-width: none; max-height: min(60vh, 460px);
         }
       }
@@ -451,7 +457,7 @@
         border-left: 2px solid transparent;
         transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       }
-      .mint-rail-link span:last-child { min-width: 0; overflow-wrap: anywhere; }
+      .mint-rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .mint-rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
       .mint-rail-link.is-active {
         background: var(--mint-soft); color: var(--mint);
@@ -518,20 +524,18 @@
       .copy-link-btn:hover, .share-btn:hover { border-color: var(--mint); color: var(--mint); }
       .copy-link-btn.copied, .share-btn.shared { color: var(--green); border-color: var(--green); }
 
-      /* 2026-12-02: stuck section nav sits below the sticky top tabs bar,
-         so it is never covered by it (was top:0, hidden behind .tabs on phones).
-         Tabs bar is 47px tall at <=860px, 59px above. */
-      @media (max-width: 860px) { :root { --tabs-h: 47px; } }
+      /* On <=860px .tabs is non-sticky so .secnav is the single compact sticky bar at top:0;
+         above 860px .tabs stays sticky at 59px. */
+      @media (max-width: 860px) { :root { --tabs-h: 0px; } }
       /* ---------- mobile/tablet sticky section nav (<1280px) ---------- */
-      /* Exact 52px + 10/16px = 78px footprint matches existing pin script 1:1 */
       .secnav {
         position: sticky; top: var(--tabs-h); z-index: 25;
         background: var(--bg);
-        background: color-mix(in srgb, var(--bg) 93%, transparent);
+        background: color-mix(in srgb, var(--bg) 95%, transparent);
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
         display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0;
-        height: 52px; min-height: 52px; margin: 10px 0 16px;
+        height: 48px; min-height: 48px; margin: 10px 0 16px;
       }
       .secnav.pinned {
         position: fixed; top: var(--tabs-h); margin: 0; border-top: none;
@@ -544,17 +548,17 @@
         position: relative; flex: 1 1 auto; min-width: 0;
         display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
         overflow-x: auto; overflow-y: hidden;
-        padding: 7px 14px 8px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        padding: 6px 28px 6px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
         overscroll-behavior-x: contain; scroll-snap-type: none; scroll-behavior: smooth;
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
-        mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent 100%);
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
       }
       .secnav-scroll::-webkit-scrollbar { display: none; }
       .secnav-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
       .secnav a {
         position: relative; z-index: 1;
         color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600;
-        height: 36px; padding: 0 11px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto;
+        height: 34px; padding: 0 11px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto;
         display: inline-flex; align-items: center;
       }
       .secnav a:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
@@ -564,8 +568,9 @@
         background: var(--ink); border-radius: 999px; opacity: 0; transition: none;
       }
       .secnav-tools {
-        flex: 0 0 auto; position: static; align-self: stretch;
-        display: flex; align-items: center; border-left: 1px solid var(--line); padding-left: 6px;
+        flex: 0 0 auto; position: relative; z-index: 2; align-self: stretch;
+        display: flex; align-items: center; background: var(--bg);
+        border-left: 1px solid var(--line); padding-left: 10px;
       }
       .secnav .toc-wrap { position: static; margin: 0 2px 0 0; align-self: center; }
       .toc-wrap { position: relative; flex: 0 0 auto; }
@@ -794,7 +799,7 @@
       }
       /* ---------- chapter dividers & section headers ---------- */
       .cat-group { scroll-margin-top: 24px; margin-bottom: 10px; }
-      @media (max-width: 860px) { .cat-group, section.blk { scroll-margin-top: 107px; } }
+      @media (max-width: 860px) { .cat-group, section.blk { scroll-margin-top: 60px; } }
       @media (min-width: 861px) and (max-width: 1279px) { .cat-group, section.blk { scroll-margin-top: 119px; } }
       @media (min-width: 1280px) { .cat-group, section.blk { scroll-margin-top: 64px; } }
 
@@ -885,8 +890,9 @@
         margin: 12px 0 8px; padding-top: 12px; border-top: 1px dashed var(--line);
       }
       .wx dl { margin: 0; font-size: 13.5px; line-height: 1.75; }
-      .wx dl div { display: flex; gap: 12px; padding: 7px 0; border-top: 1px dashed var(--line); }
-      .wx dt { color: var(--ink-3); flex: 0 0 60px; font-weight: 600; }
+      .wx dl div { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; border-top: 1px dashed var(--line); }
+      .wx dt { color: var(--ink-3); flex: 0 0 148px; font-weight: 600; }
+      @media (max-width: 520px) { .wx dt { flex: 0 0 104px; } }
       .wx dd { margin: 0; color: var(--ink-2); min-width: 0; }
       .wx dd b { color: var(--ink); }
       .wx .tip {
@@ -1686,12 +1692,22 @@
       .brk-back { margin: 0 0 14px; }
       .brk-back-b { margin: 16px 0 0; }
       .brk-backbar {
-        position: sticky; top: 0; z-index: 15;
+        position: sticky; top: var(--tabs-h); z-index: 15;
         background: color-mix(in srgb, var(--bg) 94%, transparent);
         backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
         padding: 10px 0; margin: 0 0 12px; border-bottom: 1px solid var(--line);
       }
       .brk-backbar .brk-back { margin: 0; }
+      .view-backbar {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+      }
+      .view-sublinks {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin: 0 0 18px; padding: 10px 14px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      }
+      .view-sublinks-label { font-size: 13px; color: var(--ink-3); font-weight: 600; }
 
       .coll-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 28px 0 10px; border-bottom: 1px solid var(--line-strong); padding-bottom: 6px; }
       .coll-h:first-child { margin-top: 2px; }
@@ -1713,6 +1729,11 @@
       .coll-item .coll-syn { font-size: 13px; line-height: 1.65; color: var(--ink-2); margin-top: 2px; }
       .coll-item .coll-date { font-family: var(--mono); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
       .coll-item .coll-go { flex: 0 0 auto; color: var(--mint); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+      @media (max-width: 640px) {
+        .coll-item { flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; padding: 13px 6px; }
+        .coll-item .coll-main { flex: 1 1 100%; width: 100%; }
+        .coll-item .coll-go { flex: 0 0 100%; text-align: right; margin-top: 2px; }
+      }
       .coll-detail {
         background: var(--surface); border: 1px solid var(--line-strong);
         border-radius: var(--radius); padding: 12px 20px 16px; margin: 6px 0 10px;
@@ -2116,7 +2137,7 @@
         font-size: 12.5px; color: var(--ink-3); line-height: 1.8;
       }
       footer .f-title { font-family: var(--serif); font-weight: 900; color: var(--ink); font-size: 15px; letter-spacing: .14em; margin-bottom: 4px; }
-      .footer-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
+      .footer-links { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
       .footer-links button, .footer-links a { appearance: none; background: none; border: 0; padding: 4px 0; color: var(--mint); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
       .footer-links button:hover, .footer-links a:hover { text-decoration: underline; }
       .footer-links .footer-note { font-size: 12.5px; color: var(--ink-3); padding: 4px 0; }

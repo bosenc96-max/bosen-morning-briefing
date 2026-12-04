@@ -41,10 +41,9 @@
           var head = boxes[j].querySelector('.issue-head');
           if (!head || head.querySelector('.tab-btn.back-archive')) { continue; }
           var btn = document.createElement('button');
-          btn.className = 'tab-btn back-archive latest-origin-back';
+          btn.className = 'tab-btn back-archive';
           btn.setAttribute('type', 'button');
-          btn.textContent = '← 返回合集';
-          btn.hidden = true;
+          btn.textContent = '← 返回往期归档';
           var tools = head.querySelector('.issue-tools');
           if (tools) { head.insertBefore(btn, tools); }
           else { head.appendChild(btn); }
