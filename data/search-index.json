@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-53363582",
+  "buildVersion": "v6-a-2f196874",
   "deployMode": "split-static",
   "totalEntries": 1033,
   "entries": [
@@ -7120,7 +7120,7 @@
       "date": "",
       "anchorId": "view-anime",
       "title": "anime",
-      "text": "← 返回清赏雅集 ← 返回今朝新刊 番影留帧 各期「每日一漫」推荐 · 按作者平时的看番类型筛选 ·"
+      "text": "← 返回清赏雅集 ← 返回今朝新刊 番影留帧 各期「一帧好番」推荐 · 按作者平时的看番类型筛选 ·"
     },
     {
       "type": "extra",
