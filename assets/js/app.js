@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-20b8f822";
+window.__APP_JS_VERSION__ = "v6-a-8aca615a";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -629,7 +629,7 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-breaking', 'tab-weekly', 'tab-archive', 'tab-collections', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
