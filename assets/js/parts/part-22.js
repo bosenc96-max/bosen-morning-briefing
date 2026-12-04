@@ -215,24 +215,35 @@
       })();
       /* ---------- About gallery evaluator filter ---------- */
       (function () {
-        var viewAbout = document.getElementById('view-about');
-        if (!viewAbout) return;
-        var bar = viewAbout.querySelector('.gallery-filter');
-        if (!bar) return;
-        var pills = bar.querySelectorAll('.gallery-pill');
-        var sections = viewAbout.querySelectorAll('.gallery-section[data-evaluator]');
-        bar.addEventListener('click', function (e) {
-          var btn = e.target.closest('.gallery-pill');
-          if (!btn) return;
-          var key = btn.getAttribute('data-filter');
-          for (var i = 0; i < pills.length; i++) {
-            var active = pills[i] === btn;
-            pills[i].classList.toggle('is-active', active);
-            pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
-          }
-          for (var j = 0; j < sections.length; j++) {
-            var ev = sections[j].getAttribute('data-evaluator');
-            sections[j].hidden = (key !== 'all' && ev !== key);
-          }
-        });
+        /* [95+ P3-I1] 首屏 IIFE 抽成可重入函数：拆分后关于面板按需加载，
+           解析时可能只有占位 div（无 .gallery-filter），绑定改由 hydrateExtra
+           在面板就位后调 window.__wireAboutGallery(panel) 重建；
+           dataset.galleryBound 守卫防重复绑定（与 dataset.navBound 同款）。
+           解析时仍立即调一次，内联/monolith 树行为不变。 */
+        function wireAboutGallery(panel) {
+          var viewAbout = panel || document.getElementById('view-about');
+          if (!viewAbout) { return; }
+          var bar = viewAbout.querySelector('.gallery-filter');
+          if (!bar) { return; }
+          if (viewAbout.dataset.galleryBound) { return; }
+          viewAbout.dataset.galleryBound = '1';
+          var pills = bar.querySelectorAll('.gallery-pill');
+          var sections = viewAbout.querySelectorAll('.gallery-section[data-evaluator]');
+          bar.addEventListener('click', function (e) {
+            var btn = e.target.closest('.gallery-pill');
+            if (!btn) return;
+            var key = btn.getAttribute('data-filter');
+            for (var i = 0; i < pills.length; i++) {
+              var active = pills[i] === btn;
+              pills[i].classList.toggle('is-active', active);
+              pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+            for (var j = 0; j < sections.length; j++) {
+              var ev = sections[j].getAttribute('data-evaluator');
+              sections[j].hidden = (key !== 'all' && ev !== key);
+            }
+          });
+        }
+        window.__wireAboutGallery = wireAboutGallery;
+        wireAboutGallery(document.getElementById('view-about'));
       })();
