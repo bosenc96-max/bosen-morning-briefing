@@ -1038,10 +1038,20 @@ function main() {
   const issuesContent = IS_MONOLITH
     ? issuesData.map((i) => i.html).join('')
     : latestIssues.map((i) => i.html).join('');
+  // [95+ P3-D1 §2.2] split-static 下 breaking/about 只留占位 div（按需加载由 I1 实现）；
+  // 其余 5 个 extras 继续内联；monolith 分支全量内联不动。占位 div 的缩进与壳内原 view 开标签一致。
+  const LAZY_EXTRAS = {
+    breaking: '      <div id="view-breaking" role="tabpanel" aria-labelledby="tab-breaking" hidden data-lazy-src="./data/extras/breaking.html"></div>\n',
+    about: '            <div id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden data-lazy-src="./data/extras/about.html"></div>\n',
+  };
   let extrasContent = '';
   for (const seg of manifest.extrasAssembly) {
     if (seg.type === 'view') {
-      extrasContent += extrasByKey[seg.key].html;
+      if (!IS_MONOLITH && Object.prototype.hasOwnProperty.call(LAZY_EXTRAS, seg.key)) {
+        extrasContent += LAZY_EXTRAS[seg.key];
+      } else {
+        extrasContent += extrasByKey[seg.key].html;
+      }
     } else {
       extrasContent += seg.lines.join('\n') + '\n';
     }
@@ -1105,6 +1115,15 @@ function main() {
   const globalIdsCheck = extractIds(compiledHtml);
   if (globalIdsCheck.duplicates.length > 0) {
     throw new Error(`[BUILD ERROR] 编译后 index.html 存在跨模块重复锚点 ID: ${globalIdsCheck.duplicates.join(', ')}`);
+  }
+
+  // [95+ P3-D1 §2.2] split-static 构建断言：breaking/about 本体已出壳，只留占位 div。
+  // 断言失败则构建失败（fail 退出码 1）。monolith 分支全量内联，不适用此断言。
+  if (!IS_MONOLITH) {
+    if (compiledHtml.includes('id="breaking-list"')) fail('拆分断言失败：split-static 的 index.html 仍含 id="breaking-list"（号外本体未出壳）');
+    if (compiledHtml.includes('class="gallery-filter"')) fail('拆分断言失败：split-static 的 index.html 仍含 class="gallery-filter"（关于本体未出壳）');
+    if (!compiledHtml.includes('data-lazy-src="./data/extras/breaking.html"')) fail('拆分断言失败：split-static 的 index.html 缺少 view-breaking 占位 div 的 data-lazy-src');
+    if (!compiledHtml.includes('data-lazy-src="./data/extras/about.html"')) fail('拆分断言失败：split-static 的 index.html 缺少 view-about 占位 div 的 data-lazy-src');
   }
 
   // ---- 4. feed.xml（D7/D8/D9：旧 feed 原文复用 + 新项按原格式生成）----

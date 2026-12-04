@@ -108,7 +108,8 @@
           }
         }
         /* [95+ L2] JSON 索引分支：把 data/search-index.json（或 monolith 内联）
-           的 entries 映射为运行内存条目；type 'extra' 整块不索引（DOM 分支也不索引它）。
+           的 entries 映射为运行内存条目；type 'extra' 整块不索引（DOM 分支也不索引它），
+           唯独 about 例外——见 [95+ P3-I3]。
            映射后 About/教程仍由 indexAboutAndTutorial() 补上。 */
         function buildJsonIndex(idx) {
           if (!idx || !idx.entries) { return false; }
@@ -118,9 +119,23 @@
           tutFetchStarted = false;
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
-            if (e.type === 'extra') { continue; }
             var text = norm(e.text || '');
             if (!text) { continue; }
+            if (e.type === 'extra') {
+              /* [95+ P3-I3] 方案 A：about 的整块 extra 条目映射为 1 条 type:'about'
+                 结果（标题“关于”，id:'view-about'，文本即该 extra 条目的 text）。
+                 拆分后首屏 DOM 里没有 #view-about，indexAboutAndTutorial() 的 DOM
+                 补索引失效，JSON 路径须由此恢复可搜。breaking 的 extra 条目仍
+                 跳过（已有 20 条单篇，重复）。 */
+              if (e.moduleId === 'about') {
+                index.push({
+                  type: 'about', sortKey: '0000-about',
+                  date: '关于', name: '关于', id: 'view-about',
+                  text: text, lower: text.toLowerCase()
+                });
+              }
+              continue;
+            }
             var name = norm(e.title || '');
             if (e.type === 'issue-section' || e.type === 'issue') {
               index.push({ type: 'issue', sortKey: e.date, date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
@@ -600,8 +615,9 @@
           function finish() {
             if (token !== hitToken) { return; }
             /* Batch 1 (2026-12-01, O1): no in-page highlight for About
-               results — the About view holds the avatar as a huge base64
-               data URI, and rewriting its HTML would be slow and risky. */
+               results — about 用 images/avatar.webp 文件引用 (not a
+               base64 data URI), and rewriting its HTML would be slow
+               and risky. */
             if (entry.type === 'about') { return; }
             var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
             if (!applyHits(hitTarget, q)) { showGotoFailure(); return; }
@@ -613,13 +629,42 @@
             if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
           }
           if (entry.type === 'breaking') {
-            var tb = document.getElementById('tab-breaking');
-            if (tb) { tb.click(); }
-            var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
-            if (row) { row.click(); }
+            /* [95+ P3-I3] 号外面板按需加载：先 await ensureExtra('breaking')，
+               失败 → 失败提示（停在原视图）；成功后再点对应行；行不存在
+               （未知 id）→ 失败提示。 */
             lastQuery = q;
             token = ++hitToken;
-            window.requestAnimationFrame(function () { finish(); });
+            var brkP = (typeof window.__ensureExtraPanel === 'function')
+              ? Promise.resolve(window.__ensureExtraPanel('breaking')) : Promise.resolve(null);
+            brkP.then(function (panel) {
+              if (token !== hitToken) { return; }
+              if (!panel) { showGotoFailure(); return; }
+              var tb = document.getElementById('tab-breaking');
+              if (tb) { tb.click(); }
+              var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
+              if (!row) { showGotoFailure(); return; }
+              row.click();
+              window.requestAnimationFrame(function () { finish(); });
+            }, function () {
+              if (token === hitToken) { showGotoFailure(); }
+            });
+          } else if (entry.type === 'about') {
+            /* [95+ P3-I3] 关于面板按需加载：先 await ensureExtra('about')，
+               失败 → 失败提示；成功后点 tab-about，随后 finish()
+               （不做页内高亮，Batch 1 O1 行为保留）。 */
+            lastQuery = q;
+            token = ++hitToken;
+            var abtP = (typeof window.__ensureExtraPanel === 'function')
+              ? Promise.resolve(window.__ensureExtraPanel('about')) : Promise.resolve(null);
+            abtP.then(function (panel) {
+              if (token !== hitToken) { return; }
+              if (!panel) { showGotoFailure(); return; }
+              var tbA = document.getElementById('tab-about');
+              if (tbA) { tbA.click(); }
+              finish();
+            }, function () {
+              if (token === hitToken) { showGotoFailure(); }
+            });
           } else if (entry.type === 'tutorial') {
             var tBox = document.getElementById(entry.tutBoxId);
             if (!tBox) {
@@ -635,16 +680,16 @@
             lastQuery = q;
             token = ++hitToken;
             window.requestAnimationFrame(function () { finish(); });
-          } else if (entry.type === 'about' || entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') {
-            /* Batch 1 (2026-12-01, O1): About / 合集 / 每日一漫 /
+          } else if (entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') {
+            /* Batch 1 (2026-12-01, O1): 合集 / 每日一漫 /
                Agent 合集 results open their tab and scroll to the
-               row or section; a hidden 合集 row is revealed first. */
-            var tabId = entry.type === 'about' ? 'tab-about' : entry.type === 'collection' ? 'tab-collections' : entry.type === 'anime' ? 'tab-anime' : 'tab-agent';
+               row or section; a hidden 合集 row is revealed first.
+               （about 已在上一分支单独处理：先 await ensureExtra。） */
+            var tabId = entry.type === 'collection' ? 'tab-collections' : entry.type === 'anime' ? 'tab-anime' : 'tab-agent';
             var tb2 = document.getElementById(tabId);
             if (tb2) { tb2.click(); }
             lastQuery = q;
             token = ++hitToken;
-            if (entry.type === 'about') { finish(); return; }
             /* 合集/一漫/Agent 行可能尚未渲染（collections.json 异步加载）：
                等行出现再继续，2 秒等不到则失败提示。 */
             waitForRow(entry.id, function (rowEl) {
