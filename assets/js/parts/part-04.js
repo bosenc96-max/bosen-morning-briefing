@@ -37,9 +37,13 @@
         var boxes = [];
         var panelBoxes = document.querySelectorAll('.issue-panel');
         for (var i = 0; i < panelBoxes.length; i++) { boxes.push(panelBoxes[i]); }
-        for (var j = 0; j < boxes.length; j++) {
-          var head = boxes[j].querySelector('.issue-head');
-          if (!head || head.querySelector('.tab-btn.back-archive')) { continue; }
+        /* [95+ L2] 归档面板头部的返回按钮：ensurePanel 水合新加载的期面板时复用；
+           含 .tab-btn.back-archive 守卫，重复调用不重复种按钮。
+           注意：view-latest 的特殊处理（latest-origin-back、删底部返回归档）
+           只在首屏解析时跑一次，水合的面板一律是归档面板，不走那条分支。 */
+        function plantBackButton(box) {
+          var head = box.querySelector('.issue-head');
+          if (!head || head.querySelector('.tab-btn.back-archive')) { return; }
           var btn = document.createElement('button');
           btn.className = 'tab-btn back-archive';
           btn.setAttribute('type', 'button');
@@ -47,5 +51,9 @@
           var tools = head.querySelector('.issue-tools');
           if (tools) { head.insertBefore(btn, tools); }
           else { head.appendChild(btn); }
+        }
+        window.__plantBackButton = plantBackButton;
+        for (var j = 0; j < boxes.length; j++) {
+          plantBackButton(boxes[j]);
         }
       })();

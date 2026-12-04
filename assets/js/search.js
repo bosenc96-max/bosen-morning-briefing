@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
+window.__SEARCH_JS_VERSION__ = "v6-a-20b8f822";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -21,51 +21,16 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
            scripts that run after this one, so an eager build would
            miss them. */
         var index = [];
-        var indexBuilt = false;
-        function buildIndex() {
-          if (indexBuilt) { return; }
-          indexBuilt = true;
-        var containers = [];
-        var latest = document.getElementById('view-latest');
-        if (latest) { containers.push(latest); }
-        var issuePanels = document.querySelectorAll('.issue-panel');
-        for (var c = 0; c < issuePanels.length; c++) { containers.push(issuePanels[c]); }
-        for (var i = 0; i < containers.length; i++) {
-          var box = containers[i];
-          var copyBtn = box.querySelector('.copy-link-btn[data-copy-date]');
-          if (!copyBtn) { continue; }
-          var date = copyBtn.getAttribute('data-copy-date');
-          var sections = box.querySelectorAll('section.blk[id]');
-          for (var j = 0; j < sections.length; j++) {
-            var sec = sections[j];
-            var h2 = sec.querySelector('.blk-head h2');
-            var name = h2 ? norm(h2.textContent) : '';
-            var text = norm(sec.textContent);
-            if (!text) { continue; }
-            index.push({
-              type: 'issue', sortKey: date,
-              date: date, name: name, id: sec.id,
-              text: text, lower: text.toLowerCase()
-            });
-          }
+        var domIndexBuilt = false;
+        var jsonIndexBuilt = false;
+        var jsonFetchPending = false;
+        var srN = 0;
+        function srId(el, prefix) {
+          if (!el.id) { el.id = prefix + '-' + (srN++); }
+          return el.id;
         }
-        /* Index all Breaking News articles (#breaking-detail .brk-item[id]) */
-        var brkItems = document.querySelectorAll('#breaking-detail .brk-item[id]');
-        for (var bi = 0; bi < brkItems.length; bi++) {
-          var brk = brkItems[bi];
-          var bh = brk.querySelector('h2, h3, .brk-title');
-          var bname = bh ? norm(bh.textContent) : brk.id;
-          var bdm = brk.id.match(/(\d{4}-\d{2}-\d{2})/);
-          var bdate = bdm ? bdm[1] : '2026-11-01';
-          var btext = norm(brk.textContent);
-          if (!btext) { continue; }
-          index.push({
-            type: 'breaking', sortKey: bdate,
-            date: '号外 · ' + bdate.slice(5), name: bname, id: brk.id,
-            text: btext, lower: btext.toLowerCase()
-          });
-        }
-        /* Index Antigravity Tutorial A / B / C sections (DOM or standalone tutorial-antigravity.html) */
+        /* [95+ L2] About 与教程索引：JSON（data/search-index.json）不含这两类条目，
+           仍走 DOM/独立文件；JSON 分支与 DOM 分支共用这一段。 */
         var tutVers = [
           { ver: 'a', id: 'tut-a', label: '教程 A 版' },
           { ver: 'b', id: 'tut-b', label: '教程 B 版' },
@@ -122,37 +87,144 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
             })
             .catch(function () {});
         }
-        if (indexTutorialFromDoc(document) === 0) {
-          loadExternalTutorialIndex();
+        function indexAboutAndTutorial() {
+          if (indexTutorialFromDoc(document) === 0) {
+            loadExternalTutorialIndex();
+          }
+          var aboutBox = document.getElementById('view-about');
+          if (aboutBox) {
+            var aboutSecs = aboutBox.querySelectorAll('section.about, section.brief');
+            for (var ab = 0; ab < aboutSecs.length; ab++) {
+              var aSec = aboutSecs[ab];
+              var aH = aSec.querySelector('h2');
+              var aName = aH ? norm(aH.textContent) : '关于';
+              var aText = norm(aSec.textContent);
+              if (!aText) { continue; }
+              index.push({
+                type: 'about', sortKey: '0000-about-' + ab,
+                date: '关于', name: aName, id: srId(aSec, 'sr-about'),
+                text: aText, lower: aText.toLowerCase()
+              });
+            }
+          }
         }
-        /* Batch 1 (2026-12-01, O1): also index the About page, the
-           seven 合集 groups, the 每日一漫 tab and the Agent 合集 tab.
-           These are rendered at runtime by the collections script, so
-           they are only readable now (first search), not at parse time.
-           Rows and cards without an id get one here so a result can
-           scroll back to them; each 合集 group remembers its
-           "展开其余" button so a hidden row can be revealed first. */
-        var srN = 0;
-        function srId(el, prefix) {
-          if (!el.id) { el.id = prefix + '-' + (srN++); }
-          return el.id;
+        /* [95+ L2] JSON 索引分支：把 data/search-index.json（或 monolith 内联）
+           的 entries 映射为运行内存条目；type 'extra' 整块不索引（DOM 分支也不索引它）。
+           映射后 About/教程仍由 indexAboutAndTutorial() 补上。 */
+        function buildJsonIndex(idx) {
+          if (!idx || !idx.entries) { return false; }
+          index = [];
+          srN = 0;
+          tutIndexed = false;
+          tutFetchStarted = false;
+          for (var i = 0; i < idx.entries.length; i++) {
+            var e = idx.entries[i];
+            if (e.type === 'extra') { continue; }
+            var text = norm(e.text || '');
+            if (!text) { continue; }
+            var name = norm(e.title || '');
+            if (e.type === 'issue-section' || e.type === 'issue') {
+              index.push({ type: 'issue', sortKey: e.date, date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
+            } else if (e.type === 'breaking') {
+              index.push({ type: 'breaking', sortKey: e.ds || e.date, date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
+            } else if (e.type === 'collection') {
+              index.push({ type: 'collection', sortKey: '0000-coll', date: e.date, name: name, id: e.anchorId, moreBtnId: e.moreBtnId || null, text: text, lower: text.toLowerCase() });
+            } else if (e.type === 'anime') {
+              index.push({ type: 'anime', sortKey: '0000-anime', date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
+            } else if (e.type === 'agent') {
+              index.push({ type: 'agent', sortKey: '0000-agent', date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
+            }
+          }
+          indexAboutAndTutorial();
+          index.sort(function (a, b) {
+            if (a.sortKey === b.sortKey) { return 0; }
+            return a.sortKey < b.sortKey ? 1 : -1;
+          });
+          jsonIndexBuilt = true;
+          return true;
         }
-        var aboutBox = document.getElementById('view-about');
-        if (aboutBox) {
-          var aboutSecs = aboutBox.querySelectorAll('section.about, section.brief');
-          for (var ab = 0; ab < aboutSecs.length; ab++) {
-            var aSec = aboutSecs[ab];
-            var aH = aSec.querySelector('h2');
-            var aName = aH ? norm(aH.textContent) : '关于';
-            var aText = norm(aSec.textContent);
-            if (!aText) { continue; }
+        /* [95+ L2] JSON 就绪时若当前是 DOM 索引则替换为 JSON 索引，并用当前
+           查询重跑（最新查询优先：重跑读 input.value 的现值）。 */
+        function upgradeIndexFromJson(idx) {
+          if (jsonIndexBuilt) { return; }
+          if (!buildJsonIndex(idx)) { return; }
+          if (input.value.trim()) { runSearch(); }
+        }
+        /* [95+ L2] 懒加载触发：focus/input/FAB/页脚四处共用同一份 Promise
+           （ensureSearchIndex 内去重）；JSON 不可用时解析为 null，重跑走 DOM 分支。 */
+        function triggerJsonIndex() {
+          if (typeof window.ensureSearchIndex !== 'function') { return; }
+          if (window.__VERIFIED_SEARCH_INDEX__) { upgradeIndexFromJson(window.__VERIFIED_SEARCH_INDEX__); return; }
+          if (jsonIndexBuilt || jsonFetchPending) { return; }
+          jsonFetchPending = true;
+          window.ensureSearchIndex().then(function (idx) {
+            jsonFetchPending = false;
+            if (idx) { upgradeIndexFromJson(idx); }
+            else if (input.value.trim()) { runSearch(); }
+          });
+        }
+        /* [95+ L2] 升级感知的 buildIndex：JSON 可用时走 JSON 分支；JSON 还在
+           路上时返回 false（runSearch 显示加载态，不走 DOM 分支抢跑）；
+           否则走现有 DOM 分支。返回 true 表示索引已就绪。 */
+        function buildIndex() {
+          if (jsonIndexBuilt || domIndexBuilt) { return true; }
+          if (window.__MONOLITH_MODE__ && window.__INLINE_SEARCH_INDEX__) {
+            return buildJsonIndex(window.__INLINE_SEARCH_INDEX__);
+          }
+          if (window.__VERIFIED_SEARCH_INDEX__) {
+            return buildJsonIndex(window.__VERIFIED_SEARCH_INDEX__);
+          }
+          if (jsonFetchPending) { return false; }
+          buildDomIndex();
+          return true;
+        }
+        function buildDomIndex() {
+          if (domIndexBuilt) { return; }
+          domIndexBuilt = true;
+        var containers = [];
+        var latest = document.getElementById('view-latest');
+        if (latest) { containers.push(latest); }
+        var issuePanels = document.querySelectorAll('.issue-panel');
+        for (var c = 0; c < issuePanels.length; c++) { containers.push(issuePanels[c]); }
+        for (var i = 0; i < containers.length; i++) {
+          var box = containers[i];
+          var copyBtn = box.querySelector('.copy-link-btn[data-copy-date]');
+          if (!copyBtn) { continue; }
+          var date = copyBtn.getAttribute('data-copy-date');
+          var sections = box.querySelectorAll('section.blk[id]');
+          for (var j = 0; j < sections.length; j++) {
+            var sec = sections[j];
+            var h2 = sec.querySelector('.blk-head h2');
+            var name = h2 ? norm(h2.textContent) : '';
+            var text = norm(sec.textContent);
+            if (!text) { continue; }
             index.push({
-              type: 'about', sortKey: '0000-about-' + ab,
-              date: '关于', name: aName, id: srId(aSec, 'sr-about'),
-              text: aText, lower: aText.toLowerCase()
+              type: 'issue', sortKey: date,
+              date: date, name: name, id: sec.id,
+              text: text, lower: text.toLowerCase()
             });
           }
         }
+        /* Index all Breaking News articles (#breaking-detail .brk-item[id]) */
+        var brkItems = document.querySelectorAll('#breaking-detail .brk-item[id]');
+        for (var bi = 0; bi < brkItems.length; bi++) {
+          var brk = brkItems[bi];
+          var bh = brk.querySelector('h2, h3, .brk-title');
+          var bname = bh ? norm(bh.textContent) : brk.id;
+          var bdm = brk.id.match(/(\d{4}-\d{2}-\d{2})/);
+          var bdate = bdm ? bdm[1] : '2026-11-01';
+          var btext = norm(brk.textContent);
+          if (!btext) { continue; }
+          index.push({
+            type: 'breaking', sortKey: bdate,
+            date: '号外 · ' + bdate.slice(5), name: bname, id: brk.id,
+            text: btext, lower: btext.toLowerCase()
+          });
+        }
+        /* [95+ L2] About/教程走共用分支 indexAboutAndTutorial()（见上）；
+           合集/一漫/Agent 行仍在此处从 DOM 读（JSON 分支里它们来自 JSON）。
+           行与卡片无 id 时 srId 补一个，合集组记下“展开其余”按钮以便揭示隐藏行。 */
+        indexAboutAndTutorial();
         var collRoot = document.getElementById('coll-root');
         if (collRoot) {
           var collGroups = [];
@@ -306,17 +378,19 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
             p.normalize();
           }
         }
+        /* [95+ L2] 返回布尔值：目标 section 不存在时返回 false，由 goTo 显示失败提示；
+           成功高亮返回 true。 */
         function applyHits(entry, q) {
           clearHits();
           if (!q) { q = lastQuery; }
-          if (!q) { return; }
+          if (!q) { return false; }
           var sec = document.getElementById(entry.id);
-          if (!sec) { return; }
+          if (!sec) { return false; }
           /* 包一补审 B1-04：正文高亮与匹配口径统一——旧版按整串查询
              找文本，两个不连续的词拼出的整串在正文里根本不存在，
              跳过去一个高亮都没有。现在按每个分词分别标出。 */
           var toks = q.toLowerCase().split(/\s+/).filter(function (t) { return t; });
-          if (!toks.length) { return; }
+          if (!toks.length) { return false; }
           function hasTok(s) {
             for (var hi = 0; hi < toks.length; hi++) { if (s.indexOf(toks[hi]) !== -1) { return true; } }
             return false;
@@ -365,6 +439,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
             frag.appendChild(document.createTextNode(text.slice(last)));
             node.parentNode.replaceChild(frag, node);
           }
+          return true;
         }
 
         function clearSearch() { hitToken++; input.value = ''; hidePanel(); clearHits(); lastQuery = ''; }
@@ -373,14 +448,24 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
         var shownCount = LIMIT;
         function runSearch() {
           var q = input.value.trim();
-          if (!indexBuilt) { buildIndex(); }
+          if (!q) { hitToken++; lastQuery = ''; clearHits(); hidePanel(); return; }
+          /* [95+ L2] 索引还在路上（JSON fetch 未决）：显示加载态，等 JSON
+             就绪后 triggerJsonIndex 的 then 里自动重跑；不走 DOM 分支抢跑。 */
+          if (!buildIndex()) {
+            panel.innerHTML = '';
+            var loading = document.createElement('div');
+            loading.className = 'search-empty';
+            loading.textContent = '正在加载搜索索引…';
+            panel.appendChild(loading);
+            panel.hidden = false;
+            return;
+          }
           /* Batch 1 (2026-12-01, O2): a new query resets paging to the
              first 30; "加载更多" grows shownCount and re-runs. */
           if (q !== lastQuery) { shownCount = LIMIT; }
           hitToken++; /* a new query retires any pending re-application */
           lastQuery = q;
           clearHits(); /* a new query retires the previous highlights */
-          if (!q) { hidePanel(); return; }
           var ql = q.toLowerCase();
           var toks = ql.split(/\s+/).filter(function (t) { return t; });
           var matches = [];
@@ -488,15 +573,54 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
            applied after the archive click returns, because switching
            issues clears the search (see the listener below) and that
            clearing must not wipe the fresh highlights. */
+        /* [95+ L2] 异步 goTo：先 await ensurePanel 再点归档条目、再 applyHits、
+           再 scrollIntoView；目标 section 不存在时 applyHits 返回 false，
+           由 goTo 显示失败提示。固定延时补涂（450/1400ms）改成加载完成后的
+           确定性一次＋requestAnimationFrame 后一次；滚动不再等 420ms。
+           注意令牌时序：归档/标签点击会触发文档监听的 clearSearch（它也 bump
+           hitToken），所以 token 须在同步点击之后、异步等待之前取。 */
+        function waitForRow(id, done) {
+          var tries = 0;
+          (function poll() {
+            var el = document.getElementById(id);
+            if (el) { done(el); return; }
+            if (++tries > 120) { done(null); return; }
+            window.requestAnimationFrame(poll);
+          })();
+        }
         function goTo(entry) {
           var q = lastQuery;
           hidePanel();
           input.blur();
+          var token;
+          function showGotoFailure() {
+            if (typeof window.__showLoadStatus === 'function') {
+              window.__showLoadStatus('error', '未找到“' + entry.name + '”的目标内容，它可能已被更新。');
+            }
+          }
+          function finish() {
+            if (token !== hitToken) { return; }
+            /* Batch 1 (2026-12-01, O1): no in-page highlight for About
+               results — the About view holds the avatar as a huge base64
+               data URI, and rewriting its HTML would be slow and risky. */
+            if (entry.type === 'about') { return; }
+            var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
+            if (!applyHits(hitTarget, q)) { showGotoFailure(); return; }
+            window.requestAnimationFrame(function () {
+              if (token !== hitToken) { return; }
+              applyHits(hitTarget, q);
+            });
+            var el = document.getElementById(entry.id);
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          }
           if (entry.type === 'breaking') {
             var tb = document.getElementById('tab-breaking');
             if (tb) { tb.click(); }
             var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
             if (row) { row.click(); }
+            lastQuery = q;
+            token = ++hitToken;
+            window.requestAnimationFrame(function () { finish(); });
           } else if (entry.type === 'tutorial') {
             var tBox = document.getElementById(entry.tutBoxId);
             if (!tBox) {
@@ -509,6 +633,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
               var tBtn = document.getElementById('tut-open-' + entry.tutVer);
               if (tBtn) { tBtn.click(); }
             }
+            lastQuery = q;
+            token = ++hitToken;
+            window.requestAnimationFrame(function () { finish(); });
           } else if (entry.type === 'about' || entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') {
             /* Batch 1 (2026-12-01, O1): About / 合集 / 每日一漫 /
                Agent 合集 results open their tab and scroll to the
@@ -516,47 +643,53 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
             var tabId = entry.type === 'about' ? 'tab-about' : entry.type === 'collection' ? 'tab-collections' : entry.type === 'anime' ? 'tab-anime' : 'tab-agent';
             var tb2 = document.getElementById(tabId);
             if (tb2) { tb2.click(); }
-            if (entry.type === 'collection' && entry.moreBtnId) {
-              var rowEl = document.getElementById(entry.id);
-              var mb = document.getElementById(entry.moreBtnId);
-              if (mb && rowEl && rowEl.hidden) { mb.click(); }
-            }
+            lastQuery = q;
+            token = ++hitToken;
+            if (entry.type === 'about') { finish(); return; }
+            /* 合集/一漫/Agent 行可能尚未渲染（collections.json 异步加载）：
+               等行出现再继续，2 秒等不到则失败提示。 */
+            waitForRow(entry.id, function (rowEl) {
+              if (token !== hitToken) { return; }
+              if (!rowEl) { showGotoFailure(); return; }
+              if (entry.type === 'collection' && entry.moreBtnId) {
+                var mb = document.getElementById(entry.moreBtnId);
+                if (mb && rowEl.hidden) { mb.click(); }
+              }
+              finish();
+            });
           } else {
+            /* 期数条目：点归档条目（沿用旧机制：归档点击触发异步 showIssue
+               切换，并把 issueOrigin 置为 archive），再 await 同一份
+               showIssue 切换（ensurePanel 内去重，不重复取文件），
+               最后高亮＋滚动。面板加载失败时 part-05 已出失败提示/回归档，
+               这里不再重复提示。 */
             var arch = document.querySelector('.arch-item[data-open-date="' + entry.date + '"]');
             if (arch) { arch.click(); }
+            lastQuery = q;
+            token = ++hitToken;
+            var showP = (typeof window.__showIssue === 'function')
+              ? Promise.resolve(window.__showIssue(entry.date)) : Promise.resolve(null);
+            showP.then(function (panel) {
+              if (token !== hitToken) { return; }
+              if (!panel) { return; }
+              finish();
+            }, function () {
+              if (token === hitToken) { showGotoFailure(); }
+            });
           }
-          lastQuery = q;
-          var token = ++hitToken; /* after the click's clearing bumped it */
-          var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
-          /* Batch 1 (2026-12-01, O1): no in-page highlight for About
-             results — the About view holds the avatar as a huge base64
-             data URI, and rewriting its HTML would be slow and risky. */
-          if (entry.type !== 'about') {
-            applyHits(hitTarget, q);
-            var delays = [450, 1400];
-            for (var d = 0; d < delays.length; d++) {
-              (function (delay) {
-                window.setTimeout(function () {
-                  if (token !== hitToken) { return; }
-                  applyHits(hitTarget, q);
-                }, delay);
-              })(delays[d]);
-            }
-          }
-          window.setTimeout(function () {
-            var el = document.getElementById(entry.id);
-            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-          }, 420);
         }
 
         /* ---------- wiring: light debounce, Escape, outside tap ---------- */
         var timer = null;
         input.addEventListener('input', function () {
+          /* [95+ L2] 输入即触发懒加载（四处触发之一：focus/input/FAB/页脚），
+             同一份 Promise 防重复；搜索本身仍走 120ms 防抖。 */
+          triggerJsonIndex();
           if (timer) { clearTimeout(timer); }
           timer = setTimeout(runSearch, 120);
         });
         input.addEventListener('focus', function () {
-          buildIndex();
+          triggerJsonIndex();
           if (input.value.trim()) { runSearch(); }
         });
         input.addEventListener('keydown', function (e) {
@@ -724,17 +857,24 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
           pair.panel.hidden = false;
           pair.btn.setAttribute('aria-expanded', 'true');
         }
+        /* [95+ L2] 单个 .toc-wrap 补注册：ensurePanel 水合新加载的期面板时复用；
+           pairs.push＋绑 openPanel；dataset.tocBound 守卫防重复注册。
+           buildPanel 读面板的 .cat-group 分组，水合顺序须在 part-01 groupPanel 之后。 */
+        function registerTocWrap(wrap) {
+          if (wrap.dataset.tocBound) { return; }
+          wrap.dataset.tocBound = '1';
+          var pair = {
+            wrap: wrap,
+            btn: wrap.querySelector('.toc-btn'),
+            panel: wrap.querySelector('.toc-panel')
+          };
+          if (!pair.btn || !pair.panel) { return; }
+          pairs.push(pair);
+          pair.btn.addEventListener('click', function () { openPanel(pair); });
+        }
+        window.__registerTocWrap = registerTocWrap;
         for (var w = 0; w < wraps.length; w++) {
-          (function (wrap) {
-            var pair = {
-              wrap: wrap,
-              btn: wrap.querySelector('.toc-btn'),
-              panel: wrap.querySelector('.toc-panel')
-            };
-            if (!pair.btn || !pair.panel) { return; }
-            pairs.push(pair);
-            pair.btn.addEventListener('click', function () { openPanel(pair); });
-          })(wraps[w]);
+          registerTocWrap(wraps[w]);
         }
         document.addEventListener('click', function (e) {
           var open = anyOpen();
@@ -797,6 +937,12 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
             fmo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
           }
         }
+        /* [95+ L2] fmo 补注册：ensurePanel 水合新加载的期面板时复用，页脚日期跟随新面板。 */
+        window.__part13ObservePanel = function (panel) {
+          if (window.MutationObserver && typeof fmo !== 'undefined' && fmo) {
+            fmo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+          }
+        };
         syncFooter();
       })();
       /* Footer quick links (batch 1, 2026-12-01, D45): search focuses
@@ -809,6 +955,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
             window.scrollTo({ top: 0, behavior: 'smooth' });
             var inp = document.getElementById('site-search-input');
             if (inp) { inp.focus(); }
+            /* [95+ L2] 页脚搜索入口是四处懒加载触发之一：点它即预拉索引
+               （聚焦输入框本身也会触发 part-09 的 focus 监听，同一份 Promise 防重复）。 */
+            if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
           });
         }
         var a = document.getElementById('footer-archive-link');
@@ -904,6 +1053,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
           search: function () {
             var input = document.getElementById('site-search-input');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            /* [95+ L2] FAB 搜索动作是四处懒加载触发之一：点它即预拉索引
+               （随后聚焦输入框也会触发 part-09 的 focus 监听，同一份 Promise 防重复）。 */
+            if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
               window.setTimeout(function () {
@@ -923,7 +1075,11 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
         }
       })();
 
-/* === [P6-T04] Search Index Version Check & DOM Fallback Guard === */
+/* === [P6-T04] Search Index Lazy Load & Version Check Guard === */
+/* [95+ L2] 搜索索引改为懒加载：首屏不拉 search-index.json，只在用户第一次
+   触发搜索（输入框 focus/input、FAB、页脚入口）时由 ensureSearchIndex() 发起
+   一次请求；同一份 Promise 防重复；JSON 不可用（file://、断网、版本不一致）
+   时降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果。 */
 (function () {
   var metaEl = document.querySelector('meta[name="build-version"]');
   var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
@@ -935,19 +1091,39 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
     degradedToDom: false
   };
 
-  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
-  if (window.__MONOLITH_MODE__) { return; }
-  if (window.location.protocol === 'file:') {
-    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
-    return;
-  }
-
   function showSearchBanner(text) {
     var banner = document.getElementById('stale-banner');
     if (!banner) { return; }
     banner.hidden = false;
     banner.textContent = text;
+  }
+
+  /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示（之前 catch 只置
+     degradedToDom，横幅只在版本不一致时出现，断网降级静默无提示）。
+     只显示一次、不设 30 秒重提示（与版本不一致分支不同）；网络恢复后
+     下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案，不动
+     版本不一致横幅。 */
+  var fetchFailBannerText = '搜索索引加载失败，已切换为本页静态正文检索。';
+  var fetchFailBannerShown = false;
+  function showFetchFailBannerOnce() {
+    if (fetchFailBannerShown) { return; }
+    fetchFailBannerShown = true;
+    showSearchBanner(fetchFailBannerText);
+  }
+  function clearFetchFailBanner() {
+    if (!fetchFailBannerShown) { return; }
+    fetchFailBannerShown = false;
+    var banner = document.getElementById('stale-banner');
+    if (banner && banner.textContent === fetchFailBannerText) { banner.hidden = true; }
+  }
+
+  /* monolith：索引已内联，part-09 直接用 __INLINE_SEARCH_INDEX__，不发请求。 */
+  if (window.__MONOLITH_MODE__) { return; }
+  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
+  if (window.location.protocol === 'file:') {
+    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
+    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+    return;
   }
 
   if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
@@ -957,8 +1133,15 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
     window.setInterval(function () { showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。'); }, 30000);
   }
 
-  if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
+  /* 懒加载入口：返回 Promise<索引对象|null>；同一份 Promise 防重复发起；
+     网络失败时把 promise 置空以便下次触发重试；版本不一致时解析为 null
+     并保留版本横幅＋30 秒重提示，part-09 走 DOM 分支。 */
+  var searchIndexPromise = null;
+  window.ensureSearchIndex = function () {
+    if (window.__VERIFIED_SEARCH_INDEX__) return Promise.resolve(window.__VERIFIED_SEARCH_INDEX__);
+    if (searchIndexPromise) return searchIndexPromise;
+    if (!pageVersion || typeof window.fetch !== 'function') return Promise.resolve(null);
+    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -970,16 +1153,21 @@ window.__SEARCH_JS_VERSION__ = "v6-a-599a5e06";
           window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
           showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。');
           window.setInterval(function () { showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。'); }, 30000);
-          return;
+          return null;
         }
         window.__VERIFIED_SEARCH_INDEX__ = idx;
         window.__SEARCH_INDEX_STATUS__.source = 'json-verified';
         window.__SEARCH_INDEX_STATUS__.versionMatched = true;
+        clearFetchFailBanner();
+        return idx;
       })
       .catch(function () {
-        // 正确降级：file:// 协议跨域或网络异常时，静默降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果
+        searchIndexPromise = null;
         window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
         window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+        showFetchFailBannerOnce();
+        return null;
       });
-  }
+    return searchIndexPromise;
+  };
 })();

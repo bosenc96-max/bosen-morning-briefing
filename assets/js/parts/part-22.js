@@ -72,9 +72,10 @@
             setCard(card, isHome);
           }
         }
-        var cards = document.querySelectorAll('.wx-grid > .wx');
-        for (var i = 0; i < cards.length; i++) {
-          var card = cards[i];
+        /* [95+ L2] 单张天气卡水合：ensurePanel 水合新加载的期面板时复用同一逻辑
+           （插 .wx-face、绑展开/常驻按钮；重复调用会在同一卡上重复插 face，
+           故 hydrateWeatherPanel 只对新面板调用一次，data-hydrated 守卫兜底）。 */
+        function wxCard(card) {
           var condEl = card.querySelector('.wx-cond');
           var cond = condEl ? condEl.textContent : '';
           var parts = [];
@@ -122,11 +123,11 @@
           if (anchor) { anchor.parentNode.insertBefore(actions, anchor.nextSibling); }
           else { card.insertBefore(actions, card.firstChild); }
         }
-        var sections = document.querySelectorAll('.blk[id$="-weather"]');
-        for (var j = 0; j < sections.length; j++) {
-          var sec = sections[j];
+        var cards = document.querySelectorAll('.wx-grid > .wx');
+        for (var i = 0; i < cards.length; i++) { wxCard(cards[i]); }
+        function wxAllToggle(sec) {
           var head = sec.querySelector('.blk-head');
-          if (!head) { continue; }
+          if (!head) { return; }
           var allBtn = document.createElement('button');
           allBtn.type = 'button';
           allBtn.className = 'wx-all-toggle';
@@ -144,15 +145,14 @@
           })(sec));
           head.appendChild(allBtn);
         }
+        var sections = document.querySelectorAll('.blk[id$="-weather"]');
+        for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
         markHome(home);
         /* Per-issue 时区与数据口径 note: collapse on narrow screens so
            the first weather card reaches the first screen; desktop
            keeps it open. Text is untouched, one tap to read. */
-        var notes = document.querySelectorAll('.sec-note');
-        var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
-        for (var n = 0; n < notes.length; n++) {
-          var note = notes[n];
-          if (note.closest('details')) { continue; } /* already inside a <details> (e.g. §24 筛选口径): do not double-wrap */
+        function wrapSecNote(note, wide) {
+          if (note.closest('details')) { return; } /* already inside a <details> (e.g. §24 筛选口径): do not double-wrap */
           var det = document.createElement('details');
           det.className = 'sec-note-details';
           if (wide) { det.open = true; }
@@ -161,6 +161,24 @@
           det.appendChild(sum);
           note.parentNode.insertBefore(det, note);
           det.appendChild(note);
+        }
+        /* [95+ L2] 单面板天气水合：ensurePanel 水合新加载的期面板时复用；
+           卡片＋全部展开/收起＋sec-note 折叠；最后 markHome 让新面板的常驻城市卡展开。 */
+        function hydrateWeatherPanel(panel) {
+          var pCards = panel.querySelectorAll('.wx-grid > .wx');
+          for (var i = 0; i < pCards.length; i++) { wxCard(pCards[i]); }
+          var pSecs = panel.querySelectorAll('.blk[id$="-weather"]');
+          for (var j = 0; j < pSecs.length; j++) { wxAllToggle(pSecs[j]); }
+          var pNotes = panel.querySelectorAll('.sec-note');
+          var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
+          for (var n = 0; n < pNotes.length; n++) { wrapSecNote(pNotes[n], wide); }
+          markHome(home);
+        }
+        window.__hydrateWeatherPanel = hydrateWeatherPanel;
+        var notes = document.querySelectorAll('.sec-note');
+        var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
+        for (var n = 0; n < notes.length; n++) {
+          wrapSecNote(notes[n], wide);
         }
       })();
 

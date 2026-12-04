@@ -6,9 +6,9 @@
          the section-nav script below, which then wires the strip. */
       (function () {
         var ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="2.4" cy="3.4" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="8" r="1" fill="currentColor" stroke="none" /><circle cx="2.4" cy="12.6" r="1" fill="currentColor" stroke="none" /><path d="M6 3.4h7.6M6 8h7.6M6 12.6h7.6" /></svg>目录';
-        var navs = document.querySelectorAll('.secnav');
-        for (var i = 0; i < navs.length; i++) {
-          var nav = navs[i];
+        /* [95+ L2] 单个 nav 包装：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           注意：水合时 nav 里的链接尚未被 part-06 绑定，顺序与首屏解析一致。 */
+        function wrapSecnav(nav) {
           var scroller = document.createElement('div');
           scroller.className = 'secnav-scroll';
           var links = nav.querySelectorAll('a');
@@ -40,5 +40,10 @@
           tools.className = 'secnav-tools';
           nav.appendChild(tools);
           tools.appendChild(wrap);
+        }
+        window.__wrapSecnav = wrapSecnav;
+        var navs = document.querySelectorAll('.secnav');
+        for (var i = 0; i < navs.length; i++) {
+          wrapSecnav(navs[i]);
         }
       })();

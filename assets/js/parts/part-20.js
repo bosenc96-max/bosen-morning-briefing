@@ -81,6 +81,9 @@
           search: function () {
             var input = document.getElementById('site-search-input');
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            /* [95+ L2] FAB 搜索动作是四处懒加载触发之一：点它即预拉索引
+               （随后聚焦输入框也会触发 part-09 的 focus 监听，同一份 Promise 防重复）。 */
+            if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
               window.setTimeout(function () {

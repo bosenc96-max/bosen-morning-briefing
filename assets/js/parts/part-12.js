@@ -2,8 +2,14 @@
          「详见“某节”第 X 条」 references inside each issue into real
          links to that section of the same issue (or, for 「详见昨日
          简报」/「详见 11 月 X 日那期」, a link that opens that issue).
-         Runs last, after the search index has been built from the same
-         text, so search snippets are unaffected. */
+         [95+ fix G46/G47] 另覆盖两种无「详见」前缀的写法：「见昨日简报」
+         （010 期）与「11 月 12 日那期」（013 期）。
+         注意：日期触发特意只写 013 期的「11 月 12 日那期」——同形
+         「11 月 X 日那期」在 006（11 月 8 日）、014（11 月 13 日）也
+         出现，且 030 有两处「11月24日那期」指发改委周报而非简报；
+         放宽成通用「11 月 X 日那期」会多出 4 处链接（含 2 处错链），
+         与本次“全站只增加这两处”的验收不符。如需扩到 006/014，
+         把下面 RE 里的 12 改成 \d+ 即可。 */
       (function () {
         var KEYBYNO = ['weather', 'news', 'headlines', 'highlights', 'events',
           'finance', 'sports', 'gossip', 'astro', 'tarot', 'history',
@@ -30,7 +36,7 @@
           if (m) { var n = cnNum(m[1]); if (n >= 1 && n <= 23) { return KEYBYNO[n - 1]; } }
           return null;
         }
-        var RE = /详见[^。；]{0,36}|详情见“[^”]{2,26}”[^。；]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；]{0,10}/g;
+        var RE = /详见[^。；]{0,36}|详情见“[^”]{2,26}”[^。；]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；]{0,10}|见昨日简报|11\s*月\s*12\s*日那期/g;
         function issueBox(node) {
           var b = node.parentNode;
           while (b && b !== document.body) {
@@ -79,8 +85,8 @@
             var box = issueBox(node);
             if (!box) { return; }
             var link = null;
-            var dm = raw.match(/详见\s*11\s*月\s*(\d+)\s*日那期/);
-            if (/详见昨日简报/.test(raw)) {
+            var dm = raw.match(/11\s*月\s*(\d+)\s*日那期/);
+            if (/昨日简报/.test(raw)) {
               var d0 = issueDate(box);
               if (d0) {
                 var dt = new Date(Number(d0.slice(0, 4)), Number(d0.slice(5, 7)) - 1, Number(d0.slice(8, 10)) - 1);
@@ -114,12 +120,15 @@
         if (latest) { boxes.push(latest); }
         var panels = document.querySelectorAll('.issue-panel');
         for (var p = 0; p < panels.length; p++) { boxes.push(panels[p]); }
-        for (var b = 0; b < boxes.length; b++) {
-          var walker = document.createTreeWalker(boxes[b], NodeFilter.SHOW_TEXT, {
+        /* [95+ L2] 单面板 linkify：ensurePanel 水合新加载的期面板时复用同一逻辑。
+           已 linkify 的文本进了 <a>，acceptNode 会拒掉，重复调用无副作用。
+           生成的 data-goto-date 链接点的是 .arch-item（走 part-05 异步 showIssue）。 */
+        function linkifyPanel(box) {
+          var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {
             acceptNode: function (n) {
-              if (!/详见|详情见|见“/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
+              if (!/详见|详情见|见“|昨日简报|11\s*月\s*12\s*日那期/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
               var el = n.parentNode;
-              while (el && el !== boxes[b]) {
+              while (el && el !== box) {
                 if (el.tagName === 'A' || el.tagName === 'SCRIPT' || el.tagName === 'BUTTON') { return NodeFilter.FILTER_REJECT; }
                 el = el.parentNode;
               }
@@ -129,5 +138,9 @@
           var nodes = [];
           while (walker.nextNode()) { nodes.push(walker.currentNode); }
           for (var t = 0; t < nodes.length; t++) { linkify(nodes[t]); }
+        }
+        window.__linkifyPanel = linkifyPanel;
+        for (var b = 0; b < boxes.length; b++) {
+          linkifyPanel(boxes[b]);
         }
       })();
