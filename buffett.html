@@ -74,7 +74,65 @@
         ul.principles, blockquote.excerpt { padding: 12px 14px; }
         .feat .subtitle { font-size: 16px; }
       }
-
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
     </style>
 </head>
 <body>
@@ -86,6 +144,8 @@
     </div>
   </div>
 </header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
 <main class="feat">
   <h1>股神巴菲特传奇的一生：从奥马哈报童到商业帝国的六十年长跑</h1>
   <p class="subtitle">沃伦·巴菲特逝世，享年 96 岁——“奥马哈先知”的六十年长跑。</p>
@@ -214,9 +274,101 @@
 <p><b>慈善与财富相关背景：</b><a href="https://www.berkshirehathaway.com/news/nov1626.pdf" target="_blank" rel="noopener noreferrer">伯克希尔·哈撒韦 2026 年 11 月 16 日捐赠公告</a>（需翻墙）、<a href="https://www.givingpledge.org/forty-u-s-families-take-giving-pledge/" target="_blank" rel="noopener noreferrer">捐赠誓言（Giving Pledge）2010 年公告</a>（需翻墙）及<a href="https://www.wsj.com/livecoverage/warren-buffett-dead/card/buffett-leaves-behind-one-of-the-largest-fortunes-in-history-YrEH6zVUSFkwaNuRV0YL" target="_blank" rel="noopener noreferrer">《华尔街日报》转述福布斯净值数据</a>（需翻墙）（累计捐赠规模因时间与统计口径不同存在差异，文中涉及具体数字均已按公开信息审慎表述）。</p>
 <p><b>传记与投资经历：</b>公开传记、<a href="https://www.berkshirehathaway.com/letters/letters.html" target="_blank" rel="noopener noreferrer">历年伯克希尔·哈撒韦致股东信（官方索引）</a>（需翻墙）及主流商业史料（童年经商、1942 年买入城市服务公司股票、格雷厄姆与《聪明的投资者》、1956 年合伙企业、1959 年结识芒格、1965 年掌控伯克希尔、1972 年收购喜诗糖果及保险浮存金与核心持仓演变；2025 年致股东信见<a href="https://www.buffett-letters.com/en/02-letters/berkshire/2025-Shareholder-Letter" target="_blank" rel="noopener noreferrer">镜像全文</a>（需翻墙））。</p><p><b>名言出处：</b>第一句见<a href="https://www.berkshirehathaway.com/letters/2004ltr.pdf" target="_blank" rel="noopener noreferrer">伯克希尔 2004 年致股东信</a>（需翻墙，中文为原意译文）；第二句见 Forbes 2010 年 9 月 23 日记录的巴菲特原话（原文 "The first rule is don't lose, and the second rule is never forget the first rule."，核实页见 <a href="https://quotle.info/who-said/rule-no-1-never-lose-money-rule-no-2-never-forget-rule-no-1/" target="_blank" rel="noopener noreferrer">quotle.info</a>（需翻墙）；Forbes 原文页因域名策略无法直接打开核实，此处不直接挂链）；第三句见<a href="https://www.berkshirehathaway.com/2001ar/2001letter.html" target="_blank" rel="noopener noreferrer">伯克希尔 2001 年度致股东信（2002 年 2 月发表）</a>（需翻墙，<a href="https://www.berkshirehathaway.com/letters/2007ltr.pdf" target="_blank" rel="noopener noreferrer">2007 年度致股东信（2008 年 2 月发表）</a>（需翻墙）亦有相近表述）；“最后的几点思考”一段见<a href="https://www.buffett-letters.com/en/02-letters/berkshire/2025-Shareholder-Letter" target="_blank" rel="noopener noreferrer">伯克希尔 2025 年 11 月 10 日致股东信</a>（需翻墙，中文为译文）。“时间是好企业的朋友”见<a href="https://www.berkshirehathaway.com/letters/1989.html" target="_blank" rel="noopener noreferrer">伯克希尔 1989 年致股东信</a>（需翻墙）；“风险来自你不知道自己在做什么”见 1993 年哥伦比亚大学演讲（Quote Investigator 溯源，核实页见 <a href="https://www.supermoney.com/10-powerful-personal-finance-quotes-from-warren-buffett" target="_blank" rel="noopener noreferrer">SuperMoney</a>（需翻墙）；所谓“《福布斯》2014 年专栏”未找到对应网页文章，已更正）。</p></section>
 </main>
+</div>
 <footer class="feat-foot">
   <a class="back" href="https://bosenc96-max.github.io/bosen-morning-briefing/">← 返回雨梦 · 朝间读物首页</a>
   <p class="colophon">雨梦 · 朝间读物 · 特刊<br>第 1 期 · 2026-12-02</p>
 </footer>
+<div class="page-toc-drawer" id="page-toc-drawer" role="navigation" aria-label="本页目录" hidden></div>
+<div class="page-fab">
+  <button type="button" class="fab-btn" id="page-toc-btn" aria-expanded="false" aria-controls="page-toc-drawer">☰ 目录</button>
+  <button type="button" class="fab-btn" id="page-top-btn" aria-label="回到顶部" hidden>↑ 顶部</button>
+</div>
+<script>
+(function () {
+  var secs = Array.prototype.slice.call(document.querySelectorAll("main.feat section.blk[id]"));
+  var rail = document.getElementById("page-rail");
+  var drawer = document.getElementById("page-toc-drawer");
+  var tocBtn = document.getElementById("page-toc-btn");
+  var topBtn = document.getElementById("page-top-btn");
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  var linksHtml = "";
+  for (var i = 0; i < secs.length; i++) {
+    var h2 = secs[i].querySelector(".blk-head h2");
+    var label = h2 ? h2.textContent.trim() : secs[i].id;
+    var no = i + 1 < 10 ? "0" + (i + 1) : String(i + 1);
+    linksHtml += '<a class="rail-link" href="#' + esc(secs[i].id) + '" data-target="' + esc(secs[i].id) + '" title="' + esc(label) + '"><span class="rail-no">' + no + '</span><span>' + esc(label) + '</span></a>';
+  }
+  if (rail) {
+    rail.innerHTML =
+      '<div class="rail-head"><span>INDEX · 目录</span><span class="rail-pct" id="rail-pct">0%</span></div>' +
+      '<div class="rail-bar"><i id="rail-fill"></i></div>' +
+      '<div class="rail-sub"><span>巴菲特特刊</span><small>' + secs.length + ' 章</small></div>' +
+      linksHtml +
+      '<div class="rail-foot"><a class="rail-link" href="#" data-go-top="1"><span class="rail-no">↑</span><span>回到顶部</span></a></div>';
+    var topLink = rail.querySelector("[data-go-top]");
+    if (topLink) {
+      topLink.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+  }
+  if (drawer) {
+    drawer.innerHTML = '<div class="rail-sub"><span>巴菲特特刊目录</span><small>' + secs.length + ' 章</small></div>' + linksHtml;
+    var dLinks = drawer.querySelectorAll("a.rail-link");
+    for (var d = 0; d < dLinks.length; d++) {
+      dLinks[d].addEventListener("click", function () {
+        drawer.hidden = true;
+        if (tocBtn) { tocBtn.setAttribute("aria-expanded", "false"); }
+      });
+    }
+  }
+  var railLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll("a.rail-link[data-target]")) : [];
+  function updateScrollState() {
+    var doc = document.documentElement;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var pct = Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
+    var pctEl = document.getElementById("rail-pct");
+    var fillEl = document.getElementById("rail-fill");
+    if (pctEl) { pctEl.textContent = pct + "%"; }
+    if (fillEl) { fillEl.style.width = pct + "%"; }
+    if (topBtn) { topBtn.hidden = window.scrollY < 240; }
+    if (railLinks.length) {
+      var activeIdx = 0;
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= 120) { activeIdx = i; }
+      }
+      for (var j = 0; j < railLinks.length; j++) {
+        railLinks[j].classList.toggle("is-active", j === activeIdx);
+      }
+    }
+  }
+  if (tocBtn && drawer) {
+    tocBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = drawer.hidden;
+      drawer.hidden = !open;
+      tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (ev) {
+      if (!drawer.hidden && !drawer.contains(ev.target) && ev.target !== tocBtn) {
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  if (topBtn) {
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  window.addEventListener("resize", updateScrollState);
+  updateScrollState();
+})();
+</script>
 </body>
 </html>

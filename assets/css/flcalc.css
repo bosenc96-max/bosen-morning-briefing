@@ -1,6 +1,53 @@
-#flcalc { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #e5e0d8; border-radius: 12px; padding: 20px; }#flcalc .fl-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 520px) {#flcalc .fl-grid2 { grid-template-columns: 1fr; } }#flcalc label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }#flcalc input[type=number], #flcalc select { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #d8d2c8; border-radius: 8px; background: #fff; }#flcalc .fl-sexrow { display: flex; gap: 16px; padding: 9px 0; font-size: 15px; }#flcalc .fl-hint { font-size: 12px; color: #999; margin-top: 4px; }#flcalc button.fl-calcbtn { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; background: #2c6b5b; color: #fff; border: none; border-radius: 8px; cursor: pointer; }#flcalc button.fl-calcbtn:hover { background: #245748; }#flcalc .fl-err { color: #b3261e; font-size: 13px; margin-top: 10px; display: none; }#flcalc .fl-results { margin-top: 18px; display: none; }#flcalc .fl-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  @media (max-width: 520px) {#flcalc .fl-four { grid-template-columns: 1fr 1fr; } }#flcalc .fl-stat { background: #f2efe8; border-radius: 10px; padding: 12px 8px; text-align: center; }#flcalc .fl-stat .fl-v { font-size: 24px; font-weight: 700; color: #2c6b5b; }#flcalc .fl-stat .fl-u { font-size: 12px; color: #888; }#flcalc .fl-stat .fl-k { font-size: 13px; color: #555; margin-top: 2px; }#flcalc .fl-meta { font-size: 13px; color: #666; margin-top: 10px; }#flcalc .fl-notice { background: #fff8e1; border: 1px solid #f0d98c; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }#flcalc .fl-notice + .fl-notice { margin-top: 8px; }#flcalc .fl-maintblock { background: #fdecea; border: 1px solid #e8a49e; border-radius: 8px; padding: 12px 14px; font-size: 14px; margin-top: 12px; display: none; }#flcalc .fl-deficitrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin: 12px 0 10px; }#flcalc .fl-deficitrow button { padding: 6px 12px; font-size: 13px; border: 1px solid #d8d2c8; background: #fff; border-radius: 999px; cursor: pointer; }#flcalc .fl-deficitrow button.on { background: #2c6b5b; color: #fff; border-color: #2c6b5b; }#flcalc .fl-meals { margin-top: 18px; }#flcalc .fl-tabs { display: flex; gap: 8px; flex-wrap: wrap; }#flcalc .fl-tabs button { padding: 8px 14px; font-size: 14px; border: 1px solid #d8d2c8; background: #fff; border-radius: 999px; cursor: pointer; }#flcalc .fl-tabs button.on { background: #2c6b5b; color: #fff; border-color: #2c6b5b; }#flcalc .fl-rotate { font-size: 13px; color: #666; background: #f2efe8; border-radius: 8px; padding: 8px 10px; margin-top: 10px; }#flcalc table.fl-meal { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }#flcalc table.fl-meal th, #flcalc table.fl-meal td { padding: 6px 8px; border-bottom: 1px solid #eee; text-align: left; }#flcalc table.fl-meal th { color: #888; font-size: 12px; font-weight: 400; }#flcalc table.fl-meal td.num { text-align: right; }#flcalc .fl-mealhead { font-weight: 700; margin-top: 14px; }#flcalc .fl-actual { font-size: 13px; color: #555; margin-top: 10px; background: #f2efe8; border-radius: 8px; padding: 8px 10px; }#flcalc .fl-snackline { font-size: 13px; color: #555; margin-top: 8px; border: 1px dashed #d8d2c8; border-radius: 8px; padding: 8px 10px; }#flcalc .fl-vegnote { font-size: 12px; color: #999; margin-top: 8px; }#flcalc .fl-sliderow { margin-top: 14px; font-size: 14px; }#flcalc .fl-sliderow input[type=range] { width: 100%; }#flcalc .fl-swap { margin-top: 18px; }#flcalc .fl-swap summary { cursor: pointer; font-weight: 700; }#flcalc table.fl-fl-swap-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }#flcalc table.fl-fl-swap-t td { padding: 5px 8px; border-bottom: 1px solid #eee; }#flcalc .fl-sources { font-size: 13px; line-height: 1.7; margin-top: 8px; }#flcalc .fl-sources ol { margin: 6px 0; padding-left: 20px; }#flcalc .fl-sources li { margin-bottom: 6px; word-break: break-word; }#flcalc .fl-disclaimer { margin-top: 18px; font-size: 12px; color: #999; border-top: 1px solid #eee; padding-top: 12px; }#flcalc .fl-oilnote { font-size: 13px; color: #8a6d00; margin-top: 8px; }
+#flcalc { max-width: 720px; margin: 0 auto; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+#flcalc .fl-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { #flcalc .fl-grid2 { grid-template-columns: 1fr; } }
+#flcalc label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+#flcalc input[type=number], #flcalc select { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
+#flcalc input[type=number]:focus, #flcalc select:focus { outline: none; border-color: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
+#flcalc .fl-sexrow { display: flex; gap: 16px; padding: 9px 0; font-size: 15px; color: var(--ink); }
+#flcalc .fl-sexrow input[type=radio] { accent-color: var(--mint); }
+#flcalc .fl-hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+#flcalc button.fl-calcbtn { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; font-weight: 700; background: var(--mint); color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: opacity .16s ease; }
+#flcalc button.fl-calcbtn:hover { opacity: 0.9; }
+#flcalc .fl-err { color: var(--accent); font-size: 13px; margin-top: 10px; display: none; }
+#flcalc .fl-results { margin-top: 18px; display: none; }
+#flcalc .fl-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 520px) { #flcalc .fl-four { grid-template-columns: 1fr 1fr; } }
+#flcalc .fl-stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; text-align: center; }
+#flcalc .fl-stat .fl-v { font-size: 24px; font-weight: 700; color: var(--mint); }
+#flcalc .fl-stat .fl-u { font-size: 12px; color: var(--ink-3); }
+#flcalc .fl-stat .fl-k { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+#flcalc .fl-meta { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+#flcalc .fl-notice { background: var(--gold-soft); color: var(--ink); border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+#flcalc .fl-notice + .fl-notice { margin-top: 8px; }
+#flcalc .fl-maintblock { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 14px; font-size: 14px; margin-top: 12px; display: none; }
+#flcalc .fl-deficitrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin: 12px 0 10px; color: var(--ink); }
+#flcalc .fl-deficitrow button { padding: 6px 12px; font-size: 13px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+#flcalc .fl-deficitrow button.on { background: var(--mint); color: #fff; border-color: var(--mint); }
+#flcalc .fl-meals { margin-top: 18px; }
+#flcalc .fl-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+#flcalc .fl-tabs button { padding: 8px 14px; font-size: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+#flcalc .fl-tabs button.on { background: var(--mint); color: #fff; border-color: var(--mint); }
+#flcalc .fl-rotate { font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+#flcalc table.fl-meal { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; color: var(--ink); }
+#flcalc table.fl-meal th, #flcalc table.fl-meal td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+#flcalc table.fl-meal th { color: var(--ink-3); font-size: 12px; font-weight: 600; }
+#flcalc table.fl-meal td.num { text-align: right; font-variant-numeric: tabular-nums; }
+#flcalc .fl-mealhead { font-weight: 700; margin-top: 14px; color: var(--ink); }
+#flcalc .fl-actual { font-size: 13px; color: var(--ink-2); margin-top: 10px; background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+#flcalc .fl-snackline { font-size: 13px; color: var(--ink-2); margin-top: 8px; border: 1px dashed var(--line-strong); border-radius: 8px; padding: 8px 10px; }
+#flcalc .fl-vegnote { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+#flcalc .fl-sliderow { margin-top: 14px; font-size: 14px; color: var(--ink); }
+#flcalc .fl-sliderow input[type=range] { width: 100%; accent-color: var(--mint); }
+#flcalc .fl-swap { margin-top: 18px; color: var(--ink); }
+#flcalc .fl-swap summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+#flcalc table.fl-fl-swap-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+#flcalc table.fl-fl-swap-t td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+#flcalc .fl-sources { font-size: 13px; line-height: 1.7; margin-top: 8px; color: var(--ink-2); }
+#flcalc .fl-sources ol { margin: 6px 0; padding-left: 20px; }
+#flcalc .fl-sources li { margin-bottom: 6px; word-break: break-word; }
+#flcalc .fl-disclaimer { margin-top: 18px; font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 12px; }
+#flcalc .fl-oilnote { font-size: 13px; color: var(--gold); margin-top: 8px; }
 
   #flcalc-details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 14px; padding: 0 16px 16px; }
   #flcalc-details > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 14px 0; list-style: none; margin: 0; }

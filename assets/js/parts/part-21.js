@@ -366,7 +366,7 @@
         }
 
         function extractAboutAnchors(panel) {
-          var h2s = panel.querySelectorAll('h2');
+          var h2s = panel.querySelectorAll('h2.brief-title');
           if (!h2s.length) return null;
           var items = [];
           for (var i = 0; i < h2s.length; i++) {
@@ -508,7 +508,7 @@
               var it = grp.items[s];
               var no = idx < 10 ? '0' + idx : String(idx);
               var sub = it.level === 2 ? ' mint-rail-link-sub' : '';
-              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '">' +
+              out += '<a class="mint-rail-link' + sub + '" href="#' + escRail(it.id) + '" data-sec="' + escRail(it.id) + '" title="' + escRail(it.label) + '">' +
                      '<span class="mint-rail-no">' + no + '</span><span>' + escRail(it.label) + '</span></a>';
             }
             out += '</div>';
