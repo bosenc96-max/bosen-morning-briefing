@@ -12,7 +12,7 @@
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
         if (!sub || !upd) { return; }
-        var LATEST = '2026-12-03';
+        var LATEST = '2026-12-04';
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];

@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-bea7e15e",
+  "buildVersion": "v6-a-b5007af9",
   "deployMode": "split-static",
   "totalIssues": 34,
   "issues": [
@@ -443,7 +443,7 @@
       "issueId": "034",
       "viewId": "view-latest",
       "date": "2026-12-04",
-      "title": "雨梦 · 朝间读物 · 2026年12月4日",
+      "title": "第 034 期",
       "sourcePath": "data/issues/034.html",
       "anchors": [
         "view-latest",
