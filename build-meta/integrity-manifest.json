@@ -1,11 +1,11 @@
 {
-  "buildVersion": "v6-a-f5aa2978",
+  "buildVersion": "v6-a-2e3d4e68",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 33,
     "totalExtraModules": 8,
     "logicalContentLines": 20211,
-    "totalHrefLinks": 5658,
+    "totalHrefLinks": 5659,
     "totalAnchorIds": 875,
     "totalBylineStamps": 35
   },
@@ -13,16 +13,16 @@
     {
       "path": "index.html",
       "lines": 20428,
-      "bytes": 3322166,
-      "md5": "ee92a422eeb1af6970b7415e1822e404",
-      "sha256": "3fe9430a981e273a7fbfc759871e3e363a58756570fd846cc0b96f6ee80fbdc9"
+      "bytes": 3322364,
+      "md5": "465077450f09bef4228a273aac49906d",
+      "sha256": "96131cf509685c1027c86ffbb0f83b2624d7a0527ed03db77f09f2118262168c"
     },
     {
       "path": "feed.xml",
       "lines": 248,
       "bytes": 29008,
-      "md5": "1c500e63d9dce4f23737e68e095378ee",
-      "sha256": "21e9d5bce0ec330128b07f7f03b4dcff114b3ce6d35ae3d6720766506411eec7"
+      "md5": "e862609888e3e576ee976f83bf493854",
+      "sha256": "742bc94a8e20c55a48287a09111727db494343bb3eff5b5136e24da5c3f4e995"
     },
     {
       "path": "sitemap.xml",
@@ -210,29 +210,29 @@
       "path": "assets/js/app.js",
       "lines": 4160,
       "bytes": 216470,
-      "md5": "6627f35910b25b366f0d0d779b8bd2ad",
-      "sha256": "1e761f01edfa73be1eebce1a8ca6bb16da4aa9e657edbc419430acb0c0375fd5"
+      "md5": "459dd6398162334faa6662cf0f6fe19e",
+      "sha256": "7286a31563dab3c1568914ecb02fd0fb323a09152f5af3b7f360c8cd6b13e2e5"
     },
     {
       "path": "assets/js/search.js",
       "lines": 942,
       "bytes": 46408,
-      "md5": "813591680dcea5c41373799483438196",
-      "sha256": "ccc15648a73bdc363e5fde80d9a2dbc39b115b0ae3c7dae5393311e5bcac25a9"
+      "md5": "25273da513727af80fdc1e0ce8ef0796",
+      "sha256": "979182ca3ea20596d935965ae059d15ddf44df6405487987d73af41b209bdea7"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 1229,
       "bytes": 30013,
-      "md5": "b6057132b2e35715a32c8dccd9cfcea6",
-      "sha256": "d262c5b1506cff56f91e9262298ad5e2af6c950efd86a8ba651e52264394f5da"
+      "md5": "ed9d828c4a243e6f2891b4ff967b4a39",
+      "sha256": "6f4fac2b05a62151325cd4571dec79dfcf6eea1e9e2c9476adcf21e99519f9dc"
     },
     {
       "path": "data/search-index.json",
       "lines": 6982,
-      "bytes": 2128208,
-      "md5": "5742fbec74a03ccbb4633010f20d647f",
-      "sha256": "ea514309698ffe2d4d82e6497ddbbbc3801b6395e56638080bbc6c96419c0f27"
+      "bytes": 2128271,
+      "md5": "77ff2b88e68e070125248c3751c9dffb",
+      "sha256": "0ff19b1bfe666aeb55de53a7c99881b2c3fbf92279d529e4716bffa2918b4d95"
     },
     {
       "path": "data/issues/021.html",
@@ -489,9 +489,9 @@
     {
       "path": "data/extras/breaking.html",
       "lines": 808,
-      "bytes": 200217,
-      "md5": "d9228de20eae0c4d05c83f9456e649c2",
-      "sha256": "9a0132683d2e0d94c595e3c6fc044bab3a637222ea4f6e9d022ada15ae05cf71"
+      "bytes": 200415,
+      "md5": "894a71c4694deef4471efba453f63687",
+      "sha256": "c278bd427fc16579bbcdf8cd40f49a9b2b35722034fb8373b12eceff7a1b6d58"
     },
     {
       "path": "data/extras/anime.html",
