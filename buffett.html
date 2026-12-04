@@ -3,11 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return saved ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
 <title>股神巴菲特传奇的一生：从奥马哈报童到商业帝国的六十年长跑｜雨梦 · 朝间读物 特刊</title>
 <meta name="description" content="沃伦·巴菲特逝世，享年 96 岁——“奥马哈先知”的六十年长跑。雨梦 · 朝间读物特刊。">
 <style>
-      /* 特刊强制深色（2026-12-02 Bosen 定，2026-12-03 修：原浅色默认＋系统深色媒体查询，浅色模式手机显示浅色，与决定不符） */
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
       :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
         color-scheme: dark;
         --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
         --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
@@ -17,11 +60,19 @@
         --gold: #d4ad4e; --gold-soft: #2d281a;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
         --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
-        --radius: 10px; --radius-sm: 6px;
-        --read-w: 820px;
-        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
-        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #7a7e86;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #946d14; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
