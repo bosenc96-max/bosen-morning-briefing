@@ -24,7 +24,7 @@
             var origBtn = document.createElement('button');
             origBtn.className = 'tab-btn back-archive latest-origin-back';
             origBtn.setAttribute('type', 'button');
-            origBtn.textContent = '← 返回合集';
+            origBtn.textContent = '← 返回清赏雅集';
             origBtn.hidden = true;
             var latestTools = latestHead.querySelector('.issue-tools');
             if (latestTools) { latestHead.insertBefore(origBtn, latestTools); }
@@ -47,7 +47,7 @@
           var btn = document.createElement('button');
           btn.className = 'tab-btn back-archive';
           btn.setAttribute('type', 'button');
-          btn.textContent = '← 返回往期归档';
+          btn.textContent = '← 返回往期藏卷';
           var tools = head.querySelector('.issue-tools');
           if (tools) { head.insertBefore(btn, tools); }
           else { head.appendChild(btn); }

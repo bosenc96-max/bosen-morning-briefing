@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-8aca615a";
+window.__APP_JS_VERSION__ = "v6-a-53363582";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -268,7 +268,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
             var origBtn = document.createElement('button');
             origBtn.className = 'tab-btn back-archive latest-origin-back';
             origBtn.setAttribute('type', 'button');
-            origBtn.textContent = '← 返回合集';
+            origBtn.textContent = '← 返回清赏雅集';
             origBtn.hidden = true;
             var latestTools = latestHead.querySelector('.issue-tools');
             if (latestTools) { latestHead.insertBefore(origBtn, latestTools); }
@@ -291,7 +291,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
           var btn = document.createElement('button');
           btn.className = 'tab-btn back-archive';
           btn.setAttribute('type', 'button');
-          btn.textContent = '← 返回往期归档';
+          btn.textContent = '← 返回往期藏卷';
           var tools = head.querySelector('.issue-tools');
           if (tools) { head.insertBefore(btn, tools); }
           else { head.appendChild(btn); }
@@ -670,7 +670,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
               var b = document.createElement('button');
               b.type = 'button';
               b.className = 'tab-btn back-archive';
-              b.textContent = '← 返回往期归档';
+              b.textContent = '← 返回往期藏卷';
               head.appendChild(b);
             }
           }
@@ -681,13 +681,13 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
               lb.type = 'button';
               lb.className = 'tab-btn back-archive latest-origin-back';
               lb.hidden = true;
-              lb.textContent = '← 返回往期归档';
+              lb.textContent = '← 返回往期藏卷';
               lhead.appendChild(lb);
             }
           }
         })();
         var issueOrigin = 'archive';
-        var backLabels = { archive: '← 返回往期归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        var backLabels = { archive: '← 返回往期藏卷', collections: '← 返回清赏雅集', weekly: '← 返回七日回望', anime: '← 返回番影留帧', agent: '← 返回 Agent 课札' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
           for (var b = 0; b < tops.length; b++) {
@@ -2338,10 +2338,10 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
         /* ---------- pregen render entry ---------- */
         function setLoadingNotes() {
           var notes = [
-            ['coll-root', '正在加载合集…'],
-            ['anime-root', '正在加载每日一漫…'],
-            ['agent-root', '正在加载 Agent 合集…'],
-            ['wk-root', '正在加载本周回顾…']
+            ['coll-root', '正在加载清赏雅集…'],
+            ['anime-root', '正在加载番影留帧…'],
+            ['agent-root', '正在加载 Agent 课札…'],
+            ['wk-root', '正在加载七日回望…']
           ];
           for (var i = 0; i < notes.length; i++) {
             var root = document.getElementById(notes[i][0]);
@@ -3488,7 +3488,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
             var id = ensureAnchorId(heads[i], 'arch-month', i);
             items.push({ id: id, label: heads[i].textContent.trim().replace(/\s+/g, ' '), level: 1 });
           }
-          return { title: '往期归档', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '往期藏卷', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function escRail(s) {
@@ -3515,7 +3515,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
                 var t = rows[i].querySelector('.coll-title');
                 items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
               }
-              return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+              return { title: '号外急笺', groups: [{ name: '', items: items }], total: items.length };
             }
           }
           var arts = panel.querySelectorAll('.brk-item[id]');
@@ -3525,7 +3525,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
             var h3b = arts[j].querySelector('h3');
             items.push({ id: arts[j].id, label: h3b ? h3b.textContent.trim() : arts[j].id, level: 1 });
           }
-          return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '号外急笺', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractAboutAnchors(panel) {
@@ -3536,7 +3536,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
             var id = ensureAnchorId(h2s[i], 'about-h2', i);
             items.push({ id: id, label: h2s[i].textContent.trim(), level: 1 });
           }
-          return { title: '关于', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '刊记与人', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractTutorialAnchors(panel) {
@@ -3562,7 +3562,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
             var id = ensureAnchorId(heads[i], 'coll-h', i);
             items.push({ id: id, label: heads[i].textContent.trim(), level: 1 });
           }
-          return { title: '合集分类', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '清赏雅集', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractWeeklyAnchors(panel) {
@@ -3588,7 +3588,7 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
             }
           }
           if (!items.length) return null;
-          return { title: '本周回顾', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '七日回望', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractListItemsAnchors(panel, rootSelector, title, prefix) {
@@ -3647,8 +3647,8 @@ window.__APP_JS_VERSION__ = "v6-a-8aca615a";
           else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
           else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
           else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
-          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '每日一漫', 'anime-item');
-          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 合集', 'agent-lesson');
+          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '番影留帧', 'anime-item');
+          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 课札', 'agent-lesson');
           railData = data;
           syncTocFab();
           if (!data || !data.total) { clearRail(); return; }

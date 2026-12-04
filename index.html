@@ -7,7 +7,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="build-version" content="v6-a-8aca615a" />
+    <meta name="build-version" content="v6-a-53363582" />
     <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
@@ -110,7 +110,7 @@
         <div class="mast-colophon-body">
                     <p class="mast-intro mast-intro-cities"><span class="intro-lead">覆盖</span><span class="nw">中国辽宁鞍山<span class="city-note">（钢都·我的故乡）</span></span><span class="intro-sep"> · </span><span class="nw">加拿大阿尔伯塔卡尔加里<span class="city-note">（阿尔伯塔省最大城市）</span></span><span class="intro-sep"> · </span><span class="nw">中国辽宁沈阳<span class="city-note">（省会）</span></span><span class="intro-sep"> · </span><span class="nw">日本京都府京都市<span class="city-note">（京阿尼工作室所在地）</span></span><span class="intro-sep"> · </span><span class="nw">美国堪萨斯海斯<span class="city-note">（富特海斯州立大学所在地）</span></span><span class="intro-tail">的朝间读物</span></p>
           <p class="mast-intro">这五座城市都与笔者息息相关。</p>
-          <p class="mast-guide"><b>第一次来怎么看：</b>顶部可切换「最新简报 / 往期归档 / 合集 / 号外」或直接站内搜索；电脑端左侧目录轨、手机端「目录」按钮可一键跳到 18 节；带「（需翻墙）」的链接为境外来源。</p>
+          <p class="mast-guide"><b>第一次来怎么看：</b>顶部可切换「今朝新刊 / 往期藏卷 / 清赏雅集 / 号外急笺」或直接站内搜索；电脑端左侧目录轨、手机端「目录」按钮可一键跳到 18 节；带「（需翻墙）」的链接为境外来源。</p>
         </div>
       </details>
     </header>
@@ -143,7 +143,7 @@
     </div>
 
     <main class="wrap" id="main" tabindex="-1">
-      <!-- ================= 最新简报 ================= -->
+      <!-- ================= 今朝新刊 ================= -->
 <div id="view-latest" role="tabpanel" aria-labelledby="tab-latest">
 <div class="issue-head">
   <div>
@@ -1191,7 +1191,7 @@ if __name__ == &quot;__main__&quot;:
 <div id="view-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">往期归档</h2>
+            <h2 class="serif">往期藏卷</h2>
             <span class="note">按日期倒序 · 点任意一期打开全文</span>
           </div>
           <div class="date-jump">
@@ -1412,8 +1412,8 @@ if __name__ == &quot;__main__&quot;:
           </div>
           <div class="view-sublinks" aria-label="独立专题合集">
             <span class="view-sublinks-label">另设独立专题：</span>
-            <button type="button" class="tab-btn" onclick="clickTab('tab-anime')">每日一漫 →</button>
-            <button type="button" class="tab-btn" onclick="clickTab('tab-agent')">Agent 合集 →</button>
+            <button type="button" class="tab-btn" onclick="clickTab('tab-anime')">番影留帧 →</button>
+            <button type="button" class="tab-btn" onclick="clickTab('tab-agent')">Agent 课札 →</button>
           </div>
           <div id="coll-root"></div>
         </section>
@@ -1427,7 +1427,7 @@ if __name__ == &quot;__main__&quot;:
       <div id="view-weekly" role="tabpanel" aria-labelledby="tab-weekly" hidden>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">本周回顾</h2>
+            <h2 class="serif">七日回望</h2>
             <span class="note" id="wk-range"></span>
           </div>
           <!-- The picker is part of the served markup, not built
@@ -1456,7 +1456,7 @@ if __name__ == &quot;__main__&quot;:
       <div id="view-breaking" role="tabpanel" aria-labelledby="tab-breaking" hidden>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">号外合集</h2>
+            <h2 class="serif">号外急笺</h2>
             <span class="note">突发新闻号外 · 最新在最前</span>
           </div>
           <div id="breaking-list" class="coll-list">
@@ -1624,7 +1624,7 @@ if __name__ == &quot;__main__&quot;:
           </div>
             <p id="breaking-empty" hidden>暂无号外</p><script>if(!document.querySelector('#breaking-list .brk-row')){document.getElementById('breaking-empty').hidden=false;}</script>
           <div id="breaking-detail" hidden>
-            <div class="brk-backbar"><button class="tab-btn brk-back" type="button">← 返回号外合集</button></div>
+            <div class="brk-backbar"><button class="tab-btn brk-back" type="button">← 返回号外急笺</button></div>
             <div id="breaking-root">
                         <article class="brk-item" id="brk-2026-12-02-shen-xiaoming">
               <div class="brk-head"><span class="brk-badge">号外</span><h3 class="brk-title">十四届全国人大社会建设委员会副主任委员沈晓明接受纪律审查和监察调查</h3></div>
@@ -2257,7 +2257,7 @@ if __name__ == &quot;__main__&quot;:
               <p class="brk-byline">撰写：Lemon（muse）｜核对：ChatGPT</p>
 </article>
             </div>
-            <button class="tab-btn brk-back brk-back-b" type="button">← 返回号外合集</button>
+            <button class="tab-btn brk-back brk-back-b" type="button">← 返回号外急笺</button>
           </div>
         </section>
       </div>
@@ -2273,12 +2273,12 @@ if __name__ == &quot;__main__&quot;:
            入本页。 -->
       <div id="view-anime" role="tabpanel" aria-labelledby="tab-anime" hidden>
         <div class="view-backbar">
-          <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回合集</button>
-          <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回最新简报</button>
+          <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回清赏雅集</button>
+          <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回今朝新刊</button>
         </div>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">每日一漫</h2>
+            <h2 class="serif">番影留帧</h2>
             <span class="note">各期「每日一漫」推荐 · 按作者平时的看番类型筛选 · <span id="anime-count"></span></span>
           </div>
           <div id="anime-root"></div>
@@ -2294,12 +2294,12 @@ if __name__ == &quot;__main__&quot;:
            计数也由脚本写入；每日新增一期时本页自动多一行，无需手工维护。 -->
       <div id="view-agent" role="tabpanel" aria-labelledby="tab-agent" hidden>
         <div class="view-backbar">
-          <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回合集</button>
-          <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回最新简报</button>
+          <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回清赏雅集</button>
+          <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回今朝新刊</button>
         </div>
         <section class="blk">
           <div class="blk-head">
-            <h2 class="serif">Agent 合集</h2>
+            <h2 class="serif">Agent 课札</h2>
             <span class="note">各期「Agent 每日一课」 · <span id="agent-count"></span></span>
           </div>
           <div id="agent-root"></div>
@@ -2539,10 +2539,10 @@ if __name__ == &quot;__main__&quot;:
           <div class="about-sec-intro">
             <p class="about-sec-kicker">04 · TOPICS</p>
             <h2 class="brief-title">栏目与专题</h2>
-            <p class="brief-desc">除了顶部导航外，也可以从这里直达「每日一漫」与「Agent 合集」。</p>
+            <p class="brief-desc">除了顶部导航外，也可以从这里直达「番影留帧」与「Agent 课札」。</p>
             <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-              <button type="button" class="about-topic-btn" onclick="clickTab('tab-anime')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">每日一漫 →</button>
-              <button type="button" class="about-topic-btn" onclick="clickTab('tab-agent')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">Agent 合集 →</button>
+              <button type="button" class="about-topic-btn" onclick="clickTab('tab-anime')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">番影留帧 →</button>
+              <button type="button" class="about-topic-btn" onclick="clickTab('tab-agent')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">Agent 课札 →</button>
             </p>
           </div>
         </section>
@@ -2904,7 +2904,7 @@ if __name__ == &quot;__main__&quot;:
       <p>每日 11:00（北京时间）刊发 · 鞍山 / 卡尔加里 / 沈阳 / 京都 / 海斯五城天气与新闻、金融市场、体育、月相卦象与娱乐资讯<span id="footer-issue-line"><br />本期 <span id="footer-issue-date"></span>，天气与榜单数据截至当日 <span id="footer-cutoff">11:00</span> 前后。</span></p>
       <nav class="footer-links" aria-label="页脚快捷入口">
         <button type="button" id="footer-search-link">搜索简报</button>
-        <button type="button" id="footer-archive-link">往期归档</button>
+        <button type="button" id="footer-archive-link">往期藏卷</button>
         <a href="feed.xml" type="application/rss+xml">RSS 订阅</a>
         <a href="https://github.com/bosenc96-max/bosen-morning-briefing/issues" target="_blank" rel="noopener noreferrer">纠错反馈（GitHub Issues）</a>
         <span class="footer-note">反馈为公开提交，请勿填写私人信息；由 Lemon 查看并处理。</span>
@@ -2921,9 +2921,9 @@ if __name__ == &quot;__main__&quot;:
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-8aca615a";
+window.__BUILD_VERSION__ = "v6-a-53363582";
 </script>
-<script src="./assets/js/app.js?v=df7ed044" defer></script>
-<script src="./assets/js/search.js?v=00a5a2b9" defer></script>
+<script src="./assets/js/app.js?v=9dff8a84" defer></script>
+<script src="./assets/js/search.js?v=6e7fa482" defer></script>
   </body>
 </html>

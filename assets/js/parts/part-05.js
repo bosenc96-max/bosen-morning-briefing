@@ -366,7 +366,7 @@
               var b = document.createElement('button');
               b.type = 'button';
               b.className = 'tab-btn back-archive';
-              b.textContent = '← 返回往期归档';
+              b.textContent = '← 返回往期藏卷';
               head.appendChild(b);
             }
           }
@@ -377,13 +377,13 @@
               lb.type = 'button';
               lb.className = 'tab-btn back-archive latest-origin-back';
               lb.hidden = true;
-              lb.textContent = '← 返回往期归档';
+              lb.textContent = '← 返回往期藏卷';
               lhead.appendChild(lb);
             }
           }
         })();
         var issueOrigin = 'archive';
-        var backLabels = { archive: '← 返回往期归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        var backLabels = { archive: '← 返回往期藏卷', collections: '← 返回清赏雅集', weekly: '← 返回七日回望', anime: '← 返回番影留帧', agent: '← 返回 Agent 课札' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
           for (var b = 0; b < tops.length; b++) {
