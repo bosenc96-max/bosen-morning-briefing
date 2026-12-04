@@ -933,6 +933,22 @@
           return '#' + slug;
         }
 
+        /* [95+ P3-patch F1] 单篇是否由站内列表点开：只在 scheduleHistorySync 真正
+           push 一条 #brk-<slug> 且上一条记录是 #breaking 时为真；直达/地址栏改
+           hash/浏览器前进后退打开的单篇不满足（applyRouteHash 的 #brk- 分支会
+           按 history.state 把它清零）。返回按钮据此决定用 history.back()
+           （前进仍可逐级回到单篇）还是 replaceState（不新增记录）。 */
+        var brkPrevIsList = false;
+        window.__brkCanHistoryBack = function () { return brkPrevIsList; };
+        /* [95+ P3-patch F1/F2] 把当前历史记录的 hash 换掉，不新增记录：供站内
+           返回按钮（单篇 → 列表）与未知 slug 归一化（→ #breaking）共用。
+           同步改 lastRecordedHash，使随后 mo 触发的 scheduleHistorySync 因
+           nextHash === lastRecordedHash 直接返回，不再补推一条。 */
+        window.__replaceHistoryHash = function (hash) {
+          lastRecordedHash = hash;
+          try { window.history.replaceState({ viewHash: hash }, '', hash); } catch (e) {}
+        };
+
         function scheduleHistorySync() {
           if (suppressHistory) return;
           if (pushTimer) clearTimeout(pushTimer);
@@ -941,8 +957,10 @@
             if (suppressHistory) return;
             var nextHash = getCurrentCanonicalHash();
             if (nextHash === lastRecordedHash) return;
+            var prevHash = lastRecordedHash;
             lastRecordedHash = nextHash;
             if (window.location.hash !== nextHash) {
+              if (nextHash.indexOf('#brk-') === 0) { brkPrevIsList = (prevHash === '#breaking'); }
               try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
             }
           }, 0);
@@ -1035,7 +1053,22 @@
             } else if (TAB_HASH_MAP[id]) {
               var tb = document.getElementById(TAB_HASH_MAP[id]);
               if (tb) tb.click();
-              finish();
+              /* [95+ P3-I2] finish() 须等切换完成：I1 的 showMine 先 await 同一个
+                 ensureExtra 请求才取消隐藏面板；路由这里 await 同一 in-flight
+                 Promise（本回调注册在 showMine 的 await 续后），故 finish() 时
+                 面板已可见，getCurrentCanonicalHash() 读到新视图而非旧视图。
+                 选设计 §3.2 的 (a) 的等价实现——路由直接 await loader 而非依赖
+                 tab 处理返回值：part-17 的 click 监听不返回 Promise（且 part-17
+                 归 I1，I2 不动它）。失败时停在旧视图（I1 的 showMine 已出失败
+                 条＋重试），这里只 finish()，不重复出失败条、不清重试按钮。 */
+              if ((id === 'breaking' || id === 'about') && typeof window.__ensureExtraPanel === 'function') {
+                Promise.resolve(window.__ensureExtraPanel(id)).then(function () {
+                  if (isStale()) return;
+                  finish();
+                }).catch(function () { if (!isStale()) finish(); });
+              } else {
+                finish();
+              }
             } else if (/^\d{4}-\d{2}-\d{2}$/.test(id)) {
               if (typeof window.__ensureIssuePanel === 'function') {
                 Promise.resolve(window.__ensureIssuePanel(id)).then(function (panel) {
@@ -1061,11 +1094,43 @@
                 finish();
               }
             } else if (/^brk-[a-z0-9-]+$/i.test(id)) {
+              /* [95+ P3-patch F1] 路由打开的单篇不满足“前一条是列表”：直达与地址栏
+                 改 hash 时新记录的 history.state 为 null；只有 popstate 回到旧单
+                 篇时 state.viewHash 与路由 id 一致，才保留站内点行时记下的标志位。 */
+              if (!window.history.state || window.history.state.viewHash !== '#' + id) { brkPrevIsList = false; }
               var tBrk = document.getElementById('tab-breaking');
               if (tBrk) tBrk.click();
-              var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
-              if (brkRow) brkRow.click();
-              finish();
+              if (typeof window.__ensureExtraPanel === 'function') {
+                /* [95+ P3-I2] 点行须等号外面板加载完成：与 tab 点击的 showMine
+                   await 的是同一个 in-flight ensureExtra 请求；本回调注册在后，
+                   故查行时面板已在 DOM 里且已可见。加载失败 → 不点行、不切视图，
+                   出失败条并 finish()（停在旧视图）；行不存在（未知 slug）→ 停在
+                   列表并 finish()（与拆分前行不存在时的行为一致）。
+                   重试回调依赖 I1 把 showLoadStatus 第三个参数泛化为可传函数
+                   （设计 §4）；若 I1 的签名不是这个形式，合并时改这一处传参。 */
+                Promise.resolve(window.__ensureExtraPanel('breaking')).then(function (panel) {
+                  if (isStale()) return;
+                  if (!panel) {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '加载失败：号外合集无法加载，请重试。', function () { applyRouteHash('#' + id, false); });
+                    }
+                    finish(); return;
+                  }
+                  var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+                  if (brkRow) brkRow.click();
+                  else if (typeof window.__replaceHistoryHash === 'function') {
+                    /* [95+ P3-patch F2] 未知 slug：行不存在时停在列表（行为不变），
+                       但把 hash 归一化为 #breaking；用替换不新增记录，避免再多
+                       推一条。finish() 随后把 lastRecordedHash 记为 #breaking。 */
+                    window.__replaceHistoryHash('#breaking');
+                  }
+                  finish();
+                }).catch(function () { if (!isStale()) finish(); });
+              } else {
+                var brkRow0 = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+                if (brkRow0) brkRow0.click();
+                finish();
+              }
             } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
               window.location.replace('tutorial-antigravity.html#' + encodeURIComponent(id));
               return;
@@ -1133,14 +1198,22 @@
         for (var ti = 0; ti < tutBodies.length; ti++) {
           mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
         }
-        var brkDetail = document.getElementById('breaking-detail');
-        if (brkDetail) {
-          mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
-          var brkArticles = brkDetail.querySelectorAll('.brk-item');
-          for (var b = 0; b < brkArticles.length; b++) {
-            mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+        /* [95+ P3-I1] 号外观察补注册：首屏解析时调一次（与旧内联块同款）；
+           hydrateExtra('breaking') 在懒加载面板就位后复用同一函数。
+           mo 管 #breaking-detail 与各 .brk-item 的 hidden 变化（rail 重建＋
+           spy 同步＋history 同步 #breaking ↔ #brk-<id>）。 */
+        window.__part21ObserveBreaking = function (panel) {
+          if (!panel || !panel.querySelector) { return; }
+          var brkDetail = panel.querySelector('#breaking-detail');
+          if (brkDetail) {
+            mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+            var brkArticles = brkDetail.querySelectorAll('.brk-item');
+            for (var b = 0; b < brkArticles.length; b++) {
+              mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+            }
           }
-        }
+        };
+        window.__part21ObserveBreaking(document);
         /* [95+ L2] observer 补注册：ensurePanel 水合新加载的期面板时复用；
            mo 管 hidden 变化（rail 重建＋spy 同步＋history 同步），
            moChild 管面板内子节点变化（合集等 JS 生成内容，防抖重建 rail）。 */
@@ -1161,6 +1234,11 @@
         lastRecordedHash = getCurrentCanonicalHash();
         if (window.location.hash && window.location.hash !== '#') {
           applyRouteHash(window.location.hash, true);
+        } else if (!window.location.hash) {
+          /* [95+ P3-patch F1] 入口无 hash 时把首条记录归一化为 #latest：否则“后退
+             两级回最新”会落在空 hash '' 而非设计 §3.2 要求的 #latest。
+             replaceState 不新增记录、不触发 popstate/hashchange。 */
+          try { window.history.replaceState({ viewHash: '#latest' }, '', '#latest'); } catch (e) {}
         }
         window.addEventListener('popstate', function () {
           applyRouteHash(window.location.hash, false);

@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-20b8f822";
+window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -377,7 +377,7 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
           loadStatusEl = el;
           return el;
         }
-        function showLoadStatus(kind, text, retryDate) {
+        function showLoadStatus(kind, text, retry) {
           var el = getLoadStatusEl();
           el.hidden = false;
           el.textContent = '';
@@ -386,12 +386,17 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
           var span = document.createElement('span');
           span.textContent = text;
           el.appendChild(span);
-          if (kind === 'error' && retryDate) {
+          if (kind === 'error' && retry) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.textContent = '重试';
             btn.style.marginLeft = '12px';
-            btn.addEventListener('click', function () { showIssue(retryDate); });
+            btn.addEventListener('click', function () {
+              /* [95+ P3-I1] 重试参数泛化：函数直接调（号外/关于走 ensureExtra），
+                 字符串仍按旧口径调 showIssue（期数调用兼容不变）。 */
+              if (typeof retry === 'function') { retry(); }
+              else { showIssue(retry); }
+            });
             el.appendChild(btn);
           }
         }
@@ -402,15 +407,21 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         }
         /* [95+ L2] 供 part-09 goTo 的失败提示复用同一条状态条。 */
         window.__showLoadStatus = showLoadStatus;
-        function showLoadingSoon(date) {
+        function showLoadingSoon(text) {
+          /* [95+ P3-I1] 参数改为完整加载文案（期数调用方拼 '正在加载 <date> 的简报…'，
+             号外/关于调用方拼设计 §4 文案）；200ms 规则与令牌作废逻辑不变。 */
           if (loadStatusTimer) { clearTimeout(loadStatusTimer); }
           var tok = navToken;
           loadStatusTimer = setTimeout(function () {
             loadStatusTimer = null;
             if (tok !== navToken) { return; }
-            showLoadStatus('loading', '正在加载 ' + date + ' 的简报…');
+            showLoadStatus('loading', text);
           }, 200);
         }
+        /* [95+ P3-I1] 供 part-17 extras 异步切换复用同一条状态条与令牌：
+           __showLoadingSoon（200ms 延迟显示）、__hideLoadStatus（带令牌守卫）。 */
+        window.__showLoadingSoon = showLoadingSoon;
+        window.__hideLoadStatus = hideLoadStatus;
 
         /* ---------- [95+ L2] manifest 共享读取 ---------- */
         /* APP_T04_GUARD 已在 app.js 末尾把首屏校验请求存进 window.__MANIFEST_PROMISE__；
@@ -563,6 +574,113 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         }
         window.__ensureIssuePanel = ensurePanel;
 
+        /* ---------- [95+ P3-I1] 按需加载 extras：ensureExtra + hydrateExtra ----------
+           与 ensurePanel 同构（manifest 查源路径 → fetch → createContextualFragment
+           插入 → 水合 → 缓存），只认 'breaking' | 'about' 两个 key，永不 reject。
+           占位 div 由片段根原位 replaceWith（位置由壳保证，不用日期排序）。
+           file:// 下默认走失败路径（与期数一致）：getManifest() 返回 null → null，
+           不做 data-lazy-src 兜底（设计 §8 待定项 5，默认口径）。 */
+        var extraCache = {};
+        var extraInflight = {};
+        function extraSourcePath(manifest, key) {
+          if (!manifest || !manifest.extras) return null;
+          for (var i = 0; i < manifest.extras.length; i++) {
+            if (manifest.extras[i].moduleId === key) return manifest.extras[i].sourcePath;
+          }
+          return null;
+        }
+        function hydrateExtra(panel, key) {
+          if (!panel || panel.getAttribute('data-hydrated')) return;
+          if (key === 'breaking') {
+            if (typeof window.__wireBreakingPanel === 'function') window.__wireBreakingPanel(panel);
+            /* 目录轨/history 观察：面板本身（hidden 变化；与 hydrateIssue 的 o 步
+               同款——否则号外↔关于直切时 rail/hash 不刷新，见实现报告 §待定项外记）＋
+               #breaking-detail 与各 .brk-item（#breaking ↔ #brk-<id> 同步）。 */
+            if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel);
+            if (typeof window.__part21ObserveBreaking === 'function') window.__part21ObserveBreaking(panel);
+          } else if (key === 'about') {
+            if (typeof window.__wireAboutGallery === 'function') window.__wireAboutGallery(panel);
+            if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel);
+          }
+          if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
+          if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild();
+          panel.setAttribute('data-hydrated', '1');
+          extraCache[key] = panel;
+        }
+        window.__hydrateExtraPanel = hydrateExtra;
+        function ensureExtra(key) {
+          if (key !== 'breaking' && key !== 'about') return Promise.resolve(null);
+          if (extraCache[key]) return Promise.resolve(extraCache[key]);
+          var existing = document.getElementById('view-' + key);
+          if (existing && !existing.hasAttribute('data-lazy-src')) {
+            /* 面板已在 DOM 里（monolith 内联，或 split-static 拆分前内联）：
+               直接返回现存面板；非 monolith 下未水合过则补水合（失败仍返回面板本身，
+               与 ensurePanel 的已在 DOM 分支一致）。 */
+            if (!window.__MONOLITH_MODE__ && !existing.getAttribute('data-hydrated')) {
+              try { hydrateExtra(existing, key); } catch (e) { /* 已在 DOM 里的面板：水合失败仍返回面板本身 */ }
+            }
+            return Promise.resolve(existing);
+          }
+          if (extraInflight[key]) return extraInflight[key];
+          if (window.__MONOLITH_MODE__) return Promise.resolve(null);
+          var p = getManifest().then(function (manifest) {
+            var src = extraSourcePath(manifest, key);
+            if (!src) return null;
+            return window.fetch('./' + src).then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.text();
+            }).then(function (html) {
+              var dup = document.getElementById('view-' + key);
+              if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
+              /* createContextualFragment：插行内 <script> 时脚本随插入执行
+                 （innerHTML 插入的 script 不执行）；breaking.html L170 的
+                 #breaking-empty 脚本即靠此执行，与 ensurePanel 同款。 */
+              var frag;
+              if (document.createRange && document.createRange().createContextualFragment) {
+                frag = document.createRange().createContextualFragment(html);
+              } else {
+                var tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                frag = document.createDocumentFragment();
+                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
+              }
+              var panel = frag.querySelector ? frag.querySelector('#view-' + key) : frag.firstElementChild;
+              if (!panel) return null;
+              panel.hidden = true;
+              /* 占位 div 原位替换；记下父节点与下一兄弟，供水合失败时原位恢复占位。 */
+              var placeholder = document.getElementById('view-' + key);
+              var phParent = placeholder ? placeholder.parentNode : null;
+              var phNext = placeholder ? placeholder.nextSibling : null;
+              var lazySrc = placeholder ? placeholder.getAttribute('data-lazy-src') : null;
+              if (placeholder) { placeholder.replaceWith(panel); }
+              else {
+                var wrap = document.querySelector('main.wrap');
+                if (wrap) { wrap.appendChild(panel); } else { document.body.appendChild(panel); }
+              }
+              try {
+                hydrateExtra(panel, key);
+              } catch (e) {
+                panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
+                if (phParent) {
+                  var ph = document.createElement('div');
+                  ph.id = 'view-' + key;
+                  ph.setAttribute('role', 'tabpanel');
+                  ph.setAttribute('aria-labelledby', 'tab-' + key);
+                  ph.hidden = true;
+                  if (lazySrc) { ph.setAttribute('data-lazy-src', lazySrc); }
+                  phParent.insertBefore(ph, phNext);
+                }
+                throw e;
+              }
+              return panel;
+            });
+          }).catch(function () { return null; });
+          extraInflight[key] = p;
+          p.then(function () { delete extraInflight[key]; }, function () { delete extraInflight[key]; });
+          return p;
+        }
+        window.__ensureExtraPanel = ensureExtra;
+
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
         var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
         /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
@@ -570,6 +688,8 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
            用户已去了别处，本次切换直接作废，不再改 hidden。 */
         var navToken = 0;
         window.__bumpNavToken = function () { navToken++; };
+        /* [95+ P3-I1] 读当前令牌，供 part-17 extras 异步切换完成时判 stale。 */
+        window.__getNavToken = function () { return navToken; };
         function showLatest(fromOrigin) {
           navToken++;
           if (!fromOrigin) {
@@ -599,7 +719,7 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
             settleScroll('view-' + date);
             return Promise.resolve(p);
           }
-          showLoadingSoon(date);
+          showLoadingSoon('正在加载 ' + date + ' 的简报…');
           return ensurePanel(date).then(function (panel) {
             hideLoadStatus(tok);
             if (tok !== navToken) { return null; }
@@ -2934,10 +3054,8 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         var tabTutorial = document.getElementById('tab-tutorial');
         var viewColl = document.getElementById('view-collections');
         var viewWk = document.getElementById('view-weekly');
-        var viewBreaking = document.getElementById('view-breaking');
         var viewAnime = document.getElementById('view-anime');
         var viewAgent = document.getElementById('view-agent');
-        var viewAbout = document.getElementById('view-about');
         var viewTutorial = document.getElementById('view-tutorial');
         var viewLatest = document.getElementById('view-latest');
         var viewArchive = document.getElementById('view-archive');
@@ -2949,10 +3067,15 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         function hideMine() {
           if (viewColl) { viewColl.hidden = true; }
           if (viewWk) { viewWk.hidden = true; }
-          if (viewBreaking) { viewBreaking.hidden = true; }
+          /* [95+ P3-I1] 号外/关于现取：懒加载后占位 div 被片段根 replaceWith，
+             静态引用会指向已离树的空 div（设计 §2.4“按 id 查，加载前后都命中”）；
+             其余 5 个视图常驻壳内，仍用静态引用；函数职责与调用点不变。 */
+          var vb = document.getElementById('view-breaking');
+          if (vb) { vb.hidden = true; }
           if (viewAnime) { viewAnime.hidden = true; }
           if (viewAgent) { viewAgent.hidden = true; }
-          if (viewAbout) { viewAbout.hidden = true; }
+          var va = document.getElementById('view-about');
+          if (va) { va.hidden = true; }
           if (viewTutorial) { viewTutorial.hidden = true; }
           if (tabColl) { tabColl.setAttribute('aria-selected', 'false'); }
           if (tabWk) { tabWk.setAttribute('aria-selected', 'false'); }
@@ -2963,6 +3086,10 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
           if (tabTutorial) { tabTutorial.setAttribute('aria-selected', 'false'); }
         }
         function showMine(view, tab) {
+          /* [95+ P3-I1] 号外/关于异步化：view 传 'breaking' | 'about' 时先 await
+             ensureExtra 取面板，成功才 hideMine＋显示，失败停在原视图＋状态条
+             （设计 §2.4/§4）；其余 5 个常驻视图仍走同步分支。 */
+          if (view === 'breaking' || view === 'about') { return showExtraMine(view, tab); }
           /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           rememberScroll();
@@ -2977,14 +3104,49 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
           tab.setAttribute('aria-selected', 'true');
           settleScroll(view.id);
         }
+        /* [95+ P3-I1] extras 异步切换：加载中 200ms 后出状态条（与 showIssue 同款
+           规则，文案见设计 §4）；成功才切视图，失败留原视图＋失败条＋重试按钮
+           （重试重新跑 ensureExtra，不是 showIssue）。 */
+        function showExtraMine(key, tab) {
+          if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
+          var tok = (typeof window.__getNavToken === 'function') ? window.__getNavToken() : undefined;
+          rememberScroll();
+          var label = key === 'breaking' ? '号外合集' : '关于';
+          if (typeof window.__showLoadingSoon === 'function') {
+            window.__showLoadingSoon('正在加载 ' + label + '…');
+          }
+          var loader = (typeof window.__ensureExtraPanel === 'function') ? window.__ensureExtraPanel : null;
+          var p = loader ? Promise.resolve(loader(key)) : Promise.resolve(null);
+          return p.then(function (panel) {
+            if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(tok); }
+            if (typeof window.__getNavToken === 'function' && tok !== window.__getNavToken()) { return null; }
+            if (!panel) {
+              if (typeof window.__showLoadStatus === 'function') {
+                window.__showLoadStatus('error', '加载失败：' + label + '无法加载，请重试。', function () { showMine(key, tab); });
+              }
+              return null;
+            }
+            hideMine();
+            viewLatest.hidden = true;
+            viewArchive.hidden = true;
+            var _ps = allPanels();
+            for (var i = 0; i < _ps.length; i++) { _ps[i].hidden = true; }
+            tabLatest.setAttribute('aria-selected', 'false');
+            tabArchive.setAttribute('aria-selected', 'false');
+            panel.hidden = false;
+            tab.setAttribute('aria-selected', 'true');
+            settleScroll(panel.id);
+            return panel;
+          });
+        }
         if (tabColl && viewColl) {
           tabColl.addEventListener('click', function () { showMine(viewColl, tabColl); });
         }
         if (tabWk && viewWk) {
           tabWk.addEventListener('click', function () { showMine(viewWk, tabWk); });
         }
-        if (tabBreaking && viewBreaking) {
-          tabBreaking.addEventListener('click', function () { showMine(viewBreaking, tabBreaking); });
+        if (tabBreaking) {
+          tabBreaking.addEventListener('click', function () { showMine('breaking', tabBreaking); });
         }
         if (tabAnime && viewAnime) {
           tabAnime.addEventListener('click', function () { showMine(viewAnime, tabAnime); });
@@ -2992,8 +3154,8 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         if (tabAgent && viewAgent) {
           tabAgent.addEventListener('click', function () { showMine(viewAgent, tabAgent); });
         }
-        if (tabAbout && viewAbout) {
-          tabAbout.addEventListener('click', function () { showMine(viewAbout, tabAbout); });
+        if (tabAbout) {
+          tabAbout.addEventListener('click', function () { showMine('about', tabAbout); });
         }
         if (tabTutorial && viewTutorial) {
           tabTutorial.addEventListener('click', function () { showMine(viewTutorial, tabTutorial); });
@@ -3071,44 +3233,68 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
          of the viewport for the whole article, so the way back to
          the list is on screen at every scroll depth. */
       (function () {
-        var view = document.getElementById('view-breaking');
-        var list = document.getElementById('breaking-list');
-        var detail = document.getElementById('breaking-detail');
-        if (!view || !list || !detail) { return; }
-        var items = detail.querySelectorAll('.brk-item');
-        function showList() {
-          detail.hidden = true;
-          list.hidden = false;
-        }
-        function openItem(id) {
-          var found = false;
-          for (var i = 0; i < items.length; i++) {
-            var on = items[i].id === id;
-            items[i].hidden = !on;
-            if (on) { found = true; }
+        /* [95+ P3-I1] 首屏 IIFE 抽成可重入函数：拆分后号外面板按需加载，
+           解析时可能只有占位 div（无 #breaking-list），绑定改由 hydrateExtra
+           在面板就位后调 window.__wireBreakingPanel(panel) 重建；
+           dataset.brkBound 守卫防重复绑定（与 dataset.navBound 同款）。
+           解析时仍立即调一次，内联/monolith 树行为不变。 */
+        function wireBreakingPanel(panel) {
+          var view = panel || document.getElementById('view-breaking');
+          if (!view) { return; }
+          var list = view.querySelector('#breaking-list');
+          var detail = view.querySelector('#breaking-detail');
+          if (!list || !detail) { return; }
+          if (view.dataset.brkBound) { return; }
+          view.dataset.brkBound = '1';
+          var items = detail.querySelectorAll('.brk-item');
+          function showList() {
+            detail.hidden = true;
+            list.hidden = false;
           }
-          if (!found) { return; }
-          rememberScroll();
-          list.hidden = true;
-          detail.hidden = false;
-          settleScroll('brk-detail:' + id);
-        }
-        view.addEventListener('click', function (e) {
-          var t = e.target;
-          while (t && t !== view) {
-            if (t.classList && t.classList.contains('brk-back')) {
-              rememberScroll();
-              showList();
-              settleScroll('view-breaking');
-              return;
+          function openItem(id) {
+            var found = false;
+            for (var i = 0; i < items.length; i++) {
+              var on = items[i].id === id;
+              items[i].hidden = !on;
+              if (on) { found = true; }
             }
-            var openId = (t.getAttribute && t.getAttribute('data-brk-open')) || null;
-            if (openId) { openItem(openId); return; }
-            t = t.parentNode;
+            if (!found) { return; }
+            rememberScroll();
+            list.hidden = true;
+            detail.hidden = false;
+            settleScroll('brk-detail:' + id);
           }
-        });
-        var tab = document.getElementById('tab-breaking');
-        if (tab) { tab.addEventListener('click', showList); }
+          view.addEventListener('click', function (e) {
+            var t = e.target;
+            while (t && t !== view) {
+              if (t.classList && t.classList.contains('brk-back')) {
+                rememberScroll();
+                /* [95+ P3-patch F1] 站内返回回列表不得新增历史记录：单篇是站内从
+                   列表点开的（前一条记录就是列表），直接 history.back()，随后
+                   popstate 路由切回列表，前进仍可逐级回到单篇；直达进来的单篇
+                   （前一条不是站内列表），用 replaceState 把当前条目换成
+                   #breaking。两种路径都不再触发 mo 的 scheduleHistorySync 补推
+                   （history.back() 时 URL 已是 #breaking；replaceState 后
+                   nextHash === lastRecordedHash，直接返回）。 */
+                if (typeof window.__brkCanHistoryBack === 'function' && window.__brkCanHistoryBack()) {
+                  window.history.back();
+                } else {
+                  showList();
+                  if (typeof window.__replaceHistoryHash === 'function') { window.__replaceHistoryHash('#breaking'); }
+                  settleScroll('view-breaking');
+                }
+                return;
+              }
+              var openId = (t.getAttribute && t.getAttribute('data-brk-open')) || null;
+              if (openId) { openItem(openId); return; }
+              t = t.parentNode;
+            }
+          });
+          var tab = document.getElementById('tab-breaking');
+          if (tab) { tab.addEventListener('click', showList); }
+        }
+        window.__wireBreakingPanel = wireBreakingPanel;
+        wireBreakingPanel(document.getElementById('view-breaking'));
       })();
 
       /* Section-nav right-edge fade state (additive): the strip's fade
@@ -4085,6 +4271,22 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
           return '#' + slug;
         }
 
+        /* [95+ P3-patch F1] 单篇是否由站内列表点开：只在 scheduleHistorySync 真正
+           push 一条 #brk-<slug> 且上一条记录是 #breaking 时为真；直达/地址栏改
+           hash/浏览器前进后退打开的单篇不满足（applyRouteHash 的 #brk- 分支会
+           按 history.state 把它清零）。返回按钮据此决定用 history.back()
+           （前进仍可逐级回到单篇）还是 replaceState（不新增记录）。 */
+        var brkPrevIsList = false;
+        window.__brkCanHistoryBack = function () { return brkPrevIsList; };
+        /* [95+ P3-patch F1/F2] 把当前历史记录的 hash 换掉，不新增记录：供站内
+           返回按钮（单篇 → 列表）与未知 slug 归一化（→ #breaking）共用。
+           同步改 lastRecordedHash，使随后 mo 触发的 scheduleHistorySync 因
+           nextHash === lastRecordedHash 直接返回，不再补推一条。 */
+        window.__replaceHistoryHash = function (hash) {
+          lastRecordedHash = hash;
+          try { window.history.replaceState({ viewHash: hash }, '', hash); } catch (e) {}
+        };
+
         function scheduleHistorySync() {
           if (suppressHistory) return;
           if (pushTimer) clearTimeout(pushTimer);
@@ -4093,8 +4295,10 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
             if (suppressHistory) return;
             var nextHash = getCurrentCanonicalHash();
             if (nextHash === lastRecordedHash) return;
+            var prevHash = lastRecordedHash;
             lastRecordedHash = nextHash;
             if (window.location.hash !== nextHash) {
+              if (nextHash.indexOf('#brk-') === 0) { brkPrevIsList = (prevHash === '#breaking'); }
               try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
             }
           }, 0);
@@ -4187,7 +4391,22 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
             } else if (TAB_HASH_MAP[id]) {
               var tb = document.getElementById(TAB_HASH_MAP[id]);
               if (tb) tb.click();
-              finish();
+              /* [95+ P3-I2] finish() 须等切换完成：I1 的 showMine 先 await 同一个
+                 ensureExtra 请求才取消隐藏面板；路由这里 await 同一 in-flight
+                 Promise（本回调注册在 showMine 的 await 续后），故 finish() 时
+                 面板已可见，getCurrentCanonicalHash() 读到新视图而非旧视图。
+                 选设计 §3.2 的 (a) 的等价实现——路由直接 await loader 而非依赖
+                 tab 处理返回值：part-17 的 click 监听不返回 Promise（且 part-17
+                 归 I1，I2 不动它）。失败时停在旧视图（I1 的 showMine 已出失败
+                 条＋重试），这里只 finish()，不重复出失败条、不清重试按钮。 */
+              if ((id === 'breaking' || id === 'about') && typeof window.__ensureExtraPanel === 'function') {
+                Promise.resolve(window.__ensureExtraPanel(id)).then(function () {
+                  if (isStale()) return;
+                  finish();
+                }).catch(function () { if (!isStale()) finish(); });
+              } else {
+                finish();
+              }
             } else if (/^\d{4}-\d{2}-\d{2}$/.test(id)) {
               if (typeof window.__ensureIssuePanel === 'function') {
                 Promise.resolve(window.__ensureIssuePanel(id)).then(function (panel) {
@@ -4213,11 +4432,43 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
                 finish();
               }
             } else if (/^brk-[a-z0-9-]+$/i.test(id)) {
+              /* [95+ P3-patch F1] 路由打开的单篇不满足“前一条是列表”：直达与地址栏
+                 改 hash 时新记录的 history.state 为 null；只有 popstate 回到旧单
+                 篇时 state.viewHash 与路由 id 一致，才保留站内点行时记下的标志位。 */
+              if (!window.history.state || window.history.state.viewHash !== '#' + id) { brkPrevIsList = false; }
               var tBrk = document.getElementById('tab-breaking');
               if (tBrk) tBrk.click();
-              var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
-              if (brkRow) brkRow.click();
-              finish();
+              if (typeof window.__ensureExtraPanel === 'function') {
+                /* [95+ P3-I2] 点行须等号外面板加载完成：与 tab 点击的 showMine
+                   await 的是同一个 in-flight ensureExtra 请求；本回调注册在后，
+                   故查行时面板已在 DOM 里且已可见。加载失败 → 不点行、不切视图，
+                   出失败条并 finish()（停在旧视图）；行不存在（未知 slug）→ 停在
+                   列表并 finish()（与拆分前行不存在时的行为一致）。
+                   重试回调依赖 I1 把 showLoadStatus 第三个参数泛化为可传函数
+                   （设计 §4）；若 I1 的签名不是这个形式，合并时改这一处传参。 */
+                Promise.resolve(window.__ensureExtraPanel('breaking')).then(function (panel) {
+                  if (isStale()) return;
+                  if (!panel) {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '加载失败：号外合集无法加载，请重试。', function () { applyRouteHash('#' + id, false); });
+                    }
+                    finish(); return;
+                  }
+                  var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+                  if (brkRow) brkRow.click();
+                  else if (typeof window.__replaceHistoryHash === 'function') {
+                    /* [95+ P3-patch F2] 未知 slug：行不存在时停在列表（行为不变），
+                       但把 hash 归一化为 #breaking；用替换不新增记录，避免再多
+                       推一条。finish() 随后把 lastRecordedHash 记为 #breaking。 */
+                    window.__replaceHistoryHash('#breaking');
+                  }
+                  finish();
+                }).catch(function () { if (!isStale()) finish(); });
+              } else {
+                var brkRow0 = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
+                if (brkRow0) brkRow0.click();
+                finish();
+              }
             } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
               window.location.replace('tutorial-antigravity.html#' + encodeURIComponent(id));
               return;
@@ -4285,14 +4536,22 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         for (var ti = 0; ti < tutBodies.length; ti++) {
           mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
         }
-        var brkDetail = document.getElementById('breaking-detail');
-        if (brkDetail) {
-          mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
-          var brkArticles = brkDetail.querySelectorAll('.brk-item');
-          for (var b = 0; b < brkArticles.length; b++) {
-            mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+        /* [95+ P3-I1] 号外观察补注册：首屏解析时调一次（与旧内联块同款）；
+           hydrateExtra('breaking') 在懒加载面板就位后复用同一函数。
+           mo 管 #breaking-detail 与各 .brk-item 的 hidden 变化（rail 重建＋
+           spy 同步＋history 同步 #breaking ↔ #brk-<id>）。 */
+        window.__part21ObserveBreaking = function (panel) {
+          if (!panel || !panel.querySelector) { return; }
+          var brkDetail = panel.querySelector('#breaking-detail');
+          if (brkDetail) {
+            mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+            var brkArticles = brkDetail.querySelectorAll('.brk-item');
+            for (var b = 0; b < brkArticles.length; b++) {
+              mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
+            }
           }
-        }
+        };
+        window.__part21ObserveBreaking(document);
         /* [95+ L2] observer 补注册：ensurePanel 水合新加载的期面板时复用；
            mo 管 hidden 变化（rail 重建＋spy 同步＋history 同步），
            moChild 管面板内子节点变化（合集等 JS 生成内容，防抖重建 rail）。 */
@@ -4313,6 +4572,11 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
         lastRecordedHash = getCurrentCanonicalHash();
         if (window.location.hash && window.location.hash !== '#') {
           applyRouteHash(window.location.hash, true);
+        } else if (!window.location.hash) {
+          /* [95+ P3-patch F1] 入口无 hash 时把首条记录归一化为 #latest：否则“后退
+             两级回最新”会落在空 hash '' 而非设计 §3.2 要求的 #latest。
+             replaceState 不新增记录、不触发 popstate/hashchange。 */
+          try { window.history.replaceState({ viewHash: '#latest' }, '', '#latest'); } catch (e) {}
         }
         window.addEventListener('popstate', function () {
           applyRouteHash(window.location.hash, false);
@@ -4541,26 +4805,37 @@ window.__APP_JS_VERSION__ = "v6-a-20b8f822";
       })();
       /* ---------- About gallery evaluator filter ---------- */
       (function () {
-        var viewAbout = document.getElementById('view-about');
-        if (!viewAbout) return;
-        var bar = viewAbout.querySelector('.gallery-filter');
-        if (!bar) return;
-        var pills = bar.querySelectorAll('.gallery-pill');
-        var sections = viewAbout.querySelectorAll('.gallery-section[data-evaluator]');
-        bar.addEventListener('click', function (e) {
-          var btn = e.target.closest('.gallery-pill');
-          if (!btn) return;
-          var key = btn.getAttribute('data-filter');
-          for (var i = 0; i < pills.length; i++) {
-            var active = pills[i] === btn;
-            pills[i].classList.toggle('is-active', active);
-            pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
-          }
-          for (var j = 0; j < sections.length; j++) {
-            var ev = sections[j].getAttribute('data-evaluator');
-            sections[j].hidden = (key !== 'all' && ev !== key);
-          }
-        });
+        /* [95+ P3-I1] 首屏 IIFE 抽成可重入函数：拆分后关于面板按需加载，
+           解析时可能只有占位 div（无 .gallery-filter），绑定改由 hydrateExtra
+           在面板就位后调 window.__wireAboutGallery(panel) 重建；
+           dataset.galleryBound 守卫防重复绑定（与 dataset.navBound 同款）。
+           解析时仍立即调一次，内联/monolith 树行为不变。 */
+        function wireAboutGallery(panel) {
+          var viewAbout = panel || document.getElementById('view-about');
+          if (!viewAbout) { return; }
+          var bar = viewAbout.querySelector('.gallery-filter');
+          if (!bar) { return; }
+          if (viewAbout.dataset.galleryBound) { return; }
+          viewAbout.dataset.galleryBound = '1';
+          var pills = bar.querySelectorAll('.gallery-pill');
+          var sections = viewAbout.querySelectorAll('.gallery-section[data-evaluator]');
+          bar.addEventListener('click', function (e) {
+            var btn = e.target.closest('.gallery-pill');
+            if (!btn) return;
+            var key = btn.getAttribute('data-filter');
+            for (var i = 0; i < pills.length; i++) {
+              var active = pills[i] === btn;
+              pills[i].classList.toggle('is-active', active);
+              pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+            for (var j = 0; j < sections.length; j++) {
+              var ev = sections[j].getAttribute('data-evaluator');
+              sections[j].hidden = (key !== 'all' && ev !== key);
+            }
+          });
+        }
+        window.__wireAboutGallery = wireAboutGallery;
+        wireAboutGallery(document.getElementById('view-about'));
       })();
 
 /* === [P6-T04] Build Version & Manifest Consistency Guard === */
