@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-2ffe7086",
+  "buildVersion": "v6-a-7b9f9c5b",
   "deployMode": "split-static",
   "totalIssues": 35,
   "issues": [
@@ -2112,7 +2112,6 @@
         "brk-2026-11-14-kpl",
         "brk-2026-11-14",
         "brk-2026-11-13",
-        "brk-2026-11-12",
         "brk-2026-11-08-taiyuan-fire",
         "brk-2026-11-04-us-midterms",
         "brk-2026-11-03-pboc-fx-reserve"
