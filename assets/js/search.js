@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-0cb4d27d";
+window.__SEARCH_JS_VERSION__ = "v6-a-9138d2e2";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1174,8 +1174,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0cb4d27d";
 
   if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
     window.__SEARCH_INDEX_STATUS__.versionMatched = false;
-    showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。');
-    window.setInterval(function () { showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。'); }, 30000);
   }
 
   /* 懒加载入口：返回 Promise<索引对象|null>；同一份 Promise 防重复发起；
@@ -1196,8 +1194,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0cb4d27d";
           window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-version-mismatch';
           window.__SEARCH_INDEX_STATUS__.versionMatched = false;
           window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
-          showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。');
-          window.setInterval(function () { showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。'); }, 30000);
           return null;
         }
         window.__VERIFIED_SEARCH_INDEX__ = idx;

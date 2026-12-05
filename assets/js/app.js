@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-0cb4d27d";
+window.__APP_JS_VERSION__ = "v6-a-9138d2e2";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -455,7 +455,7 @@ window.__APP_JS_VERSION__ = "v6-a-0cb4d27d";
                   window.__MANIFEST_DEGRADED__ = true;
                   return null;
                 }
-                window.__VERIFIED_MANIFEST__ = m;
+                window.__VERIFIED_MANIFEST__ = m; window.__MANIFEST_DEGRADED__ = false;
                 return m;
               })
               .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
@@ -5474,7 +5474,7 @@ window.__APP_JS_VERSION__ = "v6-a-0cb4d27d";
           window.__MANIFEST_PROMISE__ = null;
           return null;
         }
-        window.__VERIFIED_MANIFEST__ = manifest; window.__MANIFEST_DEGRADED__ = false; delete window.__VERSION_MISMATCH_DEGRADED__;
+        window.__VERIFIED_MANIFEST__ = manifest; window.__MANIFEST_DEGRADED__ = false; 
         return manifest;
       })
       .catch(function () {

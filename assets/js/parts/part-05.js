@@ -151,7 +151,7 @@
                   window.__MANIFEST_DEGRADED__ = true;
                   return null;
                 }
-                window.__VERIFIED_MANIFEST__ = m;
+                window.__VERIFIED_MANIFEST__ = m; window.__MANIFEST_DEGRADED__ = false;
                 return m;
               })
               .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
