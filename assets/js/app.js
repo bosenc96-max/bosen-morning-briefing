@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-2009a894";
+window.__APP_JS_VERSION__ = "v6-a-1c7fc57d";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -4979,11 +4979,13 @@ window.__APP_JS_VERSION__ = "v6-a-2009a894";
             if (dts[i].textContent.replace(/\s/g, '') === '空气质量') {
               var dd = dts[i].parentNode.querySelector('dd');
               if (!dd) { return null; }
-              /* O-650: drop historical clauses so yesterday's AQI never poses as current. */
-              var txt = dd.textContent.split(/[；;]/).filter(function (c) {
+              /* O-650/R3-06: drop historical clauses so yesterday's AQI never
+                 poses as current. Split on commas too: "昨日 AQI 150，今日
+                 AQI 80" must not surface 150 just because no ； separates them. */
+              var txt = dd.textContent.split(/[；;，。]/).filter(function (c) {
                 return !/昨日|昨天|前日|上周|历史/.test(c);
               }).join('；');
-              if (/AQI[^。；]{0,6}未查到|未查到[^。；]{0,6}AQI/.test(txt)) { return null; }
+              if (/AQI[^。；，]{0,6}未查到|未查到[^。；，]{0,6}AQI/.test(txt)) { return null; }
               var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\.\d+)?(?:\s*[\u2013\u2014\-~\uff5e至]\s*\d+(?:\.\d+)?)?)/);
               if (!m) { m = txt.match(/约\s*(\d+(?:\.\d+)?)\s*美标\s*AQI/); if (m) { m = [m[0], '约 ', m[1]]; } }
               if (!m) { m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/); if (m) { return validAqi(m[1]) ? 'AQI 峰值 ' + m[1] : null; } }
@@ -4999,20 +5001,28 @@ window.__APP_JS_VERSION__ = "v6-a-2009a894";
         function validAqi(v) { var n = Number(v); return isFinite(n) && n >= 0 && n <= 500; }
         function rainOf(cond) {
           if (!cond) { return null; }
-          /* O-647/O-645: all probabilities, validated 0-100, shown as range. */
-          var probs = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
-          var label = null, sawProb = false;
+          /* O-647/O-645/R3-05: probabilities grouped by type (降水 and 降雪
+             never merge into one range); each entry validated as a whole —
+             an out-of-range endpoint or a reversed interval (80–20%) rejects
+             that entry instead of silently keeping the valid-looking end. */
+          var byLabel = {}, labelOrder = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
+          var sawProb = false;
           while ((pm = pre.exec(cond)) !== null) {
-            label = pm[1]; sawProb = true;
-            [pm[3], pm[4]].forEach(function (v) {
-              if (v !== undefined && Number(v) >= 0 && Number(v) <= 100) { probs.push(Number(v)); }
-            });
+            sawProb = true;
+            var lo = Number(pm[3]);
+            var hi = pm[4] !== undefined ? Number(pm[4]) : lo;
+            if (!(lo >= 0 && lo <= 100 && hi >= 0 && hi <= 100 && lo <= hi)) { continue; }
+            if (!byLabel[pm[1]]) { byLabel[pm[1]] = []; labelOrder.push(pm[1]); }
+            byLabel[pm[1]].push(lo, hi);
           }
-          if (probs.length) {
-            var lo = Math.min.apply(null, probs), hi = Math.max.apply(null, probs);
-            return label + ' ' + (lo === hi ? lo : lo + '–' + hi) + '%';
+          if (labelOrder.length) {
+            return labelOrder.map(function (label) {
+              var ps = byLabel[label];
+              var mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
+              return label + ' ' + (mn === mx ? mn : mn + '–' + mx) + '%';
+            }).join('，');
           }
-          if (sawProb) { return null; } /* all probabilities invalid */
+          if (sawProb) { return null; } /* every probability entry was illegal */
           var m = cond.match(/全天降水量\s*(约\s*)?[0-9]+(?:\.[0-9]+)?\s*毫米/);
           if (m) { return '降水' + m[0].replace('全天降水量', '').replace(/\s+/g, ' '); }
           /* O-642/O-643/O-646/O-648: clause-level negation + qualifiers + day/night. */
@@ -5021,9 +5031,14 @@ window.__APP_JS_VERSION__ = "v6-a-2009a894";
           clauses.forEach(function (c) {
             var has = /小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|降雪|大雪|中雪|小雪|有雨|降水/.test(c);
             if (!has) { return; }
+            /* R3-05: 未查到/不详 is unknown, not precipitation and not
+               "no precipitation" — the clause contributes nothing. */
+            if (/未查到|未查|不详|未知/.test(c)) { return; }
             if (/无|不会|没有|未见|不下|无明显/.test(c)) { neg = true; return; }
             var when = /夜间|夜里|晚上|今晚/.test(c) ? '夜间' : (/白天|上午|下午|午后/.test(c) ? '白天' : '');
-            var qual = /附近|局地|局部|周边/.test(c) ? '附近' : (/可能|或有|也许/.test(c) ? '可能' : '');
+            /* R3-05: keep both qualifiers — 附近可能有阵雨 stays 附近可能. */
+            var qual = (/附近|局地|局部|周边/.test(c) ? '附近' : '') +
+                       (/可能|或有|也许/.test(c) ? '可能' : '');
             pos.push(when + qual + '有降水');
           });
           if (pos.length) { return pos.filter(function (v, i) { return pos.indexOf(v) === i; }).join('，'); }

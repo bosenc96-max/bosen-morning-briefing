@@ -8,9 +8,12 @@
 ## 结构
 
 - `src/index.template.html` — 首页模板（`index.html` 为构建产物，勿手改）
-- `assets/css/main.css`、`assets/js/parts/part-*.js` — 样式与脚本源文件（`assets/js/app.js`、`search.js` 为构建产物）
-- `data/` — 期次、合集、搜索索引与更新清单（多为构建派生）
+- `assets/css/main.css`、`assets/css/flcalc.css`、`assets/js/parts/part-*.js`、`assets/js/update-notice.js` — 样式与脚本源文件（`assets/js/app.js`、`search.js` 为构建产物，勿手改；改 part 源文件后由构建重新组装）
+- `data/issues/*.html`、`data/extras/*.html` — 期次与栏目片段（权威源，构建时组装/按需加载；减脂计算器脚本在最新一期片段内，随新期迁移，旧期不留副本）
+- `data/` 其余文件 — 合集、搜索索引、更新清单、RSS/sitemap 元数据（多为构建派生；`rss-meta.json` 的 pending 摘要须人工填写）
 - `specials.html` / `buffett.html` / `nvidia.html` / `tutorial-antigravity.html` / `anime-archive.html` — 独立页
+- `favicon-32.png`、`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`、`apple-touch-icon.png`、`manifest.webmanifest` — 站点图标与 PWA 清单（五图标均在 integrity 清单覆盖内）
+- `scripts/build.mjs` — 唯一正式构建入口；`scripts/site_quality.py` — 离线结构检查（含片段覆盖）
 - `briefing-memory/` — 检查表与工作流文档
 
 ## 构建与检查
@@ -18,8 +21,19 @@
 ```sh
 node scripts/build.mjs            # 构建 index/feed/sitemap/索引等产物
 python3 -m unittest discover -s tests   # 站点质量检查器测试
-python3 scripts/site_quality.py   # 静态结构检查
+python3 scripts/site_quality.py --strict   # 静态结构检查（警告也失败；覆盖整页与 data 片段）
 ```
 
 构建产物与源文件须同批提交；推送前逐文件核对线上版本，`index.html` 最后推。
 回滚：以 GitHub 上一个已知良好提交为准整批恢复，勿只回滚单个产物文件（版本参数会不一致）。
+
+RSS 口径：各期 `pubDate` 默认取当日 11:00，那是数据截止时刻、不是实际发布时间（实际发布于审校后的午后），频道 description 已明文标注；`data/rss-meta.json` 的 `pending.pubDate` 填真实上线时刻时以其为准。
+
+## 维护者职责
+
+- **改源不改产物**：只改模板、part 脚本、CSS、片段与独立页等源文件；`index.html`、`assets/js/app.js`、`search.js`、feed/sitemap 与各派生 JSON 一律由 `node scripts/build.mjs` 生成，不手改。改了源文件必须重新构建，产物与源文件同批提交。
+- **发布前核验**：构建后跑单元测试与 `site_quality.py --strict`；推送前逐文件核对线上版本与内容计数（期数、号外数、RSS/sitemap 条数），确认底本为最新，`index.html` 最后推；推送后验线上文件与本地一致，不只看构建成功。
+- **新期发布**：新期片段进 `data/issues/`，在 `data/rss-meta.json` 的 pending 中补人工摘要（缺失构建会报错，不许用正文截断代替）；计算器等只保留一份的模块随最新期迁移，旧期不留副本，避免 id 重复。
+- **内容与隐私**：简报内容按检查表与审稿流程走，维护者不绕过审稿直接发布；公开站不写任何个人信息，署名只用公开名。
+- **图标与清单**：更换任一站点图标或 `manifest.webmanifest` 后必须重新构建，让 `build-meta/integrity-manifest.json` 的哈希覆盖到新文件；integrity 清单本身勿手改。
+- **回滚**：出问题时以 GitHub 上一个已知良好提交整批恢复（含产物与源文件），勿只回滚单个产物文件；回滚后同样逐文件核对线上版本与计数。
