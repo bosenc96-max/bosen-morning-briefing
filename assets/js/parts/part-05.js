@@ -146,7 +146,7 @@
             window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v))
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) { window.__VERIFIED_MANIFEST__ = m; return m; })
-              .catch(function () { return null; });
+              .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
             return window.__MANIFEST_PROMISE__;
           });
         }
@@ -211,7 +211,9 @@
           if (typeof window.__part13ObservePanel === 'function') window.__part13ObservePanel(panel); // o fmo
           if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel); // o mo/moChild
           if (typeof window.__part17ObservePanel === 'function') window.__part17ObservePanel(panel); // o part-17 mo
-          panel.setAttribute('data-hydrated', '1'); // p
+          var coreMissing = ['__groupPanel','__reorderPanel','__linkifyPanel','__fixPanel','__hydrateWeatherPanel']
+            .some(function (k) { return typeof window[k] !== 'function'; });
+          if (!coreMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           if (ds) { panelCache[ds] = panel; }
         }
         /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
@@ -233,7 +235,8 @@
           var p = getManifest().then(function (manifest) {
             var src = panelSourcePath(manifest, date);
             if (!src) return null;
-            return window.fetch('./' + src).then(function (res) {
+            var ver5 = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
+            return window.fetch('./' + src + ver5).then(function (res) { /* O-550 */
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
             }).then(function (html) {
@@ -248,6 +251,14 @@
               } else {
                 var tmp = document.createElement('div');
                 tmp.innerHTML = html;
+                /* O-552: innerHTML scripts don't run; re-create them so they do. */
+                var dead = tmp.querySelectorAll('script');
+                for (var si = 0; si < dead.length; si++) {
+                  var live = document.createElement('script');
+                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
+                  live.textContent = dead[si].textContent;
+                  dead[si].parentNode.replaceChild(live, dead[si]);
+                }
                 frag = document.createDocumentFragment();
                 while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
               }
@@ -300,7 +311,10 @@
           }
           if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
           if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild();
-          panel.setAttribute('data-hydrated', '1');
+          var extraMissing = key === 'breaking'
+            ? typeof window.__wireBreakingPanel !== 'function'
+            : typeof window.__wireAboutGallery !== 'function';
+          if (!extraMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           extraCache[key] = panel;
         }
         window.__hydrateExtraPanel = hydrateExtra;
@@ -338,6 +352,14 @@
               } else {
                 var tmp = document.createElement('div');
                 tmp.innerHTML = html;
+                /* O-552: innerHTML scripts don't run; re-create them so they do. */
+                var dead = tmp.querySelectorAll('script');
+                for (var si = 0; si < dead.length; si++) {
+                  var live = document.createElement('script');
+                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
+                  live.textContent = dead[si].textContent;
+                  dead[si].parentNode.replaceChild(live, dead[si]);
+                }
                 frag = document.createDocumentFragment();
                 while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
               }
@@ -379,7 +401,9 @@
         window.__ensureExtraPanel = ensureExtra;
 
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
-        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-05';
+        var archFirst = document.querySelector('.arch-item[data-open-date]');
+        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date')
+          : (archFirst ? archFirst.getAttribute('data-open-date') : ''); /* O-559 no hardcode */
         /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
            extras 标签页）都递增；在途的异步 showIssue 回来时若令牌已变，说明
            用户已去了别处，本次切换直接作废，不再改 hidden。 */
@@ -429,6 +453,7 @@
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {
                 showArchive();
+                showLoadStatus('error', '未找到 ' + date + ' 的简报，已回到往期藏卷。'); /* O-565 */
               }
               return null;
             }

@@ -26,7 +26,9 @@
         function titleHTML(ds, lunar) {
           var p = ds.split('-');
           var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-          if (isNaN(dt.getTime()) || !lunar) { return null; }
+          /* O-667: reject overflow dates like 2026-02-31. */
+          if (isNaN(dt.getTime()) || !lunar || dt.getFullYear() !== Number(p[0]) || dt.getMonth() !== Number(p[1]) - 1 || dt.getDate() !== Number(p[2])) { return null; }
+          lunar = String(lunar).replace(/[<>&"']/g, ''); /* O-671 */
           return '<span class="nw">' + p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日</span>' +
             ' · <span class="nw">星期' + WD[dt.getDay()] + '</span>' +
             ' · <span class="nw">农历' + lunar + '</span>';
@@ -54,7 +56,9 @@
           if (!box || !ds) { return; }
           var dateEl = box.querySelector('.issue-date');
           if (dateEl && dateEl.textContent.indexOf('农历') !== -1 && dateEl.textContent.indexOf('·') !== -1) { return; }
-          var lun = lunarOf(box.textContent) || archLunar[ds];
+          var subEl = box.querySelector('.issue-sub');
+          var astroEl = box.querySelector('section.blk[id$="-astro"], section.blk[id$="-tarot"]');
+          var lun = lunarOf(subEl ? subEl.textContent : '') || lunarOf(astroEl ? astroEl.textContent : '') || archLunar[ds]; /* O-668 scoped */
           var h = titleHTML(ds, lun);
           if (!h) { return; }
           var head = box.querySelector('.issue-head');
@@ -68,7 +72,12 @@
             head.appendChild(wrap);
             box.insertBefore(head, box.firstChild);
           }
-          if (dateEl) { dateEl.innerHTML = h; }
+          if (!dateEl) { /* O-670: head exists but no .issue-date */
+            dateEl = document.createElement('div');
+            dateEl.className = 'issue-date serif';
+            head.insertBefore(dateEl, head.firstChild);
+          }
+          dateEl.innerHTML = h;
           var sub = box.querySelector('.issue-sub');
           if (sub && sub.textContent.indexOf('农历') === 0) {
             var rest = sub.textContent.replace(/^农历[^·]*·\s*/, '');

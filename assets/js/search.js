@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-9d4ed4e6";
+window.__SEARCH_JS_VERSION__ = "v6-a-107034a0";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -573,7 +573,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-9d4ed4e6";
               var prevShown = shown;
               shownCount += LIMIT;
               runSearch();
-              var hits = panel.querySelectorAll('.search-hit');
+              var hits = panel.querySelectorAll('.search-result');
               if (hits[prevShown]) { hits[prevShown].focus(); }
             });
             panel.appendChild(more);
@@ -946,7 +946,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-9d4ed4e6";
         var cut = document.getElementById('footer-cutoff');
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
         var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
-        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : '2026-12-05';
+        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : ((document.querySelector('.arch-item[data-open-date]')||{}).getAttribute ? document.querySelector('.arch-item[data-open-date]').getAttribute('data-open-date') : '');
         function fmt(ds) {
           var p = ds.split('-');
           var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));

@@ -1008,7 +1008,7 @@
             if (!item) return Promise.resolve(null);
             var ds = item.getAttribute('data-open-date');
             if (typeof window.__ensureIssuePanel !== 'function') return Promise.resolve(null);
-            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function () { return ds; }).catch(function () { return null; });
+            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (panel) { return panel ? ds : null; }) /* O-563 */.catch(function () { return null; });
           }
           function routeToSection(targetEl) {
             var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
@@ -1082,7 +1082,11 @@
                       }
                       finish(); return;
                     }
-                    showLatest(); finish(); return;
+                    showLatest();
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到 ' + id + ' 的简报，已回到最新一期。'); /* O-565 */
+                    }
+                    finish(); return;
                   }
                   openDate(id);
                   finish();
@@ -1123,6 +1127,9 @@
                        但把 hash 归一化为 #breaking；用替换不新增记录，避免再多
                        推一条。finish() 随后把 lastRecordedHash 记为 #breaking。 */
                     window.__replaceHistoryHash('#breaking');
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到这则号外，已回到号外列表。'); /* O-566 */
+                    }
                   }
                   finish();
                 }).catch(function () { if (!isStale()) finish(); });
@@ -1141,10 +1148,20 @@
               } else {
                 ensureOwnerPanel(id).then(function (ds) {
                   if (isStale()) return;
-                  if (!ds) { finish(); return; }
+                  if (!ds) {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                    }
+                    finish(); return;
+                  }
                   var el2 = document.getElementById(id);
                   if (el2) { routeToSection(el2); }
-                  else { finish(); }
+                  else {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                    }
+                    finish();
+                  }
                 });
               }
             }

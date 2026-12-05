@@ -11,17 +11,22 @@
          与本次“全站只增加这两处”的验收不符。如需扩到 006/014，
          把下面 RE 里的 12 改成 \d+ 即可。 */
       (function () {
+        /* O-672/O-675: 034+ 18-column order; old 23 kept for 001-032 panels. */
+        var KEYBYNO18 = ['weather', 'news', 'headlines', 'events', 'finance', 'sports',
+          'gossip', 'astro', 'wellness', 'meal', 'english', 'quote', 'reading', 'ai',
+          'astronomy', 'song', 'anime', 'flashnews'];
         var KEYBYNO = ['weather', 'news', 'headlines', 'highlights', 'events',
           'finance', 'sports', 'gossip', 'astro', 'tarot', 'history',
           'wellness', 'meal', 'english', 'quote', 'poem', 'reading', 'ai', 'astronomy', 'campus', 'song', 'anime', 'flashnews'];
         var DIG = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
-        function cnNum(t) {
-          if (t === '十') { return 10; }
-          if (t.charAt(0) === '十') { return 10 + (DIG[t.charAt(1)] || 0); }
-          if (t.charAt(t.length - 1) === '十') { return (DIG[t.charAt(0)] || 0) * 10; }
-          return DIG[t] || 0;
+        function cnNum(t) { /* O-674: 二十一..二十九 etc. */
+          var i = t.indexOf('十');
+          if (i === -1) { return DIG[t] || 0; }
+          var tens = i === 0 ? 1 : (DIG[t.charAt(i - 1)] || 0);
+          var ones = i === t.length - 1 ? 0 : (DIG[t.charAt(i + 1)] || 0);
+          return tens * 10 + ones;
         }
-        function keyFor(text) {
+        function keyFor(text, box) {
           if (/娱乐圈八卦/.test(text)) { return 'gossip'; }
           if (/体育速递/.test(text)) { return 'sports'; }
           if (/金融市场/.test(text)) { return 'finance'; }
@@ -32,11 +37,28 @@
           if (/五城近期新闻|五城新闻|卡尔加里新闻/.test(text)) { return 'news'; }
           if (/全球 AI 热点资讯/.test(text)) { return 'highlights'; }
           if (/民生/.test(text)) { return 'news'; }
+          /* O-673 new column names */
+          if (/文娱动态/.test(text)) { return 'gossip'; }
+          if (/星象与占卜|月相与当日一卦/.test(text)) { return 'astro'; }
+          if (/要闻与热议/.test(text)) { return 'headlines'; }
+          if (/活动与日历/.test(text)) { return 'events'; }
+          if (/健身减脂餐/.test(text)) { return 'meal'; }
+          if (/金句|一诗/.test(text)) { return 'quote'; }
+          if (/AI|Agent/.test(text)) { return 'ai'; }
+          if (/天文知识/.test(text)) { return 'astronomy'; }
+          if (/新番小讯|新番快讯/.test(text)) { return 'flashnews'; }
+          if (/一漫/.test(text)) { return 'anime'; }
+          if (/耳畔晨曲|一曲/.test(text)) { return 'song'; }
           var m = text.match(/第([一二三四五六七八九十]+)节/);
-          if (m) { var n = cnNum(m[1]); if (n >= 1 && n <= 23) { return KEYBYNO[n - 1]; } }
+          if (m) {
+            var n = cnNum(m[1]);
+            var is18 = box && box.querySelector('section.blk[id$="-flashnews"]') && !box.querySelector('section.blk[id$="-tarot"]');
+            var table = is18 ? KEYBYNO18 : KEYBYNO;
+            if (n >= 1 && n <= table.length) { return table[n - 1]; }
+          }
           return null;
         }
-        var RE = /详见[^。；]{0,36}|详情见“[^”]{2,26}”[^。；]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；]{0,10}|见昨日简报|11\s*月\s*12\s*日那期/g;
+        var RE = /详见[^。；，、：]{0,20}|详情见“[^”]{2,26}”[^。；，、]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；，、]{0,10}|(?:详见|见)\s*\d{1,2}\s*月\s*\d{1,2}\s*日那期|见昨日简报|11\s*月\s*12\s*日那期/g;
         function issueBox(node) {
           var b = node.parentNode;
           while (b && b !== document.body) {
@@ -68,6 +90,9 @@
               e.preventDefault();
               var item = document.querySelector('.arch-item[data-open-date="' + gotoDate + '"]');
               if (item) { item.click(); }
+              else if (typeof window.__showLoadStatus === 'function') { /* O-687 */
+                window.__showLoadStatus('error', '未找到 ' + gotoDate + ' 的简报。');
+              }
             });
           }
           return a;
@@ -85,19 +110,27 @@
             var box = issueBox(node);
             if (!box) { return; }
             var link = null;
-            var dm = raw.match(/11\s*月\s*(\d+)\s*日那期/);
+            var dm = raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日那期/);
             if (/昨日简报/.test(raw)) {
               var d0 = issueDate(box);
               if (d0) {
                 var dt = new Date(Number(d0.slice(0, 4)), Number(d0.slice(5, 7)) - 1, Number(d0.slice(8, 10)) - 1);
                 var gd = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
-                link = makeLink(raw, '#' + gd, gd);
+                if (document.querySelector('.arch-item[data-open-date="' + gd + '"]')) { link = makeLink(raw, '#' + gd, gd); } /* O-679 */
               }
             } else if (dm) {
-              var gd2 = '2026-11-' + ('0' + dm[1]).slice(-2);
-              link = makeLink(raw, '#' + gd2, gd2);
+              /* O-676/O-677/O-678/O-679: any month, year from this issue, real calendar + archive check. */
+              var d1 = issueDate(box);
+              var yr = d1 ? Number(d1.slice(0, 4)) : new Date().getFullYear();
+              if (d1 && Number(dm[1]) > Number(d1.slice(5, 7))) { yr -= 1; }
+              var cand = new Date(yr, Number(dm[1]) - 1, Number(dm[2]));
+              var gd2 = yr + '-' + ('0' + dm[1]).slice(-2) + '-' + ('0' + dm[2]).slice(-2);
+              if (cand.getMonth() === Number(dm[1]) - 1 && cand.getDate() === Number(dm[2]) &&
+                  document.querySelector('.arch-item[data-open-date="' + gd2 + '"]')) {
+                link = makeLink(raw, '#' + gd2, gd2);
+              } else { continue; }
             } else {
-              var key = keyFor(raw);
+              var key = keyFor(raw, box);
               if (!key) { continue; }
               var id = sectionId(box, key);
               if (!id) { continue; }
@@ -126,10 +159,10 @@
         function linkifyPanel(box) {
           var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {
             acceptNode: function (n) {
-              if (!/详见|详情见|见“|昨日简报|11\s*月\s*12\s*日那期/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
+              if (!/详见|详情见|见“|昨日简报|\d{1,2}\s*月\s*\d{1,2}\s*日那期/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
               var el = n.parentNode;
               while (el && el !== box) {
-                if (el.tagName === 'A' || el.tagName === 'SCRIPT' || el.tagName === 'BUTTON') { return NodeFilter.FILTER_REJECT; }
+                if (el.tagName === 'A' || el.tagName === 'SCRIPT' || el.tagName === 'BUTTON' || el.tagName === 'CODE' || el.tagName === 'PRE') /* O-689 */ { return NodeFilter.FILTER_REJECT; }
                 el = el.parentNode;
               }
               return NodeFilter.FILTER_ACCEPT;

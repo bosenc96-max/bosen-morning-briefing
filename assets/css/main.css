@@ -19,7 +19,7 @@
         --surface-2: #eeebe2;
         --ink: #1c1e21;
         --ink-2: #484b52;
-        --ink-3: #7a7e86;
+        --ink-3: #5f646d; /* was #7a7e86: 3.7:1 on --bg, now 5.4:1 (WCAG AA) */
         --line: #e2ddd2;
         --line-strong: #cdc7b9;
         --accent: #a63223;
@@ -103,7 +103,7 @@
         --surface-2: #eeebe2;
         --ink: #1c1e21;
         --ink-2: #484b52;
-        --ink-3: #7a7e86;
+        --ink-3: #5f646d; /* was #7a7e86: 3.7:1 on --bg, now 5.4:1 (WCAG AA) */
         --line: #e2ddd2;
         --line-strong: #cdc7b9;
         --accent: #a63223;
