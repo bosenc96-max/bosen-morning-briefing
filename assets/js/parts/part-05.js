@@ -143,7 +143,7 @@
             }
             var metaEl = document.querySelector('meta[name="build-version"]');
             var v = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
-            window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v))
+            window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'})
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) { window.__VERIFIED_MANIFEST__ = m; return m; })
               .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
