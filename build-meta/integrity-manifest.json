@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-c7a6fba8",
+  "buildVersion": "v6-a-22fb8a2c",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 35,
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1551,
       "bytes": 152303,
-      "md5": "fa00114fb5d4ff0c016fd6a99b6f9b48",
-      "sha256": "255483f92f7ca5f6493f27f6996e159474c2c2d78707464da89b1daa209f27a1"
+      "md5": "dfed5d0a55aeae0d68fdfed6da6fdb2f",
+      "sha256": "9e86fe8234b4c38c95131b801788c7b36aafd5c2d65ef61f4cfe888d37b26208"
     },
     {
       "path": "feed.xml",
       "lines": 262,
       "bytes": 30713,
-      "md5": "1401bfdc2f0cf4777b7a27d60592ebb1",
-      "sha256": "9182652e2d843ef53f7076116a1893ddb43f3ec7a64973fcb3040d7b30400bb1"
+      "md5": "516988e0402886e3613715226f1dcedf",
+      "sha256": "e17501a0f8f38ecc6686c72d923cf921e8b7b0d6e47b7db2400589e88f8119af"
     },
     {
       "path": "sitemap.xml",
@@ -40,10 +40,10 @@
     },
     {
       "path": "assets/css/main.css",
-      "lines": 3716,
-      "bytes": 164961,
-      "md5": "2d1bcb0fae450bbfac296b39cb804e3f",
-      "sha256": "553a6f42c0dcd2058d89627c9a97ccf233416d2afb57176cc78408e358f85842"
+      "lines": 3710,
+      "bytes": 164748,
+      "md5": "d53e51db86926db16abbd9c8a46d04c4",
+      "sha256": "3eb7013de67ccdeff89ef083578a1daefff22b1d55d76c00ab2d39b7a4083808"
     },
     {
       "path": "assets/css/flcalc.css",
@@ -210,43 +210,43 @@
       "path": "assets/js/app.js",
       "lines": 5285,
       "bytes": 277609,
-      "md5": "9380d7246d6f3c9478e96c548c2c70f6",
-      "sha256": "e55cb2f0072570f6d2d1c8afb9ae9aafd26d83677d4ddb61933ffa9878d08419"
+      "md5": "eeaad3f652fdecbe32c8d2683f2ce6a5",
+      "sha256": "9043d658ba8fc9b3538b2d28fbe29bda3ca3beee13fcd7b6d31f7deba933770c"
     },
     {
       "path": "assets/js/search.js",
       "lines": 1219,
       "bytes": 61752,
-      "md5": "26afac48ab63fcb416ecd996a2c76c9d",
-      "sha256": "bc96d5a048175921a3d56e56c46f414557649f1dd9466ccb8d522a0f1c2d4263"
+      "md5": "9388fe4b35acfe28656740680a9ad2e1",
+      "sha256": "42e5d0b32f036c8abe2567b36de3f4608074884a7a35ad580143e88aa34ca12f"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2146,
       "bytes": 46539,
-      "md5": "dbc0b72d2fbb2b0869f69b6dfe64f7fe",
-      "sha256": "ae185f6357ad0d1651cd06229d241d271b1141efbea4ce96977120ba7e41fc57"
+      "md5": "6d27583e668ab94b7ee6f218b1d175a5",
+      "sha256": "07d83844ede7968bb289ba2c8fbcd642ad45566d4498e93f0b402df7fb5f0eef"
     },
     {
       "path": "data/search-index.json",
       "lines": 9624,
-      "bytes": 2033923,
-      "md5": "36dcc695317fbb8cd8a0cd79a2d8d081",
-      "sha256": "f3c1224feb6776b9f5d5247c629ed5355286697f769d0f60f94f134f280acd57"
+      "bytes": 2034019,
+      "md5": "aa990699339289958c74ee302511b960",
+      "sha256": "11926d7c44a6b4da1fc85483602a9f2afea56da5f5825e50ba7a924d78e8eb9a"
     },
     {
       "path": "data/collections.json",
       "lines": 2507,
       "bytes": 90726,
-      "md5": "50d15a2fbdd88f69b8282fa140fe337a",
-      "sha256": "69f18ceff170f868e83161bf75127978a0c3ae0bc1b949d6657c1b56f0da5fba"
+      "md5": "4061124b278433123d5c0512fda74d2c",
+      "sha256": "fb671c028e2600d3d7ce8bac4841a1da6d86873ebb5ccd0273ee2193b53e07f3"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 182,
       "bytes": 7436,
-      "md5": "d01c0345343e65bfe096ab29cc8cc971",
-      "sha256": "ab65a18ee557e3a317a04135eca5104fffb03e06bb403e727d3ac79f78dbf4d5"
+      "md5": "236a094fcd0f7dbe750d0b470b830bc6",
+      "sha256": "28e39369850e1463e445d706283caa2fc507a6ab9c9a01bdf1ee8ea8aa2ea160"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -545,9 +545,9 @@
     {
       "path": "data/extras/about.html",
       "lines": 949,
-      "bytes": 74694,
-      "md5": "37011343a90b13f065623fdb7a5e1086",
-      "sha256": "db071db0a42ede86e5945fe2f7168f4f43c233ae127bf9c811db6faa1269461e"
+      "bytes": 74981,
+      "md5": "5f1aad4986d2becd83afa1a89dc86bb9",
+      "sha256": "811ffa6879aa563b66293f80fcd9b61d4b0e075ad6c02fe137966259a55f8cdd"
     },
     {
       "path": "buffett.html",
