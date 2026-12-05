@@ -9,7 +9,9 @@
  *       改用 data/rss-meta.json 的原 feed 标题；新期用固定格式
  *       “雨梦 · 朝间读物 · YYYY年MM月DD日”。
  *   D8: feed 与原 feed-033.xml 逐字段一致：链接/guid 为 #YYYY-MM-DD
- *       （无 view- 前缀）；pubDate 为当日 11:00 +0800；频道 description
+ *       （无 view- 前缀）；pubDate 默认当日 11:00 +0800，那是数据截止
+ *       口径、不是实际发布时间（实际为审校后午后），频道 description
+ *       明文标注此口径，pending.pubDate 填真实上线时刻时以其为准；
  *       用原文长描述；保留 <lastBuildDate>（更新为构建时刻）；无 atom
  *       命名空间与自链；description 用人工摘要（旧 feed 原文复用），
  *       新期摘要必须由 data/rss-meta.json 的 pending 提供，缺失即报错。
@@ -1295,11 +1297,15 @@ function main() {
     if (!pending || !pending.description) {
       fail(`新期 ${it.date} 缺少 feed 摘要：请在 data/rss-meta.json 的 pending["${it.date}"] 中补入 description（人工摘要），构建拒绝用正文截断代替。`);
     }
+    if (pending.pubDate && Number.isNaN(Date.parse(pending.pubDate))) {
+      fail(`新期 ${it.date} 的 pending.pubDate 不可解析：${pending.pubDate}`);
+    }
     const link = `${SITE_BASE_URL}#${it.date}`;
     const item = {
       title: `雨梦 · 朝间读物 · ${cnDate(it.date)}`,
       link, guid: link, isPermaLink: true,
-      // pending.pubDate 可填真实上线时刻；未填时 11:00 仅为数据截止口径。
+      // pending.pubDate 可填真实上线时刻；未填时 11:00 仅为数据截止口径，
+      // 频道 description 已明文标注，不得读作实际发布时间。
       pubDate: pending.pubDate || rfc2822(it.date, '11:00:00'),
       description: pending.description,
     };
@@ -1335,7 +1341,12 @@ function main() {
     .map((l, i) => [l, i])
     .sort((x, y) => (Date.parse(feedItems.get(y[0]).pubDate) - Date.parse(feedItems.get(x[0]).pubDate)) || (x[1] - y[1]))
     .map(([l]) => l);
-  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(rssMeta.channel.description.replace('每天上午 11:00 更新', '每日更新（数据截至上午 11:00）'))}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => feedItems.get(l).raw).join('\n')}\n  </channel>\n</rss>\n`;
+  // RSS pubDate 口径标注：各期默认 11:00 是数据截止时刻、不是实际发布时间
+  // （实际发布于审校后的午后）；pending.pubDate 填真实上线时刻的期次除外。
+  const channelDescription = rssMeta.channel.description
+    .replace('每天上午 11:00 更新', '每日更新（数据截至上午 11:00）')
+    + '各期 pubDate 默认取当日 11:00 数据截止口径，并非实际发布时间，实际发布于审校后的午后。';
+  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(channelDescription)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => feedItems.get(l).raw).join('\n')}\n  </channel>\n</rss>\n`;
 
   // ---- 5b. updates-manifest.json（先派生，sitemap 独立页 lastmod 要用）----
   const updatesItems = deriveUpdatesManifest();
@@ -1419,6 +1430,10 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'manifest.webmanifest')) ? ['manifest.webmanifest'] : []),
+    /* R3-07: 五个站点图标进 integrity 覆盖（此前只有 moments-header.png，
+       图标被换/损坏时清单无从发现）。 */
+    ...['favicon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']
+      .filter((f) => fs.existsSync(path.join(ROOT, f))),
     ...(fs.existsSync(path.join(ROOT, 'specials.html')) ? ['specials.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'nvidia.html')) ? ['nvidia.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'anime-archive.html')) ? ['anime-archive.html'] : []),

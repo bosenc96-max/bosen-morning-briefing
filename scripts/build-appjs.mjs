@@ -526,6 +526,9 @@ window.YumengApp = Object.freeze({
     ...issuesData.map((i) => i.file),
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
+    /* R3-07: 五个站点图标进 integrity 覆盖（与 build.mjs 同口径）。 */
+    ...['favicon-32.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']
+      .filter((f) => fs.existsSync(path.join(ROOT, f))),
   ];
   const contentMap = new Map(outputs.map((o) => [o.rel, o.content]));
   const fileRecords = trackedFiles.map((rel) => {
@@ -533,7 +536,8 @@ window.YumengApp = Object.freeze({
       ? Buffer.from(contentMap.get(rel), 'utf8')
       : fs.readFileSync(path.join(ROOT, rel));
     const text = buf.toString('utf8');
-    return { path: rel, lines: countLines(text), bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
+    const isBinary = /\.(png|jpe?g|webp|gif|ico)$/i.test(rel);
+    return { path: rel, lines: isBinary ? null : countLines(text), bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
   });
   let logicalLines = 0, totalLinks = 0, totalAnchors = 0, totalBylines = 0;
   const authoritativeSources = [
