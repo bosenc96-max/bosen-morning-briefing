@@ -7,8 +7,8 @@
 ## 一、角色
 
 - lemon：主编、主审、负责人、调度。主审并直接改稿；审稿、核对、发布都由 lemon 把关。Antigravity 写的东西出了问题，责任在 lemon。
-- Antigravity（小森号，Mint）：初稿撰写人。只写初稿＋做布局，审后修改由 lemon 直接改；只写不审。每天上午在项目仓库里读记忆文件、核检查表、对 11:00 的数据，先把当天简报的初稿搭起来，再交给 lemon 审。
-- 审稿规则（Bosen 2026-12-05 15:09 新规）：交叉审稿一律大森（Dasen）＋Orange（ChatGPT）双交叉，替代小森每日交叉核对；日报修订稿、号外、特刊都按此，每期必过。Mint 写初稿、lemon 主审改稿不变；小森专心长文与拍板。同品牌不互审仍有效：大森不审小森主笔的长文/教程。
+- Antigravity（小森号，Mint）：初稿撰写人。只写初稿＋做布局，审后修改由 lemon 直接改；只写不审。每天上午在项目仓库里读记忆文件（大检查表不用通读全文，只查手册/任务提到的相关条）、对 11:00 的数据，先把当天简报的初稿搭起来，再交给 lemon 审。
+- 审稿规则（Bosen 2026-12-05 15:09 新规）：交叉审稿一律大森（Dasen）＋Orange（ChatGPT）双交叉，替代小森每日交叉核对；日报修订稿、号外都按此，每期必过；特刊按主笔分（非小森主笔同双交叉）。Mint 写初稿、lemon 主审改稿不变；小森专心长文与拍板。同品牌不互审仍有效：小森主笔的长文特刊/教程大森不审，由 Orange 交叉＋lemon 主审/终核（例外分支，检查表 6-121）。双交叉须最终 PASS 销账才算过。
 - 大森（Dasen）：交叉审稿人之一（与 Orange 双交叉）。只审不写；不审小森主笔的长文/教程。
 - ChatGPT（Orange）：交叉审稿人之一（与大森双交叉）。Plus 2026-12-12 到期只结束 6 个私有插件，Orange 审稿照旧。
 - 小森（Xiaosen）：长文主笔与拍板，不再做每日交叉核对。
@@ -20,11 +20,11 @@
 - 没有轮班：初稿的活儿固定由 Mint 写，lemon 固定审。不存在“lemon 自己写的日子”。
 - 调度是 lemon 的活儿：派活、盯进度、送审、发版、更新记忆，都由 lemon 来。Antigravity 没有办法直接调度 lemon（它够不着 lemon 的工具和定时任务），它只管在自己的工作区里把初稿写好。写好了，lemon 来取、来审、来发。
 - 不管谁写初稿，发表前必须过 lemon 这一关，再等 Bosen 说可以。发表的决定权永远不在 Antigravity 手里。
-- 号外、特刊同样大森＋Orange 双交叉，与 lemon 终核并行；教程小森主笔、lemon 审。Bosen 拍板。
+- 号外同样大森＋Orange 双交叉（最终 PASS 销账），与 lemon 终核并行；特刊按主笔分：非小森主笔同双交叉，小森主笔长文特刊大森不审、Orange 交叉＋lemon 终核；教程小森主笔、Orange 交叉＋lemon 审、大森不审。Bosen 拍板。
 
 ## 三、教学计划（怎么教好）
 
-- 教材：briefing-memory/ 里的 README、WORKFLOW、TEACHING、checklist、norepeat-index、syllabus。写稿前通读，写完逐条自查。TEACHING.md 是用 29 期已发期数当教材的学习方法，先按它学，再写稿。
+- 教材：briefing-memory/ 里的 README、WORKFLOW、TEACHING、mint-first-draft-guide、norepeat-index、syllabus（checklist 为 lemon 验收表，大检查表不用通读全文，只在手册/任务提到某条时查该条原文）。写稿前读手册与记忆文件，写完按手册 21 条＋相关检查表条自查。TEACHING.md 是用 29 期已发期数当教材的学习方法，先按它学，再写稿。
 - 练：每天写初稿就是练。每写一次，lemon 逐条对照检查表审查核对并直接改稿，错的地方在交接记录里写清楚为什么错、应该怎么写。
 - 考：每周复盘一次。lemon 把本周 Antigravity 犯的错汇总，写进 README「教训」一节，下周不再犯。
 - 目标：Antigravity 的初稿要达到「lemon 改动越少越好」。改动少了，说明教好了。

@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-107034a0",
+  "buildVersion": "v6-a-1c7fc57d",
   "deployMode": "split-static",
   "totalIssues": 35,
   "issues": [
@@ -844,6 +844,8 @@
         "fl-weight",
         "fl-activity",
         "fl-calcBtn",
+        "fl-saveOpt",
+        "fl-clearBtn",
         "fl-err",
         "fl-results",
         "fl-deficitRow",

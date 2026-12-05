@@ -41,8 +41,8 @@
 #flcalc .fl-sliderow input[type=range] { width: 100%; accent-color: var(--mint); }
 #flcalc .fl-swap { margin-top: 18px; color: var(--ink); }
 #flcalc .fl-swap summary { cursor: pointer; font-weight: 700; color: var(--ink); }
-#flcalc table.fl-fl-swap-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-#flcalc table.fl-fl-swap-t td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+#flcalc table.fl-swap-t { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+#flcalc table.fl-swap-t td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
 #flcalc .fl-sources { font-size: 13px; line-height: 1.7; margin-top: 8px; color: var(--ink-2); }
 #flcalc .fl-sources ol { margin: 6px 0; padding-left: 20px; }
 #flcalc .fl-sources li { margin-bottom: 6px; word-break: break-word; }
