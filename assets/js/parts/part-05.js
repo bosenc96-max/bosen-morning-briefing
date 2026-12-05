@@ -145,7 +145,15 @@
             var v = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
             window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'})
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-              .then(function (m) { window.__VERIFIED_MANIFEST__ = m; return m; })
+              .then(function (m) {
+                if (m && v && m.buildVersion && m.buildVersion !== v) {
+                  window.__MANIFEST_PROMISE__ = null;
+                  window.__MANIFEST_DEGRADED__ = true;
+                  return null;
+                }
+                window.__VERIFIED_MANIFEST__ = m;
+                return m;
+              })
               .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
             return window.__MANIFEST_PROMISE__;
           });
@@ -448,7 +456,8 @@
               /* 未知日期（不在 manifest 里）：沿用旧行为回归档；
                  已知日期但取文件失败：留原视图，状态条给重试。 */
               var m = window.__VERIFIED_MANIFEST__;
-              var known = !!(m && m.issues && m.issues.some(function (it) { return it.date === date; }));
+              var known = !!document.querySelector('.arch-item[data-open-date="' + date + '"]') ||
+                !!(m && m.issues && m.issues.some(function (it) { return it.date === date; }));
               if (known) {
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {

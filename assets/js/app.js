@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
+window.__APP_JS_VERSION__ = "v6-a-967ede4b";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -449,7 +449,15 @@ window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
             var v = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
             window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'})
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-              .then(function (m) { window.__VERIFIED_MANIFEST__ = m; return m; })
+              .then(function (m) {
+                if (m && v && m.buildVersion && m.buildVersion !== v) {
+                  window.__MANIFEST_PROMISE__ = null;
+                  window.__MANIFEST_DEGRADED__ = true;
+                  return null;
+                }
+                window.__VERIFIED_MANIFEST__ = m;
+                return m;
+              })
               .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
             return window.__MANIFEST_PROMISE__;
           });
@@ -752,7 +760,8 @@ window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
               /* 未知日期（不在 manifest 里）：沿用旧行为回归档；
                  已知日期但取文件失败：留原视图，状态条给重试。 */
               var m = window.__VERIFIED_MANIFEST__;
-              var known = !!(m && m.issues && m.issues.some(function (it) { return it.date === date; }));
+              var known = !!document.querySelector('.arch-item[data-open-date="' + date + '"]') ||
+                !!(m && m.issues && m.issues.some(function (it) { return it.date === date; }));
               if (known) {
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {
@@ -4689,16 +4698,22 @@ window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
             updateScroll();
             if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
           }
-          /* 目标 section 不在 DOM 里时，从 dMMDD- 前缀反推归档日期并加载该期面板；
-             找不到归档条目时解析为 null（与旧行为一致：静默不做任何事）。 */
+          /* 目标 section 不在 DOM 里时，从 dMMDD- 前缀反推归档日期并加载该期面板。
+             明确区分三种结果：missing=锚点确实不存在，可静默清理；
+             unavailable=归档条目存在但暂时加载失败，必须保留原锚点供重试；
+             loaded=该期面板已加载，再由调用方确认 section 是否存在。 */
           function ensureOwnerPanel(secId) {
             var m = secId.match(/^d(\d{2})(\d{2})-/);
-            if (!m) return Promise.resolve(null);
+            if (!m) return Promise.resolve({ status: 'missing' });
             var item = document.querySelector('.arch-item[data-open-date$="-' + m[1] + '-' + m[2] + '"]');
-            if (!item) return Promise.resolve(null);
+            if (!item) return Promise.resolve({ status: 'missing' });
             var ds = item.getAttribute('data-open-date');
-            if (typeof window.__ensureIssuePanel !== 'function') return Promise.resolve(null);
-            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (panel) { return panel ? ds : null; }) /* O-563 */.catch(function () { return null; });
+            if (typeof window.__ensureIssuePanel !== 'function') {
+              return Promise.resolve({ status: 'unavailable', date: ds });
+            }
+            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (panel) {
+              return panel ? { status: 'loaded', date: ds } : { status: 'unavailable', date: ds };
+            }).catch(function () { return { status: 'unavailable', date: ds }; });
           }
           function routeToSection(targetEl) {
             var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
@@ -4836,10 +4851,19 @@ window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
               if (targetEl) {
                 routeToSection(targetEl);
               } else {
-                ensureOwnerPanel(id).then(function (ds) {
+                ensureOwnerPanel(id).then(function (result) {
                   if (isStale()) return;
-                  if (!ds) {
+                  if (!result || result.status === 'missing') {
                     history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
+                    finish(); return;
+                  }
+                  if (result.status === 'unavailable') {
+                    /* 有效锚点暂时加载失败：保留 hash，状态条提供原地重试。 */
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '加载失败：' + result.date + ' 的简报无法加载，请重试。', function () {
+                        applyRouteHash('#' + id, false);
+                      });
+                    }
                     finish(); return;
                   }
                   var el2 = document.getElementById(id);
@@ -5402,18 +5426,32 @@ window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
   var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
   var appJsVersion = typeof window.__APP_JS_VERSION__ === 'string' ? window.__APP_JS_VERSION__ : pageVersion;
 
-  function showVersionMismatchBanner(detail) {
-    /* 版本不一致多为缓存，自动刷新一次，不弹横幅打扰阅读 */
+  function markVersionMismatchDegraded(detail) {
+    /* 刷新后仍不一致或无法安全记录刷新状态时静默降级：最新一期继续可读，
+       受版本冲突影响的历史索引不再被当作已验证数据使用，也不弹横幅。 */
+    window.__VERSION_MISMATCH_DEGRADED__ = detail;
+    window.__MANIFEST_DEGRADED__ = true;
+    if (document.documentElement) document.documentElement.setAttribute('data-version-mismatch', '1');
+  }
+  function handleVersionMismatch(detail) {
+    /* 版本不一致多为缓存；同一 HTML 版本只自动刷新一次，避免不同
+       detail 组合造成反复刷新。sessionStorage 不可用时不冒险刷新，
+       直接静默降级，防止无记录的刷新循环。 */
     try {
-      var k = 'bosen_ver_reload_' + detail;
-      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); }
+      var k = 'bosen_ver_reload_' + (pageVersion || detail);
+      if (!sessionStorage.getItem(k)) {
+        sessionStorage.setItem(k, '1');
+        location.reload();
+        return true;
+      }
     } catch (e) {}
+    markVersionMismatchDegraded(detail);
+    return false;
   }
 
   // 1. 校验关键 JS (app.js) 与宿主 index.html 版本是否一致
   if (pageVersion && appJsVersion && pageVersion !== appJsVersion) {
-    showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
-    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
+    handleVersionMismatch('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
   }
 
   // 2. 校验业务导航索引 (data/issues-manifest.json) 版本一致性（仅在 split-static 模式下异步核验）
@@ -5429,16 +5467,21 @@ window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
         return res.json();
       })
       .then(function (manifest) {
-        window.__VERIFIED_MANIFEST__ = manifest;
         if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
-          showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+          handleVersionMismatch('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+          /* 无论正在刷新还是已降级，都不把版本不一致的 manifest
+             暴露为已验证索引；最新一期仍可直接阅读。 */
+          window.__MANIFEST_PROMISE__ = null;
+          return null;
         }
+        window.__VERIFIED_MANIFEST__ = manifest;
         return manifest;
       })
       .catch(function () {
         // 降级边界：manifest 校验请求失败（如 file:// 跨域或断网）时静默降级，
         // ensurePanel 无法取期文件路径，只读已内联的最新一期与静态导航，不阻断阅读。
         window.__MANIFEST_DEGRADED__ = true;
+        window.__MANIFEST_PROMISE__ = null;
         return null;
       });
   }
