@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-107034a0";
+window.__SEARCH_JS_VERSION__ = "v6-a-2009a894";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest

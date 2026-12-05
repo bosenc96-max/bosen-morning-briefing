@@ -55,7 +55,7 @@
       html.light {
         color-scheme: light;
         --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
-        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #7a7e86;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
         --line: #e2ddd2; --line-strong: #cdc7b9;
         --accent: #a63223; --accent-soft: #f7eae7;
         --mint: #2c6b5b; --mint-soft: #e7f2ef;
@@ -959,7 +959,7 @@
   }
 
   function sortKeyYM(item) {
-    return (Number(item.year) || 0) * 100 + (Number(item.month) || 0);
+    var m = Number(item.month); if (!(m >= 1 && m <= 12)) m = 13; return (Number(item.year) || 0) * 100 + m;
   }
 
   function pct(part, total) {
@@ -968,20 +968,19 @@
   }
 
   function findEraId(item, eras) {
-    if (item.era) return item.era;
     var y = Number(item.year) || 0;
     for (var i = 0; i < eras.length; i++) {
       if (y >= eras[i].min && y <= eras[i].max) return eras[i].id;
     }
-    return 'other';
+    return item.era || 'other';
   }
 
   /* ---------- ① Render Stats Dashboard ---------- */
   function renderStats(data) {
     var s = data.stats || {};
-    var total = Number(s.totalRecords) || 658;
+    var total = Number(s.totalRecords); if (!isFinite(total) || total < 0) total = 0;
     var spanLabel = s.spanLabel || '1970s–2020s';
-    var decadeCount = Number(s.decadeCount) || (s.eraDistribution ? s.eraDistribution.length : 6);
+    var decadeCount = Number(s.decadeCount); if (!isFinite(decadeCount) || decadeCount < 0) decadeCount = s.eraDistribution ? s.eraDistribution.length : 0;
     var coreCount = 0;
     var pickCount = 0;
     for (var i = 0; i < state.picks.length; i++) {
@@ -998,7 +997,7 @@
     els.kpiDecades.textContent = String(decadeCount);
     els.kpiSpan.textContent = spanLabel.replace('–', ' – ');
     if (s.genrePreferences && s.genrePreferences.length) {
-      var topG = s.genrePreferences[0];
+      var topG = s.genrePreferences.slice().sort(function(a,b){return (Number(b.count)||0)-(Number(a.count)||0);})[0];
       els.kpiTopGenre.textContent = topG.label;
       els.kpiTopGenreSub.textContent = topG.count + ' 部 · 占 ' + pct(topG.count, total);
     }
@@ -1024,7 +1023,7 @@
     var eraHtml = '';
     for (var j = 0; j < eraList.length; j++) {
       var item = eraList[j];
-      var w = maxEra ? Math.max(2, Math.round((item.count / maxEra) * 100)) : 0;
+      var w = (maxEra && item.count > 0) ? Math.max(2, Math.round((item.count / maxEra) * 100)) : 0;
       var isPeak = item.count === maxEra && maxEra > 0;
       eraHtml += ''
         + '<div class="bar-row">'
@@ -1046,7 +1045,7 @@
     var genreHtml = '';
     for (var k = 0; k < genreList.length; k++) {
       var gItem = genreList[k];
-      var gw = maxGenre ? Math.max(4, Math.round((gItem.count / maxGenre) * 100)) : 0;
+      var gw = (maxGenre && gItem.count > 0) ? Math.max(4, Math.round((gItem.count / maxGenre) * 100)) : 0;
       genreHtml += ''
         + '<button type="button" class="bar-row" data-dash-genre="' + esc(gItem.label) + '" title="在下方精选区筛选「' + esc(gItem.label) + '」">'
         +   '<div class="bar-meta">'
@@ -1068,7 +1067,7 @@
     var studioHtml = '';
     for (var si = 0; si < studioList.length; si++) {
       var sItem = studioList[si];
-      var sw = maxStudio ? Math.max(6, Math.round((sItem.count / maxStudio) * 100)) : 0;
+      var sw = (maxStudio && sItem.count > 0) ? Math.max(6, Math.round((sItem.count / maxStudio) * 100)) : 0;
       studioHtml += ''
         + '<button type="button" class="bar-row" data-dash-studio="' + esc(sItem.label) + '" title="在下方精选区筛选「' + esc(sItem.label) + '」">'
         +   '<div class="bar-meta">'
@@ -1185,7 +1184,7 @@
       if (state.era !== 'all' && item._era !== state.era) continue;
       if (state.genre && (!item.genres || item.genres.indexOf(state.genre) === -1)) continue;
       if (state.studio && item.studio !== state.studio) continue;
-      if (q && item._search.indexOf(q) === -1) continue;
+      if (q) { var terms = q.split(/\s+/); var miss = false; for (var ti = 0; ti < terms.length; ti++) { if (terms[ti] && item._search.indexOf(terms[ti]) === -1) { miss = true; break; } } if (miss) continue; }
       out.push(item);
     }
     out.sort(function (a, b) {
