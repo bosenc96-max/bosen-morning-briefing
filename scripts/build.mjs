@@ -862,7 +862,7 @@ function main() {
           window.__MANIFEST_PROMISE__ = null;
           return null;
         }
-        window.__VERIFIED_MANIFEST__ = manifest;
+        window.__VERIFIED_MANIFEST__ = manifest; window.__MANIFEST_DEGRADED__ = false; delete window.__VERSION_MISMATCH_DEGRADED__;
         return manifest;
       })
       .catch(function () {
