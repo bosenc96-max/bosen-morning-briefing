@@ -972,7 +972,7 @@ function main() {
     for (const row of g.rows) {
       searchEntries.push({
         type: 'collection', group: g.key, ds: row.ds,
-        date: `合集 · ${g.title}`, anchorId: `coll-${sec}-${row.ds}`,
+        date: `清赏雅集 · ${g.title}`, anchorId: `coll-${sec}-${row.ds}`,
         title: row.title, text: collText(row.title, row.sub, row.ds),
         moreBtnId: `coll-more-${sec}`,
       });
@@ -980,13 +980,13 @@ function main() {
   }
   for (const row of collectionsObj.anime.rows) {
     searchEntries.push({
-      type: 'anime', ds: row.ds, date: '每日一漫', anchorId: `coll-anime-${row.ds}`,
+      type: 'anime', ds: row.ds, date: '番影留帧', anchorId: `coll-anime-${row.ds}`,
       title: row.title, text: collText(row.title, row.sub, row.ds, row.syn),
     });
   }
   for (const row of collectionsObj.agent.rows) {
     searchEntries.push({
-      type: 'agent', ds: row.ds, date: 'Agent 合集', anchorId: `coll-agent-${row.ds}`,
+      type: 'agent', ds: row.ds, date: 'Agent 课札', anchorId: `coll-agent-${row.ds}`,
       title: row.title, text: collText(row.title, row.sub, row.ds),
     });
   }

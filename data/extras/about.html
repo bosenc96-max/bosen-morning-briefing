@@ -1,13 +1,27 @@
             <div id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden>
-        <section class="about" aria-label="关于">
+        <section class="about" aria-label="刊记与人">
           <div class="about-card">
-            <img class="about-avatar" src="images/avatar.webp" alt="深眠秋巷雨梦的头像" width="88" height="88" loading="lazy" />
-            <div class="about-body">
-              <p class="about-kicker">ABOUT</p>
-              <h2 class="about-name">深眠秋巷雨梦</h2>
-              <p>《雨梦 · 朝间读物》是一份面向鞍山、卡尔加里、沈阳、京都、海斯五城的晨间简报，涵盖五城天气与新闻、金融、体育、月相卦象与娱乐资讯。</p>
-              <p>简报由 Mint 写初稿，Lemon 审查核对；每日事实交叉核对由 Xiaosen 协助，每周另有一期交叉复审（2026 年 12 月 12 日前由 ChatGPT（Orange），2026 年 12 月 13 日起由 Dasen）；意见不一致时，由 Lemon 做最后的决定和审查。读者可通过顶部视图切换浏览各页，用期内栏目导航见各栏，在搜索简报检索关键词或往期简报查阅历史内容，RSS 订阅主要期报更新（未覆盖全部号外）。</p>
-              <p>游走在代码与日常之间。日常靠手冲咖啡和索尼耳机续航，听歌比例约为 40% 轻音乐、30% 乡村与 30% 流行，关注 AI 技术、喜欢京阿尼与《轻音少女》，也用相机记录城市与日常；在这个网站，我用理性的视角整理朝间读物，也用感性的镜头记录生活。这份简报的很多想法与建议，来自作者的女朋友兼领导 Lemon。</p>
+            <div class="about-masthead">
+              <img class="about-avatar" src="images/avatar.webp" alt="深眠秋巷雨梦的头像" width="88" height="88" loading="lazy" />
+              <div class="about-intro-head">
+                <p class="about-kicker">ABOUT · 刊记与人</p>
+                <h2 class="about-name">深眠秋巷雨梦</h2>
+                <p class="about-epigraph">一纸五城晨信，半盏手冲余温。</p>
+              </div>
+            </div>
+            <div class="about-chapters">
+              <div class="about-chapter">
+                <h3 class="about-chapter-title">壹 · 一纸五城</h3>
+                <p>《雨梦 · 朝间读物》是一份跨越五座城市的晨间简报。从我的故乡鞍山出发，途经卡尔加里的旷野风雪、沈阳的北国烟火、京都的古巷微雨，直至海斯的辽阔天际——五地时差各异，晴雨冷暖却在此处汇作一纸。每日晨间，刊内依次铺展五城天气与新闻、金融市潮、赛场体育、月相卦象与光影娱乐资讯，愿为初醒的片刻，留一方从容读世的案头清境。</p>
+              </div>
+              <div class="about-chapter">
+                <h3 class="about-chapter-title">贰 · 编事与寻读</h3>
+                <p>一份朝间读物的安稳抵达，离不开案头反复的校勘与把关：每期由 Mint 执笔拟就初稿，再由 Lemon 逐条审查核对；每日的事实交叉核对由 Xiaosen 协助完成；此外，每周另设一期独立交叉复审——2026 年 12 月 12 日前由 ChatGPT（Orange）担纲，2026 年 12 月 13 日起由 Dasen 接续。凡遇意见分歧之处，皆由 Lemon 作最终裁定与终审。寻读指南：翻阅本站时，可由顶部视图切换浏览各页，借期内栏目导航直达所好各栏；若欲循迹旧文，可在搜索简报中检索关键词，或入往期简报查阅历期内容；亦可借 RSS 订阅主要期报更新（需略作说明：RSS 仅随主要期报推送，未覆盖全部号外）。</p>
+              </div>
+              <div class="about-chapter">
+                <h3 class="about-chapter-title">叁 · 笔墨之外</h3>
+                <p>写下这些文字的人，平日游走在代码与日常之间。寻常日子里，靠一杯手冲咖啡与一副索尼耳机续航；耳畔的歌单大约是四成轻音乐、三成乡村与三成流行，在安静与烟火之间恰好取得平衡。对 AI 技术保持长久的好奇，偏爱京阿尼笔下的温柔光影与《轻音少女》里的放学后时光，也习惯举起相机，把沿途的城市肌理与细碎日常留进取景框。在这个小小的网站里，我试着用理性的视角整理每一份朝间读物，也用感性的镜头留存生活的余温——而这份简报里许多灵光一闪的想法与细密妥帖的建议，都来自我的女朋友兼领导 Lemon。</p>
+              </div>
             </div>
           </div>
         </section>
@@ -212,10 +226,10 @@
           <div class="about-sec-intro">
             <p class="about-sec-kicker">04 · TOPICS</p>
             <h2 class="brief-title">栏目与专题</h2>
-            <p class="brief-desc">除了顶部导航外，也可以从这里直达「每日一漫」与「Agent 合集」。</p>
+            <p class="brief-desc">除了顶部导航外，也可以从这里直达「番影留帧」与「Agent 课札」。</p>
             <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-              <button type="button" class="about-topic-btn" onclick="clickTab('tab-anime')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">每日一漫 →</button>
-              <button type="button" class="about-topic-btn" onclick="clickTab('tab-agent')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">Agent 合集 →</button>
+              <button type="button" class="about-topic-btn" onclick="clickTab('tab-anime')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">番影留帧 →</button>
+              <button type="button" class="about-topic-btn" onclick="clickTab('tab-agent')" style="padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;">Agent 课札 →</button>
             </p>
           </div>
         </section>

@@ -109,7 +109,7 @@
         <div class="mast-colophon-body">
                     <p class="mast-intro mast-intro-cities"><span class="intro-lead">覆盖</span><span class="nw">中国辽宁鞍山<span class="city-note">（钢都·我的故乡）</span></span><span class="intro-sep"> · </span><span class="nw">加拿大阿尔伯塔卡尔加里<span class="city-note">（阿尔伯塔省最大城市）</span></span><span class="intro-sep"> · </span><span class="nw">中国辽宁沈阳<span class="city-note">（省会）</span></span><span class="intro-sep"> · </span><span class="nw">日本京都府京都市<span class="city-note">（京阿尼工作室所在地）</span></span><span class="intro-sep"> · </span><span class="nw">美国堪萨斯海斯<span class="city-note">（富特海斯州立大学所在地）</span></span><span class="intro-tail">的朝间读物</span></p>
           <p class="mast-intro">这五座城市都与笔者息息相关。</p>
-          <p class="mast-guide"><b>第一次来怎么看：</b>顶部可切换「最新简报 / 往期归档 / 合集 / 号外」或直接站内搜索；电脑端左侧目录轨、手机端「目录」按钮可一键跳到 18 节；带「（需翻墙）」的链接为境外来源。</p>
+          <p class="mast-guide"><b>第一次来怎么看：</b>顶部可切换「今朝新刊 / 往期藏卷 / 清赏雅集 / 号外急笺」或直接站内搜索；电脑端左侧目录轨、手机端「目录」按钮可一键跳到 18 节；带「（需翻墙）」的链接为境外来源。</p>
         </div>
       </details>
     </header>
@@ -119,14 +119,16 @@
     <div class="tabs">
       <div id="read-progress" aria-hidden="true"></div>
       <div class="tabs-scroll" role="tablist" aria-label="简报视图">
-        <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">最新简报</button>
-        <button class="tab-btn" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">往期归档</button>
-        <button class="tab-btn" role="tab" id="tab-collections" aria-selected="false" aria-controls="view-collections">合集</button>
-        <button class="tab-btn" role="tab" id="tab-weekly" aria-selected="false" aria-controls="view-weekly">本周回顾</button>
-        <button class="tab-btn" role="tab" id="tab-breaking" aria-selected="false" aria-controls="view-breaking">号外合集</button>
-        <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime">每日一漫</button>
-        <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent">Agent 合集</button>
-        <button class="tab-btn" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about">关于</button>
+        <button class="tab-btn" role="tab" id="tab-latest" aria-selected="true" aria-controls="view-latest">今朝新刊</button>
+        <button class="tab-btn" role="tab" id="tab-breaking" aria-selected="false" aria-controls="view-breaking">号外急笺</button>
+        <button class="tab-btn" role="tab" id="tab-weekly" aria-selected="false" aria-controls="view-weekly">七日回望</button>
+        <button class="tab-btn" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive">往期藏卷</button>
+        <span class="tab-sep" aria-hidden="true"></span>
+        <button class="tab-btn" role="tab" id="tab-collections" aria-selected="false" aria-controls="view-collections">清赏雅集</button>
+        <button class="tab-btn" role="tab" id="tab-anime" aria-selected="false" aria-controls="view-anime">番影留帧</button>
+        <button class="tab-btn" role="tab" id="tab-agent" aria-selected="false" aria-controls="view-agent">Agent 课札</button>
+        <span class="tab-sep" aria-hidden="true"></span>
+        <button class="tab-btn" role="tab" id="tab-about" aria-selected="false" aria-controls="view-about">刊记与人</button>
       </div>
       <div class="tabs-actions">
         <div class="site-search" role="search">
@@ -140,7 +142,7 @@
     </div>
 
     <main class="wrap" id="main" tabindex="-1">
-      <!-- ================= 最新简报 ================= -->
+      <!-- ================= 今朝新刊 ================= -->
       <!-- {{ISSUES_SLOT}} -->
       <!-- {{EXTRAS_SLOT}} -->
 
@@ -151,7 +153,7 @@
       <p>每日 11:00（北京时间）刊发 · 鞍山 / 卡尔加里 / 沈阳 / 京都 / 海斯五城天气与新闻、金融市场、体育、月相卦象与娱乐资讯<span id="footer-issue-line"><br />本期 <span id="footer-issue-date"></span>，天气与榜单数据截至当日 <span id="footer-cutoff">11:00</span> 前后。</span></p>
       <nav class="footer-links" aria-label="页脚快捷入口">
         <button type="button" id="footer-search-link">搜索简报</button>
-        <button type="button" id="footer-archive-link">往期归档</button>
+        <button type="button" id="footer-archive-link">往期藏卷</button>
         <a href="feed.xml" type="application/rss+xml">RSS 订阅</a>
         <a href="https://github.com/bosenc96-max/bosen-morning-briefing/issues" target="_blank" rel="noopener noreferrer">纠错反馈（GitHub Issues）</a>
         <span class="footer-note">反馈为公开提交，请勿填写私人信息；由 Lemon 查看并处理。</span>

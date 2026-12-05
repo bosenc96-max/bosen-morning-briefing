@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
+window.__SEARCH_JS_VERSION__ = "v6-a-be023350";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -97,12 +97,12 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
             for (var ab = 0; ab < aboutSecs.length; ab++) {
               var aSec = aboutSecs[ab];
               var aH = aSec.querySelector('h2');
-              var aName = aH ? norm(aH.textContent) : '关于';
+              var aName = aH ? norm(aH.textContent) : '刊记与人';
               var aText = norm(aSec.textContent);
               if (!aText) { continue; }
               index.push({
                 type: 'about', sortKey: '0000-about-' + ab,
-                date: '关于', name: aName, id: srId(aSec, 'sr-about'),
+                date: '刊记与人', name: aName, id: srId(aSec, 'sr-about'),
                 text: aText, lower: aText.toLowerCase()
               });
             }
@@ -131,7 +131,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
               if (e.moduleId === 'about') {
                 index.push({
                   type: 'about', sortKey: '0000-about',
-                  date: '关于', name: '关于', id: 'view-about',
+                  date: '刊记与人', name: '刊记与人', id: 'view-about',
                   text: text, lower: text.toLowerCase()
                 });
               }
@@ -269,7 +269,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
               if (!cText) { continue; }
               var cEntry = {
                 type: 'collection', sortKey: '0000-coll',
-                date: '合集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: srId(cRow, 'sr-coll'),
+                date: '清赏雅集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: srId(cRow, 'sr-coll'),
                 text: cText, lower: cText.toLowerCase()
               };
               if (grp.more) { cEntry.moreBtnId = srId(grp.more, 'sr-more'); }
@@ -288,7 +288,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
             if (!aText2) { continue; }
             index.push({
               type: 'anime', sortKey: '0000-anime',
-              date: '每日一漫', name: aName2, id: srId(aRow, 'sr-anime'),
+              date: '番影留帧', name: aName2, id: srId(aRow, 'sr-anime'),
               text: aText2, lower: aText2.toLowerCase()
             });
           }
@@ -304,7 +304,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
             if (!gText) { continue; }
             index.push({
               type: 'agent', sortKey: '0000-agent',
-              date: 'Agent 合集', name: gName, id: srId(gRow, 'sr-agent'),
+              date: 'Agent 课札', name: gName, id: srId(gRow, 'sr-agent'),
               text: gText, lower: gText.toLowerCase()
             });
           }
@@ -803,7 +803,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f86344f2";
           astro: '月相与当日一卦', tarot: '今日塔罗', history: '历史上的今天',
           quote: '每日金句', wellness: '每日养生小技巧', meal: '健身减脂餐',
           english: '每日英语', poem: '每日一诗', ai: 'AI 每日一招', agent: 'Agent 每日一课',
-          song: '每日一曲', anime: '每日一漫', flashnews: '新番快讯', reading: '每日阅读',
+          song: '每日一曲', anime: '一帧好番', flashnews: '新番快讯', reading: '每日阅读',
           campus: '校园日历', astronomy: '天文知识'
         };
         function keyOf(sec) {

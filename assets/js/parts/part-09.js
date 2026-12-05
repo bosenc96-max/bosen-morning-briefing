@@ -96,12 +96,12 @@
             for (var ab = 0; ab < aboutSecs.length; ab++) {
               var aSec = aboutSecs[ab];
               var aH = aSec.querySelector('h2');
-              var aName = aH ? norm(aH.textContent) : '关于';
+              var aName = aH ? norm(aH.textContent) : '刊记与人';
               var aText = norm(aSec.textContent);
               if (!aText) { continue; }
               index.push({
                 type: 'about', sortKey: '0000-about-' + ab,
-                date: '关于', name: aName, id: srId(aSec, 'sr-about'),
+                date: '刊记与人', name: aName, id: srId(aSec, 'sr-about'),
                 text: aText, lower: aText.toLowerCase()
               });
             }
@@ -130,7 +130,7 @@
               if (e.moduleId === 'about') {
                 index.push({
                   type: 'about', sortKey: '0000-about',
-                  date: '关于', name: '关于', id: 'view-about',
+                  date: '刊记与人', name: '刊记与人', id: 'view-about',
                   text: text, lower: text.toLowerCase()
                 });
               }
@@ -268,7 +268,7 @@
               if (!cText) { continue; }
               var cEntry = {
                 type: 'collection', sortKey: '0000-coll',
-                date: '合集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: srId(cRow, 'sr-coll'),
+                date: '清赏雅集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: srId(cRow, 'sr-coll'),
                 text: cText, lower: cText.toLowerCase()
               };
               if (grp.more) { cEntry.moreBtnId = srId(grp.more, 'sr-more'); }
@@ -287,7 +287,7 @@
             if (!aText2) { continue; }
             index.push({
               type: 'anime', sortKey: '0000-anime',
-              date: '每日一漫', name: aName2, id: srId(aRow, 'sr-anime'),
+              date: '番影留帧', name: aName2, id: srId(aRow, 'sr-anime'),
               text: aText2, lower: aText2.toLowerCase()
             });
           }
@@ -303,7 +303,7 @@
             if (!gText) { continue; }
             index.push({
               type: 'agent', sortKey: '0000-agent',
-              date: 'Agent 合集', name: gName, id: srId(gRow, 'sr-agent'),
+              date: 'Agent 课札', name: gName, id: srId(gRow, 'sr-agent'),
               text: gText, lower: gText.toLowerCase()
             });
           }

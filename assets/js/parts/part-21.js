@@ -336,7 +336,7 @@
             var id = ensureAnchorId(heads[i], 'arch-month', i);
             items.push({ id: id, label: heads[i].textContent.trim().replace(/\s+/g, ' '), level: 1 });
           }
-          return { title: '往期归档', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '往期藏卷', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function escRail(s) {
@@ -363,7 +363,7 @@
                 var t = rows[i].querySelector('.coll-title');
                 items.push({ id: id, label: t ? t.textContent.trim() : rows[i].textContent.trim(), level: 1 });
               }
-              return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+              return { title: '号外急笺', groups: [{ name: '', items: items }], total: items.length };
             }
           }
           var arts = panel.querySelectorAll('.brk-item[id]');
@@ -373,7 +373,7 @@
             var h3b = arts[j].querySelector('h3');
             items.push({ id: arts[j].id, label: h3b ? h3b.textContent.trim() : arts[j].id, level: 1 });
           }
-          return { title: '号外合集', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '号外急笺', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractAboutAnchors(panel) {
@@ -384,7 +384,7 @@
             var id = ensureAnchorId(h2s[i], 'about-h2', i);
             items.push({ id: id, label: h2s[i].textContent.trim(), level: 1 });
           }
-          return { title: '关于', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '刊记与人', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractTutorialAnchors(panel) {
@@ -410,7 +410,7 @@
             var id = ensureAnchorId(heads[i], 'coll-h', i);
             items.push({ id: id, label: heads[i].textContent.trim(), level: 1 });
           }
-          return { title: '合集分类', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '清赏雅集', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractWeeklyAnchors(panel) {
@@ -436,7 +436,7 @@
             }
           }
           if (!items.length) return null;
-          return { title: '本周回顾', groups: [{ name: '', items: items }], total: items.length };
+          return { title: '七日回望', groups: [{ name: '', items: items }], total: items.length };
         }
 
         function extractListItemsAnchors(panel, rootSelector, title, prefix) {
@@ -495,8 +495,8 @@
           else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
           else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
           else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
-          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '每日一漫', 'anime-item');
-          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 合集', 'agent-lesson');
+          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '番影留帧', 'anime-item');
+          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 课札', 'agent-lesson');
           railData = data;
           syncTocFab();
           if (!data || !data.total) { clearRail(); return; }
@@ -1112,7 +1112,7 @@
                   if (isStale()) return;
                   if (!panel) {
                     if (typeof window.__showLoadStatus === 'function') {
-                      window.__showLoadStatus('error', '加载失败：号外合集无法加载，请重试。', function () { applyRouteHash('#' + id, false); });
+                      window.__showLoadStatus('error', '加载失败：号外急笺无法加载，请重试。', function () { applyRouteHash('#' + id, false); });
                     }
                     finish(); return;
                   }
