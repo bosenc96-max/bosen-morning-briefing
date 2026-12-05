@@ -2166,32 +2166,396 @@
         text-align: right; font-size: 13.5px !important; color: var(--ink-3) !important;
       }
 
-      /* 2) 我们的性格：横排档案行（左：身份与 MBTI 胶囊；右：维度侧写） */
-      #view-about .mbti-cards { display: flex; flex-direction: column; gap: 14px; }
+      /* 2) 我们的性格：方案 A（顶部五人四维对比标尺 + 五张纵向宽卡：双向倾向条 + 突出/偏弱数值胶囊） */
+      #view-about .mbti-compare {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 22px 26px 24px;
+        margin-bottom: 22px;
+      }
+      #view-about .mbti-compare-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      #view-about .mbti-compare-title {
+        font-family: var(--serif);
+        font-size: 17px;
+        font-weight: 900;
+        color: var(--ink);
+        margin: 0 0 3px;
+        line-height: 1.3;
+      }
+      #view-about .mbti-compare-sub {
+        margin: 0;
+        font-size: 13px;
+        color: var(--ink-3);
+        line-height: 1.5;
+      }
+      #view-about .mbti-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      #view-about .mbti-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      #view-about .mbti-legend-item.is-intj {
+        color: var(--mint);
+        background: var(--mint-soft);
+      }
+      #view-about .mbti-legend-item.is-infj {
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+      #view-about .mbti-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        flex: 0 0 auto;
+      }
+      #view-about .mbti-compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 20px;
+      }
+      #view-about .mbti-axis-box {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        min-width: 0;
+      }
+      #view-about .mbti-axis-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      #view-about .mbti-axis-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      #view-about .mbti-axis-poles {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
+      #view-about .mbti-axis-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      #view-about .mbti-axis-row {
+        display: grid;
+        grid-template-columns: 60px minmax(0, 1fr) 44px;
+        align-items: center;
+        gap: 10px;
+      }
+      #view-about .mbti-axis-who {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-2);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #view-about .mbti-bar-track {
+        position: relative;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      #view-about .mbti-bar-track::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--line-strong);
+        opacity: .85;
+      }
+      #view-about .mbti-bar-fill {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+      }
+      #view-about .mbti-bar-bi {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+      }
+      #view-about .mbti-bar-bi.is-left {
+        right: 50%;
+        border-radius: 999px 0 0 999px;
+      }
+      #view-about .mbti-bar-bi.is-right {
+        left: 50%;
+        border-radius: 0 999px 999px 0;
+      }
+      #view-about .mbti-axis-row.is-intj .mbti-bar-fill,
+      #view-about .mbti-axis-row.is-intj .mbti-bar-bi {
+        background: var(--mint);
+      }
+      #view-about .mbti-axis-row.is-infj .mbti-bar-fill,
+      #view-about .mbti-axis-row.is-infj .mbti-bar-bi {
+        background: var(--blue);
+      }
+      #view-about .mbti-axis-val {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-2);
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      #view-about .mbti-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
       #view-about .mbti-card {
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: 16px; box-shadow: var(--shadow); padding: 20px 26px;
-        display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 26px; align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--mint);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 22px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
+      #view-about .mbti-card.is-infj {
+        border-top-color: var(--blue);
       }
       #view-about .mbti-head {
-        display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-        padding-right: 20px; border-right: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
       }
-      #view-about .mbti-id { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+      #view-about .mbti-id {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+      }
+      #view-about .mbti-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center top;
+        border: 1px solid var(--line-strong);
+        background: var(--surface-2);
+        flex: 0 0 auto;
+      }
       #view-about .mbti-name {
-        font-family: var(--serif); font-size: 19px; font-weight: 900; color: var(--ink); margin: 0;
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 900;
+        color: var(--ink);
+        margin: 0;
       }
       #view-about .mbti-plat {
-        font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink-3);
-        background: var(--bg); border: 1px solid var(--line);
-        padding: 2px 9px; border-radius: 999px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink-3);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        padding: 2px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
       }
       #view-about .mbti-type {
-        font-family: var(--mono); font-size: 12px; font-weight: 700;
-        color: var(--mint); background: var(--mint-soft);
-        padding: 4px 11px; border-radius: 999px; white-space: nowrap;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mint);
+        background: var(--mint-soft);
+        padding: 4px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
-      #view-about .mbti-desc { margin: 0; font-size: 14.5px; line-height: 1.88; color: var(--ink-2); }
+      #view-about .mbti-card.is-infj .mbti-type {
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+      #view-about .mbti-dims {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 24px;
+      }
+      #view-about .mbti-dim {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      #view-about .mbti-dim-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      #view-about .mbti-pole {
+        font-size: 12px;
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
+      #view-about .mbti-pole.is-active {
+        font-weight: 700;
+        color: var(--ink);
+      }
+      #view-about .mbti-dim-val {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--mint);
+        white-space: nowrap;
+      }
+      #view-about .mbti-card.is-infj .mbti-dim-val {
+        color: var(--blue);
+      }
+      #view-about .mbti-bi-track {
+        position: relative;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      #view-about .mbti-bi-track::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1.5px;
+        background: var(--line-strong);
+      }
+      #view-about .mbti-bi-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: var(--mint);
+      }
+      #view-about .mbti-card.is-infj .mbti-bi-fill {
+        background: var(--blue);
+      }
+      #view-about .mbti-bi-fill.is-left {
+        right: 50%;
+        border-radius: 999px 0 0 999px;
+      }
+      #view-about .mbti-bi-fill.is-right {
+        left: 50%;
+        border-radius: 0 999px 999px 0;
+      }
+      #view-about .mbti-traits {
+        padding-top: 14px;
+        border-top: 1px dashed var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      #view-about .mbti-trait-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      #view-about .mbti-trait-k {
+        flex: 0 0 auto;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        line-height: 1.4;
+        margin-top: 1px;
+        white-space: nowrap;
+      }
+      #view-about .mbti-trait-k.is-high {
+        color: var(--mint);
+        background: var(--mint-soft);
+      }
+      #view-about .mbti-card.is-infj .mbti-trait-k.is-high {
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+      #view-about .mbti-trait-k.is-low {
+        color: var(--ink-3);
+        background: var(--surface-2);
+      }
+      #view-about .mbti-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        min-width: 0;
+      }
+      #view-about .mbti-pill {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+        font-size: 12.5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        line-height: 1.45;
+        white-space: nowrap;
+      }
+      #view-about .mbti-pill b {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      #view-about .mbti-pill.is-high {
+        background: var(--bg);
+        border: 1px solid var(--line-strong);
+        color: var(--ink);
+      }
+      #view-about .mbti-pill.is-high b {
+        color: var(--mint);
+      }
+      #view-about .mbti-card.is-infj .mbti-pill.is-high b {
+        color: var(--blue);
+      }
+      #view-about .mbti-pill.is-low {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--ink-3);
+      }
+      #view-about .mbti-pill.is-low b {
+        color: var(--ink-2);
+      }
       #view-about .char-foot {
         margin: 18px 0 0; padding: 15px 22px;
         background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint);
@@ -2221,15 +2585,15 @@
         padding-top: 18px; border-top: 1px dashed var(--line);
       }
 
-      /* 3.5) 编辑部图谱：谁在负责什么（独立于互评画廊；Lemon 领衔通栏 + 2×2 对称格局） */
+      /* 3.5) 编辑部图谱：谁在负责什么（独立于互评画廊；五卡统一单列全宽，卡内长板/防呆左右两栏） */
       #view-about .editorial-map-sec {
         margin-top: 48px;
         padding-bottom: 14px;
       }
       #view-about .emap-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px;
+        grid-template-columns: 1fr;
+        gap: 18px;
         align-items: stretch;
       }
       #view-about .emap-card {
@@ -2242,9 +2606,6 @@
         flex-direction: column;
         gap: 18px;
         min-width: 0;
-      }
-      #view-about .emap-card.is-lead {
-        grid-column: 1 / -1;
       }
       #view-about .emap-head {
         display: flex;
@@ -2288,7 +2649,8 @@
         border: 1px solid var(--line-strong);
         border-radius: 999px;
         padding: 4px 12px 4px 6px;
-        max-width: 100%;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       #view-about .emap-role-k {
         font-family: var(--mono);
@@ -2307,18 +2669,14 @@
         font-weight: 700;
         color: var(--ink);
         line-height: 1.3;
+        white-space: nowrap;
       }
       #view-about .emap-body {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        flex: 1 1 auto;
-      }
-      #view-about .emap-card.is-lead .emap-body {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
         align-items: stretch;
+        flex: 1 1 auto;
       }
       #view-about .emap-block {
         padding: 14px 16px;
@@ -2345,6 +2703,7 @@
         padding: 2px 10px;
         border-radius: 999px;
         line-height: 1.5;
+        white-space: nowrap;
       }
       #view-about .emap-block.is-pro .emap-label {
         color: var(--mint);
@@ -2458,15 +2817,26 @@
         #view-about .brief { margin-top: 32px; }
         #view-about .member-card { flex-direction: column; gap: 18px; padding: 22px 18px; }
         #view-about .member-media { flex: none; width: min(220px, 72%); margin: 0 auto; }
-        #view-about .mbti-card {
-          grid-template-columns: 1fr; gap: 12px; padding: 18px 18px;
-        }
-        #view-about .mbti-head {
-          flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap;
-          padding-right: 0; padding-bottom: 10px; border-right: none; border-bottom: 1px solid var(--line);
-        }
+        #view-about .mbti-compare { padding: 18px 16px 20px; margin-bottom: 18px; }
+        #view-about .mbti-compare-grid { grid-template-columns: 1fr; gap: 12px; }
+        #view-about .mbti-axis-box { padding: 12px 13px; }
+        #view-about .mbti-axis-row { grid-template-columns: 54px minmax(0, 1fr) 42px; gap: 8px; }
+        #view-about .mbti-card { padding: 18px 16px; gap: 14px; }
+        #view-about .mbti-head { gap: 8px 10px; padding-bottom: 12px; }
+        #view-about .mbti-dims { grid-template-columns: 1fr; gap: 12px; }
+        #view-about .mbti-trait-row { flex-direction: column; gap: 7px; }
+        #view-about .editorial-map-sec { margin-top: 36px; padding-bottom: 8px; }
+        #view-about .emap-grid { grid-template-columns: 1fr; gap: 16px; }
+        #view-about .emap-card { padding: 18px 16px; gap: 14px; }
+        #view-about .emap-head { gap: 8px 10px; padding-bottom: 12px; }
+        #view-about .emap-body { gap: 10px; }
+        #view-about .emap-block { padding: 12px 12px; gap: 6px; }
+        #view-about .emap-text { font-size: 13.5px; line-height: 1.78; }
         #view-about .gallery-grid { grid-template-columns: 1fr; gap: 18px; }
         #view-about .gallery-body { padding: 18px 18px 20px; }
+      }
+      @media (max-width: 359px) {
+        #view-about .emap-body { grid-template-columns: 1fr; }
       }
 
       /* Antigravity Tutorial page */
