@@ -618,6 +618,122 @@ function replaceSlotLine(template, placeholder, content, label) {
   return lines.join('\n');
 }
 
+/* ---- 不定期更新提醒清单派生（方案 v2.2.1 第一阶段，2026-12-05）----
+   data/updates-manifest.json 由构建从三类内容的权威源文件派生，绝不手写：
+   - 号外 extra：data/extras/breaking.html 的 article.brk-item
+     （id 全串 / h3.brk-title / p.brk-time 中文时间或 time[datetime]）；
+   - 特刊 special / 教程 tutorial：specials.html 三栏卡片定 id/标题/链接/类型，
+     publishedAt 读目标页的 article:published_time meta 或 time[datetime]。
+   publishedAt 解析不出来直接构建失败，拒绝静默默认值（S-09 P2-1）；
+   严禁取文件 mtime 或构建时间伪造发布时间。 */
+function deriveUpdatesManifest() {
+  const items = [];
+  const pad = (n) => String(n).padStart(2, '0');
+  function isoFromParts(y, mo, d, h, mi) {
+    return `${y}-${pad(mo)}-${pad(d)}T${pad(h)}:${pad(mi)}:00+08:00`;
+  }
+  function checkIso(id, iso) {
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})[+-]\d{2}:\d{2}$/);
+    if (!m || Number.isNaN(Date.parse(iso))) {
+      fail(`updates-manifest：${id} 的 publishedAt 不合法：${iso}`);
+    }
+    const [y, mo, d, h, mi, sec] = m.slice(1).map(Number);
+    const dt = new Date(Date.UTC(y, mo - 1, d, h, mi, sec));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d
+      || dt.getUTCHours() !== h || dt.getUTCMinutes() !== mi || dt.getUTCSeconds() !== sec) {
+      fail(`updates-manifest：${id} 的 publishedAt 不是真实日历日期：${iso}`);
+    }
+    return iso;
+  }
+  // 号外
+  const breaking = readUtf8('data/extras/breaking.html');
+  const artRe = /<article class="brk-item" id="(brk-[^"]+)">([\s\S]*?)<\/article>/g;
+  let m;
+  let extraCount = 0;
+  while ((m = artRe.exec(breaking)) !== null) {
+    const id = m[1];
+    const body = m[2];
+    const titleM = body.match(/<h3 class="brk-title">([\s\S]*?)<\/h3>/);
+    if (!titleM) fail(`updates-manifest：号外 ${id} 缺 h3.brk-title`);
+    const title = stripHtmlToText(titleM[1]).trim();
+    const timeTagM = body.match(/<time datetime="([^"]+)"/);
+    const brkTimeM = body.match(/<p class="brk-time">([\s\S]*?)<\/p>/);
+    let publishedAt = null;
+    if (timeTagM) {
+      const v = timeTagM[1].trim();
+      publishedAt = /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T00:00:00+08:00` : v;
+    } else if (brkTimeM) {
+      const t = stripHtmlToText(brkTimeM[1]);
+      const tm = t.match(/(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日 (\d{1,2}):(\d{2})/);
+      if (tm) publishedAt = isoFromParts(+tm[1], +tm[2], +tm[3], +tm[4], +tm[5]);
+    }
+    if (!publishedAt) fail(`updates-manifest：号外 ${id} 的 brk-time 解析不出发布时间，拒绝静默默认值`);
+    items.push({
+      id, type: 'extra', title,
+      url: `${SITE_BASE_URL}#${id}`,
+      publishedAt: checkIso(id, publishedAt), status: 'published',
+    });
+    extraCount++;
+  }
+  const countClassToken = (html, token) => [...html.matchAll(/(?<![-\w])class\s*=\s*["']([^"']*)["']/g)]
+    .filter((m) => m[1].split(/\s+/).includes(token)).length;
+  const sourceExtraCount = countClassToken(breaking, 'brk-item');
+  if (!sourceExtraCount || !extraCount) fail('updates-manifest：号外源条目或解析结果为零，拒绝通过');
+  if (extraCount !== sourceExtraCount) {
+    fail(`updates-manifest：号外源条目 ${sourceExtraCount} 篇只解析出 ${extraCount} 篇，拒绝静默漏收`);
+  }
+  // 特刊 / 教程（specials.html 三栏卡片）
+  {
+    if (!fs.existsSync(path.join(ROOT, 'specials.html'))) {
+      fail('updates-manifest：specials.html 不存在，特刊/教程派生无源，拒绝静默跳过');
+    }
+    const TYPE_MAP = { biography: 'special', events: 'special', tutorial: 'tutorial' };
+    const specials = readUtf8('specials.html');
+    const sourceCardCount = countClassToken(specials, 'special-card');
+    for (const cm of specials.matchAll(/aria-labelledby\s*=\s*["']cat-([a-z-]+)["']/g)) {
+      if (!TYPE_MAP[cm[1]]) fail(`updates-manifest：specials.html 未知栏目 cat-${cm[1]}，类型映射未收敛`);
+    }
+    let cardCount = 0;
+    const colRe = /<section class="special-col" aria-labelledby="cat-(biography|tutorial|events)">([\s\S]*?)(?=<section class="special-col"|<\/main>)/g;
+    let c;
+    while ((c = colRe.exec(specials)) !== null) {
+      const type = TYPE_MAP[c[1]];
+      if (!type) fail(`updates-manifest：specials.html 未知栏目 cat-${c[1]}，类型映射未收敛`);
+      const cardRe = /<a class="special-card" href="([^"]+\.html)">([\s\S]*?)<\/a>/g;
+      let k;
+      while ((k = cardRe.exec(c[2])) !== null) {
+        const href = k[1];
+        const titleM = k[2].match(/<h3 class="special-card-title">([\s\S]*?)<\/h3>/);
+        if (!titleM) fail(`updates-manifest：specials.html 卡片 ${href} 缺标题`);
+        const slug = href.replace(/\.html$/, '').replace(/[^a-z0-9-]/gi, '-');
+        const id = slug.startsWith(`${type}-`) ? `${slug}-v1` : `${type}-${slug}-v1`;
+        const page = readUtf8(href);
+        const metaM = page.match(/<meta name="article:published_time" content="([^"]+)"/);
+        const timeM = page.match(/<time datetime="([^"]+)"/);
+        const raw = metaM ? metaM[1].trim() : (timeM ? timeM[1].trim() : null);
+        if (!raw) fail(`updates-manifest：${href} 缺 article:published_time meta 或 time[datetime]，拒绝用构建时间伪造`);
+        const publishedAt = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00+08:00` : raw;
+        items.push({
+          id, type, title: stripHtmlToText(titleM[1]).trim(),
+          url: `${SITE_BASE_URL}${href}`,
+          publishedAt: checkIso(id, publishedAt), status: 'published',
+        });
+        cardCount++;
+      }
+    }
+    if (cardCount !== sourceCardCount) {
+      fail(`updates-manifest：specials.html 卡片 ${sourceCardCount} 张只解析出 ${cardCount} 张，拒绝静默漏收`);
+    }
+  }
+  const seen = new Set();
+  for (const it of items) {
+    if (seen.has(it.id)) fail(`updates-manifest：id 重复 ${it.id}`);
+    seen.add(it.id);
+  }
+  items.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  return items;
+}
+
 function main() {
   const manifestPath = 'build-meta/extract-manifest.json';
   if (!fs.existsSync(path.join(ROOT, manifestPath))) {
@@ -992,7 +1108,7 @@ function main() {
   }
   const breakingExtra = extrasData.find((e) => e.key === 'breaking');
   if (breakingExtra) {
-    const artRe = /<article\b[^>]*\bclass="[^"]*\bbrk-item\b[^"]*"[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/article>/gi;
+    const artRe = /<article\b[^>]*\bclass="[^"]*\bbrk-item(?![-\w])[^"]*"[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/article>/gi;
     let bm;
     while ((bm = artRe.exec(breakingExtra.html)) !== null) {
       const brkId = bm[1];
@@ -1206,6 +1322,14 @@ function main() {
   }
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${smUrls.map((u) => u.raw).join('\n')}\n</urlset>\n`;
 
+  // ---- 5b. updates-manifest.json（不定期更新提醒清单，构建派生）----
+  const updatesItems = deriveUpdatesManifest();
+  const updatesManifestJson = JSON.stringify({
+    buildVersion,
+    note: '由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。',
+    items: updatesItems,
+  }, null, 2) + '\n';
+
   // ---- 6. 原子写入（D14：完整性清单同样先进临时目录）----
   const outputs = [
     { rel: 'index.html', content: compiledHtml },
@@ -1214,6 +1338,7 @@ function main() {
     { rel: 'data/issues-manifest.json', content: JSON.stringify(issuesManifest, null, 2) + '\n' },
     { rel: 'data/search-index.json', content: JSON.stringify(searchIndexObj, null, 2) + '\n' },
     { rel: 'data/collections.json', content: JSON.stringify(collectionsObj, null, 2) + '\n' },
+    { rel: 'data/updates-manifest.json', content: updatesManifestJson },
   ];
   const trackedFiles = [
     'index.html', 'feed.xml', 'sitemap.xml', 'src/index.template.html',
@@ -1222,6 +1347,7 @@ function main() {
     ...parts.map((p) => p.file),
     'assets/js/app.js', 'assets/js/search.js',
     'data/issues-manifest.json', 'data/search-index.json', 'data/collections.json',
+    'data/updates-manifest.json', 'assets/js/update-notice.js',
     ...issuesData.map((i) => i.file),
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
@@ -1282,6 +1408,7 @@ function main() {
   console.log(`[COUNTS] 期数=${issuesData.length} | 逻辑行数=${logicalLines} | href=${totalLinks} | id=${totalAnchors} | ✦=${totalBylines}`);
   console.log(`[FEED] ${feedOrder.length} 项（旧 ${rssMeta.order.length} + 新期 ${newIssueCount} + 新号外 ${newExtraCount}）；sitemap ${smUrls.length} 个 URL（新 ${newSmCount}）`);
   console.log(`[SEARCH] ${searchIndexObj.totalEntries} 条索引`);
+  console.log(`[UPDATES] updates-manifest ${updatesItems.length} 条（号外 ${updatesItems.filter((i) => i.type === 'extra').length} / 特刊 ${updatesItems.filter((i) => i.type === 'special').length} / 教程 ${updatesItems.filter((i) => i.type === 'tutorial').length}）`);
   console.log(`[INTEGRITY] build-meta/integrity-manifest.json 独立 SHA-256 = ${sha256(integrityJson)}`);
 }
 

@@ -1,0 +1,182 @@
+{
+  "buildVersion": "v6-a-572f059a",
+  "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
+  "items": [
+    {
+      "id": "tutorial-antigravity-v1",
+      "type": "tutorial",
+      "title": "Antigravity 实战教程：从入门到超全手册",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-antigravity.html",
+      "publishedAt": "2026-12-04T16:57:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-12-02-shen-xiaoming",
+      "type": "extra",
+      "title": "十四届全国人大社会建设委员会副主任委员沈晓明接受纪律审查和监察调查",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-02-shen-xiaoming",
+      "publishedAt": "2026-12-02T23:24:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "special-buffett-v1",
+      "type": "special",
+      "title": "股神巴菲特传奇的一生",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/buffett.html",
+      "publishedAt": "2026-12-02T20:01:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-12-01-buffett",
+      "type": "extra",
+      "title": "股神巴菲特去世，享年 96 岁",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-01-buffett",
+      "publishedAt": "2026-12-02T11:08:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-24-chen-jining",
+      "type": "extra",
+      "title": "陈吉宁被查：中央政治局委员、上海市委书记接受审查调查",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-24-chen-jining",
+      "publishedAt": "2026-11-25T12:40:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-21-riemann",
+      "type": "extra",
+      "title": "黎曼猜想证明通过独立验证：AI 辅助证明获 Lean 与 Mathlib 认证",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-21-riemann",
+      "publishedAt": "2026-11-22T12:22:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-19-icj-myanmar",
+      "type": "extra",
+      "title": "国际法院首次认定一国实施种族灭绝：缅甸对罗兴亚人犯下种族灭绝行为",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-19-icj-myanmar",
+      "publishedAt": "2026-11-20T01:24:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-19-trilateral",
+      "type": "extra",
+      "title": "中俄美元首在深圳举行历史性会晤并发表和平宣言",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-19-trilateral",
+      "publishedAt": "2026-11-19T19:35:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-18-iran-gulf",
+      "type": "extra",
+      "title": "伊朗连袭巴林美军基地、称袭科威特美军基地，美军空袭伊朗格什姆岛",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-18-iran-gulf",
+      "publishedAt": "2026-11-18T17:38:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-16-shenzhen-trilateral",
+      "type": "extra",
+      "title": "中俄美元首将于 11 月 19 日在深圳举行会晤",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-16-shenzhen-trilateral",
+      "publishedAt": "2026-11-16T11:28:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-15-sulina-ships",
+      "type": "extra",
+      "title": "罗马尼亚黑海岸附近三艘商船遭无人机击中",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-15-sulina-ships",
+      "publishedAt": "2026-11-15T22:55:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-15-bab-el-mandeb",
+      "type": "extra",
+      "title": "也门南方部队宣布撤离曼德海峡附近阵地",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-15-bab-el-mandeb",
+      "publishedAt": "2026-11-15T20:42:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-15-starship",
+      "type": "extra",
+      "title": "星舰飞船首次从轨道返回并由发射塔接回",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-15-starship",
+      "publishedAt": "2026-11-15T15:20:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-15-chatgpt",
+      "type": "extra",
+      "title": "本网站即日起由 Muse 主笔",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-15-chatgpt",
+      "publishedAt": "2026-11-15T14:13:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-15-blg",
+      "type": "extra",
+      "title": "BLG 3:1 击败 GEN，夺得英雄联盟 S16 全球总决赛冠军",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-15-blg",
+      "publishedAt": "2026-11-15T08:05:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-14-kpl",
+      "type": "extra",
+      "title": "北京WB 4:3 战胜北京JDG，夺得2026年KPL年度总决赛总冠军",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-14-kpl",
+      "publishedAt": "2026-11-14T22:23:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-14",
+      "type": "extra",
+      "title": "美国全国航班停飞：航管通信故障，全美离港航班一律停飞",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-14",
+      "publishedAt": "2026-11-14T08:45:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-13",
+      "type": "extra",
+      "title": "正部级王忠林被查",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-13",
+      "publishedAt": "2026-11-13T20:40:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-12",
+      "type": "extra",
+      "title": "黄仁勋辞职：英伟达十四天风暴全记录（超详细版）",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-12",
+      "publishedAt": "2026-11-12T22:29:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-08-taiyuan-fire",
+      "type": "extra",
+      "title": "山西太原豪生国际公寓火灾，14 人遇难",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-08-taiyuan-fire",
+      "publishedAt": "2026-11-08T16:59:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-04-us-midterms",
+      "type": "extra",
+      "title": "美国中期选举：民主党赢得国会参众两院控制权",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-04-us-midterms",
+      "publishedAt": "2026-11-04T00:00:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-11-03-pboc-fx-reserve",
+      "type": "extra",
+      "title": "中国人民银行上调金融机构外汇存款准备金率至 6%",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-03-pboc-fx-reserve",
+      "publishedAt": "2026-11-03T08:40:00+08:00",
+      "status": "published"
+    }
+  ]
+}
