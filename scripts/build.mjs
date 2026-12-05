@@ -1229,6 +1229,17 @@ function main() {
   compiledHtml = replaceSlotLine(compiledHtml, '<!-- {{EXTRAS_SLOT}} -->', extrasContent, '常青模块槽');
   compiledHtml = replaceSlotLine(compiledHtml, '<!-- {{STYLES_SLOT}} -->', stylesContent, '样式槽');
   compiledHtml = replaceSlotLine(compiledHtml, '<!-- {{SCRIPTS_SLOT}} -->', scriptsContent, '脚本槽');
+  // update-notice.js 版本参数（与 main.css/app.js 同口径 sha256 前 8 位）：
+  // 模板里只写裸路径，构建时盖戳，避免浏览器缓存旧提醒脚本（O-092~094）。
+  // 独立页（buffett/nvidia/specials/tutorial）为静态文件，引用处已手写同一戳；
+  // update-notice.js 变更后须同步改那四处（本构建只盖 index）。
+  const updateNoticeHash = sha256(readUtf8('assets/js/update-notice.js')).slice(0, 8);
+  const updateNoticeTag = 'src="assets/js/update-notice.js"';
+  if (compiledHtml.split(updateNoticeTag).length !== 2) {
+    fail('模板中 update-notice.js 引用必须恰好出现 1 次（裸路径，版本戳由构建盖）');
+  }
+  compiledHtml = compiledHtml.replace(updateNoticeTag,
+    `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
   // D11：替换后不得残留任何 {{...}} 占位符。
   if (compiledHtml.includes('{{')) {
     const m = compiledHtml.match(/{{[^}]{0,40}}/);
