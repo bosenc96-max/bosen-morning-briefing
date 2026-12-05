@@ -815,10 +815,11 @@ function main() {
   var appJsVersion = typeof window.__APP_JS_VERSION__ === 'string' ? window.__APP_JS_VERSION__ : pageVersion;
 
   function showVersionMismatchBanner(detail) {
-    var banner = document.getElementById('stale-banner');
-    if (!banner) return;
-    banner.hidden = false;
-    banner.textContent = '检测到站点资源版本更新（' + detail + '），请刷新页面以获取最新完整内容。';
+    /* 版本不一致多为缓存，自动刷新一次，不弹横幅打扰阅读 */
+    try {
+      var k = 'bosen_ver_reload_' + detail;
+      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); }
+    } catch (e) {}
   }
 
   // 1. 校验关键 JS (app.js) 与宿主 index.html 版本是否一致
