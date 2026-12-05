@@ -1242,6 +1242,15 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
+  for (const page of ['buffett.html','nvidia.html','specials.html','tutorial-antigravity.html']) {
+    const fp = path.join(ROOT, page);
+    if (!fs.existsSync(fp)) continue;
+    const txt = fs.readFileSync(fp, 'utf8');
+    const re = /update-notice\.js\?v=[a-f0-9]+/g;
+    if ((txt.match(re) || []).length !== 1) fail(page + ' update-notice 版本戳必须恰好 1 处');
+    const next = txt.replace(re, 'update-notice.js?v=' + updateNoticeHash);
+    if (next !== txt) fs.writeFileSync(fp, next);
+  }
   // D11：替换后不得残留任何 {{...}} 占位符。
   if (compiledHtml.includes('{{')) {
     const m = compiledHtml.match(/{{[^}]{0,40}}/);
@@ -1438,7 +1447,8 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'nvidia.html')) ? ['nvidia.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'anime-archive.html')) ? ['anime-archive.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'data/anime-archive.json')) ? ['data/anime-archive.json'] : []),
-    ...(fs.existsSync(path.join(ROOT, 'robots.txt')) ? ['robots.txt'] : []),
+     ...(fs.existsSync(path.join(ROOT, 'robots.txt')) ? ['robots.txt'] : []),
+    ...(fs.existsSync(path.join(ROOT, '404.html')) ? ['404.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'moments-header.png')) ? ['moments-header.png'] : []),
     ...(fs.existsSync(path.join(ROOT, 'images'))
       ? fs.readdirSync(path.join(ROOT, 'images')).sort()
