@@ -814,18 +814,32 @@ function main() {
   var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
   var appJsVersion = typeof window.__APP_JS_VERSION__ === 'string' ? window.__APP_JS_VERSION__ : pageVersion;
 
-  function showVersionMismatchBanner(detail) {
-    /* 版本不一致多为缓存，自动刷新一次，不弹横幅打扰阅读 */
+  function markVersionMismatchDegraded(detail) {
+    /* 刷新后仍不一致或无法安全记录刷新状态时静默降级：最新一期继续可读，
+       受版本冲突影响的历史索引不再被当作已验证数据使用，也不弹横幅。 */
+    window.__VERSION_MISMATCH_DEGRADED__ = detail;
+    window.__MANIFEST_DEGRADED__ = true;
+    if (document.documentElement) document.documentElement.setAttribute('data-version-mismatch', '1');
+  }
+  function handleVersionMismatch(detail) {
+    /* 版本不一致多为缓存；同一 HTML 版本只自动刷新一次，避免不同
+       detail 组合造成反复刷新。sessionStorage 不可用时不冒险刷新，
+       直接静默降级，防止无记录的刷新循环。 */
     try {
-      var k = 'bosen_ver_reload_' + detail;
-      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); }
+      var k = 'bosen_ver_reload_' + (pageVersion || detail);
+      if (!sessionStorage.getItem(k)) {
+        sessionStorage.setItem(k, '1');
+        location.reload();
+        return true;
+      }
     } catch (e) {}
+    markVersionMismatchDegraded(detail);
+    return false;
   }
 
   // 1. 校验关键 JS (app.js) 与宿主 index.html 版本是否一致
   if (pageVersion && appJsVersion && pageVersion !== appJsVersion) {
-    showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
-    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
+    handleVersionMismatch('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
   }
 
   // 2. 校验业务导航索引 (data/issues-manifest.json) 版本一致性（仅在 split-static 模式下异步核验）
@@ -841,16 +855,21 @@ function main() {
         return res.json();
       })
       .then(function (manifest) {
-        window.__VERIFIED_MANIFEST__ = manifest;
         if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
-          showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+          handleVersionMismatch('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+          /* 无论正在刷新还是已降级，都不把版本不一致的 manifest
+             暴露为已验证索引；最新一期仍可直接阅读。 */
+          window.__MANIFEST_PROMISE__ = null;
+          return null;
         }
+        window.__VERIFIED_MANIFEST__ = manifest;
         return manifest;
       })
       .catch(function () {
         // 降级边界：manifest 校验请求失败（如 file:// 跨域或断网）时静默降级，
         // ensurePanel 无法取期文件路径，只读已内联的最新一期与静态导航，不阻断阅读。
         window.__MANIFEST_DEGRADED__ = true;
+        window.__MANIFEST_PROMISE__ = null;
         return null;
       });
   }
@@ -919,7 +938,6 @@ function main() {
   if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
     window.__SEARCH_INDEX_STATUS__.versionMatched = false;
     showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。');
-    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
     window.setInterval(function () { showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。'); }, 30000);
   }
 
