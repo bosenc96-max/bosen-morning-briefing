@@ -1149,17 +1149,13 @@
                 ensureOwnerPanel(id).then(function (ds) {
                   if (isStale()) return;
                   if (!ds) {
-                    if (typeof window.__showLoadStatus === 'function') {
-                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
-                    }
+                    history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     finish(); return;
                   }
                   var el2 = document.getElementById(id);
                   if (el2) { routeToSection(el2); }
                   else {
-                    if (typeof window.__showLoadStatus === 'function') {
-                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
-                    }
+                    history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     finish();
                   }
                 });

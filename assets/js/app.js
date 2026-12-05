@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-78282af4";
+window.__APP_JS_VERSION__ = "v6-a-f0a7b93d";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -4839,17 +4839,13 @@ window.__APP_JS_VERSION__ = "v6-a-78282af4";
                 ensureOwnerPanel(id).then(function (ds) {
                   if (isStale()) return;
                   if (!ds) {
-                    if (typeof window.__showLoadStatus === 'function') {
-                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
-                    }
+                    history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     finish(); return;
                   }
                   var el2 = document.getElementById(id);
                   if (el2) { routeToSection(el2); }
                   else {
-                    if (typeof window.__showLoadStatus === 'function') {
-                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
-                    }
+                    history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     finish();
                   }
                 });
@@ -5407,10 +5403,11 @@ window.__APP_JS_VERSION__ = "v6-a-78282af4";
   var appJsVersion = typeof window.__APP_JS_VERSION__ === 'string' ? window.__APP_JS_VERSION__ : pageVersion;
 
   function showVersionMismatchBanner(detail) {
-    var banner = document.getElementById('stale-banner');
-    if (!banner) return;
-    banner.hidden = false;
-    banner.textContent = '检测到站点资源版本更新（' + detail + '），请刷新页面以获取最新完整内容。';
+    /* 版本不一致多为缓存，自动刷新一次，不弹横幅打扰阅读 */
+    try {
+      var k = 'bosen_ver_reload_' + detail;
+      if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); }
+    } catch (e) {}
   }
 
   // 1. 校验关键 JS (app.js) 与宿主 index.html 版本是否一致
