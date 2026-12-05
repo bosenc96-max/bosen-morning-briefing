@@ -1177,7 +1177,7 @@
       .hl p b, .hl li b { color: var(--ink); }
 
       /* §5 Events & §8 Gossip: one crisp paper sheet per section */
-      .mod[data-mod="events"], .mod[data-mod="gossip"] {
+      .mod[data-mod="events"], .mod[data-mod="gossip"], .mod[data-mod="movies"] {
         background: var(--surface); border: 1px solid var(--line);
         border-top: 2px solid var(--ink); border-radius: var(--radius);
         box-shadow: var(--shadow); padding: 24px 28px;
@@ -1214,30 +1214,30 @@
       .score { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); white-space: nowrap; }
 
       /* Shared editorial 01/02/03 mono-indexed lists */
-      .mod[data-mod="events"] ol, .mod[data-mod="gossip"] ol,
+      .mod[data-mod="events"] ol, .mod[data-mod="gossip"] ol, .mod[data-mod="movies"] ol,
       .hl ol, .hist ol, .well ol {
         list-style: none; padding-left: 0; margin: 0; counter-reset: ed-item;
       }
-      .mod[data-mod="events"] ol > li, .mod[data-mod="gossip"] ol > li,
+      .mod[data-mod="events"] ol > li, .mod[data-mod="gossip"] ol > li, .mod[data-mod="movies"] ol > li,
       .hl ol > li, .hist ol > li, .well ol > li {
         counter-increment: ed-item; position: relative;
         padding: 15px 0 15px 34px; margin: 0;
         border-bottom: 1px dashed var(--line);
         font-size: 14.5px; line-height: 1.88; color: var(--ink-2);
       }
-      .mod[data-mod="events"] ol > li:first-child, .mod[data-mod="gossip"] ol > li:first-child,
+      .mod[data-mod="events"] ol > li:first-child, .mod[data-mod="gossip"] ol > li:first-child, .mod[data-mod="movies"] ol > li:first-child,
       .hl ol > li:first-child, .hist ol > li:first-child, .well ol > li:first-child { padding-top: 4px; }
-      .mod[data-mod="events"] ol > li:last-child, .mod[data-mod="gossip"] ol > li:last-child,
+      .mod[data-mod="events"] ol > li:last-child, .mod[data-mod="gossip"] ol > li:last-child, .mod[data-mod="movies"] ol > li:last-child,
       .hl ol > li:last-child, .hist ol > li:last-child, .well ol > li:last-child { border-bottom: none; padding-bottom: 0; }
-      .mod[data-mod="events"] ol > li::before, .mod[data-mod="gossip"] ol > li::before,
+      .mod[data-mod="events"] ol > li::before, .mod[data-mod="gossip"] ol > li::before, .mod[data-mod="movies"] ol > li::before,
       .hl ol > li::before, .hist ol > li::before, .well ol > li::before {
         content: counter(ed-item, decimal-leading-zero);
         position: absolute; left: 0; top: 17px;
         font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--accent);
       }
-      .mod[data-mod="events"] ol > li:first-child::before, .mod[data-mod="gossip"] ol > li:first-child::before,
+      .mod[data-mod="events"] ol > li:first-child::before, .mod[data-mod="gossip"] ol > li:first-child::before, .mod[data-mod="movies"] ol > li:first-child::before,
       .hl ol > li:first-child::before, .hist ol > li:first-child::before, .well ol > li:first-child::before { top: 6px; }
-      .mod[data-mod="events"] ol > li b, .mod[data-mod="gossip"] ol > li b,
+      .mod[data-mod="events"] ol > li b, .mod[data-mod="gossip"] ol > li b, .mod[data-mod="movies"] ol > li b,
       .hist li b, .well li b { color: var(--ink); }
 
       /* =========================================================================
@@ -2283,7 +2283,7 @@
         .wx { display: flex; flex-direction: column; }
         .wx > .wx-temp { align-self: flex-start; text-align: left; margin-top: 8px; }
         section.blk { margin-bottom: 34px; }
-        .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city, .news-col, .hl, .sport, .mod[data-mod="events"], .mod[data-mod="gossip"], .hist, .well { padding: 18px 16px; }
+        .wx, .fin, .astro, .reading, .learn, .meal, .song, .anime, .sky-card, .brk-item, .price-city, .news-col, .hl, .sport, .mod[data-mod="events"], .mod[data-mod="gossip"], .mod[data-mod="movies"], .hist, .well { padding: 18px 16px; }
         .tarot { padding: 24px 18px 20px; }
         .quote-card { padding: 22px 16px; }
         .quote-card .q { font-size: 20px; }
