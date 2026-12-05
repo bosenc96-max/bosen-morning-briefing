@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-6a2d9b99",
+  "buildVersion": "v6-a-af9cafb6",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 35,
@@ -13,16 +13,16 @@
     {
       "path": "index.html",
       "lines": 1551,
-      "bytes": 152300,
-      "md5": "8f1ebc10d355893f36e4f2bb9ce43226",
-      "sha256": "0e0c7e85933f8fa3ce10ec20da6afe460a1570e4245e947053cb094537b42197"
+      "bytes": 152303,
+      "md5": "a9535a8e0bb9a95561f18d8fd27ad6b9",
+      "sha256": "469de14aa9e54304c39c80a886abc81ce812c50bb94336eefed9bed4baa6abe1"
     },
     {
       "path": "feed.xml",
       "lines": 262,
       "bytes": 30713,
-      "md5": "d2619a45427cb7e11af0fe5f6ad88455",
-      "sha256": "936a852e362406f1de46fa46529e3fb47d4c7e4f7f712f27e6974a02a5a2df64"
+      "md5": "3037c9050c576034f4c427505d7ea572",
+      "sha256": "ffd519ae8ae377e7f562452cc5062a4d2f111ada8d90bb10ba69ef5e10df61a1"
     },
     {
       "path": "sitemap.xml",
@@ -34,9 +34,9 @@
     {
       "path": "src/index.template.html",
       "lines": 189,
-      "bytes": 14530,
-      "md5": "5d5ee8913160fe0796681801feaba01d",
-      "sha256": "b1696084cb6cdcaaff5682fe434dbb6b946c842199079b5410a4fdf03091aa0b"
+      "bytes": 14533,
+      "md5": "84913273051877728648fbb31997ec11",
+      "sha256": "1d2ed88c2925028567dc7895204638f51b25f647bd265a85a89767800868c44d"
     },
     {
       "path": "assets/css/main.css",
@@ -210,43 +210,43 @@
       "path": "assets/js/app.js",
       "lines": 5285,
       "bytes": 277609,
-      "md5": "75478116adb132488aa5ceb964de979c",
-      "sha256": "2c6a2d20a7ab9c740ee85ede24feee9d7dfbb976fe79d35074330884e3f468b4"
+      "md5": "55bbbab1745d5d363b4f58b9d27132be",
+      "sha256": "64d1c8c2d66ac157b4c69b3084b9f415f8b1da6ce1e3740449eb1dde3c6b4c30"
     },
     {
       "path": "assets/js/search.js",
       "lines": 1219,
       "bytes": 61752,
-      "md5": "3fa52a1c4ff3fc0112c7a1a0ddf8e473",
-      "sha256": "afc0b9eeba8e50fa2bb0bfd1502cb9297390fb1e6cfa837c2ce90fa22f1291fc"
+      "md5": "052d37e916de6f86466f363a5bfeb170",
+      "sha256": "20003031513214a76a8efa4d69882eedd0b8aeace4ea9c67a12d392b8888e830"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2146,
       "bytes": 46539,
-      "md5": "a9e54edd90ccfcca5ce6c7df29419702",
-      "sha256": "894d4a58b521cda78ad8c7293c5ec89622b6acd396678bcd3c491bd0a22fb1f6"
+      "md5": "6c9523f8422dbec4f83851aa864e34d3",
+      "sha256": "8029b5e1597494d13441c2b76d2bd0db7149e5f95447835b880d3bd6d78f9187"
     },
     {
       "path": "data/search-index.json",
       "lines": 9624,
       "bytes": 2032636,
-      "md5": "a28b3e5edc89265027e8d82debd33c0d",
-      "sha256": "7d9e761d5c4870e2e0132cb552721060a42339adcb69c239f29fe4b630b99073"
+      "md5": "92ad44d8bebadaa5e2abd238c0fe6f46",
+      "sha256": "e694fdfd4cc0c1007b039cf33bb94cb664dc669caa7aa05bd9cc5267cab0e45f"
     },
     {
       "path": "data/collections.json",
       "lines": 2507,
       "bytes": 90726,
-      "md5": "5be4bcb3e4a44502dcfb8a696042d46b",
-      "sha256": "6c713a4fa20cdced4b425beb61d4ca6f4c425faa093ddc6b0a53a9f7bffbd270"
+      "md5": "66e970688bff290f9bbab9fe08277bce",
+      "sha256": "8d5000667e1704127769225b0841ec33f4542f052627c863b7fd51d7b90664aa"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 182,
       "bytes": 7436,
-      "md5": "84a0d849974b7bc068f96eb6acb1b3a6",
-      "sha256": "0aeb9bfc1d0796aa2206e8b35fbff5ef73b6929ad22513e25fda4bdf49049e19"
+      "md5": "4fd6ec8a80ce3089931e23d1fbfcfde3",
+      "sha256": "ce3e835924ad93507ecb07b3244a41310b5b050d7a5d2f890589db561a84a955"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -573,9 +573,9 @@
     {
       "path": "specials.html",
       "lines": 1002,
-      "bytes": 37035,
-      "md5": "96e217285cfecde90d50d554ec6a3227",
-      "sha256": "838a5b6f96a288f9c65cd71904c1ac190e84bb8db7a6a00934ef6405eefd3dbb"
+      "bytes": 37041,
+      "md5": "d9cdc588d2f19d7f670c20cc43b6bffe",
+      "sha256": "1115461e767a56059fde5d8a4077f52e5f4ac7e3e5b23993924064376b2da2aa"
     }
   ]
 }
