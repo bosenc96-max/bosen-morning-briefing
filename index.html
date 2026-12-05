@@ -7,7 +7,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="build-version" content="v6-a-107034a0" />
+    <meta name="build-version" content="v6-a-2009a894" />
     <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
@@ -587,12 +587,14 @@
   </div>
 
   <button class="fl-calcbtn" id="fl-calcBtn">算一下</button>
-  <div class="fl-err" id="fl-err"></div>
+  <label style="display:block;margin-top:8px;font-size:13px;"><input type="checkbox" id="fl-saveOpt"> 在本机记住我的输入（默认不保存；身体数据只存本机浏览器）</label>
+  <button type="button" id="fl-clearBtn" style="margin-top:6px;">一键清除已保存数据</button>
+  <div class="fl-err" id="fl-err" role="alert"></div>
 
-  <div class="fl-results" id="fl-results">
+  <div class="fl-results" id="fl-results" aria-live="polite">
     <div class="fl-deficitrow" id="fl-deficitRow">缺口节奏：
-      <button data-rate="0.15" class="on">15% 温和（默认）</button>
-      <button data-rate="0.20">20% 较快</button>
+      <button data-rate="0.15" class="on" aria-pressed="true">15% 温和（默认）</button>
+      <button data-rate="0.20" aria-pressed="false">20% 较快</button>
     </div>
     <div class="fl-four" id="fl-fourGrid">
       <div class="fl-stat"><div class="fl-v" id="fl-rCal">–</div><div class="fl-u">kcal / 天</div><div class="fl-k">目标热量</div></div>
@@ -606,9 +608,9 @@
 
     <div class="fl-meals" id="fl-mealsBlock">
       <div class="fl-tabs" id="fl-tplTabs">
-        <button data-tpl="A" class="on">A · 自煮丰盛</button>
-        <button data-tpl="B">B · 外卖食堂丰盛</button>
-        <button data-tpl="C">C · 蛋奶豆制品丰盛</button>
+        <button data-tpl="A" class="on" aria-pressed="true">A · 自煮丰盛</button>
+        <button data-tpl="B" aria-pressed="false">B · 外卖食堂丰盛</button>
+        <button data-tpl="C" aria-pressed="false">C · 蛋奶豆制品丰盛</button>
       </div>
       <div class="fl-rotate">轮换建议：三套模板按场景换（自煮 / 外卖 / 蛋奶豆）；一周内主蛋白局部轮换——周一/三/五鸡胸、牛腱，周二/四/六虾仁、鱼、豆腐，周日自由搭配。热量与蛋白锚点不变，不用每天换菜名。</div>
       <div id="fl-mealOut"></div>
@@ -621,7 +623,7 @@
 
   <details class="fl-swap">
     <summary>食材等价替换小抄（16 种，按蛋白等价；肉类按生重计）</summary>
-    <table class="fl-fl-swap-t">
+    <table class="fl-swap-t">
       <tr><td>鸡胸肉 100g（生重）</td><td>↔ 瘦牛肉 100g（生重）</td><td>各约 20g 蛋白</td></tr>
       <tr><td>鸡胸肉 100g（生重）</td><td>↔ 鱼肉 110g</td><td>各约 20g 蛋白</td></tr>
       <tr><td>鸡胸肉 100g（生重）</td><td>↔ 虾仁 110g（去壳）</td><td>各约 20g 蛋白</td></tr>
@@ -647,7 +649,7 @@
     <div class="fl-sources">
       <p>蛋白与基础代谢的公式依据（小森已逐篇核对作者、期刊、卷页、DOI 与链接）：</p>
       <ol>
-        <li>Morton RW, Murphy KT, McKellar SR, Schoenfeld BJ, Henselmans M, Helms E, et al. A systematic review, fl-meta-analysis and fl-meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med. 2018;52(6):376–384. doi:10.1136/bjsports-2017-097608. <a href="https://pubmed.ncbi.nlm.nih.gov/28698222" target="_blank" rel="noopener">PubMed</a></li>
+        <li>Morton RW, Murphy KT, McKellar SR, Schoenfeld BJ, Henselmans M, Helms E, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. Br J Sports Med. 2018;52(6):376–384. doi:10.1136/bjsports-2017-097608. <a href="https://pubmed.ncbi.nlm.nih.gov/28698222" target="_blank" rel="noopener">PubMed</a></li>
         <li>Jäger R, Kerksick CM, Campbell BI, Cribb PJ, Wells SD, Skwiat TM, et al. International Society of Sports Nutrition position stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20. doi:10.1186/s12970-017-0177-8. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener">PMC 全文</a></li>
         <li>Helms ER, Zinn C, Rowlands DS, Brown SR. A systematic review of dietary protein during caloric restriction in resistance trained lean athletes: a case for higher intakes. Int J Sport Nutr Exerc Metab. 2014;24(2):127–138. doi:10.1123/ijsnem.2013-0054. <a href="https://pubmed.ncbi.nlm.nih.gov/24092765/" target="_blank" rel="noopener">PubMed</a>（2.3–3.1 g/kg 去脂体重仅针对热量深度受限的偏瘦运动员，本计算器不套用）</li>
         <li>Mifflin MD, St Jeor ST, Hill LA, Scott BJ, Daugherty SA, Scott JO. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr. 1990;51(2):241–247. doi:10.1093/ajcn/51.2.241. <a href="https://pubmed.ncbi.nlm.nih.gov/2305711" target="_blank" rel="noopener">PubMed</a></li>
@@ -751,7 +753,7 @@ function calculate(inp) {
   var tdee = bmr * ACT[inp.activity];
   var floor = inp.sex === "male" ? 1500 : 1200;
   /* 调整/参考体重（估算用，非医学诊断）：BMI > 28 时蛋白与脂肪底线按此算；基础代谢仍按 Mifflin-St Jeor 原式（实际体重）估算，数值仅供参考。 */
-  var refW = bmi > 28 ? 24 * hM * hM : inp.weight;
+  var refW = bmi <= 24 ? inp.weight : (bmi >= 28 ? 24 * hM * hM : inp.weight + (24 * hM * hM - inp.weight) * (bmi - 24) / 4); /* BMI 24-28 线性过渡，避免 28 断崖 */
   var protein = COEFF[inp.activity] * refW;
   var notices = [];
   var target, deficit, maintenance = false;
@@ -772,7 +774,7 @@ function calculate(inp) {
     deficit = tdee - target;
     if (target > raw + 0.01) notices.push("floor");
   }
-  if (bmi > 28) notices.push("refweight");
+  if (bmi > 24) notices.push("refweight");
   /* 脂肪底线 = 实用下限经验值（结合运动营养学共识与个体化试行调整的估算规则，非某篇论文的规定）：不低于目标热量约 25% 或 0.6 g/kg 参考体重或 40g/天。 */
   var fat = Math.max(target * 0.25 / 9, 0.6 * refW, 40);
   var carbs = (target - protein * 4 - fat * 9) / 4;
@@ -940,7 +942,7 @@ var NOTICE_TEXT = {
   under18: "你是未成年人，本工具面向健康成年人减脂估算，不给你安排减脂目标。长身体阶段不要节食，如需控制体重请先咨询医生或家长。",
   underweight: "你的 BMI 低于 18.5（偏瘦），本工具面向健康成年人减脂估算，不给你安排减脂目标。偏瘦人群不建议减脂，如需增肌请咨询专业人士。",
   floor: "目标热量已按参考安全下限上调（女性不低于 1200、男性不低于 1500 千卡，且不低于基础代谢；这是结合运动营养学共识的实用下限参考，不是某篇论文的规定），实际缺口小于计划值，减重会慢一些，这是为了安全。",
-  refweight: "BMI 超过 28，蛋白与脂肪底线按调整/参考体重（24×身高²，估算用，非医学诊断）计算，避免蛋白算爆；基础代谢仍按原公式估算，数值仅供参考。",
+  refweight: "BMI 超过 24，蛋白与脂肪底线按调整/参考体重（24–28 线性过渡至 24×身高²，估算用，非医学诊断）计算，避免蛋白算爆；基础代谢仍按原公式估算，数值仅供参考。",
   lowcarb: "碳水已压到 0，请检查输入或咨询专业人士。"
 };
 
@@ -951,9 +953,11 @@ function doCalc() {
   var weight = parseFloat(document.getElementById("fl-weight").value);
   var sex = (document.querySelector('input[name="fl-sex"]:checked') || {}).value || "male";
   var activity = parseInt(document.getElementById("fl-activity").value, 10);
+  if ([1,2,3,4].indexOf(activity) < 0) activity = 2;
   if (!age || !height || !weight || age < 10 || age > 80 || height < 120 || height > 220 || weight < 30 || weight > 200) {
     err.style.display = "block";
     err.textContent = "请填写完整的 5 项（年龄 10–80 岁、身高 120–220 cm、体重 30–200 kg）。";
+    document.getElementById("fl-results").style.display = "none"; state.result = null;
     return;
   }
   err.style.display = "none";
@@ -1003,6 +1007,8 @@ function doCalc() {
 }
 
 function saveState() {
+  var opt=document.getElementById("fl-saveOpt");
+  if(!opt||!opt.checked){ try{localStorage.removeItem(LS_KEY);}catch(e){} return; }
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({
       sex: (document.querySelector('input[name="fl-sex"]:checked') || {}).value,
@@ -1025,11 +1031,12 @@ function loadState() {
     if (s.age) document.getElementById("fl-age").value = s.age;
     if (s.height) document.getElementById("fl-height").value = s.height;
     if (s.weight) document.getElementById("fl-weight").value = s.weight;
-    if (s.activity) document.getElementById("fl-activity").value = s.activity;
+    if (s.activity && [1,2,3,4].indexOf(parseInt(s.activity,10))>=0) document.getElementById("fl-activity").value = s.activity;
+    var _opt=document.getElementById("fl-saveOpt"); if(_opt) _opt.checked=true;
     if (s.tpl && TEMPLATES[s.tpl]) {
       state.tpl = s.tpl;
       document.querySelectorAll("#fl-tplTabs button").forEach(function (b) {
-        b.classList.toggle("on", b.getAttribute("data-tpl") === s.tpl);
+        var _on=b.getAttribute("data-tpl")===s.tpl; b.classList.toggle("on",_on); b.setAttribute("aria-pressed",_on);
       });
     }
     if (s.slider !== undefined) {
@@ -1039,7 +1046,7 @@ function loadState() {
     if (s.deficitRate === 0.20 || s.deficitRate === 0.15) {
       state.deficitRate = s.deficitRate;
       document.querySelectorAll("#fl-deficitRow button").forEach(function (b) {
-        b.classList.toggle("on", parseFloat(b.getAttribute("data-rate")) === s.deficitRate);
+        var _on=parseFloat(b.getAttribute("data-rate"))===s.deficitRate; b.classList.toggle("on",_on); b.setAttribute("aria-pressed",_on);
       });
     }
     return !!(s.age && s.height && s.weight);
@@ -1047,11 +1054,19 @@ function loadState() {
 }
 
 document.getElementById("fl-calcBtn").addEventListener("click", doCalc);
+document.getElementById("fl-clearBtn").addEventListener("click", function(){
+  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  ["fl-age","fl-height","fl-weight"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("fl-saveOpt").checked=false;
+  document.getElementById("fl-results").style.display="none"; state.result=null;
+  var err=document.getElementById("fl-err"); err.style.display="block"; err.textContent="已清除本机保存的身体数据。";
+});
+document.getElementById("fl-saveOpt").addEventListener("change", saveState);
 document.getElementById("fl-tplTabs").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-tpl]");
   if (!b) return;
   state.tpl = b.getAttribute("data-tpl");
-  document.querySelectorAll("#fl-tplTabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  document.querySelectorAll("#fl-tplTabs button").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
   renderMeals();
   saveState();
 });
@@ -1059,7 +1074,7 @@ document.getElementById("fl-deficitRow").addEventListener("click", function (e) 
   var b = e.target.closest("button[data-rate]");
   if (!b) return;
   state.deficitRate = parseFloat(b.getAttribute("data-rate"));
-  document.querySelectorAll("#fl-deficitRow button").forEach(function (x) { x.classList.toggle("on", x === b); });
+  document.querySelectorAll("#fl-deficitRow button").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
   doCalc();
   saveState();
 });
@@ -1069,7 +1084,7 @@ document.getElementById("fl-slider").addEventListener("input", function (e) {
   saveState();
 });
 ["fl-age", "fl-height", "fl-weight"].forEach(function (id) {
-  document.getElementById(id).addEventListener("change", saveState);
+  document.getElementById(id).addEventListener("change", function(){ saveState(); if(state.result){document.getElementById("fl-results").style.opacity="0.45";} });
 });
 document.getElementById("fl-activity").addEventListener("change", saveState);
 
@@ -1550,10 +1565,10 @@ agy</code></pre>
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-107034a0";
+window.__BUILD_VERSION__ = "v6-a-2009a894";
 </script>
-<script src="./assets/js/app.js?v=0efe965b" defer></script>
-<script src="./assets/js/search.js?v=69b18ded" defer></script>
-    <script src="assets/js/update-notice.js" defer></script>
+<script src="./assets/js/app.js?v=2a72f407" defer></script>
+<script src="./assets/js/search.js?v=659891bf" defer></script>
+    <script src="assets/js/update-notice.js?v=945ab807" defer></script>
   </body>
 </html>
