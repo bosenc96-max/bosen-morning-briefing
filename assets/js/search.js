@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-9138d2e2";
+window.__SEARCH_JS_VERSION__ = "v6-a-1dee69b3";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1146,7 +1146,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-9138d2e2";
 
   /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示（之前 catch 只置
      degradedToDom，横幅只在版本不一致时出现，断网降级静默无提示）。
-     只显示一次、不设 30 秒重提示（与版本不一致分支不同）；网络恢复后
+     只显示一次；网络恢复后
      下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案，不动
      版本不一致横幅。 */
   var fetchFailBannerText = '搜索索引加载失败，已切换为本页静态正文检索。';
@@ -1178,7 +1178,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-9138d2e2";
 
   /* 懒加载入口：返回 Promise<索引对象|null>；同一份 Promise 防重复发起；
      网络失败时把 promise 置空以便下次触发重试；版本不一致时解析为 null
-     并保留版本横幅＋30 秒重提示，part-09 走 DOM 分支。 */
+     静默降级，part-09 走 DOM 分支。 */
   var searchIndexPromise = null;
   window.ensureSearchIndex = function () {
     if (window.__VERIFIED_SEARCH_INDEX__) return Promise.resolve(window.__VERIFIED_SEARCH_INDEX__);
