@@ -21,8 +21,8 @@
       "path": "feed.xml",
       "lines": 262,
       "bytes": 30713,
-      "md5": "82de8d575a72e214700977cc4eee53c9",
-      "sha256": "d22c88dba64a6d198ffd2850d1add41d61ecd90ce7779e98901f98d74d1fd689"
+      "md5": "99269806603197bb4ac72c558fab57dc",
+      "sha256": "1439bbf44f0d6e196511d46fa14af1d41f146cfefa6600229ba1af1472441366"
     },
     {
       "path": "sitemap.xml",
@@ -238,8 +238,8 @@
       "path": "data/collections.json",
       "lines": 2507,
       "bytes": 90726,
-      "md5": "2202b2604c7654dec88ddae3844c73c4",
-      "sha256": "ae3724c62f67ed48c5517c3e01f01edd81ced0b8268b35bbf0222c37170f0fb2"
+      "md5": "3a60c00c4adda09123cd95e07a459092",
+      "sha256": "7b988546980545ec23a192a4ca2376ff881dfb30588c1cddf34887782277cb62"
     },
     {
       "path": "data/updates-manifest.json",
