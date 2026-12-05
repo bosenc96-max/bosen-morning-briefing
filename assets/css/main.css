@@ -1777,6 +1777,40 @@
         background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
       }
       .view-sublinks-label { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+      .anime-archive-entry {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px 20px;
+        margin: 0 0 22px; padding: 18px 22px;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-left: 3.5px solid var(--mint); border-radius: var(--radius);
+        box-shadow: var(--shadow); color: var(--ink); text-decoration: none;
+        transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+      }
+      .anime-archive-entry:hover {
+        border-color: var(--mint); box-shadow: var(--shadow-hover);
+        transform: translateY(-1px); opacity: 1;
+      }
+      .anime-archive-entry-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .anime-archive-entry-kicker {
+        font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+        letter-spacing: .08em; color: var(--mint);
+      }
+      .anime-archive-entry-title {
+        font-family: var(--serif); font-weight: 900; font-size: 18px;
+        line-height: 1.4; color: var(--ink);
+      }
+      .anime-archive-entry-desc {
+        font-size: 13.5px; line-height: 1.7; color: var(--ink-2);
+      }
+      .anime-archive-entry-cta {
+        flex: 0 0 auto; font-size: 13.5px; font-weight: 700; color: var(--mint);
+        background: var(--mint-soft); padding: 7px 14px; border-radius: 999px;
+        white-space: nowrap; transition: background-color .15s ease, color .15s ease;
+      }
+      .anime-archive-entry:hover .anime-archive-entry-cta { background: var(--mint); color: #fff; }
+      @media (max-width: 640px) {
+        .anime-archive-entry { flex-direction: column; align-items: flex-start; padding: 16px; }
+        .anime-archive-entry-cta { align-self: flex-end; }
+      }
 
       .coll-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 28px 0 10px; border-bottom: 1px solid var(--line-strong); padding-bottom: 6px; }
       .coll-h:first-child { margin-top: 2px; }
