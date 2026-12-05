@@ -42,7 +42,7 @@
           var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
           for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
         }
-        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-04';
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-05';
         var lp2 = latestDs.split('-');
         ySel.innerHTML = '';
         for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }

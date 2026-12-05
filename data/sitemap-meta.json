@@ -1,256 +1,263 @@
 {
-  "home": {
-    "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/",
-    "lastmod": "2026-11-30",
-    "changefreq": "daily",
-    "priority": "1.0",
-    "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/</loc>\n    <lastmod>2026-11-30</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
+ "home": {
+  "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/",
+  "lastmod": "2026-11-30",
+  "changefreq": "daily",
+  "priority": "1.0",
+  "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/</loc>\n    <lastmod>2026-11-30</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
+ },
+ "urls": [
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/",
+   "lastmod": "2026-11-30",
+   "changefreq": "daily",
+   "priority": "1.0",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/</loc>\n    <lastmod>2026-11-30</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
   },
-  "urls": [
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/",
-      "lastmod": "2026-11-30",
-      "changefreq": "daily",
-      "priority": "1.0",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/</loc>\n    <lastmod>2026-11-30</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-01",
-      "lastmod": "2026-11-01",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-01</loc>\n    <lastmod>2026-11-01</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-02",
-      "lastmod": "2026-11-02",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-02</loc>\n    <lastmod>2026-11-02</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-03",
-      "lastmod": "2026-11-03",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-03</loc>\n    <lastmod>2026-11-03</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-04",
-      "lastmod": "2026-11-04",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-04</loc>\n    <lastmod>2026-11-04</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-05",
-      "lastmod": "2026-11-05",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-05</loc>\n    <lastmod>2026-11-05</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-06",
-      "lastmod": "2026-11-06",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-06</loc>\n    <lastmod>2026-11-06</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-07",
-      "lastmod": "2026-11-07",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-07</loc>\n    <lastmod>2026-11-07</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-08",
-      "lastmod": "2026-11-08",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-08</loc>\n    <lastmod>2026-11-08</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-09",
-      "lastmod": "2026-11-09",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-09</loc>\n    <lastmod>2026-11-09</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-10",
-      "lastmod": "2026-11-10",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-10</loc>\n    <lastmod>2026-11-10</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-11",
-      "lastmod": "2026-11-11",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-11</loc>\n    <lastmod>2026-11-11</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-12",
-      "lastmod": "2026-11-12",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-12</loc>\n    <lastmod>2026-11-12</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-13",
-      "lastmod": "2026-11-13",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-13</loc>\n    <lastmod>2026-11-13</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-14",
-      "lastmod": "2026-11-14",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-14</loc>\n    <lastmod>2026-11-14</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-15",
-      "lastmod": "2026-11-15",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-15</loc>\n    <lastmod>2026-11-15</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-16",
-      "lastmod": "2026-11-16",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-16</loc>\n    <lastmod>2026-11-16</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-17",
-      "lastmod": "2026-11-17",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-17</loc>\n    <lastmod>2026-11-17</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-18",
-      "lastmod": "2026-11-18",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-18</loc>\n    <lastmod>2026-11-18</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-19",
-      "lastmod": "2026-11-19",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-19</loc>\n    <lastmod>2026-11-19</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-20",
-      "lastmod": "2026-11-20",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-20</loc>\n    <lastmod>2026-11-20</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-21",
-      "lastmod": "2026-11-21",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-21</loc>\n    <lastmod>2026-11-21</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-22",
-      "lastmod": "2026-11-22",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-22</loc>\n    <lastmod>2026-11-22</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-23",
-      "lastmod": "2026-11-23",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-23</loc>\n    <lastmod>2026-11-23</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-24",
-      "lastmod": "2026-11-24",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-24</loc>\n    <lastmod>2026-11-24</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-25",
-      "lastmod": "2026-11-25",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-25</loc>\n    <lastmod>2026-11-25</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-26",
-      "lastmod": "2026-11-26",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-26</loc>\n    <lastmod>2026-11-26</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-27",
-      "lastmod": "2026-11-27",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-27</loc>\n    <lastmod>2026-11-27</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-28",
-      "lastmod": "2026-11-28",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-28</loc>\n    <lastmod>2026-11-28</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-29",
-      "lastmod": "2026-11-29",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-29</loc>\n    <lastmod>2026-11-29</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-30",
-      "lastmod": "2026-11-30",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-30</loc>\n    <lastmod>2026-11-30</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-01",
-      "lastmod": "2026-12-01",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-01</loc>\n    <lastmod>2026-12-01</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-02",
-      "lastmod": "2026-12-02",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-02</loc>\n    <lastmod>2026-12-02</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-03",
-      "lastmod": "2026-12-03",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-03</loc>\n    <lastmod>2026-12-03</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    },
-    {
-      "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-04",
-      "lastmod": "2026-12-04",
-      "changefreq": "weekly",
-      "priority": "0.8",
-      "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-04</loc>\n    <lastmod>2026-12-04</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
-    }
-  ]
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-01",
+   "lastmod": "2026-11-01",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-01</loc>\n    <lastmod>2026-11-01</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-02",
+   "lastmod": "2026-11-02",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-02</loc>\n    <lastmod>2026-11-02</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-03",
+   "lastmod": "2026-11-03",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-03</loc>\n    <lastmod>2026-11-03</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-04",
+   "lastmod": "2026-11-04",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-04</loc>\n    <lastmod>2026-11-04</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-05",
+   "lastmod": "2026-11-05",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-05</loc>\n    <lastmod>2026-11-05</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-06",
+   "lastmod": "2026-11-06",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-06</loc>\n    <lastmod>2026-11-06</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-07",
+   "lastmod": "2026-11-07",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-07</loc>\n    <lastmod>2026-11-07</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-08",
+   "lastmod": "2026-11-08",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-08</loc>\n    <lastmod>2026-11-08</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-09",
+   "lastmod": "2026-11-09",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-09</loc>\n    <lastmod>2026-11-09</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-10",
+   "lastmod": "2026-11-10",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-10</loc>\n    <lastmod>2026-11-10</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-11",
+   "lastmod": "2026-11-11",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-11</loc>\n    <lastmod>2026-11-11</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-12",
+   "lastmod": "2026-11-12",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-12</loc>\n    <lastmod>2026-11-12</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-13",
+   "lastmod": "2026-11-13",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-13</loc>\n    <lastmod>2026-11-13</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-14",
+   "lastmod": "2026-11-14",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-14</loc>\n    <lastmod>2026-11-14</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-15",
+   "lastmod": "2026-11-15",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-15</loc>\n    <lastmod>2026-11-15</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-16",
+   "lastmod": "2026-11-16",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-16</loc>\n    <lastmod>2026-11-16</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-17",
+   "lastmod": "2026-11-17",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-17</loc>\n    <lastmod>2026-11-17</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-18",
+   "lastmod": "2026-11-18",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-18</loc>\n    <lastmod>2026-11-18</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-19",
+   "lastmod": "2026-11-19",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-19</loc>\n    <lastmod>2026-11-19</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-20",
+   "lastmod": "2026-11-20",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-20</loc>\n    <lastmod>2026-11-20</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-21",
+   "lastmod": "2026-11-21",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-21</loc>\n    <lastmod>2026-11-21</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-22",
+   "lastmod": "2026-11-22",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-22</loc>\n    <lastmod>2026-11-22</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-23",
+   "lastmod": "2026-11-23",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-23</loc>\n    <lastmod>2026-11-23</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-24",
+   "lastmod": "2026-11-24",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-24</loc>\n    <lastmod>2026-11-24</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-25",
+   "lastmod": "2026-11-25",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-25</loc>\n    <lastmod>2026-11-25</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-26",
+   "lastmod": "2026-11-26",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-26</loc>\n    <lastmod>2026-11-26</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-27",
+   "lastmod": "2026-11-27",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-27</loc>\n    <lastmod>2026-11-27</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-28",
+   "lastmod": "2026-11-28",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-28</loc>\n    <lastmod>2026-11-28</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-29",
+   "lastmod": "2026-11-29",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-29</loc>\n    <lastmod>2026-11-29</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-30",
+   "lastmod": "2026-11-30",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-11-30</loc>\n    <lastmod>2026-11-30</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-01",
+   "lastmod": "2026-12-01",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-01</loc>\n    <lastmod>2026-12-01</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-02",
+   "lastmod": "2026-12-02",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-02</loc>\n    <lastmod>2026-12-02</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-03",
+   "lastmod": "2026-12-03",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-03</loc>\n    <lastmod>2026-12-03</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-04",
+   "lastmod": "2026-12-04",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-04</loc>\n    <lastmod>2026-12-04</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  },
+  {
+   "loc": "https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-05",
+   "lastmod": "2026-12-05",
+   "changefreq": "weekly",
+   "priority": "0.8",
+   "raw": "  <url>\n    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/#2026-12-05</loc>\n    <lastmod>2026-12-05</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+  }
+ ]
 }

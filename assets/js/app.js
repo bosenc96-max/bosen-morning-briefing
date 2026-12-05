@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
+window.__APP_JS_VERSION__ = "v6-a-f86344f2";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -682,7 +682,7 @@ window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
         window.__ensureExtraPanel = ensureExtra;
 
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
-        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
+        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-05';
         /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
            extras 标签页）都递增；在途的异步 showIssue 回来时若令牌已变，说明
            用户已去了别处，本次切换直接作废，不再改 hidden。 */
@@ -749,7 +749,7 @@ window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
            ArrowRight/ArrowLeft move focus and activate the next/previous
            tab (wrapping), Home/End jump to the first/last tab. */
         (function () {
-          var tabOrder = ['tab-latest', 'tab-archive', 'tab-collections', 'tab-weekly', 'tab-breaking', 'tab-anime', 'tab-agent', 'tab-about'];
+          var tabOrder = ['tab-latest', 'tab-breaking', 'tab-weekly', 'tab-archive', 'tab-collections', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
           tablist.addEventListener('keydown', function (e) {
@@ -790,7 +790,7 @@ window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
               var b = document.createElement('button');
               b.type = 'button';
               b.className = 'tab-btn back-archive';
-              b.textContent = '← 返回往期归档';
+              b.textContent = '← 返回往期藏卷';
               head.appendChild(b);
             }
           }
@@ -801,13 +801,13 @@ window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
               lb.type = 'button';
               lb.className = 'tab-btn back-archive latest-origin-back';
               lb.hidden = true;
-              lb.textContent = '← 返回往期归档';
+              lb.textContent = '← 返回往期藏卷';
               lhead.appendChild(lb);
             }
           }
         })();
         var issueOrigin = 'archive';
-        var backLabels = { archive: '← 返回往期归档', collections: '← 返回合集', weekly: '← 返回本周回顾', anime: '← 返回每日一漫', agent: '← 返回 Agent 合集' };
+        var backLabels = { archive: '← 返回往期藏卷', collections: '← 返回清赏雅集', weekly: '← 返回七日回望', anime: '← 返回番影留帧', agent: '← 返回 Agent 课札' };
         function applyBackLabels() {
           var tops = document.querySelectorAll('.tab-btn.back-archive');
           for (var b = 0; b < tops.length; b++) {
@@ -2068,7 +2068,7 @@ window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
           var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
           for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
         }
-        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-04';
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-05';
         var lp2 = latestDs.split('-');
         ySel.innerHTML = '';
         for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }
@@ -2214,7 +2214,7 @@ window.__APP_JS_VERSION__ = "v6-a-0357d4f4";
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
         if (!sub || !upd) { return; }
-        var LATEST = '2026-12-04';
+        var LATEST = '2026-12-05';
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
