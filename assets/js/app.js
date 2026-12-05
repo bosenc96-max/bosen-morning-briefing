@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-cc36f5f2";
+window.__APP_JS_VERSION__ = "v6-a-78282af4";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -4840,7 +4840,7 @@ window.__APP_JS_VERSION__ = "v6-a-cc36f5f2";
                   if (isStale()) return;
                   if (!ds) {
                     if (typeof window.__showLoadStatus === 'function') {
-                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     }
                     finish(); return;
                   }
@@ -4848,7 +4848,7 @@ window.__APP_JS_VERSION__ = "v6-a-cc36f5f2";
                   if (el2) { routeToSection(el2); }
                   else {
                     if (typeof window.__showLoadStatus === 'function') {
-                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     }
                     finish();
                   }
