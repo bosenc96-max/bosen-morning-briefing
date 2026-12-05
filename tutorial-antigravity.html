@@ -842,7 +842,7 @@
 <p><b>- 怎么做（点哪里）：</b></p>
 <p>- Windows 首次打开：双击 .exe 按向导点 Next / Install → 从桌面或开始菜单双击 Antigravity 图标启动 → 若弹出 Windows Defender 防火墙提示，勾选「专用网络」点允许访问（建议右键任务栏图标点「固定到任务栏」）。</p>
 <p><b>- Mac 首次打开：</b>双击 Antigravity.dmg → 务必把 Antigravity 图标拖进右侧 Applications（应用程序）文件夹 → 推出桌面上的安装包磁盘 → 从「启动台」或「应用程序」里双击打开（首次弹窗问“确定要打开从互联网下载的应用吗？”时点打开；来源：<a href="https://antigravity.google/docs/getting-started" target="_blank" rel="noopener noreferrer">https://antigravity.google/docs/getting-started</a>（需翻墙））。</p>
-<p><b>- Linux 首次打开：</b>先在终端输入 ldd --version 核对 glibc &gt;= 2.28，并先用 ldconfig -p | grep libstdc++ 动态定位本机运行库（路径随发行版/架构不同，不要照抄固定路径），再对定位到的文件运行 strings &lt;定位到的 libstdc++ 路径&gt; | grep GLIBCXX，确认输出含 GLIBCXX_3.4.25 或更高版本（例如 Ubuntu 20+、Debian 10+、Fedora 36+、RHEL 8+）→ 按官网下载页指引完成安装 → 从应用菜单点击图标启动。</p>
+<p><b>- Linux 首次打开：</b>先在终端输入 ldd --version 核对 glibc &gt;= 2.28，并先用 ldconfig -p | grep libstdc++ 动态定位本机运行库（路径随发行版/架构不同，不要照抄固定路径），再对定位到的文件运行 strings "/usr/lib/x86_64-linux-gnu/libstdc++.so.6" | grep GLIBCXX（换成你定位到的实际路径），确认输出含 GLIBCXX_3.4.25 或更高版本（例如 Ubuntu 20+、Debian 10+、Fedora 36+、RHEL 8+）→ 按官网下载页指引完成安装 → 从应用菜单点击图标启动。</p>
 <p><b>- 看到什么：</b>软件主窗口顺利弹出欢迎界面，无闪退、无黑屏。</p>
 <p><b>- 打勾标准：</b>Windows 已固定到任务栏；Mac 确认是从 Applications 文件夹而非 .dmg 虚拟磁盘运行；Linux 确认底层运行库达标且图形界面正常渲染。</p>
 <p><b>- 错了怎么办：</b>Mac 提示“无法验证开发者”去「系统设置 → 隐私与安全性」最底部点「仍要打开」；Windows 弹出蓝色 SmartScreen 警告点「更多信息 → 仍要运行」；Linux 报 GLIBC_2.xx not found 需升级系统发行版或改用网页版入口（仅付费 Pro/Ultra）。</p>
@@ -904,7 +904,7 @@
 <p><b>- 打勾标准：</b>agy --version 与浏览器 OAuth 授权登录均无红字报错。</p>
 <p><b>- 错了怎么办：</b>提示“无法将 agy 识别为 cmdlet”时，先彻底关掉重开新终端；若报脚本执行策略受限（ExecutionPolicy），在 PowerShell 运行 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned（安全提示：仅限当前用户范围；组织/学校设备先征得 IT 管理员同意，理解放宽脚本策略的风险后再执行） 并按 Y 确认后重试（通用 PowerShell 处理办法，非官网原文）。</p>
 <label class="tut-check"><input type="checkbox"> 步骤 3：Linux 平台 agy 安装、登录与通电验证</label>
-<p><b>- 怎么做（点哪里）：</b>打开系统终端，先输入 ldd --version 确认 glibc &gt;= 2.28，并先用 ldconfig -p | grep libstdc++ 动态定位本机运行库（路径随发行版/架构不同，不要照抄固定路径），再对定位到的文件运行 strings &lt;定位到的 libstdc++ 路径&gt; | grep GLIBCXX，确认输出含 GLIBCXX_3.4.25 或更高版本→ 复制官网 Linux 版 agy 安装命令粘贴回车 → 重开终端窗口 → 运行 agy --version 验证安装，再运行 agy 按提示完成浏览器 OAuth 授权（无图形界面的远程服务器或 CI 环境请按模块一 步骤 6 配置 ADC 无头认证）。</p>
+<p><b>- 怎么做（点哪里）：</b>打开系统终端，先输入 ldd --version 确认 glibc &gt;= 2.28，并先用 ldconfig -p | grep libstdc++ 动态定位本机运行库（路径随发行版/架构不同，不要照抄固定路径），再对定位到的文件运行 strings "/usr/lib/x86_64-linux-gnu/libstdc++.so.6" | grep GLIBCXX（换成你定位到的实际路径），确认输出含 GLIBCXX_3.4.25 或更高版本→ 复制官网 Linux 版 agy 安装命令粘贴回车 → 重开终端窗口 → 运行 agy --version 验证安装，再运行 agy 按提示完成浏览器 OAuth 授权（无图形界面的远程服务器或 CI 环境请按模块一 步骤 6 配置 ADC 无头认证）。</p>
 <p><b>- 看到什么：</b>正常输出版本号并完成授权登录。</p>
 <p><b>- 打勾标准：</b>版本号正确、登录成功。</p>
 <p><b>- 错了怎么办：</b>提示 command not found: agy 时，检查 ~/.bashrc 或 ~/.profile 是否已加入 ~/.local/bin 安装路径并重开终端。</p>
@@ -1396,7 +1396,7 @@ asyncio.run(main())</code></pre>
 <h3>Day 4：真实生活实战——做出“家庭极简记账本”</h3>
 <p><b>当天目标：</b>独立走完一个带小数点计算和防乱码表格导出的实用小工具。</p>
 <p><b>20–30 分钟怎么分配：</b></p>
-<p><b>0–8 分钟：</b>新建 day4-budget 文件夹，用 Planning 模式做出带“收支录入、分类、删除、顶部自动统计”的家庭记账本练习版，审计划并点 Proceed 批准执行。注意区分：本练习只用虚构练习数据，这类非敏感练习数据可存 LocalStorage 练刷新保留；真实财务数据不要默认存入 LocalStorage（浏览器本地存储无加密、清缓存即丢、同机他人可读），真要用先向使用者说明风险并取得同意，并优先考虑导出备份等更稳妥的保存方式。</p>
+<p><b>0–8 分钟：</b>新建 day4-budget 文件夹，用 Planning 模式做出带“收支录入、分类、删除、顶部自动统计”的家庭记账本练习版，审计划并点 Proceed 批准执行。注意区分：本练习只用虚构练习数据，这类非敏感练习数据可存 LocalStorage 练刷新保留；真实财务数据不要默认存入 LocalStorage（浏览器本地存储无加密，清除站点数据即丢失，能访问同一浏览器配置文件的人可读），真要用先向使用者说明风险并取得同意，并优先考虑导出备份等更稳妥的保存方式。</p>
 <p><b>8–18 分钟：</b>双击 index.html 记 3 笔虚构练习账（带小数点，如虚构支出 58.5 元、虚构收入 8000 元，不要录入真实财务数据），心算核对顶部总收支和结余，测完立刻做好 Git 存档。</p>
 <p><b>18–25 分钟：</b>切 Fast 模式加上“日期默认今天”和“一键导出 CSV 表格（带 UTF-8 BOM 头）”两个功能。</p>
 <p><b>25–30 分钟：</b>在外部 Chrome / Edge 打开 index.html 点击导出按钮（若由内置浏览器子 Agent 触发下载，界面会弹出一次安全确认框，点允许即可下载），用电脑里的 Excel 或 WPS 双击打开生成的表格验收。</p>
