@@ -999,16 +999,22 @@
             updateScroll();
             if (typeof window.syncSecnavSpy === 'function') window.syncSecnavSpy();
           }
-          /* 目标 section 不在 DOM 里时，从 dMMDD- 前缀反推归档日期并加载该期面板；
-             找不到归档条目时解析为 null（与旧行为一致：静默不做任何事）。 */
+          /* 目标 section 不在 DOM 里时，从 dMMDD- 前缀反推归档日期并加载该期面板。
+             明确区分三种结果：missing=锚点确实不存在，可静默清理；
+             unavailable=归档条目存在但暂时加载失败，必须保留原锚点供重试；
+             loaded=该期面板已加载，再由调用方确认 section 是否存在。 */
           function ensureOwnerPanel(secId) {
             var m = secId.match(/^d(\d{2})(\d{2})-/);
-            if (!m) return Promise.resolve(null);
+            if (!m) return Promise.resolve({ status: 'missing' });
             var item = document.querySelector('.arch-item[data-open-date$="-' + m[1] + '-' + m[2] + '"]');
-            if (!item) return Promise.resolve(null);
+            if (!item) return Promise.resolve({ status: 'missing' });
             var ds = item.getAttribute('data-open-date');
-            if (typeof window.__ensureIssuePanel !== 'function') return Promise.resolve(null);
-            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (panel) { return panel ? ds : null; }) /* O-563 */.catch(function () { return null; });
+            if (typeof window.__ensureIssuePanel !== 'function') {
+              return Promise.resolve({ status: 'unavailable', date: ds });
+            }
+            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (panel) {
+              return panel ? { status: 'loaded', date: ds } : { status: 'unavailable', date: ds };
+            }).catch(function () { return { status: 'unavailable', date: ds }; });
           }
           function routeToSection(targetEl) {
             var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
@@ -1146,10 +1152,19 @@
               if (targetEl) {
                 routeToSection(targetEl);
               } else {
-                ensureOwnerPanel(id).then(function (ds) {
+                ensureOwnerPanel(id).then(function (result) {
                   if (isStale()) return;
-                  if (!ds) {
+                  if (!result || result.status === 'missing') {
                     history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
+                    finish(); return;
+                  }
+                  if (result.status === 'unavailable') {
+                    /* 有效锚点暂时加载失败：保留 hash，状态条提供原地重试。 */
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '加载失败：' + result.date + ' 的简报无法加载，请重试。', function () {
+                        applyRouteHash('#' + id, false);
+                      });
+                    }
                     finish(); return;
                   }
                   var el2 = document.getElementById(id);

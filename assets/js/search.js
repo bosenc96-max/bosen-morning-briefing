@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-55eae4c8";
+window.__SEARCH_JS_VERSION__ = "v6-a-967ede4b";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1175,7 +1175,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-55eae4c8";
   if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
     window.__SEARCH_INDEX_STATUS__.versionMatched = false;
     showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。');
-    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
     window.setInterval(function () { showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。'); }, 30000);
   }
 
