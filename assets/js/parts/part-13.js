@@ -10,7 +10,7 @@
         var cut = document.getElementById('footer-cutoff');
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
         var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
-        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : '2026-12-04';
+        var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : '2026-12-05';
         function fmt(ds) {
           var p = ds.split('-');
           var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));

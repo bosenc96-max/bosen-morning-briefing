@@ -378,7 +378,7 @@
         window.__ensureExtraPanel = ensureExtra;
 
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
-        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-04';
+        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-05';
         /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
            extras 标签页）都递增；在途的异步 showIssue 回来时若令牌已变，说明
            用户已去了别处，本次切换直接作废，不再改 hidden。 */
