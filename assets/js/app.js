@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-f0a7b93d";
+window.__APP_JS_VERSION__ = "v6-a-55eae4c8";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -5414,7 +5414,6 @@ window.__APP_JS_VERSION__ = "v6-a-f0a7b93d";
   if (pageVersion && appJsVersion && pageVersion !== appJsVersion) {
     showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
     /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
-    window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion); }, 30000);
   }
 
   // 2. 校验业务导航索引 (data/issues-manifest.json) 版本一致性（仅在 split-static 模式下异步核验）
@@ -5424,7 +5423,7 @@ window.__APP_JS_VERSION__ = "v6-a-f0a7b93d";
   if (window.location.protocol === 'file:') {
     window.__MANIFEST_DEGRADED__ = true;
   } else if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion))
+    window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -5433,7 +5432,6 @@ window.__APP_JS_VERSION__ = "v6-a-f0a7b93d";
         window.__VERIFIED_MANIFEST__ = manifest;
         if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
           showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
-          window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion); }, 30000);
         }
         return manifest;
       })
