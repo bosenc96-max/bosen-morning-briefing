@@ -401,8 +401,20 @@
     }
   });
 
+  function markListSeen(types) {
+    var changed = false;
+    items.forEach(function (it) {
+      if (types.indexOf(it.type) !== -1 && inWindow(it, Date.now()) && state.visited.indexOf(it.id) === -1) {
+        state.visited.push(it.id); changed = true;
+      }
+    });
+    if (changed) { state = pruneState(state, items, Date.now()); saveState(state); refresh(); }
+  }
   function syncReadingTarget() {
+    if (isSpecials) markListSeen(['special', 'tutorial']);
     if (isHome) {
+      var tabB = document.getElementById('tab-breaking');
+      if (tabB && tabB.getAttribute('aria-selected') === 'true') markListSeen(['extra']);
       var hash = (window.location.hash || '').replace(/^#/, '');
       var detail = hash ? document.getElementById(hash) : null;
       if (hash.indexOf('brk-') === 0 && itemById(hash) && detail && detail.offsetParent !== null) startTimer(hash);
