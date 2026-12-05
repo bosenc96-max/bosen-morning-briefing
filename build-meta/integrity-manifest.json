@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-4de3b779",
+  "buildVersion": "v6-a-58a6fbb6",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 35,
@@ -13,16 +13,16 @@
     {
       "path": "index.html",
       "lines": 1531,
-      "bytes": 150925,
-      "md5": "9ca2964f5db1b96d16d59b77165bddb5",
-      "sha256": "92f418f1517f7608a4ff30999ec81d4fc6dcbe09b47bae0e2cce913c37e05131"
+      "bytes": 150817,
+      "md5": "9c01f23dc1abd1a7142d5896553b2390",
+      "sha256": "2b47a9421394476c0bf4da2e167115a5069f3d020cbb70189323872ea32d9672"
     },
     {
       "path": "feed.xml",
       "lines": 262,
       "bytes": 30713,
-      "md5": "a90da28417978c250012502374ce69ba",
-      "sha256": "6698b016c42dcf1bdb10dd363255e7c344fbec9ed8d36ba1ba3cd67c6d902079"
+      "md5": "c2c28239737f54c158a701cec1e6d9fe",
+      "sha256": "ae70a83feba3e2a9b770e2093c66187b858acac1622137984fdbdbd4500c840b"
     },
     {
       "path": "sitemap.xml",
@@ -40,10 +40,10 @@
     },
     {
       "path": "assets/css/main.css",
-      "lines": 3002,
-      "bytes": 141307,
-      "md5": "69d7b9b03f705a46a5211d065ba518ec",
-      "sha256": "670ef7eb856aa88bb571338c54eaf9b9c71dafff6536d821fab91a9eb72e1267"
+      "lines": 3172,
+      "bytes": 149146,
+      "md5": "643e05cdb45a3989c89d9cf703bd28ca",
+      "sha256": "64ce549b18372704125196560172093de4b44d5f9db2e9760f315996aecf6f74"
     },
     {
       "path": "assets/css/flcalc.css",
@@ -166,10 +166,10 @@
     },
     {
       "path": "assets/js/parts/part-17.js",
-      "lines": 927,
-      "bytes": 48960,
-      "md5": "ee69bb08d504472c27bae26992619735",
-      "sha256": "1cbcf813ad46db36bfc161c133621de8fb6c2fc76e944c2f7ac9c01790853bc1"
+      "lines": 1192,
+      "bytes": 59228,
+      "md5": "5d6c752fb70237df2a0656c5f4f2a0cf",
+      "sha256": "f0574430a4ab2ede4d09f4d7f0a544d571fc96d7c3cde0982cdd44d15eaa7c1d"
     },
     {
       "path": "assets/js/parts/part-18.js",
@@ -208,38 +208,38 @@
     },
     {
       "path": "assets/js/app.js",
-      "lines": 5020,
-      "bytes": 267341,
-      "md5": "078beda19186e3df82f7b4ad704740ba",
-      "sha256": "78f3c5651bf57c2222ad118042c748c54cd5fee420d024fd8335a0fb4e90b476"
+      "lines": 5285,
+      "bytes": 277609,
+      "md5": "5887eb465d83a194c2450620aec569fa",
+      "sha256": "2c4139387c89cc5447f316a5da13e2b9164a40567a6bdd9a69582b99e9f99c79"
     },
     {
       "path": "assets/js/search.js",
       "lines": 1219,
       "bytes": 61752,
-      "md5": "b64fce529a289dac72e5b1913ffab15e",
-      "sha256": "fedb05b7abf5db73d64813b567a1e93391177786a5173af1a5293830dc3be92b"
+      "md5": "d0a13bad9ba0ca6a0a358690e493a806",
+      "sha256": "e54cd6c361b948c379ebb1bf4795672f6b090f08a4ed72a83fa4e22267ebb42e"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2147,
       "bytes": 46565,
-      "md5": "2afeea8d22ab98bfb9476d6ae24486ec",
-      "sha256": "5536a4322b03a47733a0169451a1126d64d7ef4490b2ac8a02aa41cf7b50028f"
+      "md5": "7b1ef73e3a56b5f35ed53dd183599438",
+      "sha256": "a6bf3a1c83a689ec0ae44e30d6cd80201442a3d0d9525c81c2120f62a6b4467a"
     },
     {
       "path": "data/search-index.json",
       "lines": 9632,
-      "bytes": 2116537,
-      "md5": "7ff73cc1f52e3cf2fd834eb15db5f8fe",
-      "sha256": "cc70d73263bbb7fbea6ae52ffd179afaa30b6a17367fc474d1b5c241e6d6891d"
+      "bytes": 2116541,
+      "md5": "e88b6f51d9f9b2b90dda61b3595e63f6",
+      "sha256": "28f724e0a388ab854d31b253c8c5b4ee075a9fa668bbf719f6bd35cc1063dd46"
     },
     {
       "path": "data/collections.json",
       "lines": 2507,
       "bytes": 90798,
-      "md5": "706894236dd3b12ddc59d456f76074f7",
-      "sha256": "8e2f37da1dae870ffca1f6fd1e51c57a33eb5e982631b2f6f8ebd2d6ca806388"
+      "md5": "2cf6c08456da4fdc183ca19a5d265313",
+      "sha256": "926015b42d3427ff0d250ff9f27203cc95144ac445d205a1f51f50471aca42f5"
     },
     {
       "path": "data/issues/021.html",
@@ -503,9 +503,9 @@
     {
       "path": "data/extras/weekly.html",
       "lines": 15,
-      "bytes": 842,
-      "md5": "e1cd07b937d06e6d118f8dc8182ced43",
-      "sha256": "30f7095fca8231bed1321261bdf8502ac32e38272f2a8398eb43de300de3e48c"
+      "bytes": 734,
+      "md5": "b2b55dc7ed8d1c2e384bee5f347bee70",
+      "sha256": "f68d4963c518918c60b1828a2f39990370bd913005eab0ac3c60f0daa7f32592"
     },
     {
       "path": "data/extras/breaking.html",

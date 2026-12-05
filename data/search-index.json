@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-4de3b779",
+  "buildVersion": "v6-a-58a6fbb6",
   "deployMode": "split-static",
   "totalEntries": 1058,
   "entries": [
@@ -7264,7 +7264,7 @@
       "date": "",
       "anchorId": "view-weekly",
       "title": "weekly",
-      "text": "七日回望 11 月 9–15 日"
+      "text": "七日回望 正在加载周次…"
     },
     {
       "type": "extra",
