@@ -671,6 +671,7 @@
               window.location.href = 'tutorial-antigravity.html#' + encodeURIComponent(entry.id);
               return;
             }
+            /* S-02：#tab-tutorial 已随教程独立页剥离移除，以下为恒空兼容守卫，无害 */
             var tt = document.getElementById('tab-tutorial');
             if (tt) { tt.click(); }
             if (tBox.hidden) {

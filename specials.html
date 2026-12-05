@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="moments-header.png" />
+    <title>精选特刊｜雨梦 · 朝间读物</title>
+    <meta name="description" content="雨梦 · 朝间读物精选特刊总索引：收录大人物生平特稿、教程类长文与大事件深度解读。" />
+    <meta property="og:title" content="精选特刊｜雨梦 · 朝间读物" />
+    <meta property="og:description" content="大人物生平特稿 · 教程类长文 · 大事件深度解读" />
+    <meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/specials.html" />
+    <link rel="alternate" type="application/rss+xml" title="雨梦 · 朝间读物" href="feed.xml" />
+    <script>
+      /* S-07/V-07：与主站 index.html 共用 localStorage 键 'briefing-theme' 与默认规则 */
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark'
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #f6f4ee;
+        --surface: #ffffff;
+        --surface-2: #eeebe2;
+        --ink: #1c1e21;
+        --ink-2: #484b52;
+        --ink-3: #7a7e86;
+        --line: #e2ddd2;
+        --line-strong: #cdc7b9;
+        --accent: #a63223;
+        --accent-soft: #f7eae7;
+        --mint: #2c6b5b;
+        --mint-soft: #e7f2ef;
+        --gold: #946d14;
+        --gold-soft: #f5edd7;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.06), 0 12px 24px rgba(28, 30, 33, 0.05);
+        --radius: 10px;
+        --radius-sm: 6px;
+        --shell-w: 1160px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131417;
+          --surface: #1b1d21;
+          --surface-2: #23262c;
+          --ink: #eae6de;
+          --ink-2: #b5b8c0;
+          --ink-3: #969ba6;
+          --line: #2c2f37;
+          --line-strong: #3d414c;
+          --accent: #df6c55;
+          --accent-soft: #33221e;
+          --mint: #68a895;
+          --mint-soft: #1c2c28;
+          --gold: #d4ad4e;
+          --gold-soft: #2d281a;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+          --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+        }
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417;
+        --surface: #1b1d21;
+        --surface-2: #23262c;
+        --ink: #eae6de;
+        --ink-2: #b5b8c0;
+        --ink-3: #969ba6;
+        --line: #2c2f37;
+        --line-strong: #3d414c;
+        --accent: #df6c55;
+        --accent-soft: #33221e;
+        --mint: #68a895;
+        --mint-soft: #1c2c28;
+        --gold: #d4ad4e;
+        --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee;
+        --surface: #ffffff;
+        --surface-2: #eeebe2;
+        --ink: #1c1e21;
+        --ink-2: #484b52;
+        --ink-3: #7a7e86;
+        --line: #e2ddd2;
+        --line-strong: #cdc7b9;
+        --accent: #a63223;
+        --accent-soft: #f7eae7;
+        --mint: #2c6b5b;
+        --mint-soft: #e7f2ef;
+        --gold: #946d14;
+        --gold-soft: #f5edd7;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.06), 0 12px 24px rgba(28, 30, 33, 0.05);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
+      }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      .nw { white-space: nowrap; }
+      .skip-link {
+        position: absolute; left: -9999px; top: 8px;
+        background: var(--ink); color: var(--surface);
+        padding: 8px 14px; border-radius: var(--radius-sm);
+        font-size: 13px; text-decoration: none; z-index: 200;
+      }
+      .skip-link:focus { left: 16px; }
+
+      /* ---------- masthead (aligned with index.html) ---------- */
+      .masthead {
+        background: var(--surface);
+        border-top: 3px solid var(--ink);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 28px 16px;
+      }
+      .mast-date {
+        display: flex; justify-content: space-between; align-items: center;
+        max-width: var(--shell-w); margin: 0 auto 12px;
+        padding-bottom: 8px; border-bottom: 1px solid var(--line);
+        font-size: 11.5px; color: var(--ink-3); letter-spacing: .06em;
+        font-variant-numeric: tabular-nums;
+        gap: 10px; flex-wrap: wrap;
+      }
+      .mast-row {
+        max-width: var(--shell-w); margin: 0 auto;
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px 20px;
+      }
+      .mast-brand {
+        font-family: var(--serif); font-weight: 900;
+        font-size: clamp(22px, 3.2vw, 30px);
+        letter-spacing: .08em; margin: 0; line-height: 1.2;
+      }
+      .mast-brand a {
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .mast-brand a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      .mast-meta-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .mast-home-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .mast-home-link:hover {
+          border-color: var(--mint);
+          color: var(--mint);
+          opacity: 1;
+        }
+      }
+      .mast-home-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ---------- special issues split control & dropdown (S-03/S-04/S-05) ---------- */
+      .special-menu {
+        position: relative;
+        z-index: 70;
+      }
+      .special-split {
+        display: inline-flex;
+        align-items: stretch;
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+        border-radius: 999px;
+        overflow: visible;
+        transition: border-color .18s ease, background-color .18s ease;
+      }
+      .special-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 10px 0 14px;
+        border-radius: 999px 0 0 999px;
+        color: var(--accent);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color .18s ease, color .18s ease;
+      }
+      .special-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-left: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+        border-radius: 0 999px 999px 0;
+        color: var(--accent);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color .18s ease, color .18s ease;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .special-split:hover { border-color: var(--accent); }
+        .special-link:hover,
+        .special-toggle:hover {
+          opacity: 1;
+          background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+        }
+      }
+      .special-link:focus-visible,
+      .special-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        position: relative;
+        z-index: 2;
+      }
+      .special-trigger-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: 0 0 auto;
+      }
+      .special-trigger-caret {
+        display: inline-block;
+        font-size: 11px;
+        line-height: 1;
+        transition: transform .18s ease;
+      }
+      .special-toggle[aria-expanded="true"] .special-trigger-caret {
+        transform: rotate(180deg);
+      }
+      .special-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 80;
+        width: 380px;
+        max-width: calc(100vw - 32px);
+        padding: 8px;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .12);
+        text-align: left;
+      }
+      .special-dropdown[hidden] { display: none; }
+      .special-dropdown-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 8px 8px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        color: var(--ink-3);
+      }
+      .special-dropdown-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .special-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        color: inherit;
+        transition: background-color .16s ease;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .special-item:hover {
+          opacity: 1;
+          background: var(--surface-2);
+        }
+        .special-item:hover .special-item-arrow {
+          transform: translateX(3px);
+        }
+      }
+      .special-item:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        background: var(--surface-2);
+      }
+      .special-item-body {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      .special-tag {
+        display: inline-flex;
+        align-items: center;
+        margin-bottom: 4px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .05em;
+        white-space: nowrap;
+      }
+      .special-item-title {
+        display: block;
+        margin: 0 0 2px;
+        font-family: var(--serif);
+        font-size: 15px;
+        font-weight: 900;
+        line-height: 1.38;
+        color: var(--ink);
+      }
+      .special-item-desc {
+        display: block;
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--ink-2);
+      }
+      .special-item-arrow {
+        flex: 0 0 auto;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+        transition: transform .16s ease;
+      }
+
+      /* ---------- theme toggle button (aligned with index.html) ---------- */
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        color: var(--ink-2);
+        cursor: pointer;
+        transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .theme-toggle:hover {
+          border-color: var(--accent);
+          color: var(--accent);
+        }
+      }
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ---------- main specials index ---------- */
+      main.specials-wrap {
+        max-width: var(--shell-w);
+        margin: 0 auto;
+        padding: 40px 28px 64px;
+      }
+      .specials-hero {
+        margin-bottom: 36px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line-strong);
+      }
+      .specials-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        color: var(--accent);
+        margin: 0 0 10px;
+      }
+      .specials-hero h1 {
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(28px, 4vw, 38px);
+        line-height: 1.28;
+        letter-spacing: .04em;
+        margin: 0 0 12px;
+        color: var(--ink);
+      }
+      .specials-hero p {
+        margin: 0;
+        max-width: 680px;
+        font-size: 15px;
+        line-height: 1.85;
+        color: var(--ink-2);
+      }
+
+      /* ---------- 3-column grid (R-01, R-02, V-05) ---------- */
+      .specials-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        align-items: stretch;
+      }
+      .special-col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 24px 22px 26px;
+      }
+      .special-col-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .special-col-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .special-col-no {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 2px 8px;
+        border-radius: 4px;
+        flex: 0 0 auto;
+      }
+      .special-col-title {
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: .03em;
+        margin: 0;
+        color: var(--ink);
+      }
+      .special-col-count {
+        font-size: 12px;
+        color: var(--ink-3);
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      .special-col-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        flex: 1 1 auto;
+      }
+      .special-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px 18px 20px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        flex: 1 1 auto;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .special-card:hover {
+          opacity: 1;
+          border-color: var(--accent);
+          box-shadow: var(--shadow-hover);
+          transform: translateY(-2px);
+        }
+        .special-card:hover .special-card-cta {
+          color: var(--accent);
+        }
+      }
+      .special-card:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .special-card-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 900;
+        line-height: 1.4;
+        color: var(--ink);
+      }
+      .special-card-sub {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--ink);
+      }
+      .special-card-desc {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.75;
+        color: var(--ink-2);
+      }
+      .special-card-foot {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--ink-3);
+      }
+      .special-card-cta {
+        font-weight: 700;
+        color: var(--mint);
+        white-space: nowrap;
+        transition: color .16s ease;
+      }
+
+      /* ---------- empty state (column 3) ---------- */
+      .special-empty {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 24px 20px;
+        background: var(--bg);
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        color: var(--ink-3);
+        flex: 1 1 auto;
+      }
+      .special-empty-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--ink-2);
+      }
+      .special-empty-note {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--ink-3);
+      }
+
+      /* ---------- footer ---------- */
+      footer.site-footer {
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        padding: 28px 28px 36px;
+        text-align: center;
+      }
+      .footer-inner {
+        max-width: var(--shell-w);
+        margin: 0 auto;
+      }
+      .f-title {
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: 16px;
+        letter-spacing: .08em;
+        color: var(--ink);
+        margin-bottom: 6px;
+      }
+      .footer-inner p {
+        margin: 0 0 14px;
+        font-size: 12.5px;
+        color: var(--ink-3);
+        line-height: 1.8;
+      }
+      .footer-links {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 18px;
+        font-size: 13px;
+      }
+      .footer-links a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .footer-links a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      @media (max-width: 960px) {
+        .specials-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      }
+      @media (max-width: 640px) {
+        .masthead { padding: 12px 16px 14px; }
+        main.specials-wrap { padding: 26px 16px 48px; }
+        .specials-hero { margin-bottom: 24px; padding-bottom: 18px; }
+        .special-col { padding: 20px 16px 22px; }
+        .mast-meta-group { width: 100%; justify-content: space-between; }
+        .special-dropdown {
+          left: 50%;
+          right: auto;
+          transform: translateX(-50%);
+          width: min(360px, calc(100vw - 24px));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到特刊目录</a>
+    <header class="masthead">
+      <div class="mast-date">
+        <span>北京时间 · 精选特刊总索引</span>
+        <span class="nw">鞍山 · 卡尔加里 · 沈阳 · 京都 · 海斯</span>
+      </div>
+      <div class="mast-row">
+        <div class="mast-brand"><a href="index.html">雨梦 · 朝间读物</a></div>
+        <div class="mast-meta-group">
+          <a class="mast-home-link" href="index.html">← 返回晨间简报</a>
+          <div class="special-menu" id="special-menu">
+            <div class="special-split">
+              <a class="special-link" id="special-link" href="specials.html" aria-current="page">
+                <span class="special-trigger-dot" aria-hidden="true"></span>
+                <span>精选特刊</span>
+              </a>
+              <button class="special-toggle" id="special-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="special-dropdown" aria-label="展开精选特刊清单" title="展开精选特刊清单">
+                <span class="special-trigger-caret" aria-hidden="true">▾</span>
+              </button>
+            </div>
+            <!-- 维护规则：新增、下线或调整任何一篇特刊时，须在同一提交中同步更新首页下拉、specials.html 顶栏下拉与 specials.html 三栏卡片区 -->
+            <div class="special-dropdown" id="special-dropdown" role="menu" aria-label="精选特刊清单" hidden>
+              <div class="special-dropdown-head" aria-hidden="true">
+                <span>精选特刊</span>
+                <span>共 2 篇</span>
+              </div>
+              <div class="special-dropdown-list">
+                <a class="special-item" role="menuitem" href="buffett.html">
+                  <span class="special-item-body">
+                    <span class="special-tag">大人物生平特稿</span>
+                    <span class="special-item-title">股神巴菲特传奇的一生</span>
+                    <span class="special-item-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</span>
+                  </span>
+                  <span class="special-item-arrow" aria-hidden="true">→</span>
+                </a>
+                <a class="special-item" role="menuitem" href="tutorial-antigravity.html">
+                  <span class="special-item-body">
+                    <span class="special-tag">教程类长文</span>
+                    <span class="special-item-title">Antigravity 实战教程：从入门到超全手册</span>
+                    <span class="special-item-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</span>
+                  </span>
+                  <span class="special-item-arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <button class="theme-toggle" id="global-theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="specials-wrap" id="main" tabindex="-1">
+      <section class="specials-hero" aria-label="精选特刊简介">
+        <p class="specials-kicker">雨梦 · 朝间读物 · 精选特刊</p>
+        <h1>精选特刊</h1>
+        <p>在每日晨间简报之外，按「大人物生平特稿」「教程类长文」「大事件深度解读」三类收录可长期翻阅的深度长文与实战手册。</p>
+      </section>
+
+      <!-- 维护规则：三栏顺序固定为 大人物生平特稿 / 教程类长文 / 大事件深度解读；新增、下线或调整条目须同提交同步首页下拉与本页顶栏下拉 -->
+      <section class="specials-grid" aria-label="特刊分类目录">
+        <section class="special-col" aria-labelledby="cat-biography">
+          <div class="special-col-head">
+            <div class="special-col-title-wrap">
+              <span class="special-col-no" aria-hidden="true">01</span>
+              <h2 class="special-col-title" id="cat-biography">大人物生平特稿</h2>
+            </div>
+            <span class="special-col-count">共 1 篇</span>
+          </div>
+          <div class="special-col-list">
+            <a class="special-card" href="buffett.html">
+              <span class="special-tag">大人物生平特稿</span>
+              <h3 class="special-card-title">股神巴菲特传奇的一生</h3>
+              <p class="special-card-sub">沃伦·巴菲特逝世，享年 96 岁——“奥马哈先知”的六十年长跑。</p>
+              <p class="special-card-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</p>
+              <div class="special-card-foot">
+                <span>2026-12-02 · 独立长文</span>
+                <span class="special-card-cta">阅读全文 →</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <section class="special-col" aria-labelledby="cat-tutorial">
+          <div class="special-col-head">
+            <div class="special-col-title-wrap">
+              <span class="special-col-no" aria-hidden="true">02</span>
+              <h2 class="special-col-title" id="cat-tutorial">教程类长文</h2>
+            </div>
+            <span class="special-col-count">共 1 篇</span>
+          </div>
+          <div class="special-col-list">
+            <a class="special-card" href="tutorial-antigravity.html">
+              <span class="special-tag">教程类长文</span>
+              <h3 class="special-card-title">Antigravity 实战教程：从入门到超全手册</h3>
+              <p class="special-card-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</p>
+              <div class="special-card-foot">
+                <span>A 入门 / B 进阶 / C 超全手册</span>
+                <span class="special-card-cta">阅读全文 →</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <section class="special-col" aria-labelledby="cat-events">
+          <div class="special-col-head">
+            <div class="special-col-title-wrap">
+              <span class="special-col-no" aria-hidden="true">03</span>
+              <h2 class="special-col-title" id="cat-events">大事件深度解读</h2>
+            </div>
+            <span class="special-col-count">共 0 篇</span>
+          </div>
+          <div class="special-col-list">
+            <!-- 维护规则：未来首次收录大事件深度解读文章时，须在同一提交中移除下方 .special-empty 空态提示 -->
+            <div class="special-empty" role="status">
+              <p class="special-empty-title">当前暂无内容。</p>
+              <p class="special-empty-note">本栏用于收录重大公共事件与行业变局的深度复盘，收录后将同步展示于此。</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="f-title">雨梦 · 朝间读物（公开版）</div>
+        <p>鞍山 · 卡尔加里 · 沈阳 · 京都 · 海斯｜每日 11:00（北京时间）刊发晨间简报，不定期更新精选特刊</p>
+        <nav class="footer-links" aria-label="页脚导航">
+          <a href="index.html">返回晨间简报首页</a>
+          <a href="feed.xml" type="application/rss+xml">RSS 订阅</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      /* ---------- theme toggle & cross-page sync (S-07/V-07) ---------- */
+      (function () {
+        var root = document.documentElement;
+        var themeBtn = document.getElementById('global-theme-toggle');
+        var ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        var ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        function effectiveTheme() {
+          return root.classList.contains('dark') ? 'dark' : 'light';
+        }
+        function paintThemeBtn() {
+          if (!themeBtn) return;
+          var dark = effectiveTheme() === 'dark';
+          themeBtn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+          themeBtn.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+          themeBtn.title = dark ? '切换到浅色模式' : '切换到深色模式';
+        }
+        function syncSiteTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          var dark = saved ? saved === 'dark'
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          paintThemeBtn();
+        }
+        function toggleSiteTheme() {
+          var dark = effectiveTheme() !== 'dark';
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (e) {}
+          paintThemeBtn();
+        }
+        window.toggleSiteTheme = toggleSiteTheme;
+        window.syncSiteTheme = syncSiteTheme;
+        if (themeBtn) {
+          themeBtn.addEventListener('click', toggleSiteTheme);
+        }
+        window.addEventListener('pageshow', syncSiteTheme);
+        window.addEventListener('storage', function (e) {
+          if (!e || e.key === null || e.key === 'briefing-theme') {
+            syncSiteTheme();
+          }
+        });
+        paintThemeBtn();
+      })();
+
+      /* ---------- masthead special issues dropdown (S-03/S-04/S-05) ---------- */
+      (function () {
+        var menu = document.getElementById('special-menu');
+        var trigger = document.getElementById('special-trigger');
+        var dropdown = document.getElementById('special-dropdown');
+        if (!menu || !trigger || !dropdown) return;
+        var items = Array.prototype.slice.call(dropdown.querySelectorAll('a.special-item'));
+        var hoverMq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+        var openTimer = null;
+        var closeTimer = null;
+        /* V-S03 状态模型：pinned 表示用户用点击/键盘明确打开。
+           hover 打开后点箭头 = 钉住保持打开（不再被点击关掉）；
+           钉住后再点箭头才关闭。mouseleave/外部点击/Escape 仍关闭。 */
+        var pinned = false;
+
+        function canHover() {
+          return !!(hoverMq && hoverMq.matches);
+        }
+        function clearTimers() {
+          if (openTimer) { window.clearTimeout(openTimer); openTimer = null; }
+          if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
+        }
+        function isOpen() {
+          return !dropdown.hidden;
+        }
+        function setOpen(open, pin) {
+          clearTimers();
+          pinned = !!(open && pin);
+          trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          trigger.setAttribute('aria-label', open ? '收起精选特刊清单' : '展开精选特刊清单');
+          trigger.title = open ? '收起精选特刊清单' : '展开精选特刊清单';
+          dropdown.hidden = !open;
+        }
+        function focusItem(idx) {
+          if (!items.length) return;
+          var next = (idx + items.length) % items.length;
+          items[next].focus();
+        }
+
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!isOpen()) {
+            setOpen(true, true);
+          } else if (!pinned) {
+            /* hover 已打开：点击是确认/钉住，不是关闭 */
+            setOpen(true, true);
+          } else {
+            setOpen(false);
+          }
+        });
+        trigger.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            setOpen(true, true);
+            focusItem(0);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setOpen(true, true);
+            focusItem(0);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setOpen(true, true);
+            focusItem(items.length - 1);
+          } else if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+
+        dropdown.addEventListener('click', function (e) {
+          if (e.target.closest('a.special-item')) {
+            setOpen(false);
+          }
+        });
+        dropdown.addEventListener('keydown', function (e) {
+          var idx = items.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            focusItem(idx < 0 ? 0 : idx + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            focusItem(idx < 0 ? items.length - 1 : idx - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            focusItem(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            focusItem(items.length - 1);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+
+        menu.addEventListener('mouseenter', function () {
+          if (!canHover()) return;
+          clearTimers();
+          if (!isOpen()) {
+            openTimer = window.setTimeout(function () { setOpen(true); }, 120);
+          }
+        });
+        menu.addEventListener('mouseleave', function () {
+          if (!canHover()) return;
+          clearTimers();
+          closeTimer = window.setTimeout(function () {
+            /* 焦点在下拉项内（键盘导航中）时不因鼠标移开关闭；
+               焦点只在触发器/主链接上时 mouseleave 照常关闭（含钉住态）。 */
+            if (items.indexOf(document.activeElement) === -1) {
+              setOpen(false);
+            }
+          }, 220);
+        });
+        menu.addEventListener('focusout', function (e) {
+          if (!isOpen()) return;
+          var next = e.relatedTarget;
+          if (!next || !menu.contains(next)) {
+            setOpen(false);
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (isOpen() && !menu.contains(e.target)) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+        window.addEventListener('pageshow', function () {
+          setOpen(false);
+        });
+      })();
+    </script>
+  </body>
+</html>

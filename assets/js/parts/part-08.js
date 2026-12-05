@@ -27,6 +27,15 @@
           var fabLbl = document.getElementById('fab-theme-label');
           if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
         }
+        function syncSiteTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          var dark = saved ? saved === 'dark'
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          paintThemeBtn();
+        }
         function toggleSiteTheme() {
           var dark = effectiveTheme() !== 'dark';
           root.classList.toggle('dark', dark);
@@ -35,9 +44,16 @@
           paintThemeBtn();
         }
         window.toggleSiteTheme = toggleSiteTheme;
+        window.syncSiteTheme = syncSiteTheme;
         for (var t = 0; t < themeBtns.length; t++) {
           themeBtns[t].addEventListener('click', toggleSiteTheme);
         }
+        window.addEventListener('pageshow', syncSiteTheme);
+        window.addEventListener('storage', function (e) {
+          if (!e || e.key === null || e.key === 'briefing-theme') {
+            syncSiteTheme();
+          }
+        });
         paintThemeBtn();
 
         /* ---------- reading progress + back-to-top (one rAF-throttled listener) ---------- */

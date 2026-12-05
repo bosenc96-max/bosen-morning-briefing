@@ -659,31 +659,78 @@
         position: relative;
         z-index: 70;
       }
-      .special-trigger {
+      .special-split {
         display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-height: 40px; /* 95+ P1: 原约 30px；取 40px 保底——它嵌在 11.5px 字号的 masthead 日期行里，44px 会撑高首屏 masthead，见报告 */
-        padding: 4px 12px;
+        align-items: stretch;
         background: var(--accent-soft);
         border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
         border-radius: 999px;
+        overflow: visible;
+        transition: border-color .18s ease, background-color .18s ease;
+      }
+      /* S-04 热区 44x44 无条件（2026-12-05 小森裁决）：视觉 pill 保持 main 的 40px
+         （split 上下边框各 1px，故 link/toggle 本体 38px），命中区用 ::after
+         上下各扩 3px 到 44px，脱离文档流、刊头高度零增加。实测 plain 44px
+         会让刊头桌面 +3px、手机 +6px，故不用。 */
+      .special-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 0 10px 0 14px;
+        border-radius: 999px 0 0 999px;
         color: var(--accent);
         font-family: var(--sans);
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
-        line-height: 1.55;
-        cursor: pointer;
+        line-height: 1.4;
+        text-decoration: none;
         white-space: nowrap;
-        transition: background-color .18s ease, border-color .18s ease;
+        transition: background-color .18s ease, color .18s ease;
       }
-      .special-trigger:hover {
-        background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
-        border-color: var(--accent);
+      .special-toggle {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 38px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-left: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+        border-radius: 0 999px 999px 0;
+        color: var(--accent);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color .18s ease, color .18s ease;
       }
-      .special-trigger:focus-visible {
+      .special-link::after,
+      .special-toggle::after {
+        content: "";
+        position: absolute;
+        inset: -3px 0;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .special-split:hover {
+          border-color: var(--accent);
+        }
+        .special-link:hover,
+        .special-toggle:hover {
+          opacity: 1;
+          background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+        }
+      }
+      .special-link:focus-visible,
+      .special-toggle:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
+        position: relative;
+        z-index: 2;
       }
       .special-trigger-dot {
         width: 6px;
@@ -698,7 +745,7 @@
         line-height: 1;
         transition: transform .18s ease;
       }
-      .special-trigger[aria-expanded="true"] .special-trigger-caret {
+      .special-toggle[aria-expanded="true"] .special-trigger-caret {
         transform: rotate(180deg);
       }
       .special-dropdown {
@@ -730,7 +777,7 @@
         letter-spacing: .08em;
         color: var(--ink-3);
       }
-      /* 扩展口子：后续新增特刊只需在 .special-dropdown-list 内追加 .special-item */
+      /* 扩展口子：后续新增特刊只需在 .special-dropdown-list 内追加 .special-item，并同步 specials.html */
       .special-dropdown-list {
         display: flex;
         flex-direction: column;
@@ -748,13 +795,19 @@
         color: inherit;
         transition: background-color .16s ease;
       }
-      .special-item:hover {
-        opacity: 1;
-        background: var(--surface-2);
+      @media (hover: hover) and (pointer: fine) {
+        .special-item:hover {
+          opacity: 1;
+          background: var(--surface-2);
+        }
+        .special-item:hover .special-item-arrow {
+          transform: translateX(3px);
+        }
       }
       .special-item:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: -2px;
+        background: var(--surface-2);
       }
       .special-item-body {
         min-width: 0;
@@ -796,16 +849,13 @@
         color: var(--accent);
         transition: transform .16s ease;
       }
-      .special-item:hover .special-item-arrow {
-        transform: translateX(3px);
-      }
       @media (max-width: 640px) {
         .mast-meta-group {
           justify-content: center;
         }
-        .special-trigger {
-          padding: 5px 12px;
-          font-size: 12px;
+        .special-link {
+          padding: 0 10px 0 12px;
+          font-size: 12.5px;
         }
         .special-dropdown {
           left: 50%;
@@ -814,11 +864,7 @@
           width: min(360px, calc(100vw - 24px));
         }
       }
-      /* 教程入口已收进页眉「精选特刊」下拉，顶栏不再重复放 Antigravity 教程（2026-12-02 Bosen 定，不走 Mint，lemon 直接改）。
-         按钮保留在 DOM 里（display:none），#tutorial 哈希、站内搜索、悬浮菜单仍可通过程序点击切到教程页；只是顶栏不显示。 */
-      #tab-tutorial {
-        display: none;
-      }
+      /* 教程已剥离为独立页 tutorial-antigravity.html，顶栏不留独立入口（S-02）。 */
       /* ---------- chapter dividers & section headers ---------- */
       .cat-group { scroll-margin-top: 24px; margin-bottom: 10px; }
       @media (max-width: 860px) { .cat-group, section.blk { scroll-margin-top: 60px; } }
