@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-d96fb07e",
+  "buildVersion": "v6-a-cc36f5f2",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
@@ -109,7 +109,7 @@
     {
       "id": "brk-2026-11-15-chatgpt",
       "type": "extra",
-      "title": "本网站即日起由 Muse 主笔",
+      "title": "本网站即日起由 Muse 主笔（历史公告·2026-11-15）",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-15-chatgpt",
       "publishedAt": "2026-11-15T14:13:00+08:00",
       "status": "published"
