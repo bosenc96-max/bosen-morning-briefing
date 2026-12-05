@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-572f059a";
+window.__APP_JS_VERSION__ = "v6-a-8a21ce33";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -2859,27 +2859,63 @@ window.__APP_JS_VERSION__ = "v6-a-572f059a";
         var wkPicker = document.getElementById('wk-picker');
         var allWks = (COLL.weeks && COLL.weeks.spans) || [];
         if (wkRoot) { while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); } } /* 清掉“正在加载…”占位 */
+        function weekStatus(span, isLatest) {
+          var week = span.days || [];
+          var wb = weekBounds(week);
+          var today = bjTodayDs();
+          if (isLatest && today >= wb.mon && today <= wb.sun) {
+            return {
+              isLive: true,
+              badgeText: '本周进行中',
+              metaText: '已发布 ' + week.length + ' / 7 期 · 新一期发布后自动更新',
+              shortMeta: '进行中 · ' + week.length + ' 期'
+            };
+          }
+          if (isLatest && week.length === 7) {
+            return {
+              isLive: false,
+              badgeText: '最近完整周',
+              metaText: '完整 7 期 · 新一期发布后切换到本周',
+              shortMeta: '7 期'
+            };
+          }
+          if (week.length === 7) {
+            return {
+              isLive: false,
+              badgeText: '往期回顾',
+              metaText: '完整 7 期',
+              shortMeta: '7 期'
+            };
+          }
+          return {
+            isLive: false,
+            badgeText: '往期回顾',
+            metaText: '已结束 · 实发 ' + week.length + ' 期',
+            shortMeta: week.length + ' 期'
+          };
+        }
+        function weekAnchorYm(span) {
+          var wb = weekBounds(span.days || []);
+          var dMon = parseDate(wb.mon);
+          var dThu = new Date(dMon.getFullYear(), dMon.getMonth(), dMon.getDate() + 3);
+          var y = String(dThu.getFullYear());
+          var m = dThu.getMonth() + 1;
+          return { y: y, m: m, ym: y + '-' + ('0' + m).slice(-2) };
+        }
+        function weekLabelFull(days) {
+          var wb = weekBounds(days);
+          var a = wb.mon.split('-');
+          var b = wb.sun.split('-');
+          var curY = bjTodayDs().slice(0, 4);
+          var base = weekLabel(days);
+          if (a[0] === b[0] && a[0] !== curY) {
+            return a[0] + ' 年 ' + base;
+          }
+          return base;
+        }
         function renderWeek(span, isLatest) {
           var week = span.days || [];
           closeCollDetail(); /* a detail opened under the old week dies with its rows; drop the stale reference */
-          if (wkRange) {
-            /* R04：范围按自然周一到周日，不按已发期的首尾日子；状态按日历
-               判，不按“不到 7 期就是进行中”——已结束的缺期周不能再叫本周。 */
-            var wb = weekBounds(week);
-            var rangeTxt = fmtDayW(wb.mon) + ' – ' + fmtDayW(wb.sun);
-            var rangeNote = ' · 往期回顾';
-            if (isLatest) {
-              var today = bjTodayDs();
-              if (today >= wb.mon && today <= wb.sun) {
-                rangeNote = ' · 本周进行中（已发布 ' + week.length + ' 期），新一期发布后自动更新';
-              } else if (week.length === 7) {
-                rangeNote = ' · 最近一个完整周，新一期发布后切换到本周';
-              } else {
-                rangeNote = ' · 已结束（实际发布 ' + week.length + ' 期）';
-              }
-            }
-            wkRange.textContent = rangeTxt + rangeNote;
-          }
           while (wkRoot.firstChild) { wkRoot.removeChild(wkRoot.firstChild); }
           /* 03-06 关键条目摘编（最多 3–5 条）：构建时已按同一取法算好
              （见 build.mjs 的 pregenKeyItems），这里只读 span.keyItems。 */
@@ -3029,34 +3065,263 @@ window.__APP_JS_VERSION__ = "v6-a-572f059a";
           }
         }
 
-        /* Week picker: always shown whenever at least one
-           complete week exists — a single complete week still
-           gets its pill, selected by default; it is never held
-           back until a second week completes. One pill per
-           complete week, newest first; the static pill already in
-           the markup is replaced in place by the computed row. */
+        /* Week switcher bar + expandable year/month-grouped panel:
+           fixed height regardless of total week count (6 / 52 / 104+). */
+        if (wkRange && allWks.length) {
+          wkRange.textContent = '共 ' + allWks.length + ' 周 · 每周一至周日';
+        }
         if (wkPicker && allWks.length) {
           while (wkPicker.firstChild) { wkPicker.removeChild(wkPicker.firstChild); }
         }
         if (wkRoot && allWks.length) {
-          var pickBtns = [];
-          for (var pi = allWks.length - 1; pi >= 0; pi--) {
-            (function (idx) {
-              var pb = document.createElement('button');
-              pb.type = 'button';
-              pb.className = 'wk-pick';
-              pb.textContent = weekLabel(allWks[idx].days);
-              pb.setAttribute('aria-pressed', idx === allWks.length - 1 ? 'true' : 'false');
-              pb.addEventListener('click', function () {
-                for (var pj = 0; pj < pickBtns.length; pj++) { pickBtns[pj].setAttribute('aria-pressed', 'false'); }
-                pb.setAttribute('aria-pressed', 'true');
-                renderWeek(allWks[idx], idx === allWks.length - 1);
-              });
-              pickBtns.push(pb);
-              if (wkPicker) { wkPicker.appendChild(pb); }
-            })(pi);
+          var curIdx = allWks.length - 1;
+          var panelOpen = false;
+          var wkMeta = [];
+          var yearList = [];
+          var yearSeen = {};
+          for (var mi = 0; mi < allWks.length; mi++) {
+            var ymInfo = weekAnchorYm(allWks[mi]);
+            wkMeta.push(ymInfo);
+            if (!yearSeen[ymInfo.y]) {
+              yearSeen[ymInfo.y] = true;
+              yearList.push(ymInfo.y);
+            }
           }
-          renderWeek(allWks[allWks.length - 1], true);
+          yearList.reverse(); /* newest year first */
+          var activeYear = wkMeta[curIdx].y;
+
+          var bar = document.createElement('div');
+          bar.className = 'wk-bar';
+
+          var prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.className = 'wk-step wk-prev';
+          prevBtn.textContent = '← 上一周';
+          prevBtn.setAttribute('aria-label', '查看更早一周');
+
+          var triggerBtn = document.createElement('button');
+          triggerBtn.type = 'button';
+          triggerBtn.className = 'wk-trigger';
+          triggerBtn.setAttribute('aria-expanded', 'false');
+          triggerBtn.setAttribute('aria-controls', 'wk-panel');
+          triggerBtn.setAttribute('aria-label', '展开全部周次目录');
+
+          var curRow = document.createElement('span');
+          curRow.className = 'wk-cur-row';
+          var curLabel = document.createElement('span');
+          curLabel.className = 'wk-cur-label serif';
+          var caret = document.createElement('span');
+          caret.className = 'wk-caret';
+          caret.setAttribute('aria-hidden', 'true');
+          caret.textContent = '▾';
+          curRow.appendChild(curLabel);
+          curRow.appendChild(caret);
+
+          var statusRow = document.createElement('span');
+          statusRow.className = 'wk-status-row';
+          var badgeEl = document.createElement('span');
+          badgeEl.className = 'wk-badge';
+          var metaEl = document.createElement('span');
+          metaEl.className = 'wk-meta';
+          statusRow.appendChild(badgeEl);
+          statusRow.appendChild(metaEl);
+
+          triggerBtn.appendChild(curRow);
+          triggerBtn.appendChild(statusRow);
+
+          var homeBtn = document.createElement('button');
+          homeBtn.type = 'button';
+          homeBtn.className = 'wk-home';
+          homeBtn.textContent = '回到本周';
+          homeBtn.hidden = true;
+
+          var nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'wk-step wk-next';
+          nextBtn.textContent = '下一周 →';
+          nextBtn.setAttribute('aria-label', '查看更新一周');
+
+          bar.appendChild(prevBtn);
+          bar.appendChild(triggerBtn);
+          bar.appendChild(homeBtn);
+          bar.appendChild(nextBtn);
+
+          var panel = document.createElement('div');
+          panel.className = 'wk-panel';
+          panel.id = 'wk-panel';
+          panel.setAttribute('role', 'region');
+          panel.setAttribute('aria-label', '全部周次目录');
+          panel.hidden = true;
+
+          var panelHead = document.createElement('div');
+          panelHead.className = 'wk-panel-head';
+          var panelTitle = document.createElement('span');
+          panelTitle.className = 'wk-panel-title';
+          panelTitle.textContent = '选择周次（共 ' + allWks.length + ' 周）';
+          panelHead.appendChild(panelTitle);
+
+          var yearsWrap = null;
+          if (yearList.length >= 2) {
+            yearsWrap = document.createElement('div');
+            yearsWrap.className = 'wk-years';
+            yearsWrap.setAttribute('role', 'group');
+            yearsWrap.setAttribute('aria-label', '按年份筛选');
+            panelHead.appendChild(yearsWrap);
+          }
+
+          var closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'wk-panel-close';
+          closeBtn.textContent = '收起';
+          panelHead.appendChild(closeBtn);
+
+          var panelBody = document.createElement('div');
+          panelBody.className = 'wk-panel-body';
+
+          panel.appendChild(panelHead);
+          panel.appendChild(panelBody);
+
+          if (wkPicker) {
+            wkPicker.appendChild(bar);
+            wkPicker.appendChild(panel);
+          }
+
+          function renderPanel() {
+            if (yearsWrap) {
+              while (yearsWrap.firstChild) { yearsWrap.removeChild(yearsWrap.firstChild); }
+              for (var yi = 0; yi < yearList.length; yi++) {
+                (function (yr) {
+                  var yb = document.createElement('button');
+                  yb.type = 'button';
+                  yb.className = 'wk-year-btn';
+                  yb.textContent = yr + ' 年';
+                  yb.setAttribute('aria-pressed', yr === activeYear ? 'true' : 'false');
+                  yb.addEventListener('click', function () {
+                    activeYear = yr;
+                    renderPanel();
+                  });
+                  yearsWrap.appendChild(yb);
+                })(yearList[yi]);
+              }
+            }
+            while (panelBody.firstChild) { panelBody.removeChild(panelBody.firstChild); }
+            var groups = [];
+            var groupMap = {};
+            for (var gi = allWks.length - 1; gi >= 0; gi--) {
+              var info = wkMeta[gi];
+              if (yearList.length >= 2 && info.y !== activeYear) { continue; }
+              if (!groupMap[info.ym]) {
+                groupMap[info.ym] = { y: info.y, m: info.m, indices: [] };
+                groups.push(groupMap[info.ym]);
+              }
+              groupMap[info.ym].indices.push(gi);
+            }
+            for (var g = 0; g < groups.length; g++) {
+              var grp = groups[g];
+              var sec = document.createElement('div');
+              sec.className = 'wk-month-group';
+              var mh = document.createElement('div');
+              mh.className = 'wk-month-head';
+              var mt = document.createElement('span');
+              mt.textContent = grp.y + ' 年 ' + grp.m + ' 月';
+              var mc = document.createElement('span');
+              mc.className = 'wk-month-cnt';
+              mc.textContent = grp.indices.length + ' 周';
+              mh.appendChild(mt);
+              mh.appendChild(mc);
+              sec.appendChild(mh);
+
+              var grid = document.createElement('div');
+              grid.className = 'wk-month-grid';
+              for (var k = 0; k < grp.indices.length; k++) {
+                (function (idx) {
+                  var sp = allWks[idx];
+                  var st = weekStatus(sp, idx === allWks.length - 1);
+                  var item = document.createElement('button');
+                  item.type = 'button';
+                  item.className = 'wk-item';
+                  if (idx === curIdx) { item.setAttribute('aria-current', 'true'); }
+                  var lb = document.createElement('span');
+                  lb.className = 'wk-item-label';
+                  lb.textContent = weekLabel(sp.days);
+                  var mt2 = document.createElement('span');
+                  mt2.className = 'wk-item-meta' + (st.isLive ? ' is-live' : '');
+                  mt2.textContent = (idx === curIdx ? '✓ ' : '') + st.shortMeta;
+                  item.appendChild(lb);
+                  item.appendChild(mt2);
+                  item.addEventListener('click', function () {
+                    selectWeek(idx);
+                    setPanelOpen(false);
+                    triggerBtn.focus();
+                  });
+                  grid.appendChild(item);
+                })(grp.indices[k]);
+              }
+              sec.appendChild(grid);
+              panelBody.appendChild(sec);
+            }
+          }
+
+          function setPanelOpen(open) {
+            panelOpen = !!open;
+            panel.hidden = !panelOpen;
+            triggerBtn.setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
+            if (panelOpen) {
+              activeYear = wkMeta[curIdx].y;
+              renderPanel();
+            }
+          }
+
+          function selectWeek(idx) {
+            if (idx < 0) { idx = 0; }
+            if (idx >= allWks.length) { idx = allWks.length - 1; }
+            curIdx = idx;
+            activeYear = wkMeta[curIdx].y;
+            var sp = allWks[curIdx];
+            var isLatest = curIdx === allWks.length - 1;
+            var st = weekStatus(sp, isLatest);
+            curLabel.textContent = weekLabelFull(sp.days);
+            badgeEl.className = 'wk-badge' + (st.isLive ? ' is-live' : '');
+            while (badgeEl.firstChild) { badgeEl.removeChild(badgeEl.firstChild); }
+            if (st.isLive) {
+              var dot = document.createElement('span');
+              dot.className = 'wk-dot';
+              dot.setAttribute('aria-hidden', 'true');
+              badgeEl.appendChild(dot);
+            }
+            badgeEl.appendChild(document.createTextNode(st.badgeText));
+            metaEl.textContent = st.metaText;
+            prevBtn.disabled = curIdx <= 0;
+            nextBtn.disabled = curIdx >= allWks.length - 1;
+            homeBtn.hidden = isLatest;
+            if (panelOpen) { renderPanel(); }
+            renderWeek(sp, isLatest);
+          }
+
+          prevBtn.addEventListener('click', function () { selectWeek(curIdx - 1); });
+          nextBtn.addEventListener('click', function () { selectWeek(curIdx + 1); });
+          homeBtn.addEventListener('click', function () {
+            selectWeek(allWks.length - 1);
+            if (panelOpen) { setPanelOpen(false); }
+          });
+          triggerBtn.addEventListener('click', function () { setPanelOpen(!panelOpen); });
+          closeBtn.addEventListener('click', function () {
+            setPanelOpen(false);
+            triggerBtn.focus();
+          });
+          document.addEventListener('click', function (ev) {
+            if (panelOpen && wkPicker && !wkPicker.contains(ev.target)) {
+              setPanelOpen(false);
+            }
+          });
+          document.addEventListener('keydown', function (ev) {
+            if (panelOpen && ev.key === 'Escape') {
+              setPanelOpen(false);
+              triggerBtn.focus();
+            }
+          });
+
+          selectWeek(allWks.length - 1);
         }
         }
 
