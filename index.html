@@ -7,7 +7,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="build-version" content="v6-a-572f059a" />
+    <meta name="build-version" content="v6-a-8a21ce33" />
     <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
@@ -58,7 +58,7 @@
         document.documentElement.classList.add(dark ? 'dark' : 'light');
       })();
     </script>
-<link rel="stylesheet" href="./assets/css/main.css?v=d539fa3f">
+<link rel="stylesheet" href="./assets/css/main.css?v=a4634eb9">
 <link rel="stylesheet" href="./assets/css/flcalc.css?v=b85bba45">
 </head>
   <body>
@@ -1427,11 +1427,11 @@ agy</code></pre>
             <span class="note" id="wk-range"></span>
           </div>
           <!-- The picker is part of the served markup, not built
-               only by script: the current complete week's pill is
-               here from the start, selected, even when it is the
-               only complete week so far. The script below refreshes
-               the row in place from the computed weeks. -->
-          <div class="wk-picker" id="wk-picker" role="group" aria-label="选择回顾周次"><button type="button" class="wk-pick" aria-pressed="true">11 月 9–15 日</button></div>
+               only by script: replaced in place by the computed
+               week switcher bar and month-grouped panel. -->
+          <div class="wk-picker" id="wk-picker" role="region" aria-label="选择回顾周次">
+            <div class="wk-bar"><span class="wk-cur-label serif">正在加载周次…</span></div>
+          </div>
           <div id="wk-root"></div>
         </section>
       </div>
@@ -1526,10 +1526,10 @@ agy</code></pre>
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-572f059a";
+window.__BUILD_VERSION__ = "v6-a-8a21ce33";
 </script>
-<script src="./assets/js/app.js?v=254bac01" defer></script>
-<script src="./assets/js/search.js?v=a97ff811" defer></script>
+<script src="./assets/js/app.js?v=86b21f5c" defer></script>
+<script src="./assets/js/search.js?v=296c2785" defer></script>
     <script src="assets/js/update-notice.js" defer></script>
   </body>
 </html>
