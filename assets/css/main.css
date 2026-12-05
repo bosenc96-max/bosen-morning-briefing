@@ -732,13 +732,6 @@
         position: relative;
         z-index: 2;
       }
-      .special-trigger-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
-        flex: 0 0 auto;
-      }
       .special-trigger-caret {
         display: inline-block;
         font-size: 11px;
