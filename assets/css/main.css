@@ -2297,10 +2297,17 @@
         background: var(--line-strong);
         z-index: 2;
       }
+      #view-about .mbti-bar-fill {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+      }
       #view-about .mbti-bar-bi {
         position: absolute;
         top: 0;
         bottom: 0;
+        z-index: 1;
+        min-width: 4px;
       }
       #view-about .mbti-bar-bi.is-left {
         right: 50%;
@@ -2310,9 +2317,11 @@
         left: 50%;
         border-radius: 0 999px 999px 0;
       }
+      #view-about .mbti-axis-row.is-intj .mbti-bar-fill,
       #view-about .mbti-axis-row.is-intj .mbti-bar-bi {
         background: var(--mint);
       }
+      #view-about .mbti-axis-row.is-infj .mbti-bar-fill,
       #view-about .mbti-axis-row.is-infj .mbti-bar-bi {
         background: var(--blue);
       }

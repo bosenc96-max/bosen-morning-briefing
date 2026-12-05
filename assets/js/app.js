@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-22fb8a2c";
+window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -626,7 +626,8 @@ window.__APP_JS_VERSION__ = "v6-a-22fb8a2c";
           var p = getManifest().then(function (manifest) {
             var src = extraSourcePath(manifest, key);
             if (!src) return null;
-            return window.fetch('./' + src).then(function (res) {
+            var ver = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
+            return window.fetch('./' + src + ver).then(function (res) {
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
             }).then(function (html) {
