@@ -26,6 +26,8 @@
           }
           var fabLbl = document.getElementById('fab-theme-label');
           if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var mi = 0; mi < metas.length; mi++) { metas[mi].setAttribute('content', dark ? '#16181d' : '#f7f3ea'); }
         }
         function syncSiteTheme() {
           var saved = null;

@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
+window.__APP_JS_VERSION__ = "v6-a-107034a0";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -450,7 +450,7 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v))
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) { window.__VERIFIED_MANIFEST__ = m; return m; })
-              .catch(function () { return null; });
+              .catch(function () { window.__MANIFEST_PROMISE__ = null; return null; }); /* O-549 retryable */
             return window.__MANIFEST_PROMISE__;
           });
         }
@@ -515,7 +515,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           if (typeof window.__part13ObservePanel === 'function') window.__part13ObservePanel(panel); // o fmo
           if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel); // o mo/moChild
           if (typeof window.__part17ObservePanel === 'function') window.__part17ObservePanel(panel); // o part-17 mo
-          panel.setAttribute('data-hydrated', '1'); // p
+          var coreMissing = ['__groupPanel','__reorderPanel','__linkifyPanel','__fixPanel','__hydrateWeatherPanel']
+            .some(function (k) { return typeof window[k] !== 'function'; });
+          if (!coreMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           if (ds) { panelCache[ds] = panel; }
         }
         /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
@@ -537,7 +539,8 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           var p = getManifest().then(function (manifest) {
             var src = panelSourcePath(manifest, date);
             if (!src) return null;
-            return window.fetch('./' + src).then(function (res) {
+            var ver5 = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
+            return window.fetch('./' + src + ver5).then(function (res) { /* O-550 */
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
             }).then(function (html) {
@@ -552,6 +555,14 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
               } else {
                 var tmp = document.createElement('div');
                 tmp.innerHTML = html;
+                /* O-552: innerHTML scripts don't run; re-create them so they do. */
+                var dead = tmp.querySelectorAll('script');
+                for (var si = 0; si < dead.length; si++) {
+                  var live = document.createElement('script');
+                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
+                  live.textContent = dead[si].textContent;
+                  dead[si].parentNode.replaceChild(live, dead[si]);
+                }
                 frag = document.createDocumentFragment();
                 while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
               }
@@ -604,7 +615,10 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           }
           if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
           if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild();
-          panel.setAttribute('data-hydrated', '1');
+          var extraMissing = key === 'breaking'
+            ? typeof window.__wireBreakingPanel !== 'function'
+            : typeof window.__wireAboutGallery !== 'function';
+          if (!extraMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           extraCache[key] = panel;
         }
         window.__hydrateExtraPanel = hydrateExtra;
@@ -642,6 +656,14 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
               } else {
                 var tmp = document.createElement('div');
                 tmp.innerHTML = html;
+                /* O-552: innerHTML scripts don't run; re-create them so they do. */
+                var dead = tmp.querySelectorAll('script');
+                for (var si = 0; si < dead.length; si++) {
+                  var live = document.createElement('script');
+                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
+                  live.textContent = dead[si].textContent;
+                  dead[si].parentNode.replaceChild(live, dead[si]);
+                }
                 frag = document.createDocumentFragment();
                 while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
               }
@@ -683,7 +705,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
         window.__ensureExtraPanel = ensureExtra;
 
         var latestDateBtn = viewLatest ? viewLatest.querySelector('.copy-link-btn[data-copy-date]') : null;
-        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date') : '2026-12-05';
+        var archFirst = document.querySelector('.arch-item[data-open-date]');
+        var latestDate = latestDateBtn ? latestDateBtn.getAttribute('data-copy-date')
+          : (archFirst ? archFirst.getAttribute('data-open-date') : ''); /* O-559 no hardcode */
         /* [95+ L2] 导航令牌：加载期间锁住重复路由。每次视图切换（最新/归档/期数/
            extras 标签页）都递增；在途的异步 showIssue 回来时若令牌已变，说明
            用户已去了别处，本次切换直接作废，不再改 hidden。 */
@@ -733,6 +757,7 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {
                 showArchive();
+                showLoadStatus('error', '未找到 ' + date + ' 的简报，已回到往期藏卷。'); /* O-565 */
               }
               return null;
             }
@@ -1645,6 +1670,8 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           }
           var fabLbl = document.getElementById('fab-theme-label');
           if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var mi = 0; mi < metas.length; mi++) { metas[mi].setAttribute('content', dark ? '#16181d' : '#f7f3ea'); }
         }
         function syncSiteTheme() {
           var saved = null;
@@ -1907,17 +1934,22 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
          与本次“全站只增加这两处”的验收不符。如需扩到 006/014，
          把下面 RE 里的 12 改成 \d+ 即可。 */
       (function () {
+        /* O-672/O-675: 034+ 18-column order; old 23 kept for 001-032 panels. */
+        var KEYBYNO18 = ['weather', 'news', 'headlines', 'events', 'finance', 'sports',
+          'gossip', 'astro', 'wellness', 'meal', 'english', 'quote', 'reading', 'ai',
+          'astronomy', 'song', 'anime', 'flashnews'];
         var KEYBYNO = ['weather', 'news', 'headlines', 'highlights', 'events',
           'finance', 'sports', 'gossip', 'astro', 'tarot', 'history',
           'wellness', 'meal', 'english', 'quote', 'poem', 'reading', 'ai', 'astronomy', 'campus', 'song', 'anime', 'flashnews'];
         var DIG = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
-        function cnNum(t) {
-          if (t === '十') { return 10; }
-          if (t.charAt(0) === '十') { return 10 + (DIG[t.charAt(1)] || 0); }
-          if (t.charAt(t.length - 1) === '十') { return (DIG[t.charAt(0)] || 0) * 10; }
-          return DIG[t] || 0;
+        function cnNum(t) { /* O-674: 二十一..二十九 etc. */
+          var i = t.indexOf('十');
+          if (i === -1) { return DIG[t] || 0; }
+          var tens = i === 0 ? 1 : (DIG[t.charAt(i - 1)] || 0);
+          var ones = i === t.length - 1 ? 0 : (DIG[t.charAt(i + 1)] || 0);
+          return tens * 10 + ones;
         }
-        function keyFor(text) {
+        function keyFor(text, box) {
           if (/娱乐圈八卦/.test(text)) { return 'gossip'; }
           if (/体育速递/.test(text)) { return 'sports'; }
           if (/金融市场/.test(text)) { return 'finance'; }
@@ -1928,11 +1960,28 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           if (/五城近期新闻|五城新闻|卡尔加里新闻/.test(text)) { return 'news'; }
           if (/全球 AI 热点资讯/.test(text)) { return 'highlights'; }
           if (/民生/.test(text)) { return 'news'; }
+          /* O-673 new column names */
+          if (/文娱动态/.test(text)) { return 'gossip'; }
+          if (/星象与占卜|月相与当日一卦/.test(text)) { return 'astro'; }
+          if (/要闻与热议/.test(text)) { return 'headlines'; }
+          if (/活动与日历/.test(text)) { return 'events'; }
+          if (/健身减脂餐/.test(text)) { return 'meal'; }
+          if (/金句|一诗/.test(text)) { return 'quote'; }
+          if (/AI|Agent/.test(text)) { return 'ai'; }
+          if (/天文知识/.test(text)) { return 'astronomy'; }
+          if (/新番小讯|新番快讯/.test(text)) { return 'flashnews'; }
+          if (/一漫/.test(text)) { return 'anime'; }
+          if (/耳畔晨曲|一曲/.test(text)) { return 'song'; }
           var m = text.match(/第([一二三四五六七八九十]+)节/);
-          if (m) { var n = cnNum(m[1]); if (n >= 1 && n <= 23) { return KEYBYNO[n - 1]; } }
+          if (m) {
+            var n = cnNum(m[1]);
+            var is18 = box && box.querySelector('section.blk[id$="-flashnews"]') && !box.querySelector('section.blk[id$="-tarot"]');
+            var table = is18 ? KEYBYNO18 : KEYBYNO;
+            if (n >= 1 && n <= table.length) { return table[n - 1]; }
+          }
           return null;
         }
-        var RE = /详见[^。；]{0,36}|详情见“[^”]{2,26}”[^。；]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；]{0,10}|见昨日简报|11\s*月\s*12\s*日那期/g;
+        var RE = /详见[^。；，、：]{0,20}|详情见“[^”]{2,26}”[^。；，、]{0,10}|见“(今日活动预告|民生|体育速递[^”]*)”[^。；，、]{0,10}|(?:详见|见)\s*\d{1,2}\s*月\s*\d{1,2}\s*日那期|见昨日简报|11\s*月\s*12\s*日那期/g;
         function issueBox(node) {
           var b = node.parentNode;
           while (b && b !== document.body) {
@@ -1964,6 +2013,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
               e.preventDefault();
               var item = document.querySelector('.arch-item[data-open-date="' + gotoDate + '"]');
               if (item) { item.click(); }
+              else if (typeof window.__showLoadStatus === 'function') { /* O-687 */
+                window.__showLoadStatus('error', '未找到 ' + gotoDate + ' 的简报。');
+              }
             });
           }
           return a;
@@ -1981,19 +2033,27 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             var box = issueBox(node);
             if (!box) { return; }
             var link = null;
-            var dm = raw.match(/11\s*月\s*(\d+)\s*日那期/);
+            var dm = raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日那期/);
             if (/昨日简报/.test(raw)) {
               var d0 = issueDate(box);
               if (d0) {
                 var dt = new Date(Number(d0.slice(0, 4)), Number(d0.slice(5, 7)) - 1, Number(d0.slice(8, 10)) - 1);
                 var gd = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
-                link = makeLink(raw, '#' + gd, gd);
+                if (document.querySelector('.arch-item[data-open-date="' + gd + '"]')) { link = makeLink(raw, '#' + gd, gd); } /* O-679 */
               }
             } else if (dm) {
-              var gd2 = '2026-11-' + ('0' + dm[1]).slice(-2);
-              link = makeLink(raw, '#' + gd2, gd2);
+              /* O-676/O-677/O-678/O-679: any month, year from this issue, real calendar + archive check. */
+              var d1 = issueDate(box);
+              var yr = d1 ? Number(d1.slice(0, 4)) : new Date().getFullYear();
+              if (d1 && Number(dm[1]) > Number(d1.slice(5, 7))) { yr -= 1; }
+              var cand = new Date(yr, Number(dm[1]) - 1, Number(dm[2]));
+              var gd2 = yr + '-' + ('0' + dm[1]).slice(-2) + '-' + ('0' + dm[2]).slice(-2);
+              if (cand.getMonth() === Number(dm[1]) - 1 && cand.getDate() === Number(dm[2]) &&
+                  document.querySelector('.arch-item[data-open-date="' + gd2 + '"]')) {
+                link = makeLink(raw, '#' + gd2, gd2);
+              } else { continue; }
             } else {
-              var key = keyFor(raw);
+              var key = keyFor(raw, box);
               if (!key) { continue; }
               var id = sectionId(box, key);
               if (!id) { continue; }
@@ -2022,10 +2082,10 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
         function linkifyPanel(box) {
           var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {
             acceptNode: function (n) {
-              if (!/详见|详情见|见“|昨日简报|11\s*月\s*12\s*日那期/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
+              if (!/详见|详情见|见“|昨日简报|\d{1,2}\s*月\s*\d{1,2}\s*日那期/.test(n.nodeValue)) { return NodeFilter.FILTER_REJECT; }
               var el = n.parentNode;
               while (el && el !== box) {
-                if (el.tagName === 'A' || el.tagName === 'SCRIPT' || el.tagName === 'BUTTON') { return NodeFilter.FILTER_REJECT; }
+                if (el.tagName === 'A' || el.tagName === 'SCRIPT' || el.tagName === 'BUTTON' || el.tagName === 'CODE' || el.tagName === 'PRE') /* O-689 */ { return NodeFilter.FILTER_REJECT; }
                 el = el.parentNode;
               }
               return NodeFilter.FILTER_ACCEPT;
@@ -2085,7 +2145,7 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
           for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
         }
-        var latestDs = archDates.length ? archDates[archDates.length - 1] : '2026-12-05';
+        var latestDs = archDates.length ? archDates[archDates.length - 1] : new Date().toISOString().slice(0,10);
         var lp2 = latestDs.split('-');
         ySel.innerHTML = '';
         for (var yk in byYear) { addOpt(ySel, yk, yk + '年'); }
@@ -2156,7 +2216,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
         function titleHTML(ds, lunar) {
           var p = ds.split('-');
           var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-          if (isNaN(dt.getTime()) || !lunar) { return null; }
+          /* O-667: reject overflow dates like 2026-02-31. */
+          if (isNaN(dt.getTime()) || !lunar || dt.getFullYear() !== Number(p[0]) || dt.getMonth() !== Number(p[1]) - 1 || dt.getDate() !== Number(p[2])) { return null; }
+          lunar = String(lunar).replace(/[<>&"']/g, ''); /* O-671 */
           return '<span class="nw">' + p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日</span>' +
             ' · <span class="nw">星期' + WD[dt.getDay()] + '</span>' +
             ' · <span class="nw">农历' + lunar + '</span>';
@@ -2184,7 +2246,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           if (!box || !ds) { return; }
           var dateEl = box.querySelector('.issue-date');
           if (dateEl && dateEl.textContent.indexOf('农历') !== -1 && dateEl.textContent.indexOf('·') !== -1) { return; }
-          var lun = lunarOf(box.textContent) || archLunar[ds];
+          var subEl = box.querySelector('.issue-sub');
+          var astroEl = box.querySelector('section.blk[id$="-astro"], section.blk[id$="-tarot"]');
+          var lun = lunarOf(subEl ? subEl.textContent : '') || lunarOf(astroEl ? astroEl.textContent : '') || archLunar[ds]; /* O-668 scoped */
           var h = titleHTML(ds, lun);
           if (!h) { return; }
           var head = box.querySelector('.issue-head');
@@ -2198,7 +2262,12 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             head.appendChild(wrap);
             box.insertBefore(head, box.firstChild);
           }
-          if (dateEl) { dateEl.innerHTML = h; }
+          if (!dateEl) { /* O-670: head exists but no .issue-date */
+            dateEl = document.createElement('div');
+            dateEl.className = 'issue-date serif';
+            head.insertBefore(dateEl, head.firstChild);
+          }
+          dateEl.innerHTML = h;
           var sub = box.querySelector('.issue-sub');
           if (sub && sub.textContent.indexOf('农历') === 0) {
             var rest = sub.textContent.replace(/^农历[^·]*·\s*/, '');
@@ -2231,7 +2300,8 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
         if (!sub || !upd) { return; }
-        var LATEST = '2026-12-05';
+        var latestBtn16 = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
+        var LATEST = latestBtn16 ? latestBtn16.getAttribute('data-copy-date') : '';
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -4628,7 +4698,7 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             if (!item) return Promise.resolve(null);
             var ds = item.getAttribute('data-open-date');
             if (typeof window.__ensureIssuePanel !== 'function') return Promise.resolve(null);
-            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function () { return ds; }).catch(function () { return null; });
+            return Promise.resolve(window.__ensureIssuePanel(ds)).then(function (panel) { return panel ? ds : null; }) /* O-563 */.catch(function () { return null; });
           }
           function routeToSection(targetEl) {
             var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
@@ -4702,7 +4772,11 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
                       }
                       finish(); return;
                     }
-                    showLatest(); finish(); return;
+                    showLatest();
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到 ' + id + ' 的简报，已回到最新一期。'); /* O-565 */
+                    }
+                    finish(); return;
                   }
                   openDate(id);
                   finish();
@@ -4743,6 +4817,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
                        但把 hash 归一化为 #breaking；用替换不新增记录，避免再多
                        推一条。finish() 随后把 lastRecordedHash 记为 #breaking。 */
                     window.__replaceHistoryHash('#breaking');
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到这则号外，已回到号外列表。'); /* O-566 */
+                    }
                   }
                   finish();
                 }).catch(function () { if (!isStale()) finish(); });
@@ -4761,10 +4838,20 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
               } else {
                 ensureOwnerPanel(id).then(function (ds) {
                   if (isStale()) return;
-                  if (!ds) { finish(); return; }
+                  if (!ds) {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                    }
+                    finish(); return;
+                  }
                   var el2 = document.getElementById(id);
                   if (el2) { routeToSection(el2); }
-                  else { finish(); }
+                  else {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                    }
+                    finish();
+                  }
                 });
               }
             }
@@ -4892,28 +4979,55 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             if (dts[i].textContent.replace(/\s/g, '') === '空气质量') {
               var dd = dts[i].parentNode.querySelector('dd');
               if (!dd) { return null; }
-              var txt = dd.textContent;
-              var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\s*[\u2013\u2014\-~\uff5e]\s*\d+)?)/);
-              if (m) { return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); }
-              m = txt.match(/约\s*(\d+)\s*美标\s*AQI/);
-              if (m) { return 'AQI 约 ' + m[1]; }
-              m = txt.match(/AQI\s*峰值\s*(\d+)/);
-              if (m) { return 'AQI 峰值 ' + m[1]; }
-              m = txt.match(/美标\s*AQI\s*报\s*(\d+)/);
-              if (m) { return 'AQI ' + m[1]; }
-              return null;
+              /* O-650: drop historical clauses so yesterday's AQI never poses as current. */
+              var txt = dd.textContent.split(/[；;]/).filter(function (c) {
+                return !/昨日|昨天|前日|上周|历史/.test(c);
+              }).join('；');
+              if (/AQI[^。；]{0,6}未查到|未查到[^。；]{0,6}AQI/.test(txt)) { return null; }
+              var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\.\d+)?(?:\s*[\u2013\u2014\-~\uff5e至]\s*\d+(?:\.\d+)?)?)/);
+              if (!m) { m = txt.match(/约\s*(\d+(?:\.\d+)?)\s*美标\s*AQI/); if (m) { m = [m[0], '约 ', m[1]]; } }
+              if (!m) { m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/); if (m) { return validAqi(m[1]) ? 'AQI 峰值 ' + m[1] : null; } }
+              if (!m) { m = txt.match(/美标\s*AQI\s*报\s*(\d+(?:\.\d+)?)/); if (m) { m = [m[0], '', m[1]]; } }
+              if (!m) { return null; }
+              var nums = m[2].match(/\d+(?:\.\d+)?/g) || [];
+              for (var k = 0; k < nums.length; k++) { if (!validAqi(nums[k])) { return null; } } /* O-652 */
+              return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); /* O-651/O-653 keep decimal/range */
             }
           }
           return null;
         }
+        function validAqi(v) { var n = Number(v); return isFinite(n) && n >= 0 && n <= 500; }
         function rainOf(cond) {
           if (!cond) { return null; }
-          var m = cond.match(/(降水概率|降雪概率)\s*(约\s*)?[0-9]+(?:[\u2013\u2014\-~\uff5e][0-9]+)?\s*%/);
-          if (m) { return m[0].replace(/\s+/g, ' '); }
-          m = cond.match(/全天降水量\s*(约\s*)?[0-9]+(?:\.[0-9]+)?\s*毫米/);
+          /* O-647/O-645: all probabilities, validated 0-100, shown as range. */
+          var probs = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
+          var label = null, sawProb = false;
+          while ((pm = pre.exec(cond)) !== null) {
+            label = pm[1]; sawProb = true;
+            [pm[3], pm[4]].forEach(function (v) {
+              if (v !== undefined && Number(v) >= 0 && Number(v) <= 100) { probs.push(Number(v)); }
+            });
+          }
+          if (probs.length) {
+            var lo = Math.min.apply(null, probs), hi = Math.max.apply(null, probs);
+            return label + ' ' + (lo === hi ? lo : lo + '–' + hi) + '%';
+          }
+          if (sawProb) { return null; } /* all probabilities invalid */
+          var m = cond.match(/全天降水量\s*(约\s*)?[0-9]+(?:\.[0-9]+)?\s*毫米/);
           if (m) { return '降水' + m[0].replace('全天降水量', '').replace(/\s+/g, ' '); }
-          if (/无降水/.test(cond)) { return '无降水'; }
-          if (/小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|降雪|大雪|小雪|有雨/.test(cond)) { return '有降水'; }
+          /* O-642/O-643/O-646/O-648: clause-level negation + qualifiers + day/night. */
+          var clauses = cond.split(/[，。；;、]/);
+          var pos = [], neg = false;
+          clauses.forEach(function (c) {
+            var has = /小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|降雪|大雪|中雪|小雪|有雨|降水/.test(c);
+            if (!has) { return; }
+            if (/无|不会|没有|未见|不下|无明显/.test(c)) { neg = true; return; }
+            var when = /夜间|夜里|晚上|今晚/.test(c) ? '夜间' : (/白天|上午|下午|午后/.test(c) ? '白天' : '');
+            var qual = /附近|局地|局部|周边/.test(c) ? '附近' : (/可能|或有|也许/.test(c) ? '可能' : '');
+            pos.push(when + qual + '有降水');
+          });
+          if (pos.length) { return pos.filter(function (v, i) { return pos.indexOf(v) === i; }).join('，'); }
+          if (neg || /无降水/.test(cond)) { return '无降水'; }
           return null;
         }
         function setCard(card, open) {
@@ -4925,9 +5039,23 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           if (t) {
             t.textContent = open ? '收起详情' : '展开详情';
             t.setAttribute('aria-expanded', open ? 'true' : 'false');
+            var h3s = card.querySelector('h3');
+            var cityS = h3s ? h3s.textContent.replace(/\s/g, '') : '';
+            if (cityS) { t.setAttribute('aria-label', cityS + (open ? '收起详情' : '展开详情')); } /* O-662 */
           }
+          syncAllToggle(card); /* O-660 */
         }
-        function markHome(name) {
+        function syncAllToggle(card) {
+          var sec = card.closest ? card.closest('.blk') : null;
+          if (!sec) { return; }
+          var btn = sec.querySelector('.wx-all-toggle');
+          if (!btn) { return; }
+          var cs = sec.querySelectorAll('.wx'), anyClosed = false;
+          for (var i = 0; i < cs.length; i++) { if (cs[i].classList.contains('wx-collapsed')) { anyClosed = true; break; } }
+          btn.textContent = anyClosed ? '全部展开' : '全部收起';
+          btn.setAttribute('aria-expanded', anyClosed ? 'false' : 'true');
+        }
+        function markHome(name, scope) {
           var cards = document.querySelectorAll('.wx-grid > .wx');
           for (var i = 0; i < cards.length; i++) {
             var card = cards[i];
@@ -4941,7 +5069,9 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             }
             if (isHome) { card.classList.add('wx-home-card'); }
             else { card.classList.remove('wx-home-card'); }
-            setCard(card, isHome);
+            if (hb && city) { hb.setAttribute('aria-label', city + (isHome ? '已设为常驻，点击取消' : '设为常驻')); }
+            /* O-657/O-658: only (un)fold cards inside the given scope. */
+            if (!scope || scope === document || (scope.contains && scope.contains(card))) { setCard(card, isHome); }
           }
         }
         /* [95+ L2] 单张天气卡水合：ensurePanel 水合新加载的期面板时复用同一逻辑
@@ -4970,6 +5100,18 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           toggle.className = 'wx-toggle';
           toggle.textContent = '展开详情';
           toggle.setAttribute('aria-expanded', 'false');
+          var moreEl = card.querySelector('.wx-more');
+          if (moreEl) {
+            if (!moreEl.id) { moreEl.id = 'wx-more-' + Math.random().toString(36).slice(2, 9); }
+            toggle.setAttribute('aria-controls', moreEl.id); /* O-663 */
+            if (!moreEl.dataset.wxSync) {
+              moreEl.dataset.wxSync = '1';
+              moreEl.addEventListener('toggle', function () { /* O-664 */
+                var c2 = parentWx(this);
+                if (c2 && c2.classList.contains('wx-collapsed') === this.open) { setCard(c2, this.open); }
+              });
+            }
+          }
           toggle.addEventListener('click', function () {
             var c = parentWx(this);
             if (c) { setCard(c, c.classList.contains('wx-collapsed')); }
@@ -4986,10 +5128,12 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
             var h3 = c.querySelector('h3');
             var name = h3 ? h3.textContent.replace(/\s/g, '') : '';
             if (!name) { return; }
+            var next = (home === name) ? null : name;
+            home = next; /* O-656 keep in-memory copy in sync */
             try {
-              if (localStorage.getItem(HOME_KEY) === name) { localStorage.removeItem(HOME_KEY); markHome(null); }
-              else { localStorage.setItem(HOME_KEY, name); markHome(name); }
-            } catch (e) { /* private mode: buttons still work for this visit */ }
+              if (next) { localStorage.setItem(HOME_KEY, next); } else { localStorage.removeItem(HOME_KEY); }
+            } catch (e) { /* O-659 storage denied: still apply for this visit */ }
+            markHome(next, c.closest ? c.closest('.issue-panel, #view-latest') || document : document);
           });
           actions.appendChild(homeBtn);
           if (anchor) { anchor.parentNode.insertBefore(actions, anchor.nextSibling); }
@@ -5019,7 +5163,18 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
         }
         var sections = document.querySelectorAll('.blk[id$="-weather"]');
         for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
-        markHome(home);
+        markHome(home, document.getElementById('view-latest') || document);
+        window.addEventListener('storage', function (e) { /* O-661 */
+          if (e && e.key === HOME_KEY) { home = e.newValue; markHome(home, document); }
+        });
+        if (window.matchMedia) { /* O-666 */
+          var mqWide = window.matchMedia('(min-width: 861px)');
+          var onMq = function () {
+            var dets = document.querySelectorAll('.sec-note-details');
+            for (var i = 0; i < dets.length; i++) { dets[i].open = mqWide.matches; }
+          };
+          if (mqWide.addEventListener) { mqWide.addEventListener('change', onMq); }
+        }
         /* Per-issue 时区与数据口径 note: collapse on narrow screens so
            the first weather card reaches the first screen; desktop
            keeps it open. Text is untouched, one tap to read. */
@@ -5029,7 +5184,8 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           det.className = 'sec-note-details';
           if (wide) { det.open = true; }
           var sum = document.createElement('summary');
-          sum.textContent = '时区与数据口径';
+          var blk = note.closest ? note.closest('.blk') : null;
+          sum.textContent = (blk && /-weather$/.test(blk.id)) ? '时区与数据口径' : '栏目说明'; /* O-665 */
           det.appendChild(sum);
           note.parentNode.insertBefore(det, note);
           det.appendChild(note);
@@ -5044,7 +5200,7 @@ window.__APP_JS_VERSION__ = "v6-a-9d4ed4e6";
           var pNotes = panel.querySelectorAll('.sec-note');
           var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
           for (var n = 0; n < pNotes.length; n++) { wrapSecNote(pNotes[n], wide); }
-          markHome(home);
+          markHome(home, panel); /* O-658 scope to new panel */
         }
         window.__hydrateWeatherPanel = hydrateWeatherPanel;
         var notes = document.querySelectorAll('.sec-note');

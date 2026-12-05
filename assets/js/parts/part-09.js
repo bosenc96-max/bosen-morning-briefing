@@ -572,7 +572,7 @@
               var prevShown = shown;
               shownCount += LIMIT;
               runSearch();
-              var hits = panel.querySelectorAll('.search-hit');
+              var hits = panel.querySelectorAll('.search-result');
               if (hits[prevShown]) { hits[prevShown].focus(); }
             });
             panel.appendChild(more);

@@ -20,28 +20,55 @@
             if (dts[i].textContent.replace(/\s/g, '') === '空气质量') {
               var dd = dts[i].parentNode.querySelector('dd');
               if (!dd) { return null; }
-              var txt = dd.textContent;
-              var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\s*[\u2013\u2014\-~\uff5e]\s*\d+)?)/);
-              if (m) { return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); }
-              m = txt.match(/约\s*(\d+)\s*美标\s*AQI/);
-              if (m) { return 'AQI 约 ' + m[1]; }
-              m = txt.match(/AQI\s*峰值\s*(\d+)/);
-              if (m) { return 'AQI 峰值 ' + m[1]; }
-              m = txt.match(/美标\s*AQI\s*报\s*(\d+)/);
-              if (m) { return 'AQI ' + m[1]; }
-              return null;
+              /* O-650: drop historical clauses so yesterday's AQI never poses as current. */
+              var txt = dd.textContent.split(/[；;]/).filter(function (c) {
+                return !/昨日|昨天|前日|上周|历史/.test(c);
+              }).join('；');
+              if (/AQI[^。；]{0,6}未查到|未查到[^。；]{0,6}AQI/.test(txt)) { return null; }
+              var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\.\d+)?(?:\s*[\u2013\u2014\-~\uff5e至]\s*\d+(?:\.\d+)?)?)/);
+              if (!m) { m = txt.match(/约\s*(\d+(?:\.\d+)?)\s*美标\s*AQI/); if (m) { m = [m[0], '约 ', m[1]]; } }
+              if (!m) { m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/); if (m) { return validAqi(m[1]) ? 'AQI 峰值 ' + m[1] : null; } }
+              if (!m) { m = txt.match(/美标\s*AQI\s*报\s*(\d+(?:\.\d+)?)/); if (m) { m = [m[0], '', m[1]]; } }
+              if (!m) { return null; }
+              var nums = m[2].match(/\d+(?:\.\d+)?/g) || [];
+              for (var k = 0; k < nums.length; k++) { if (!validAqi(nums[k])) { return null; } } /* O-652 */
+              return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); /* O-651/O-653 keep decimal/range */
             }
           }
           return null;
         }
+        function validAqi(v) { var n = Number(v); return isFinite(n) && n >= 0 && n <= 500; }
         function rainOf(cond) {
           if (!cond) { return null; }
-          var m = cond.match(/(降水概率|降雪概率)\s*(约\s*)?[0-9]+(?:[\u2013\u2014\-~\uff5e][0-9]+)?\s*%/);
-          if (m) { return m[0].replace(/\s+/g, ' '); }
-          m = cond.match(/全天降水量\s*(约\s*)?[0-9]+(?:\.[0-9]+)?\s*毫米/);
+          /* O-647/O-645: all probabilities, validated 0-100, shown as range. */
+          var probs = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
+          var label = null, sawProb = false;
+          while ((pm = pre.exec(cond)) !== null) {
+            label = pm[1]; sawProb = true;
+            [pm[3], pm[4]].forEach(function (v) {
+              if (v !== undefined && Number(v) >= 0 && Number(v) <= 100) { probs.push(Number(v)); }
+            });
+          }
+          if (probs.length) {
+            var lo = Math.min.apply(null, probs), hi = Math.max.apply(null, probs);
+            return label + ' ' + (lo === hi ? lo : lo + '–' + hi) + '%';
+          }
+          if (sawProb) { return null; } /* all probabilities invalid */
+          var m = cond.match(/全天降水量\s*(约\s*)?[0-9]+(?:\.[0-9]+)?\s*毫米/);
           if (m) { return '降水' + m[0].replace('全天降水量', '').replace(/\s+/g, ' '); }
-          if (/无降水/.test(cond)) { return '无降水'; }
-          if (/小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|降雪|大雪|小雪|有雨/.test(cond)) { return '有降水'; }
+          /* O-642/O-643/O-646/O-648: clause-level negation + qualifiers + day/night. */
+          var clauses = cond.split(/[，。；;、]/);
+          var pos = [], neg = false;
+          clauses.forEach(function (c) {
+            var has = /小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|降雪|大雪|中雪|小雪|有雨|降水/.test(c);
+            if (!has) { return; }
+            if (/无|不会|没有|未见|不下|无明显/.test(c)) { neg = true; return; }
+            var when = /夜间|夜里|晚上|今晚/.test(c) ? '夜间' : (/白天|上午|下午|午后/.test(c) ? '白天' : '');
+            var qual = /附近|局地|局部|周边/.test(c) ? '附近' : (/可能|或有|也许/.test(c) ? '可能' : '');
+            pos.push(when + qual + '有降水');
+          });
+          if (pos.length) { return pos.filter(function (v, i) { return pos.indexOf(v) === i; }).join('，'); }
+          if (neg || /无降水/.test(cond)) { return '无降水'; }
           return null;
         }
         function setCard(card, open) {
@@ -53,9 +80,23 @@
           if (t) {
             t.textContent = open ? '收起详情' : '展开详情';
             t.setAttribute('aria-expanded', open ? 'true' : 'false');
+            var h3s = card.querySelector('h3');
+            var cityS = h3s ? h3s.textContent.replace(/\s/g, '') : '';
+            if (cityS) { t.setAttribute('aria-label', cityS + (open ? '收起详情' : '展开详情')); } /* O-662 */
           }
+          syncAllToggle(card); /* O-660 */
         }
-        function markHome(name) {
+        function syncAllToggle(card) {
+          var sec = card.closest ? card.closest('.blk') : null;
+          if (!sec) { return; }
+          var btn = sec.querySelector('.wx-all-toggle');
+          if (!btn) { return; }
+          var cs = sec.querySelectorAll('.wx'), anyClosed = false;
+          for (var i = 0; i < cs.length; i++) { if (cs[i].classList.contains('wx-collapsed')) { anyClosed = true; break; } }
+          btn.textContent = anyClosed ? '全部展开' : '全部收起';
+          btn.setAttribute('aria-expanded', anyClosed ? 'false' : 'true');
+        }
+        function markHome(name, scope) {
           var cards = document.querySelectorAll('.wx-grid > .wx');
           for (var i = 0; i < cards.length; i++) {
             var card = cards[i];
@@ -69,7 +110,9 @@
             }
             if (isHome) { card.classList.add('wx-home-card'); }
             else { card.classList.remove('wx-home-card'); }
-            setCard(card, isHome);
+            if (hb && city) { hb.setAttribute('aria-label', city + (isHome ? '已设为常驻，点击取消' : '设为常驻')); }
+            /* O-657/O-658: only (un)fold cards inside the given scope. */
+            if (!scope || scope === document || (scope.contains && scope.contains(card))) { setCard(card, isHome); }
           }
         }
         /* [95+ L2] 单张天气卡水合：ensurePanel 水合新加载的期面板时复用同一逻辑
@@ -98,6 +141,18 @@
           toggle.className = 'wx-toggle';
           toggle.textContent = '展开详情';
           toggle.setAttribute('aria-expanded', 'false');
+          var moreEl = card.querySelector('.wx-more');
+          if (moreEl) {
+            if (!moreEl.id) { moreEl.id = 'wx-more-' + Math.random().toString(36).slice(2, 9); }
+            toggle.setAttribute('aria-controls', moreEl.id); /* O-663 */
+            if (!moreEl.dataset.wxSync) {
+              moreEl.dataset.wxSync = '1';
+              moreEl.addEventListener('toggle', function () { /* O-664 */
+                var c2 = parentWx(this);
+                if (c2 && c2.classList.contains('wx-collapsed') === this.open) { setCard(c2, this.open); }
+              });
+            }
+          }
           toggle.addEventListener('click', function () {
             var c = parentWx(this);
             if (c) { setCard(c, c.classList.contains('wx-collapsed')); }
@@ -114,10 +169,12 @@
             var h3 = c.querySelector('h3');
             var name = h3 ? h3.textContent.replace(/\s/g, '') : '';
             if (!name) { return; }
+            var next = (home === name) ? null : name;
+            home = next; /* O-656 keep in-memory copy in sync */
             try {
-              if (localStorage.getItem(HOME_KEY) === name) { localStorage.removeItem(HOME_KEY); markHome(null); }
-              else { localStorage.setItem(HOME_KEY, name); markHome(name); }
-            } catch (e) { /* private mode: buttons still work for this visit */ }
+              if (next) { localStorage.setItem(HOME_KEY, next); } else { localStorage.removeItem(HOME_KEY); }
+            } catch (e) { /* O-659 storage denied: still apply for this visit */ }
+            markHome(next, c.closest ? c.closest('.issue-panel, #view-latest') || document : document);
           });
           actions.appendChild(homeBtn);
           if (anchor) { anchor.parentNode.insertBefore(actions, anchor.nextSibling); }
@@ -147,7 +204,18 @@
         }
         var sections = document.querySelectorAll('.blk[id$="-weather"]');
         for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
-        markHome(home);
+        markHome(home, document.getElementById('view-latest') || document);
+        window.addEventListener('storage', function (e) { /* O-661 */
+          if (e && e.key === HOME_KEY) { home = e.newValue; markHome(home, document); }
+        });
+        if (window.matchMedia) { /* O-666 */
+          var mqWide = window.matchMedia('(min-width: 861px)');
+          var onMq = function () {
+            var dets = document.querySelectorAll('.sec-note-details');
+            for (var i = 0; i < dets.length; i++) { dets[i].open = mqWide.matches; }
+          };
+          if (mqWide.addEventListener) { mqWide.addEventListener('change', onMq); }
+        }
         /* Per-issue 时区与数据口径 note: collapse on narrow screens so
            the first weather card reaches the first screen; desktop
            keeps it open. Text is untouched, one tap to read. */
@@ -157,7 +225,8 @@
           det.className = 'sec-note-details';
           if (wide) { det.open = true; }
           var sum = document.createElement('summary');
-          sum.textContent = '时区与数据口径';
+          var blk = note.closest ? note.closest('.blk') : null;
+          sum.textContent = (blk && /-weather$/.test(blk.id)) ? '时区与数据口径' : '栏目说明'; /* O-665 */
           det.appendChild(sum);
           note.parentNode.insertBefore(det, note);
           det.appendChild(note);
@@ -172,7 +241,7 @@
           var pNotes = panel.querySelectorAll('.sec-note');
           var wide = window.matchMedia ? window.matchMedia('(min-width: 861px)').matches : true;
           for (var n = 0; n < pNotes.length; n++) { wrapSecNote(pNotes[n], wide); }
-          markHome(home);
+          markHome(home, panel); /* O-658 scope to new panel */
         }
         window.__hydrateWeatherPanel = hydrateWeatherPanel;
         var notes = document.querySelectorAll('.sec-note');
