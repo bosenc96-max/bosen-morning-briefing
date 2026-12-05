@@ -7,7 +7,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="build-version" content="v6-a-4de3b779" />
+    <meta name="build-version" content="v6-a-572f059a" />
     <link rel="icon" href="moments-header.png" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
@@ -58,7 +58,7 @@
         document.documentElement.classList.add(dark ? 'dark' : 'light');
       })();
     </script>
-<link rel="stylesheet" href="./assets/css/main.css?v=670ef7eb">
+<link rel="stylesheet" href="./assets/css/main.css?v=d539fa3f">
 <link rel="stylesheet" href="./assets/css/flcalc.css?v=b85bba45">
 </head>
   <body>
@@ -146,6 +146,8 @@
       </div>
       <span class="upd" id="mast-upd">本期数据截至 12 月 05 日 11:00 前后</span>
     </div>
+
+    <div class="update-banner" id="update-banner" role="status" hidden></div>
 
     <main class="wrap" id="main" tabindex="-1">
       <!-- ================= 今朝新刊 ================= -->
@@ -288,17 +290,17 @@
 <article class="hl">
 <h3>国内要闻</h3>
 <ol>
-<li><b>【国内】福建宁德沈海高速吉坑隧道货车起火事故已致 26 人死亡</b>（<a href="https://www.zaobao.com.sg/news/china/story20261205-10108244" target="_blank" rel="noopener noreferrer">联合早报/综合新华社央视</a>（需翻墙）；<a href="https://news.rthk.hk/rthk/ch/component/k2/1880399-20261205.htm" target="_blank" rel="noopener noreferrer">香港电台</a>（需翻墙）；<a href="https://news.ifeng.com/c/8ybVnUCKcnB" target="_blank" rel="noopener noreferrer">凤凰网/新京报</a>）：12 月 4 日 23 时 50 分许（福鼎市应急管理局通报为 5 日 0 时许），一辆重型半挂牵引车在沈海高速 A 道 1874 公里 400 米处（福建宁德福鼎市至霞浦县方向）吉坑隧道内起火并产生大量浓烟，导致后方车辆与人员被困。综合新华社与央视新闻 12 月 5 日消息，事故已造成 26 人死亡；初期通报为 26 人被困、22 人无生命体征、4 人送医，新京报报道为现场 22 人死亡、14 人送医后 4 人死亡、10 人无生命危险，两套人数口径待官方统一。目前火情已扑灭，善后与事故原因调查正在进行。</li>
-<li><b>【国内】世界最快高铁列车 CR450 动车组完成设计定型</b>（<a href="https://global.chinadaily.com.cn/a/202612/05/WS6b1363a2e4b03ebf851a06d5.html" target="_blank" rel="noopener noreferrer">China Daily/新华社</a>（需翻墙）；<a href="https://tech.ifeng.com/c/8ybPET96Sr3" target="_blank" rel="noopener noreferrer">凤凰网转央视新闻</a>）：记者 12 月 5 日从国铁集团获悉，经过 70 项整车型式试验和 60 万公里运用考核，CR450 动车组近日完成设计定型，我国在世界上率先构建起时速 400 公里高速列车技术体系（运营时速 400 公里、试验时速 450 公里）。CR450 攻克全要素轻量化、整车综合减阻等 10 项关键技术，下一步将推进成果应用争取早日商业运营。</li>
-<li><b>【国内】我国学者在「祖冲之 3.2 号」首次实现超导表面码成套逻辑运算</b>（<a href="https://www.cas.cn/cm/202612/t20261205_5125718.shtml" target="_blank" rel="noopener noreferrer">中国科学院/新华社</a>）：新华社 12 月 4 日电，中国科大潘建伟、朱晓波、彭承志、陈福升等联合清华大学陈建鑫课题组，在「祖冲之 3.2 号」超导量子处理器上首次成套演示表面码逻辑运算，解码后逻辑态路由操作保真度达 0.84 至 0.91；成果已于北京时间 12 月 4 日发表在《科学》杂志。</li>
+<li><b>福建宁德沈海高速吉坑隧道货车起火事故已致 26 人死亡</b>（<a href="https://www.zaobao.com.sg/news/china/story20261205-10108244" target="_blank" rel="noopener noreferrer">联合早报/综合新华社央视</a>（需翻墙）；<a href="https://news.rthk.hk/rthk/ch/component/k2/1880399-20261205.htm" target="_blank" rel="noopener noreferrer">香港电台</a>（需翻墙）；<a href="https://news.ifeng.com/c/8ybVnUCKcnB" target="_blank" rel="noopener noreferrer">凤凰网/新京报</a>）：12 月 4 日 23 时 50 分许（福鼎市应急管理局通报为 5 日 0 时许），一辆重型半挂牵引车在沈海高速 A 道 1874 公里 400 米处（福建宁德福鼎市至霞浦县方向）吉坑隧道内起火并产生大量浓烟，导致后方车辆与人员被困。综合新华社与央视新闻 12 月 5 日消息，事故已造成 26 人死亡；初期通报为 26 人被困、22 人无生命体征、4 人送医，新京报报道为现场 22 人死亡、14 人送医后 4 人死亡、10 人无生命危险，两套人数口径待官方统一。目前火情已扑灭，善后与事故原因调查正在进行。</li>
+<li><b>世界最快高铁列车 CR450 动车组完成设计定型</b>（<a href="https://global.chinadaily.com.cn/a/202612/05/WS6b1363a2e4b03ebf851a06d5.html" target="_blank" rel="noopener noreferrer">China Daily/新华社</a>（需翻墙）；<a href="https://tech.ifeng.com/c/8ybPET96Sr3" target="_blank" rel="noopener noreferrer">凤凰网转央视新闻</a>）：记者 12 月 5 日从国铁集团获悉，经过 70 项整车型式试验和 60 万公里运用考核，CR450 动车组近日完成设计定型，我国在世界上率先构建起时速 400 公里高速列车技术体系（运营时速 400 公里、试验时速 450 公里）。CR450 攻克全要素轻量化、整车综合减阻等 10 项关键技术，下一步将推进成果应用争取早日商业运营。</li>
+<li><b>我国学者在「祖冲之 3.2 号」首次实现超导表面码成套逻辑运算</b>（<a href="https://www.cas.cn/cm/202612/t20261205_5125718.shtml" target="_blank" rel="noopener noreferrer">中国科学院/新华社</a>）：新华社 12 月 4 日电，中国科大潘建伟、朱晓波、彭承志、陈福升等联合清华大学陈建鑫课题组，在「祖冲之 3.2 号」超导量子处理器上首次成套演示表面码逻辑运算，解码后逻辑态路由操作保真度达 0.84 至 0.91；成果已于北京时间 12 月 4 日发表在《科学》杂志。</li>
 </ol>
 </article>
 <article class="hl">
 <h3>国际要闻</h3>
 <ol>
-<li><b>【国际】美军一架 F-16 战机在霍尔木兹海峡附近坠毁，无人艇协助救起飞行员</b>（<a href="https://apnews.com/article/f16-pilot-rescued-strait-hormuz-96ed1f4b390d5e3e8be845d7e1181b46" target="_blank" rel="noopener noreferrer">美联社 AP News</a>（需翻墙）；<a href="https://www.reuters.com/world/middle-east/f-16-goes-down-near-iran-pilot-rescued-by-drone-boat-wsj-reports-2026-12-04/" target="_blank" rel="noopener noreferrer">路透</a>（需翻墙））：美联社 12 月 4 日报道，美国总统特朗普证实一架 F-16 战机在中东坠毁，飞行员状态良好；美方官员透露该机在霍尔木兹海峡上空失事后由一艘美军无人艇协助救起飞行员，坠毁原因尚不清楚。美军中央司令部周五另宣布本周第二次摧毁试图在海峡布雷的伊朗无人艇（周四打击）。</li>
-<li><b>【国际】俄罗斯萨罗夫核武器研究中心发生爆炸致 5 人死亡，官方称无辐射泄漏</b>（<a href="https://apnews.com/article/russia-nuclear-deaths-d0cea32447d316c4ee474f552e3dbb7b" target="_blank" rel="noopener noreferrer">美联社 AP News</a>（需翻墙））：事故发生在 12 月 3 日，俄方 12 月 4 日公布：位于下诺夫哥罗德州保密城市萨罗夫的全俄实验物理科学研究所发生爆炸与火灾，造成 5 人死亡。俄紧急情况部与俄国家原子能公司称事故发生在常规武器实验车间，由火药装药自爆引发，实验室监测显示辐射水平正常，国际原子能机构（IAEA）亦证实俄方通报无外部影响与核辐射泄漏。</li>
-<li><b>【国际】美国前国安顾问约翰·博尔顿因不当处理机密信息被判处 6 个月监禁</b>（<a href="https://www.cbsnews.com/news/john-bolton-sentencing-classified-info-book-trump-critic/" target="_blank" rel="noopener noreferrer">CBS News</a>（需翻墙））：CBS 新闻与美联社 12 月 4 日报道，马里兰州联邦法官宣判前白宫国家安全顾问博尔顿入狱 6 个月，并责令其于 2027 年 2 月 8 日自行报到服刑。博尔顿此前已就非法留存国防信息并发送给妻女认罪，并同意缴纳 225 万美元罚款及完成最多 100 小时社区服务。</li>
+<li><b>美军一架 F-16 战机在霍尔木兹海峡附近坠毁，无人艇协助救起飞行员</b>（<a href="https://apnews.com/article/f16-pilot-rescued-strait-hormuz-96ed1f4b390d5e3e8be845d7e1181b46" target="_blank" rel="noopener noreferrer">美联社 AP News</a>（需翻墙）；<a href="https://www.reuters.com/world/middle-east/f-16-goes-down-near-iran-pilot-rescued-by-drone-boat-wsj-reports-2026-12-04/" target="_blank" rel="noopener noreferrer">路透</a>（需翻墙））：美联社 12 月 4 日报道，美国总统特朗普证实一架 F-16 战机在中东坠毁，飞行员状态良好；美方官员透露该机在霍尔木兹海峡上空失事后由一艘美军无人艇协助救起飞行员，坠毁原因尚不清楚。美军中央司令部周五另宣布本周第二次摧毁试图在海峡布雷的伊朗无人艇（周四打击）。</li>
+<li><b>俄罗斯萨罗夫核武器研究中心发生爆炸致 5 人死亡，官方称无辐射泄漏</b>（<a href="https://apnews.com/article/russia-nuclear-deaths-d0cea32447d316c4ee474f552e3dbb7b" target="_blank" rel="noopener noreferrer">美联社 AP News</a>（需翻墙））：事故发生在 12 月 3 日，俄方 12 月 4 日公布：位于下诺夫哥罗德州保密城市萨罗夫的全俄实验物理科学研究所发生爆炸与火灾，造成 5 人死亡。俄紧急情况部与俄国家原子能公司称事故发生在常规武器实验车间，由火药装药自爆引发，实验室监测显示辐射水平正常，国际原子能机构（IAEA）亦证实俄方通报无外部影响与核辐射泄漏。</li>
+<li><b>美国前国安顾问约翰·博尔顿因不当处理机密信息被判处 6 个月监禁</b>（<a href="https://www.cbsnews.com/news/john-bolton-sentencing-classified-info-book-trump-critic/" target="_blank" rel="noopener noreferrer">CBS News</a>（需翻墙））：CBS 新闻与美联社 12 月 4 日报道，马里兰州联邦法官宣判前白宫国家安全顾问博尔顿入狱 6 个月，并责令其于 2027 年 2 月 8 日自行报到服刑。博尔顿此前已就非法留存国防信息并发送给妻女认罪，并同意缴纳 225 万美元罚款及完成最多 100 小时社区服务。</li>
 </ol>
 </article>
 </div>
@@ -1074,6 +1076,7 @@ if (loadState()) doCalc();
 <span class="card-kicker">清言</span>
 <p class="q">「天行健，君子以自强不息。」</p>
 <p class="from">——《周易·乾卦·象传》（<a href="https://zh.wikisource.org/wiki/%E5%91%A8%E6%98%93/%E4%B9%BE" target="_blank" rel="noopener noreferrer">维基文库</a>（需翻墙））</p>
+<p class="note-text">天道运行刚健不息，人也该效法它：不等状态好、不靠一时兴起，每天往前挪一点。雪后路滑的日子更是如此，步子小没关系，别停下。</p>
 </div>
 <div class="sub-poem poem-card">
 <span class="card-kicker">一诗</span>
@@ -1523,9 +1526,10 @@ agy</code></pre>
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-4de3b779";
+window.__BUILD_VERSION__ = "v6-a-572f059a";
 </script>
-<script src="./assets/js/app.js?v=78f3c565" defer></script>
-<script src="./assets/js/search.js?v=fedb05b7" defer></script>
+<script src="./assets/js/app.js?v=254bac01" defer></script>
+<script src="./assets/js/search.js?v=a97ff811" defer></script>
+    <script src="assets/js/update-notice.js" defer></script>
   </body>
 </html>
