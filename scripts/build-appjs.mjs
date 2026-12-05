@@ -173,7 +173,7 @@ function replaceSlotLine(template, placeholder, content, label) {
 function main() {
   const manifestPath = 'build-meta/extract-manifest.json';
   if (!fs.existsSync(path.join(ROOT, manifestPath))) {
-    fail('缺少 build-meta/extract-manifest.json：请先运行 node scripts/extract-source.mjs');
+    fail('缺少 build-meta/extract-manifest.json：extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复，勿运行归档脚本');
   }
   const manifest = readJson(manifestPath);
 
@@ -430,7 +430,7 @@ window.YumengApp = Object.freeze({
 
   // ---- 4. feed.xml（D7/D8/D9：旧 feed 原文复用 + 新项按原格式生成）----
   if (!rssMeta) {
-    fail('缺少 data/rss-meta.json：无法原样复用旧 feed（人工摘要不可再生）。请先运行 node scripts/extract-source.mjs（需 ROOT/feed.xml 在位），或手工补入 data/rss-meta.json。');
+    fail('缺少 data/rss-meta.json：无法原样复用旧 feed（人工摘要不可再生）。extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复，勿运行归档脚本，或手工补入 data/rss-meta.json。');
   }
   function makeFeedItem({ title, link, guid, isPermaLink, pubDate, description }) {
     return `    <item>\n      <title>${escapeXml(title)}</title>\n      <link>${escapeXml(link)}</link>\n      <guid isPermaLink="${isPermaLink ? 'true' : 'false'}">${escapeXml(guid)}</guid>\n      <pubDate>${escapeXml(pubDate)}</pubDate>\n      <description>${escapeXml(description)}</description>\n    </item>`;
@@ -491,7 +491,7 @@ window.YumengApp = Object.freeze({
 
   // ---- 5. sitemap.xml（D10：首页 lastmod 原样保留，期数 URL 升序追加）----
   if (!fs.existsSync(path.join(ROOT, 'data/sitemap-meta.json'))) {
-    fail('缺少 data/sitemap-meta.json：请先运行 node scripts/extract-source.mjs（需 ROOT/sitemap.xml 在位）。');
+    fail('缺少 data/sitemap-meta.json：extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复，勿运行归档脚本。');
   }
   const sitemapMeta = readJson('data/sitemap-meta.json');
   const smUrls = [...sitemapMeta.urls];

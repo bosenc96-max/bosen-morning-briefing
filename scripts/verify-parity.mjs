@@ -263,7 +263,7 @@ function diffSummary(aLines, bLines) {
 }
 
 function main() {
-  if (!fs.existsSync(BASELINE_PATH)) fail('缺少 build-meta/baseline-v5-index.html（请先运行 extract-source.mjs）');
+  if (!fs.existsSync(BASELINE_PATH)) fail('缺少 build-meta/baseline-v5-index.html（extract-source.mjs 已归档且带硬 Guard，勿运行；请从 Git 历史/备份恢复基线）');
   if (!fs.existsSync(CURRENT_INDEX_PATH)) fail('缺少当前 index.html');
 
   // D17：必备文件缺失即 FAIL。
@@ -543,7 +543,7 @@ function main() {
       errors++;
     }
   } else {
-    console.log('[WARN] 跳过 feed 对比：缺少 build-meta/baseline-feed.xml 或 feed.xml');
+    console.error('[FAIL] feed 对比无法执行：缺少 build-meta/baseline-feed.xml 或 feed.xml（跳过不等于已验证）'); errors++;
   }
   const baseSmPath = path.join(ROOT, 'build-meta/baseline-sitemap.xml');
   if (fs.existsSync(baseSmPath) && fs.existsSync(path.join(ROOT, 'sitemap.xml'))) {
@@ -552,7 +552,7 @@ function main() {
     if (oldSm === newSm) note(true, 'sitemap.xml 与旧 sitemap 逐字节一致');
     else { console.error('[FAIL] sitemap.xml 与旧 sitemap 存在差异'); errors++; }
   } else {
-    console.log('[WARN] 跳过 sitemap 对比：缺少 build-meta/baseline-sitemap.xml 或 sitemap.xml');
+    console.error('[FAIL] sitemap 对比无法执行：缺少 build-meta/baseline-sitemap.xml 或 sitemap.xml（跳过不等于已验证）'); errors++;
   }
 
   // 10. app.js / search.js 组装校验（2026-12-03 新增）：

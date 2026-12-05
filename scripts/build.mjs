@@ -15,7 +15,8 @@
  *       新期摘要必须由 data/rss-meta.json 的 pending 提供，缺失即报错。
  *   D9: 号外 feed 项来自 data/rss-extras-meta.json（extract 自旧 feed 生成），
  *       不再依赖不存在即静默丢弃的文件；新号外按“同日 issue 项之后”插入。
- *   D10: 生成 sitemap.xml（首页 lastmod 原样保留，期数 URL 升序追加）。
+ *   D10: 生成 sitemap.xml（首页 lastmod=最新期日期，期数 URL 升序追加，
+ *       另含 specials/buffett/nvidia/tutorial/anime-archive 五个独立页）。
  *   D11: 6 处模板占位符强校验——缺失/重复即报错；替换后残留 {{...}} 即报错；
  *       替换一律用函数式 replacer，避免内容中的 $& 等被误解释。
  *   D13: 搜索索引的 section 切分改用深度感知扫描（跳过注释/script/style，
@@ -737,7 +738,7 @@ function deriveUpdatesManifest() {
 function main() {
   const manifestPath = 'build-meta/extract-manifest.json';
   if (!fs.existsSync(path.join(ROOT, manifestPath))) {
-    fail('缺少 build-meta/extract-manifest.json：请先运行 node scripts/extract-source.mjs');
+    fail('缺少 build-meta/extract-manifest.json：extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复该文件，勿运行归档脚本');
   }
   const manifest = readJson(manifestPath);
 
@@ -973,11 +974,17 @@ function main() {
   // ---- 确定性 buildVersion ----
   // v2：版本号哈希覆盖实际交付的 JS（app.js + search.js，含 YumengApp 尾与
   // 版本校验钩子），而非 22 个原始 part；两模式共用同一哈希，版本仍确定。
+  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html',
+    'tutorial-antigravity.html', 'anime-archive.html', 'data/anime-archive.json',
+    'assets/js/update-notice.js']
+    .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
+    .map((rel) => readUtf8(rel));
   const hashInputs = [
     templateHtml, themesCss, mainCss, flcalcCss,
     appJsCore, searchJsCore,
     ...issuesData.map((i) => i.html),
     ...extrasData.map((e) => e.html),
+    ...standaloneForHash,
   ].join('\n---BOUNDARY---\n');
   const buildHash = sha256(hashInputs).slice(0, 8);
   const deployMode = IS_MONOLITH ? 'monolith' : 'split-static';
@@ -1244,7 +1251,7 @@ function main() {
 
   // ---- 4. feed.xml（D7/D8/D9：旧 feed 原文复用 + 新项按原格式生成）----
   if (!rssMeta) {
-    fail('缺少 data/rss-meta.json：无法原样复用旧 feed（人工摘要不可再生）。请先运行 node scripts/extract-source.mjs（需 ROOT/feed.xml 在位），或手工补入 data/rss-meta.json。');
+    fail('缺少 data/rss-meta.json：无法原样复用旧 feed（人工摘要不可再生）。extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复该文件，勿运行归档脚本，或手工补入 data/rss-meta.json。');
   }
   function makeFeedItem({ title, link, guid, isPermaLink, pubDate, description }) {
     return `    <item>\n      <title>${escapeXml(title)}</title>\n      <link>${escapeXml(link)}</link>\n      <guid isPermaLink="${isPermaLink ? 'true' : 'false'}">${escapeXml(guid)}</guid>\n      <pubDate>${escapeXml(pubDate)}</pubDate>\n      <description>${escapeXml(description)}</description>\n    </item>`;
@@ -1253,9 +1260,22 @@ function main() {
     const [y, mo, d] = dateStr.split('-').map(Number);
     return `${y}年${mo}月${d}日`;
   }
-  const feedOrder = [...rssMeta.order];
+  let feedOrder = [...rssMeta.order];
   const feedItems = new Map(Object.entries(rssMeta.items));
+  // feedOrder 与 feedItems 必须一一对应，缺项/多项/重复直接失败（O-578/O-579）。
+  {
+    const seenLinks = new Set();
+    for (const l of feedOrder) {
+      if (seenLinks.has(l)) fail(`data/rss-meta.json order 中链接重复：${l}`);
+      seenLinks.add(l);
+      if (!feedItems.has(l)) fail(`data/rss-meta.json order 含 items 中不存在的链接：${l}`);
+    }
+    for (const l of feedItems.keys()) {
+      if (!seenLinks.has(l)) fail(`data/rss-meta.json items 含 order 中不存在的链接（不会输出）：${l}`);
+    }
+  }
   let newIssueCount = 0;
+  const newIssueLinks = [];
   const newIssues = issuesData
     .filter((it) => !feedItems.has(`${SITE_BASE_URL}#${it.date}`))
     .sort((a, b) => (a.date < b.date ? 1 : -1)); // 新期按日期倒序置顶（与合并脚本惯例一致）
@@ -1268,13 +1288,16 @@ function main() {
     const item = {
       title: `雨梦 · 朝间读物 · ${cnDate(it.date)}`,
       link, guid: link, isPermaLink: true,
-      pubDate: rfc2822(it.date, '11:00:00'),
+      // pending.pubDate 可填真实上线时刻；未填时 11:00 仅为数据截止口径。
+      pubDate: pending.pubDate || rfc2822(it.date, '11:00:00'),
       description: pending.description,
     };
     feedItems.set(link, { ...item, raw: makeFeedItem(item) });
-    feedOrder.unshift(link);
+    newIssueLinks.push(link);
     newIssueCount++;
   }
+  // newIssues 已按日期倒序，整段置顶；逐个 unshift 会把多期补刊顺序反转（O-570）。
+  feedOrder = [...newIssueLinks, ...feedOrder];
   // 号外：新号外插入同日 issue 项之后（与原 feed 中 11-16 号外的位置惯例一致）
   let rssExtrasMeta = [];
   if (fs.existsSync(path.join(ROOT, 'data/rss-extras-meta.json'))) {
@@ -1285,45 +1308,77 @@ function main() {
     if (feedItems.has(ext.link)) continue;
     const item = { ...ext, raw: makeFeedItem(ext) };
     feedItems.set(ext.link, item);
-    const dateM = ext.link.match(/#brk-(\d{4}-\d{2}-\d{2})/);
-    let at = -1;
-    if (dateM) at = feedOrder.findIndex((l) => l === `${SITE_BASE_URL}#${dateM[1]}`);
-    if (at !== -1) feedOrder.splice(at + 1, 0, ext.link);
-    else {
-      // 无同日期数：按 pubDate 倒序插入
-      const t = Date.parse(ext.pubDate);
-      let pos = feedOrder.length;
-      for (let i = 0; i < feedOrder.length; i++) {
-        const cur = feedItems.get(feedOrder[i]);
-        if (cur && Date.parse(cur.pubDate) < t) { pos = i; break; }
-      }
-      feedOrder.splice(pos, 0, ext.link);
+    // 按 pubDate（实际发布时刻）倒序插入；slug 日期是事件日，不得用作排序键（O-572）。
+    const t = Date.parse(ext.pubDate);
+    if (Number.isNaN(t)) fail(`号外 feed 项 pubDate 不可解析：${ext.link} ${ext.pubDate}`);
+    let pos = feedOrder.length;
+    for (let i = 0; i < feedOrder.length; i++) {
+      const cur = feedItems.get(feedOrder[i]);
+      if (cur && Date.parse(cur.pubDate) < t) { pos = i; break; }
     }
+    feedOrder.splice(pos, 0, ext.link);
     newExtraCount++;
   }
-  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(rssMeta.channel.description)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => feedItems.get(l).raw).join('\n')}\n  </channel>\n</rss>\n`;
+  // 全表按 pubDate 倒序稳定排序（同刻保持原相对序），纠正历史错位（O-617）。
+  feedOrder = feedOrder
+    .map((l, i) => [l, i])
+    .sort((x, y) => (Date.parse(feedItems.get(y[0]).pubDate) - Date.parse(feedItems.get(x[0]).pubDate)) || (x[1] - y[1]))
+    .map(([l]) => l);
+  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(rssMeta.channel.description.replace('每天上午 11:00 更新', '每日更新（数据截至上午 11:00）'))}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => feedItems.get(l).raw).join('\n')}\n  </channel>\n</rss>\n`;
 
-  // ---- 5. sitemap.xml（D10：首页 lastmod 原样保留，期数 URL 升序追加）----
+  // ---- 5b. updates-manifest.json（先派生，sitemap 独立页 lastmod 要用）----
+  const updatesItems = deriveUpdatesManifest();
+
+  // ---- 5. sitemap.xml（首页 lastmod=最新期日期；含五个独立页）----
   if (!fs.existsSync(path.join(ROOT, 'data/sitemap-meta.json'))) {
-    fail('缺少 data/sitemap-meta.json：请先运行 node scripts/extract-source.mjs（需 ROOT/sitemap.xml 在位）。');
+    fail('缺少 data/sitemap-meta.json：extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复该文件，勿运行归档脚本。');
   }
   const sitemapMeta = readJson('data/sitemap-meta.json');
-  const smUrls = [...sitemapMeta.urls];
+  const latestIssueDate = issuesData.map((i) => i.date).sort().at(-1);
+  const smRaw = (loc, lastmod, changefreq, priority) =>
+    `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  const smUrls = sitemapMeta.urls.map((u) => (u.loc === SITE_BASE_URL
+    ? { ...u, lastmod: latestIssueDate, raw: smRaw(u.loc, latestIssueDate, u.changefreq || 'daily', u.priority || '1.0') }
+    : u));
   const haveLoc = new Set(smUrls.map((u) => u.loc));
   let newSmCount = 0;
   for (const it of issuesData) {
     const loc = `${SITE_BASE_URL}#${it.date}`;
     if (haveLoc.has(loc)) continue;
-    smUrls.push({
-      loc, lastmod: it.date, changefreq: 'weekly', priority: '0.8',
-      raw: `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${it.date}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
-    });
+    smUrls.push({ loc, lastmod: it.date, changefreq: 'weekly', priority: '0.8', raw: smRaw(loc, it.date, 'weekly', '0.8') });
+    haveLoc.add(loc);
+    newSmCount++;
+  }
+  // 独立页 lastmod 只取页面/数据自带的真实日期，严禁构建时间/mtime 伪造。
+  const pageDate = (rel) => {
+    const html = readUtf8(rel);
+    const m = html.match(/<meta name="article:(?:modified|published)_time" content="(\d{4}-\d{2}-\d{2})/)
+      || html.match(/<time datetime="(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : null;
+  };
+  const specialsDate = updatesItems
+    .filter((i) => i.type === 'special' || i.type === 'tutorial')
+    .map((i) => i.publishedAt.slice(0, 10)).sort().at(-1) || latestIssueDate;
+  const animeDate = fs.existsSync(path.join(ROOT, 'data/anime-archive.json'))
+    ? (readJson('data/anime-archive.json').updatedAt || latestIssueDate) : latestIssueDate;
+  const standalonePages = [
+    ['specials.html', specialsDate, 'weekly', '0.7'],
+    ['buffett.html', pageDate('buffett.html'), 'monthly', '0.7'],
+    ['nvidia.html', pageDate('nvidia.html'), 'weekly', '0.7'],
+    ['tutorial-antigravity.html', pageDate('tutorial-antigravity.html'), 'monthly', '0.7'],
+    ['anime-archive.html', animeDate, 'monthly', '0.6'],
+  ];
+  for (const [rel, lastmod, changefreq, priority] of standalonePages) {
+    if (!fs.existsSync(path.join(ROOT, rel))) continue;
+    if (!lastmod) fail(`sitemap：${rel} 解析不出真实日期（article:published_time/time），拒绝伪造 lastmod`);
+    const loc = `${SITE_BASE_URL}${rel}`;
+    if (haveLoc.has(loc)) continue;
+    smUrls.push({ loc, lastmod, changefreq, priority, raw: smRaw(loc, lastmod, changefreq, priority) });
+    haveLoc.add(loc);
     newSmCount++;
   }
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${smUrls.map((u) => u.raw).join('\n')}\n</urlset>\n`;
 
-  // ---- 5b. updates-manifest.json（不定期更新提醒清单，构建派生）----
-  const updatesItems = deriveUpdatesManifest();
   const updatesManifestJson = JSON.stringify({
     buildVersion,
     note: '由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。',
@@ -1354,6 +1409,15 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'manifest.webmanifest')) ? ['manifest.webmanifest'] : []),
     ...(fs.existsSync(path.join(ROOT, 'specials.html')) ? ['specials.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'nvidia.html')) ? ['nvidia.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'anime-archive.html')) ? ['anime-archive.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'data/anime-archive.json')) ? ['data/anime-archive.json'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'robots.txt')) ? ['robots.txt'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'moments-header.png')) ? ['moments-header.png'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'images'))
+      ? fs.readdirSync(path.join(ROOT, 'images')).sort()
+        .filter((f) => fs.statSync(path.join(ROOT, 'images', f)).isFile())
+        .map((f) => `images/${f}`) : []),
   ];
   const contentMap = new Map(outputs.map((o) => [o.rel, o.content]));
   const fileRecords = trackedFiles.map((rel) => {
@@ -1361,7 +1425,8 @@ function main() {
       ? Buffer.from(contentMap.get(rel), 'utf8')
       : fs.readFileSync(path.join(ROOT, rel));
     const text = buf.toString('utf8');
-    return { path: rel, lines: countLines(text), bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
+    const isBinary = /\.(png|jpe?g|webp|gif|ico)$/i.test(rel);
+    return { path: rel, lines: isBinary ? null : countLines(text), bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
   });
   let logicalLines = 0, totalLinks = 0, totalAnchors = 0, totalBylines = 0;
   const authoritativeSources = [
@@ -1370,6 +1435,8 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'specials.html')) ? ['specials.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'nvidia.html')) ? ['nvidia.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'anime-archive.html')) ? ['anime-archive.html'] : []),
   ];
   for (const rel of authoritativeSources) {
     const txt = readUtf8(rel);
