@@ -910,8 +910,7 @@ function main() {
   /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示（之前 catch 只置
      degradedToDom，横幅只在版本不一致时出现，断网降级静默无提示）。
      只显示一次；网络恢复后
-     下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案，不动
-     版本不一致横幅。 */
+     下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案。 */
   var fetchFailBannerText = '搜索索引加载失败，已切换为本页静态正文检索。';
   var fetchFailBannerShown = false;
   function showFetchFailBannerOnce() {
