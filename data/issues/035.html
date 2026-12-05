@@ -570,7 +570,20 @@ var ACT = { 1: 1.2, 2: 1.375, 3: 1.55, 4: 1.725 };
 /* 蛋白系数按活动量与训练状态：1 档久坐/无训练 1.6；2 档轻度 1.8；3–4 档有规律抗阻训练 2.0。不默认全员拉到 2.0，不套 Helms 2.3–3.1（仅限热量深度受限的偏瘦运动员）。 */
 var COEFF = { 1: 1.6, 2: 1.8, 3: 2.0, 4: 2.0 };
 var DEFICIT_DEFAULT = 0.15;
-var LS_KEY = "fatloss-calc-v1";
+/* R3-01：新键 + 授权标记。旧键 fatloss-calc-v1 的存档没有明确授权记录，
+   不继承授权——不读取、不回填、不自动勾选保存框；仅在取消保存/一键清除时一并删除。 */
+var LS_KEY = "fatloss-calc-v2";
+var LS_KEY_LEGACY = "fatloss-calc-v1";
+function removeSaved() {
+  var ok = true;
+  [LS_KEY, LS_KEY_LEGACY].forEach(function (k) {
+    try {
+      localStorage.removeItem(k);
+      if (localStorage.getItem(k) !== null) ok = false;
+    } catch (e) { ok = false; }
+  });
+  return ok;
+}
 
 function roundTo(x, step) { return Math.round(x / step) * step; }
 function r0(x) { return Math.round(x); }
@@ -583,7 +596,7 @@ function calculate(inp) {
     : 10 * inp.weight + 6.25 * inp.height - 5 * inp.age - 161;
   var tdee = bmr * ACT[inp.activity];
   var floor = inp.sex === "male" ? 1500 : 1200;
-  /* 调整/参考体重（估算用，非医学诊断）：BMI > 28 时蛋白与脂肪底线按此算；基础代谢仍按 Mifflin-St Jeor 原式（实际体重）估算，数值仅供参考。 */
+  /* 调整/参考体重（估算用，非医学诊断）：BMI > 24 时蛋白与脂肪底线按此算——24–28 线性过渡、≥28 取 24×身高²；基础代谢仍按 Mifflin-St Jeor 原式（实际体重）估算，数值仅供参考。 */
   var refW = bmi <= 24 ? inp.weight : (bmi >= 28 ? 24 * hM * hM : inp.weight + (24 * hM * hM - inp.weight) * (bmi - 24) / 4); /* BMI 24-28 线性过渡，避免 28 断崖 */
   var protein = COEFF[inp.activity] * refW;
   var notices = [];
@@ -788,13 +801,17 @@ function doCalc() {
   if (!age || !height || !weight || age < 10 || age > 80 || height < 120 || height > 220 || weight < 30 || weight > 200) {
     err.style.display = "block";
     err.textContent = "请填写完整的 5 项（年龄 10–80 岁、身高 120–220 cm、体重 30–200 kg）。";
-    document.getElementById("fl-results").style.display = "none"; state.result = null;
+    document.getElementById("fl-results").style.display = "none";
+    document.getElementById("fl-results").style.opacity = "";
+    state.result = null;
     return;
   }
   err.style.display = "none";
   var r = calculate({ sex: sex, age: age, height: height, weight: weight, activity: activity, deficitRate: state.deficitRate });
   state.result = r;
   document.getElementById("fl-results").style.display = "block";
+  /* R3-03：重算后恢复不透明（输入变更时结果被调暗表示已失效）。 */
+  document.getElementById("fl-results").style.opacity = "1";
   var four = document.getElementById("fl-fourGrid");
   var meals = document.getElementById("fl-mealsBlock");
   var deficitRow = document.getElementById("fl-deficitRow");
@@ -837,11 +854,21 @@ function doCalc() {
   saveState();
 }
 
-function saveState() {
+function saveState(surfaceDeleteFailure) {
   var opt=document.getElementById("fl-saveOpt");
-  if(!opt||!opt.checked){ try{localStorage.removeItem(LS_KEY);}catch(e){} return; }
+  if(!opt||!opt.checked){
+    /* R3-02：删除失败不装成功——显式取消保存时如实提示。 */
+    var removed = removeSaved();
+    if (!removed && surfaceDeleteFailure) {
+      var err=document.getElementById("fl-err");
+      err.style.display="block";
+      err.textContent="取消保存失败：浏览器未能删除本机已保存数据，数据可能仍在。请用「一键清除已保存数据」重试，或在浏览器设置中清除本站数据。";
+    }
+    return removed;
+  }
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({
+      consent: true,
       sex: (document.querySelector('input[name="fl-sex"]:checked') || {}).value,
       age: document.getElementById("fl-age").value,
       height: document.getElementById("fl-height").value,
@@ -851,13 +878,17 @@ function saveState() {
       slider: document.getElementById("fl-slider").value,
       deficitRate: state.deficitRate
     }));
-  } catch (e) { /* 忽略存储失败 */ }
+    return true;
+  } catch (e) { return false; /* 存储失败不冒充已保存 */ }
 }
 
 function loadState() {
   try {
+    /* R3-01：只读新键且必须带 consent 授权标记；旧键数据不读、不回填、不自动勾选，
+       并顺手删除无授权记录的旧存档（删不掉也不冒充已删，清除按钮会如实报错）。 */
+    try { localStorage.removeItem(LS_KEY_LEGACY); } catch (e) {}
     var s = JSON.parse(localStorage.getItem(LS_KEY) || "null");
-    if (!s) return false;
+    if (!s || s.consent !== true) return false;
     if (s.sex) { var r = document.querySelector('input[name="fl-sex"][value="' + s.sex + '"]'); if (r) r.checked = true; }
     if (s.age) document.getElementById("fl-age").value = s.age;
     if (s.height) document.getElementById("fl-height").value = s.height;
@@ -886,13 +917,19 @@ function loadState() {
 
 document.getElementById("fl-calcBtn").addEventListener("click", doCalc);
 document.getElementById("fl-clearBtn").addEventListener("click", function(){
-  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  /* R3-02：新旧两键都删并回读确认；失败时不显示成功。 */
+  var cleared = removeSaved();
   ["fl-age","fl-height","fl-weight"].forEach(function(id){document.getElementById(id).value="";});
   document.getElementById("fl-saveOpt").checked=false;
-  document.getElementById("fl-results").style.display="none"; state.result=null;
-  var err=document.getElementById("fl-err"); err.style.display="block"; err.textContent="已清除本机保存的身体数据。";
+  document.getElementById("fl-results").style.display="none";
+  document.getElementById("fl-results").style.opacity="";
+  state.result=null;
+  var err=document.getElementById("fl-err"); err.style.display="block";
+  err.textContent = cleared
+    ? "已清除本机保存的身体数据。"
+    : "清除失败：浏览器未能删除本机保存数据，数据可能仍在。请在浏览器设置中清除本站数据后重试。";
 });
-document.getElementById("fl-saveOpt").addEventListener("change", saveState);
+document.getElementById("fl-saveOpt").addEventListener("change", function(){ saveState(true); });
 document.getElementById("fl-tplTabs").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-tpl]");
   if (!b) return;
@@ -914,10 +951,17 @@ document.getElementById("fl-slider").addEventListener("input", function (e) {
   renderMeals();
   saveState();
 });
-["fl-age", "fl-height", "fl-weight"].forEach(function (id) {
-  document.getElementById(id).addEventListener("change", function(){ saveState(); if(state.result){document.getElementById("fl-results").style.opacity="0.45";} });
+/* R3-03：任一输入变更（含活动等级、性别）都让旧结果失效变暗，重算后由 doCalc 恢复。 */
+function markResultStale() {
+  saveState();
+  if (state.result) { document.getElementById("fl-results").style.opacity = "0.45"; }
+}
+["fl-age", "fl-height", "fl-weight", "fl-activity"].forEach(function (id) {
+  document.getElementById(id).addEventListener("change", markResultStale);
 });
-document.getElementById("fl-activity").addEventListener("change", saveState);
+document.querySelectorAll('input[name="fl-sex"]').forEach(function (r) {
+  r.addEventListener("change", markResultStale);
+});
 
 if (loadState()) doCalc();
 </script>
