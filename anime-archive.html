@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="moments-header.png">
-<title>追番档案（1986–2025）｜雨梦 · 朝间读物</title>
-<meta name="description" content="1986–2025 追番完整档案：按年份分组收录，附作品简介、一句爆点与外部介绍直达链接，支持按年代、年份、制作公司、类型与关键词检索。雨梦 · 朝间读物。">
+<title>追番档案：658 部统计大盘与代表作精选｜雨梦 · 朝间读物</title>
+<meta name="description" content="覆盖 1970s–2020s 共 658 部完整追番记录的聚合统计大盘，搭配镇馆之作与四年代优选长廊。雨梦 · 朝间读物。">
 <script>
       /* Theme follow: matches the main site (src/index.template.html) and
          standalone pages (buffett.html / tutorial-antigravity.html) — saved
@@ -35,7 +35,7 @@
         color-scheme: light dark;
         --radius: 12px;
         --radius-sm: 6px;
-        --read-w: 860px;
+        --read-w: 880px;
         --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
         --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -48,6 +48,7 @@
         --accent: #df6c55; --accent-soft: #33221e;
         --mint: #68a895; --mint-soft: #1c2c28;
         --gold: #d4ad4e; --gold-soft: #2d281a;
+        --blue: #6b9bc7; --blue-soft: #1d2935;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
         --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
       }
@@ -59,6 +60,7 @@
         --accent: #a63223; --accent-soft: #f7eae7;
         --mint: #2c6b5b; --mint-soft: #e7f2ef;
         --gold: #946d14; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
         --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
         --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
       }
@@ -110,7 +112,7 @@
       }
       .theme-toggle:hover { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
 
-      /* ---------- Page shell & left year directory rail ---------- */
+      /* ---------- Page shell & left directory rail ---------- */
       .page-rail { display: none; }
       main.feat { max-width: var(--read-w); margin: 0 auto; padding: 38px 28px 56px; }
       @media (min-width: 1200px) {
@@ -146,36 +148,22 @@
         margin: 0 0 8px; padding: 0 6px;
       }
       .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
-      .rail-decade { margin: 10px 0 4px; }
-      .rail-decade-head {
-        display: flex; justify-content: space-between; align-items: baseline;
-        padding: 3px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
-        color: var(--ink-3);
-      }
-      .rail-decade-head small { font-family: var(--mono); font-weight: 600; }
-      .rail-years {
-        display: flex; flex-wrap: wrap; gap: 5px; padding: 3px 6px 4px;
-      }
-      .rail-yr-btn {
-        appearance: none; border: 1px solid var(--line); background: var(--surface);
-        color: var(--ink-2); font-family: var(--mono); font-size: 11.5px; font-weight: 600;
-        padding: 3px 7px; border-radius: 5px; cursor: pointer;
-        font-variant-numeric: tabular-nums;
-        transition: border-color .14s ease, color .14s ease, background-color .14s ease;
-      }
-      .rail-yr-btn:hover { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
-      .rail-yr-btn.is-active { background: var(--mint); border-color: var(--mint); color: #fff; }
-      .rail-yr-btn small { opacity: 0.72; margin-left: 2px; font-size: 10px; }
       .rail-link {
         display: flex; align-items: baseline; justify-content: space-between; gap: 7px; width: 100%;
         text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
         padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
-        transition: background-color .15s ease, color .15s ease;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       }
+      .rail-link-main { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; }
+      .rail-link-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-count { font-family: var(--mono); font-size: 11px; color: var(--ink-3); flex: 0 0 auto; }
       .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no, .rail-link.is-active .rail-count { color: var(--mint); }
       .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
 
-      /* ---------- Hero & Stats strip ---------- */
+      /* ---------- Hero ---------- */
       .hero-kicker {
         font-size: 11.5px; font-weight: 700; letter-spacing: .16em;
         color: var(--mint); text-transform: uppercase; margin: 0 0 10px;
@@ -199,18 +187,39 @@
         border: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line-strong));
         border-left: 3px solid var(--gold);
         border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-        padding: 13px 18px; margin: 0 0 24px;
+        padding: 13px 18px; margin: 0 0 28px;
         font-size: 13.5px; line-height: 1.75; color: var(--ink);
       }
       .placeholder-banner strong { color: var(--gold); margin-right: 4px; }
 
+      /* ---------- Section headings ---------- */
+      section.blk { margin-bottom: 52px; scroll-margin-top: 20px; }
+      .blk-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 8px 14px;
+        border-bottom: 1.5px solid var(--line-strong); padding-bottom: 10px; margin-bottom: 22px;
+      }
+      .blk-head-left { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .blk-head .no {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: var(--mono); font-weight: 700; font-size: 11.5px; letter-spacing: .06em;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+      }
+      .blk-head h2 {
+        font-family: var(--serif); font-size: 22px; font-weight: 900;
+        margin: 0; letter-spacing: .04em; color: var(--ink);
+      }
+      .blk-head .head-note { font-size: 12.5px; color: var(--ink-3); }
+
+      /* ---------- ① Stats dashboard (658 real aggregate) ---------- */
       .kpi-grid {
         display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px; margin-bottom: 28px;
+        gap: 14px; margin-bottom: 22px;
       }
       .kpi-card {
         background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 16px 18px 14px;
+        border-radius: var(--radius); padding: 17px 18px 15px;
         box-shadow: var(--shadow);
       }
       .kpi-card--accent { border-top: 2.5px solid var(--accent); }
@@ -229,11 +238,83 @@
       }
       .kpi-sub { font-size: 12px; color: var(--ink-3); margin-top: 5px; line-height: 1.45; }
 
-      /* ---------- Search & Filter toolbar ---------- */
+      .dash-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .dash-panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px 22px 22px;
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column;
+      }
+      .dash-panel-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 8px; margin-bottom: 16px; padding-bottom: 10px;
+        border-bottom: 1px dashed var(--line);
+      }
+      .dash-panel-head h3 {
+        font-family: var(--serif); font-size: 16.5px; font-weight: 900;
+        margin: 0; color: var(--ink);
+      }
+      .dash-panel-head span { font-size: 12px; color: var(--ink-3); }
+
+      .bar-list { display: flex; flex-direction: column; gap: 11px; }
+      .bar-row { display: flex; flex-direction: column; gap: 4px; }
+      button.bar-row {
+        appearance: none; background: transparent; border: none; padding: 4px 6px;
+        margin: -4px -6px; border-radius: var(--radius-sm);
+        text-align: left; font: inherit; color: inherit; cursor: pointer;
+        transition: background-color .15s ease;
+      }
+      button.bar-row:hover { background: var(--surface-2); }
+      .bar-meta {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 10px; font-size: 13px;
+      }
+      .bar-label { font-weight: 700; color: var(--ink); }
+      .bar-num {
+        font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .bar-track {
+        height: 7px; background: var(--surface-2); border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%; border-radius: 999px; background: var(--mint);
+        transition: width .35s ease;
+      }
+      .bar-fill--peak { background: var(--accent); }
+      .dash-footnote {
+        margin: auto 0 0; padding-top: 14px; font-size: 12px; line-height: 1.65; color: var(--ink-3);
+      }
+
+      /* Stacked proportion bar for format distribution */
+      .stack-bar {
+        display: flex; height: 14px; border-radius: 999px; overflow: hidden;
+        background: var(--surface-2); margin: 4px 0 18px; gap: 2px;
+      }
+      .stack-seg { height: 100%; min-width: 4px; }
+      .fmt-c0 { background: var(--accent); }
+      .fmt-c1 { background: var(--mint); }
+      .fmt-c2 { background: var(--gold); }
+      .fmt-c3 { background: var(--blue); }
+      .fmt-list { display: flex; flex-direction: column; gap: 11px; }
+      .fmt-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; font-size: 13.5px; padding: 6px 8px;
+        background: var(--bg); border-radius: var(--radius-sm);
+      }
+      .fmt-left { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; color: var(--ink); }
+      .fmt-dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+      .fmt-num { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+      /* ---------- ② Filter & View Mode Toolbar ---------- */
       .filter-card {
         background: var(--surface); border: 1px solid var(--line);
         border-radius: var(--radius); padding: 20px 22px;
-        box-shadow: var(--shadow); margin-bottom: 32px;
+        box-shadow: var(--shadow); margin-bottom: 30px; scroll-margin-top: 20px;
       }
       .filter-row {
         display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
@@ -241,7 +322,7 @@
       .filter-row + .filter-row {
         margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line);
       }
-      .search-box { position: relative; flex: 1 1 300px; min-width: 0; }
+      .search-box { position: relative; flex: 1 1 280px; min-width: 0; }
       .search-icon {
         position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
         color: var(--ink-3); pointer-events: none; display: flex;
@@ -263,26 +344,37 @@
       }
       .search-clear:hover { background: var(--surface-2); color: var(--ink); }
 
-      .decade-pills {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-        width: 100%;
+      /* Plan A: Compact / Detailed segmented switch */
+      .view-switch {
+        display: inline-flex; align-items: center;
+        background: var(--bg); border: 1px solid var(--line-strong);
+        border-radius: 999px; padding: 3px; flex: 0 0 auto;
       }
-      .decade-pill {
+      .view-btn {
+        appearance: none; border: none; background: transparent;
+        color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 700;
+        padding: 5px 13px; border-radius: 999px; cursor: pointer;
+        transition: background-color .15s ease, color .15s ease;
+      }
+      .view-btn.is-active { background: var(--ink); color: var(--bg); }
+
+      .era-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+      .era-pill {
         appearance: none; border: 1px solid var(--line-strong); background: var(--bg);
         color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600;
         padding: 5px 13px; border-radius: 999px; cursor: pointer;
         transition: border-color .15s ease, color .15s ease, background-color .15s ease;
       }
-      .decade-pill:hover { border-color: var(--mint); color: var(--mint); }
-      .decade-pill.is-active { background: var(--mint); border-color: var(--mint); color: #fff; }
-      .decade-pill small { font-family: var(--mono); font-size: 11.5px; opacity: 0.82; margin-left: 4px; }
+      .era-pill:hover { border-color: var(--mint); color: var(--mint); }
+      .era-pill.is-active { background: var(--mint); border-color: var(--mint); color: #fff; }
+      .era-pill small { font-family: var(--mono); font-size: 11.5px; opacity: 0.82; margin-left: 4px; }
 
       .filter-select {
         height: 38px; padding: 0 11px;
         background: var(--bg); color: var(--ink);
         border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
         font: inherit; font-size: 13.5px; cursor: pointer;
-        flex: 1 1 155px; min-width: 138px;
+        flex: 1 1 160px; min-width: 140px;
       }
       .filter-select:focus { border-color: var(--mint); outline: none; }
 
@@ -301,62 +393,50 @@
       }
       .filter-reset:hover { background: var(--accent-soft); border-color: var(--accent); }
 
-      /* ---------- Year-grouped bibliography list ---------- */
-      .year-group { margin-bottom: 44px; scroll-margin-top: 20px; }
-      .year-group:last-child { margin-bottom: 12px; }
-      .year-head {
-        display: flex; align-items: baseline; justify-content: space-between;
-        gap: 12px; padding-bottom: 10px; margin-bottom: 18px;
-        border-bottom: 1.5px solid var(--line-strong);
+      /* ---------- ③ Core Picks (镇馆之作 — full expanded feature cards) ---------- */
+      .core-lead {
+        margin: -8px 0 22px; font-size: 14.5px; line-height: 1.82; color: var(--ink-2);
       }
-      .year-head-main { display: inline-flex; align-items: baseline; gap: 10px; }
-      .year-title {
-        font-family: var(--serif); font-weight: 900; font-size: 24px;
-        letter-spacing: .04em; margin: 0; color: var(--ink);
-        font-variant-numeric: tabular-nums;
-      }
-      .year-badge {
-        font-family: var(--mono); font-size: 12px; font-weight: 700;
-        color: var(--mint); background: var(--mint-soft);
-        padding: 2px 9px; border-radius: 999px;
-      }
-      .year-decade-tag { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
-
-      .entry-list { display: flex; flex-direction: column; gap: 18px; }
-      .entry-row {
+      .core-list { display: flex; flex-direction: column; gap: 18px; }
+      .core-card {
         background: var(--surface); border: 1px solid var(--line);
+        border-top: 3px solid var(--accent);
         border-radius: var(--radius); padding: 22px 24px;
         box-shadow: var(--shadow);
         display: flex; flex-direction: column; gap: 12px;
         transition: border-color .16s ease, box-shadow .16s ease;
       }
-      .entry-row:hover { border-color: var(--line-strong); box-shadow: var(--shadow-hover); }
+      .core-card:hover { border-color: var(--line-strong); border-top-color: var(--accent); box-shadow: var(--shadow-hover); }
 
-      .entry-top {
+      .card-top {
         display: flex; align-items: center; justify-content: space-between;
         gap: 10px 14px; flex-wrap: wrap;
       }
-      .entry-meta { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .entry-year {
+      .card-meta { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .core-seal {
+        font-size: 11px; font-weight: 800; letter-spacing: .08em;
+        color: #fff; background: var(--gold); padding: 2px 8px; border-radius: 4px;
+      }
+      .card-ym {
         font-family: var(--mono); font-size: 12px; font-weight: 700;
         color: var(--accent); background: var(--accent-soft);
         padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums;
       }
-      .entry-format {
+      .card-format {
         font-size: 12px; font-weight: 600; color: var(--ink-2);
         background: var(--surface-2); padding: 2px 8px; border-radius: 4px;
       }
-      .entry-studio {
+      .card-studio {
         appearance: none; border: 1px solid transparent; background: transparent;
         padding: 2px 7px; border-radius: 4px;
         font: inherit; font-size: 12.5px; color: var(--ink-3); cursor: pointer;
         transition: color .15s ease, background-color .15s ease, border-color .15s ease;
       }
-      .entry-studio:hover {
+      .card-studio:hover {
         color: var(--mint); background: var(--mint-soft);
         border-color: color-mix(in srgb, var(--mint) 35%, var(--line));
       }
-      .entry-link {
+      .card-link {
         display: inline-flex; align-items: center; gap: 5px;
         font-size: 12.5px; font-weight: 700; color: var(--mint);
         background: var(--mint-soft);
@@ -365,81 +445,132 @@
         text-decoration: none; white-space: nowrap;
         transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       }
-      .entry-link:hover {
-        background: var(--mint); color: #fff; border-color: var(--mint); opacity: 1;
-      }
+      .card-link:hover { background: var(--mint); color: #fff; border-color: var(--mint); opacity: 1; }
 
-      .entry-title-wrap { display: flex; flex-direction: column; gap: 3px; }
-      .entry-title {
+      .card-title-row {
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 8px 14px;
+      }
+      .card-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .card-title {
         font-family: var(--serif); font-weight: 900; font-size: 19px;
         line-height: 1.4; margin: 0; color: var(--ink);
       }
-      .entry-title a {
-        color: inherit; text-decoration: none;
-        transition: color .15s ease;
-      }
-      .entry-title a:hover { color: var(--accent); opacity: 1; }
-      .entry-orig {
-        font-size: 13px; color: var(--ink-3); line-height: 1.5;
+      .card-title a { color: inherit; text-decoration: none; transition: color .15s ease; }
+      .card-title a:hover { color: var(--accent); opacity: 1; }
+      .card-orig {
+        font-size: 12.5px; color: var(--ink-3); line-height: 1.5;
         margin: 0; overflow-wrap: anywhere;
       }
-
-      .entry-tags { display: flex; flex-wrap: wrap; gap: 7px; }
-      .entry-tag {
+      .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+      .card-tag {
         appearance: none; border: 1px solid var(--line-strong); background: var(--bg);
         color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600;
         padding: 2px 10px; border-radius: 999px; cursor: pointer;
         transition: background-color .15s ease, color .15s ease, border-color .15s ease;
       }
-      .entry-tag:hover { background: var(--mint-soft); color: var(--mint); border-color: var(--mint); }
+      .card-tag:hover { background: var(--mint-soft); color: var(--mint); border-color: var(--mint); }
 
-      .entry-intro {
+      .card-intro {
         margin: 0; font-size: 14.5px; line-height: 1.85; color: var(--ink-2);
       }
-      .entry-highlight {
+      .card-highlight-full {
         margin: 0; padding: 11px 15px;
-        background: var(--accent-soft);
-        border-left: 3px solid var(--accent);
+        background: var(--accent-soft); border-left: 3px solid var(--accent);
         border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
         font-size: 14px; line-height: 1.75; color: var(--ink);
         display: flex; align-items: baseline; gap: 9px;
       }
       .hl-badge {
         flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .08em;
-        color: #fff; background: var(--accent);
-        padding: 1px 7px; border-radius: 4px;
+        color: #fff; background: var(--accent); padding: 1px 7px; border-radius: 4px;
       }
-      .entry-note {
+      .card-note {
         margin: 0; padding-top: 8px; border-top: 1px dashed var(--line);
         font-size: 12.5px; line-height: 1.65; color: var(--ink-3);
       }
 
-      /* ---------- Incremental load footer ---------- */
-      .load-more-bar {
-        display: flex; align-items: center; justify-content: center;
-        flex-wrap: wrap; gap: 10px 14px;
-        margin: 28px 0 8px; padding: 18px 16px;
-        background: var(--surface); border: 1px dashed var(--line-strong);
-        border-radius: var(--radius); font-size: 13.5px; color: var(--ink-2);
+      /* ---------- ④ Four-Era Curated Picks (with narrative leads + Plan A compact/detailed) ---------- */
+      .era-section { margin-bottom: 48px; scroll-margin-top: 20px; }
+      .era-section:last-child { margin-bottom: 0; }
+      .era-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 6px 16px;
+        padding-bottom: 10px; margin-bottom: 16px;
+        border-bottom: 1.5px solid var(--line-strong);
       }
-      .load-btn {
-        appearance: none; border: 1px solid var(--line-strong); background: var(--bg);
-        color: var(--ink); font: inherit; font-size: 13px; font-weight: 700;
-        padding: 7px 16px; border-radius: 999px; cursor: pointer;
-        transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+      .era-head-main { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .era-title {
+        font-family: var(--serif); font-weight: 900; font-size: 22px;
+        letter-spacing: .04em; margin: 0; color: var(--ink);
+        font-variant-numeric: tabular-nums;
       }
-      .load-btn:hover { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
-      .load-btn--primary { border-color: var(--mint); color: var(--mint); }
-      .load-sentinel { height: 2px; }
+      .era-badge {
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
+        color: var(--mint); background: var(--mint-soft);
+        padding: 2px 9px; border-radius: 999px;
+      }
+      .era-lead {
+        margin: 0 0 20px; padding: 14px 18px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-left: 3px solid var(--mint);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        font-family: var(--serif); font-size: 15px; line-height: 1.85; color: var(--ink-2);
+      }
+
+      .pick-list { display: flex; flex-direction: column; gap: 14px; }
+      .pick-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 17px 20px;
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 10px;
+        transition: border-color .16s ease, box-shadow .16s ease;
+      }
+      .pick-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-hover); }
+      .pick-card .card-title { font-size: 17.5px; }
+
+      /* Lighter editorial highlight line for compact scan mode */
+      .pick-hl-lite {
+        margin: 0; font-size: 13.5px; line-height: 1.72; color: var(--ink);
+        display: flex; align-items: baseline; gap: 8px;
+      }
+      .hl-tag-lite {
+        flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 1px 6px; border-radius: 4px;
+      }
+      .pick-expand-panel {
+        display: flex; flex-direction: column; gap: 9px;
+        padding-top: 10px; border-top: 1px dashed var(--line);
+      }
+      .pick-foot {
+        display: flex; align-items: center; justify-content: flex-start;
+        margin-top: 2px;
+      }
+      .pick-toggle {
+        appearance: none; border: none; background: transparent; padding: 2px 0;
+        font: inherit; font-size: 12.5px; font-weight: 700; color: var(--mint);
+        cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        transition: opacity .15s ease;
+      }
+      .pick-toggle:hover { opacity: 0.78; }
 
       .empty-state {
         background: var(--surface); border: 1px dashed var(--line-strong);
-        border-radius: var(--radius); padding: 42px 24px; text-align: center;
+        border-radius: var(--radius); padding: 40px 24px; text-align: center;
       }
       .empty-state p { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; }
 
-      /* ---------- Footer ---------- */
+      /* ---------- ⑤ Footer & scope note ---------- */
       footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 44px; }
+      .scope-note {
+        background: var(--surface); border: 1px solid var(--line);
+        border-left: 3px solid var(--mint);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        padding: 15px 18px; margin: 0 0 22px;
+        font-size: 13.5px; line-height: 1.8; color: var(--ink-2);
+      }
+      .scope-note strong { color: var(--ink); }
       .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .feat-foot .back {
         display: block; text-align: center; font-size: 14px; padding: 14px 16px;
@@ -485,16 +616,20 @@
         main.feat { padding: 26px 16px 40px; }
         footer.feat-foot { padding: 0 16px 34px; }
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dash-grid { grid-template-columns: 1fr; }
       }
       @media (max-width: 640px) {
         .feat .subtitle { font-size: 15.5px; }
+        .blk-head h2 { font-size: 19px; }
         .kpi-card { padding: 14px 14px 12px; }
         .kpi-val { font-size: 22px; }
+        .dash-panel { padding: 16px 16px 18px; }
         .filter-card { padding: 16px; }
         .filter-select { flex: 1 1 100%; min-width: 0; }
-        .entry-row { padding: 17px 16px; gap: 10px; }
-        .entry-title { font-size: 17.5px; }
-        .entry-highlight { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 13px; }
+        .core-card { padding: 18px 16px; }
+        .pick-card { padding: 15px 16px; }
+        .card-highlight-full { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 13px; }
+        .era-lead { padding: 12px 14px; font-size: 14.5px; }
         .feat-foot-links { grid-template-columns: 1fr; }
       }
 </style>
@@ -520,74 +655,122 @@
 </header>
 
 <div class="feat-shell">
-  <aside class="page-rail" id="page-rail" aria-label="年份目录"></aside>
+  <aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
 
   <main class="feat" id="main" tabindex="-1">
-    <p class="hero-kicker">Anime Archive · 1986–2025</p>
-    <h1>追番档案（1986–2025）</h1>
-    <p class="subtitle">四十年追番完整片单：按首播年份分组整理，每部作品附简短介绍、一句爆点与外部介绍直达链接，支持按年代、年份、制作公司、类型与关键词快速查找。</p>
+    <p class="hero-kicker">Anime Archive · 1970s–2020s</p>
+    <h1>追番档案：统计大盘与代表作精选</h1>
+    <p class="subtitle">跨越六个年代的 658 部完整追番聚合画像，搭配重点精排的「镇馆之作」与按四年代脉络整理的「优选长廊」。</p>
     <div class="byline">
-      <span id="byline-count">收录：— 部</span>
-      <span id="byline-span">年份跨度：1986–2025</span>
+      <span id="byline-scope">统计口径：658 部完整记录（1970s–2020s）</span>
+      <span>公开展出：<b id="byline-picks-count">—</b> 部精选</span>
       <span>更新：<time id="byline-updated">—</time></span>
     </div>
 
     <div class="placeholder-banner" id="placeholder-banner" role="note" hidden></div>
 
-    <!-- Lightweight dynamic overview strip -->
-    <section class="kpi-grid" aria-label="档案概览">
-      <div class="kpi-card kpi-card--accent">
-        <p class="kpi-label">当前收录</p>
-        <div class="kpi-val"><span id="kpi-total">—</span><span class="kpi-unit">部</span></div>
-        <div class="kpi-sub" id="kpi-total-sub">按年份完整建档</div>
+    <!-- ① 统计大盘（658 部真实聚合） -->
+    <section class="blk" id="sec-stats" aria-labelledby="h-stats">
+      <div class="blk-head">
+        <div class="blk-head-left">
+          <span class="no">01</span>
+          <h2 id="h-stats">统计大盘</h2>
+        </div>
+        <span class="head-note" id="stats-scope-tag">聚合口径：658 部完整追番记录</span>
       </div>
-      <div class="kpi-card">
-        <p class="kpi-label">覆盖年份</p>
-        <div class="kpi-val"><span id="kpi-years">—</span><span class="kpi-unit">个年份</span></div>
-        <div class="kpi-sub" id="kpi-range">1986 – 2025</div>
+
+      <div class="kpi-grid" aria-label="核心统计指标">
+        <div class="kpi-card kpi-card--accent">
+          <p class="kpi-label">完整追番记录</p>
+          <div class="kpi-val"><span id="kpi-total">—</span><span class="kpi-unit">部</span></div>
+          <div class="kpi-sub">真实聚合统计全量口径</div>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">横跨年代</p>
+          <div class="kpi-val"><span id="kpi-decades">—</span><span class="kpi-unit">个年代</span></div>
+          <div class="kpi-sub" id="kpi-span">1970s – 2020s</div>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">最偏爱类型</p>
+          <div class="kpi-val"><span id="kpi-top-genre">—</span></div>
+          <div class="kpi-sub" id="kpi-top-genre-sub">—</div>
+        </div>
+        <div class="kpi-card kpi-card--mint">
+          <p class="kpi-label">本页公开精选</p>
+          <div class="kpi-val"><span id="kpi-picks">—</span><span class="kpi-unit">部</span></div>
+          <div class="kpi-sub" id="kpi-picks-sub">镇馆 + 四年代优选</div>
+        </div>
       </div>
-      <div class="kpi-card">
-        <p class="kpi-label">制作公司</p>
-        <div class="kpi-val"><span id="kpi-studios">—</span><span class="kpi-unit">家</span></div>
-        <div class="kpi-sub">支持按工作室直筛</div>
-      </div>
-      <div class="kpi-card kpi-card--mint">
-        <p class="kpi-label">涵盖类型</p>
-        <div class="kpi-val"><span id="kpi-genres">—</span><span class="kpi-unit">类</span></div>
-        <div class="kpi-sub">点击条目标签可筛选</div>
+
+      <div class="dash-grid">
+        <div class="dash-panel" aria-labelledby="h-era-dist">
+          <div class="dash-panel-head">
+            <h3 id="h-era-dist">年代分布</h3>
+            <span>共 658 部</span>
+          </div>
+          <div class="bar-list" id="era-bars"></div>
+        </div>
+
+        <div class="dash-panel" aria-labelledby="h-genre-pref">
+          <div class="dash-panel-head">
+            <h3 id="h-genre-pref">类型偏好 Top 9</h3>
+            <span>点击可在精选区筛选</span>
+          </div>
+          <div class="bar-list" id="genre-bars"></div>
+          <p class="dash-footnote" id="genre-note"></p>
+        </div>
+
+        <div class="dash-panel" aria-labelledby="h-studio-top">
+          <div class="dash-panel-head">
+            <h3 id="h-studio-top">制作公司 Top 8</h3>
+            <span>点击可在精选区筛选</span>
+          </div>
+          <div class="bar-list" id="studio-bars"></div>
+          <p class="dash-footnote" id="studio-note"></p>
+        </div>
+
+        <div class="dash-panel" aria-labelledby="h-format-dist">
+          <div class="dash-panel-head">
+            <h3 id="h-format-dist">作品形式分布</h3>
+            <span>主要放送形态</span>
+          </div>
+          <div class="stack-bar" id="format-stack" aria-hidden="true"></div>
+          <div class="fmt-list" id="format-list"></div>
+          <p class="dash-footnote" id="format-note"></p>
+        </div>
       </div>
     </section>
 
-    <!-- Search & multi-facet filter bar -->
-    <section class="filter-card" id="sec-controls" aria-label="检索与筛选">
+    <!-- 检索与视图切换（作用于精选层） -->
+    <section class="filter-card" id="sec-controls" aria-label="精选检索与视图切换">
       <div class="filter-row">
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </span>
-          <input class="search-input" id="search-input" type="search" placeholder="搜索片名、原名、制作公司、类型、简介或爆点…" aria-label="搜索追番档案" autocomplete="off">
+          <input class="search-input" id="search-input" type="search" placeholder="搜索片名、原名、制作公司、类型、简介或爆点…" aria-label="搜索精选作品" autocomplete="off">
           <button class="search-clear" id="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+        </div>
+        <div class="view-switch" role="group" aria-label="优选长廊显示模式">
+          <button type="button" class="view-btn is-active" data-view="compact" aria-pressed="true">简洁扫读</button>
+          <button type="button" class="view-btn" data-view="detailed" aria-pressed="false">详细展开</button>
         </div>
       </div>
 
       <div class="filter-row">
-        <div class="decade-pills" id="decade-pills" role="group" aria-label="按年代快选"></div>
+        <div class="era-pills" id="era-pills" role="group" aria-label="按年代筛选"></div>
       </div>
 
       <div class="filter-row">
-        <select class="filter-select" id="year-select" aria-label="按具体年份筛选">
-          <option value="">全部年份</option>
+        <select class="filter-select" id="genre-select" aria-label="按类型筛选">
+          <option value="">全部类型</option>
         </select>
         <select class="filter-select" id="studio-select" aria-label="按制作公司筛选">
           <option value="">全部制作公司</option>
         </select>
-        <select class="filter-select" id="genre-select" aria-label="按类型筛选">
-          <option value="">全部类型</option>
-        </select>
         <select class="filter-select" id="sort-select" aria-label="排序方式">
-          <option value="desc">年份：新 → 旧</option>
-          <option value="asc">年份：旧 → 新</option>
-          <option value="title">片名：拼音顺序</option>
+          <option value="desc">发布年月：新 → 旧</option>
+          <option value="asc">发布年月：旧 → 新</option>
         </select>
       </div>
 
@@ -597,88 +780,108 @@
       </div>
     </section>
 
-    <!-- Year-grouped incremental list -->
-    <div id="archive-root" aria-live="polite"></div>
+    <!-- ② 镇馆之作（15–20 部大卡全展开） -->
+    <section class="blk" id="sec-core" aria-labelledby="h-core">
+      <div class="blk-head">
+        <div class="blk-head-left">
+          <span class="no">02</span>
+          <h2 id="h-core">镇馆之作</h2>
+        </div>
+        <span class="head-note" id="core-count-note">核心代表作 · 全展开精排</span>
+      </div>
+      <p class="core-lead">从四十年片单中挑出的最核心代表作，默认全展开呈现完整简介、一句爆点与外部介绍直达。</p>
+      <div class="core-list" id="core-root" aria-live="polite"></div>
+    </section>
 
-    <div class="load-more-bar" id="load-more-bar" hidden>
-      <span id="load-more-text"></span>
-      <button type="button" class="load-btn load-btn--primary" id="load-more-btn">加载下一批</button>
-      <button type="button" class="load-btn" id="load-all-btn">展开剩余全部</button>
-    </div>
-    <div class="load-sentinel" id="load-sentinel" aria-hidden="true"></div>
+    <!-- ③ 四年代优选长廊（每章 2–3 句年代导语 + 方案 A 简洁默认 / 详细切换） -->
+    <section class="blk" id="sec-picks" aria-labelledby="h-picks">
+      <div class="blk-head">
+        <div class="blk-head-left">
+          <span class="no">03</span>
+          <h2 id="h-picks">四年代优选长廊</h2>
+        </div>
+        <span class="head-note" id="picks-mode-note">默认简洁扫读 · 点卡片可展开简介，或在上方一键切换详细</span>
+      </div>
+      <div id="picks-root" aria-live="polite"></div>
+    </section>
   </main>
 </div>
 
 <footer class="feat-foot">
+  <div class="scope-note">
+    <strong>统计口径说明：</strong>本页「统计大盘」基于完整追番记录（共 <span id="foot-total">658</span> 部，覆盖 <span id="foot-span">1970s–2020s</span>）聚合核算；「镇馆之作」与「四年代优选长廊」为公开代表作精选集，原始 658 条完整名单不收录于公开仓库。条目外链均在新标签页打开。
+  </div>
   <div class="feat-foot-links">
     <a class="back back-primary" href="index.html#anime">← 返回番影留帧</a>
     <a class="back" href="index.html">返回晨间简报首页</a>
   </div>
-  <p class="colophon">雨梦 · 朝间读物（公开版）｜追番档案（1986–2025）· 条目外链均在新标签页打开</p>
+  <p class="colophon">雨梦 · 朝间读物（公开版）｜追番档案（658 部统计大盘 · 代表作精选）</p>
 </footer>
 
 <div class="page-fab">
-  <button class="fab-btn" id="page-toc-btn" type="button" aria-expanded="false" aria-controls="page-toc-drawer">年份目录</button>
+  <button class="fab-btn" id="page-toc-btn" type="button" aria-expanded="false" aria-controls="page-toc-drawer">目录</button>
   <button class="fab-btn" id="page-top-btn" type="button" aria-label="回到顶部" hidden>↑ 顶部</button>
 </div>
-<div class="page-toc-drawer" id="page-toc-drawer" hidden aria-label="年份目录"></div>
+<div class="page-toc-drawer" id="page-toc-drawer" hidden aria-label="本页目录"></div>
 
 <script>
 (function () {
   'use strict';
 
   var DATA_URL = './data/anime-archive.json';
-  var CHUNK_SIZE = 48;
-  var DECADES = [
-    { id: '2020s', label: '2020s', min: 2020, max: 2029 },
-    { id: '2010s', label: '2010s', min: 2010, max: 2019 },
-    { id: '2000s', label: '2000s', min: 2000, max: 2009 },
-    { id: '1990s', label: '1990s', min: 1990, max: 1999 },
-    { id: '1980s', label: '1980s', min: 1980, max: 1989 }
-  ];
 
   var state = {
-    meta: null,
-    items: [],
-    filtered: [],
-    renderedCount: 0,
+    data: null,
+    picks: [],
     query: '',
-    decade: 'all',
-    year: '',
-    studio: '',
+    era: 'all',
     genre: '',
-    sort: 'desc'
+    studio: '',
+    sort: 'desc',
+    viewMode: 'compact', /* 'compact' (Plan A default) | 'detailed' */
+    expandedIds: {}
   };
 
   var els = {
     themeBtn: document.getElementById('archive-theme-toggle'),
     iconMoon: document.getElementById('theme-icon-moon'),
     iconSun: document.getElementById('theme-icon-sun'),
-    bylineCount: document.getElementById('byline-count'),
-    bylineSpan: document.getElementById('byline-span'),
+    bylineScope: document.getElementById('byline-scope'),
+    bylinePicks: document.getElementById('byline-picks-count'),
     bylineUpdated: document.getElementById('byline-updated'),
     placeholderBanner: document.getElementById('placeholder-banner'),
+    statsScopeTag: document.getElementById('stats-scope-tag'),
     kpiTotal: document.getElementById('kpi-total'),
-    kpiTotalSub: document.getElementById('kpi-total-sub'),
-    kpiYears: document.getElementById('kpi-years'),
-    kpiRange: document.getElementById('kpi-range'),
-    kpiStudios: document.getElementById('kpi-studios'),
-    kpiGenres: document.getElementById('kpi-genres'),
+    kpiDecades: document.getElementById('kpi-decades'),
+    kpiSpan: document.getElementById('kpi-span'),
+    kpiTopGenre: document.getElementById('kpi-top-genre'),
+    kpiTopGenreSub: document.getElementById('kpi-top-genre-sub'),
+    kpiPicks: document.getElementById('kpi-picks'),
+    kpiPicksSub: document.getElementById('kpi-picks-sub'),
+    eraBars: document.getElementById('era-bars'),
+    genreBars: document.getElementById('genre-bars'),
+    genreNote: document.getElementById('genre-note'),
+    studioBars: document.getElementById('studio-bars'),
+    studioNote: document.getElementById('studio-note'),
+    formatStack: document.getElementById('format-stack'),
+    formatList: document.getElementById('format-list'),
+    formatNote: document.getElementById('format-note'),
     searchInput: document.getElementById('search-input'),
     searchClear: document.getElementById('search-clear'),
-    decadePills: document.getElementById('decade-pills'),
-    yearSelect: document.getElementById('year-select'),
-    studioSelect: document.getElementById('studio-select'),
+    eraPills: document.getElementById('era-pills'),
     genreSelect: document.getElementById('genre-select'),
+    studioSelect: document.getElementById('studio-select'),
     sortSelect: document.getElementById('sort-select'),
     filterSummary: document.getElementById('filter-summary'),
     filterReset: document.getElementById('filter-reset'),
-    archiveRoot: document.getElementById('archive-root'),
-    loadMoreBar: document.getElementById('load-more-bar'),
-    loadMoreText: document.getElementById('load-more-text'),
-    loadMoreBtn: document.getElementById('load-more-btn'),
-    loadAllBtn: document.getElementById('load-all-btn'),
-    loadSentinel: document.getElementById('load-sentinel'),
+    secCore: document.getElementById('sec-core'),
+    coreCountNote: document.getElementById('core-count-note'),
+    coreRoot: document.getElementById('core-root'),
+    secPicks: document.getElementById('sec-picks'),
+    picksModeNote: document.getElementById('picks-mode-note'),
+    picksRoot: document.getElementById('picks-root'),
+    footTotal: document.getElementById('foot-total'),
+    footSpan: document.getElementById('foot-span'),
     rail: document.getElementById('page-rail'),
     tocBtn: document.getElementById('page-toc-btn'),
     tocDrawer: document.getElementById('page-toc-drawer'),
@@ -726,395 +929,474 @@
 
   function safeHref(url) {
     var s = String(url || '').trim();
-    if (/^https?:\/\//i.test(s)) return s;
-    return '';
+    return /^https?:\/\//i.test(s) ? s : '';
   }
 
-  function decadeOf(year) {
-    for (var i = 0; i < DECADES.length; i++) {
-      if (year >= DECADES[i].min && year <= DECADES[i].max) return DECADES[i].id;
+  function formatYM(year, month) {
+    var y = Number(year) || 0;
+    var m = Number(month) || 0;
+    if (!y) return '—';
+    if (m >= 1 && m <= 12) return y + '.' + (m < 10 ? '0' + m : String(m));
+    return String(y);
+  }
+
+  function sortKeyYM(item) {
+    return (Number(item.year) || 0) * 100 + (Number(item.month) || 0);
+  }
+
+  function pct(part, total) {
+    if (!total) return '0%';
+    return ((part / total) * 100).toFixed(1) + '%';
+  }
+
+  function findEraId(item, eras) {
+    if (item.era) return item.era;
+    var y = Number(item.year) || 0;
+    for (var i = 0; i < eras.length; i++) {
+      if (y >= eras[i].min && y <= eras[i].max) return eras[i].id;
     }
     return 'other';
   }
 
-  /* ---------- Overview & Filter Options ---------- */
-  function renderOverviewAndControls() {
-    var items = state.items;
-    var meta = state.meta || {};
-    var yearMap = {};
-    var decadeMap = {};
-    var studioMap = {};
-    var genreMap = {};
-    var minY = Infinity;
-    var maxY = -Infinity;
-
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      var y = it.year;
-      if (y) {
-        yearMap[y] = (yearMap[y] || 0) + 1;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-      decadeMap[it._decade] = (decadeMap[it._decade] || 0) + 1;
-      if (it.studio) studioMap[it.studio] = (studioMap[it.studio] || 0) + 1;
-      var gs = it.genres || [];
-      for (var g = 0; g < gs.length; g++) {
-        genreMap[gs[g]] = (genreMap[gs[g]] || 0) + 1;
-      }
+  /* ---------- ① Render Stats Dashboard ---------- */
+  function renderStats(data) {
+    var s = data.stats || {};
+    var total = Number(s.totalRecords) || 658;
+    var spanLabel = s.spanLabel || '1970s–2020s';
+    var decadeCount = Number(s.decadeCount) || (s.eraDistribution ? s.eraDistribution.length : 6);
+    var coreCount = 0;
+    var pickCount = 0;
+    for (var i = 0; i < state.picks.length; i++) {
+      if (state.picks[i].tier === 'core') coreCount++;
+      else pickCount++;
     }
 
-    var years = Object.keys(yearMap).map(Number).sort(function (a, b) { return b - a; });
-    var studios = Object.keys(studioMap).sort(function (a, b) {
-      return studioMap[b] - studioMap[a] || a.localeCompare(b, 'zh-CN');
-    });
-    var genres = Object.keys(genreMap).sort(function (a, b) {
-      return genreMap[b] - genreMap[a] || a.localeCompare(b, 'zh-CN');
-    });
-    var spanText = isFinite(minY) && isFinite(maxY) ? (minY + '–' + maxY) : (meta.yearRange || '1986–2025');
+    els.bylineScope.textContent = '统计口径：' + total + ' 部完整记录（' + spanLabel + '）';
+    els.bylinePicks.textContent = String(state.picks.length);
+    els.bylineUpdated.textContent = data.updatedAt || '—';
+    els.statsScopeTag.textContent = '聚合口径：' + total + ' 部完整追番记录';
 
-    els.bylineCount.textContent = meta.isPlaceholder
-      ? ('当前占位样例：' + items.length + ' 部（正式灌入目标 ' + (meta.plannedTotal || 658) + ' 部）')
-      : ('收录：' + items.length + ' 部');
-    els.bylineSpan.textContent = '年份跨度：' + spanText;
-    els.bylineUpdated.textContent = meta.updatedAt || '—';
+    els.kpiTotal.textContent = String(total);
+    els.kpiDecades.textContent = String(decadeCount);
+    els.kpiSpan.textContent = spanLabel.replace('–', ' – ');
+    if (s.genrePreferences && s.genrePreferences.length) {
+      var topG = s.genrePreferences[0];
+      els.kpiTopGenre.textContent = topG.label;
+      els.kpiTopGenreSub.textContent = topG.count + ' 部 · 占 ' + pct(topG.count, total);
+    }
+    els.kpiPicks.textContent = String(state.picks.length);
+    els.kpiPicksSub.textContent = '镇馆 ' + coreCount + ' 部 + 四年代优选 ' + pickCount + ' 部';
 
-    els.kpiTotal.textContent = String(items.length);
-    els.kpiTotalSub.textContent = meta.isPlaceholder
-      ? ('占位样例 · 正式全量 ' + (meta.plannedTotal || 658) + ' 部')
-      : '按首播年份完整建档';
-    els.kpiYears.textContent = String(years.length);
-    els.kpiRange.textContent = spanText.replace('–', ' – ');
-    els.kpiStudios.textContent = String(studios.length);
-    els.kpiGenres.textContent = String(genres.length);
+    els.footTotal.textContent = String(total);
+    els.footSpan.textContent = spanLabel;
 
-    if (meta.isPlaceholder && meta.placeholderNotice) {
-      els.placeholderBanner.innerHTML = '<strong>骨架预览</strong>' + esc(meta.placeholderNotice);
+    if (data.isPlaceholder && data.placeholderNotice) {
+      els.placeholderBanner.innerHTML = '<strong>骨架与占位说明</strong>' + esc(data.placeholderNotice);
       els.placeholderBanner.hidden = false;
     } else {
       els.placeholderBanner.hidden = true;
     }
 
-    /* Decade pills */
-    var pillsHtml = '<button type="button" class="decade-pill is-active" data-decade="all" aria-pressed="true">全部年代<small>' + items.length + '</small></button>';
-    for (var d = 0; d < DECADES.length; d++) {
-      var dec = DECADES[d];
-      var cnt = decadeMap[dec.id] || 0;
-      if (!cnt) continue;
-      pillsHtml += '<button type="button" class="decade-pill" data-decade="' + esc(dec.id) + '" aria-pressed="false">' + esc(dec.label) + '<small>' + cnt + '</small></button>';
+    /* Era distribution (1970s–2020s) */
+    var eraList = s.eraDistribution || [];
+    var maxEra = 0;
+    for (var e = 0; e < eraList.length; e++) {
+      if (eraList[e].count > maxEra) maxEra = eraList[e].count;
     }
-    els.decadePills.innerHTML = pillsHtml;
-
-    /* Dropdowns */
-    var yOpts = '<option value="">全部年份（' + years.length + '）</option>';
-    for (var yi = 0; yi < years.length; yi++) {
-      yOpts += '<option value="' + years[yi] + '">' + years[yi] + ' 年（' + yearMap[years[yi]] + '）</option>';
+    var eraHtml = '';
+    for (var j = 0; j < eraList.length; j++) {
+      var item = eraList[j];
+      var w = maxEra ? Math.max(2, Math.round((item.count / maxEra) * 100)) : 0;
+      var isPeak = item.count === maxEra && maxEra > 0;
+      eraHtml += ''
+        + '<div class="bar-row">'
+        +   '<div class="bar-meta">'
+        +     '<span class="bar-label">' + esc(item.label) + '</span>'
+        +     '<span class="bar-num">' + esc(item.count) + ' 部 · ' + pct(item.count, total) + '</span>'
+        +   '</div>'
+        +   '<div class="bar-track"><div class="bar-fill' + (isPeak ? ' bar-fill--peak' : '') + '" style="width:' + w + '%"></div></div>'
+        + '</div>';
     }
-    els.yearSelect.innerHTML = yOpts;
+    els.eraBars.innerHTML = eraHtml;
 
-    var sOpts = '<option value="">全部制作公司（' + studios.length + '）</option>';
-    for (var si = 0; si < studios.length; si++) {
-      var sName = studios[si];
-      sOpts += '<option value="' + esc(sName) + '">' + esc(sName) + '（' + studioMap[sName] + '）</option>';
+    /* Genre preference Top 9 (clickable to filter picks) */
+    var genreList = s.genrePreferences || [];
+    var maxGenre = 0;
+    for (var g = 0; g < genreList.length; g++) {
+      if (genreList[g].count > maxGenre) maxGenre = genreList[g].count;
     }
-    els.studioSelect.innerHTML = sOpts;
+    var genreHtml = '';
+    for (var k = 0; k < genreList.length; k++) {
+      var gItem = genreList[k];
+      var gw = maxGenre ? Math.max(4, Math.round((gItem.count / maxGenre) * 100)) : 0;
+      genreHtml += ''
+        + '<button type="button" class="bar-row" data-dash-genre="' + esc(gItem.label) + '" title="在下方精选区筛选「' + esc(gItem.label) + '」">'
+        +   '<div class="bar-meta">'
+        +     '<span class="bar-label">' + esc(gItem.label) + '</span>'
+        +     '<span class="bar-num">' + esc(gItem.count) + ' 部 · ' + pct(gItem.count, total) + '</span>'
+        +   '</div>'
+        +   '<div class="bar-track"><div class="bar-fill' + (k === 0 ? ' bar-fill--peak' : '') + '" style="width:' + gw + '%"></div></div>'
+        + '</button>';
+    }
+    els.genreBars.innerHTML = genreHtml;
+    els.genreNote.textContent = s.genreNote || '';
 
-    var gOpts = '<option value="">全部类型（' + genres.length + '）</option>';
-    for (var gi = 0; gi < genres.length; gi++) {
-      var gName = genres[gi];
+    /* Studio Top 8 (clickable to filter picks) */
+    var studioList = s.studioTop || [];
+    var maxStudio = 0;
+    for (var st = 0; st < studioList.length; st++) {
+      if (studioList[st].count > maxStudio) maxStudio = studioList[st].count;
+    }
+    var studioHtml = '';
+    for (var si = 0; si < studioList.length; si++) {
+      var sItem = studioList[si];
+      var sw = maxStudio ? Math.max(6, Math.round((sItem.count / maxStudio) * 100)) : 0;
+      studioHtml += ''
+        + '<button type="button" class="bar-row" data-dash-studio="' + esc(sItem.label) + '" title="在下方精选区筛选「' + esc(sItem.label) + '」">'
+        +   '<div class="bar-meta">'
+        +     '<span class="bar-label">' + esc(sItem.label) + '</span>'
+        +     '<span class="bar-num">' + esc(sItem.count) + ' 部</span>'
+        +   '</div>'
+        +   '<div class="bar-track"><div class="bar-fill' + (si === 0 ? ' bar-fill--peak' : '') + '" style="width:' + sw + '%"></div></div>'
+        + '</button>';
+    }
+    els.studioBars.innerHTML = studioHtml;
+    els.studioNote.textContent = s.studioNote || '';
+
+    /* Format distribution (stacked bar + legend) */
+    var fmtList = s.formatDistribution || [];
+    var fmtSum = 0;
+    for (var f = 0; f < fmtList.length; f++) fmtSum += (Number(fmtList[f].count) || 0);
+    var stackHtml = '';
+    var listHtml = '';
+    for (var fi = 0; fi < fmtList.length; fi++) {
+      var fItem = fmtList[fi];
+      var cls = 'fmt-c' + (fi % 4);
+      var share = fmtSum ? ((fItem.count / fmtSum) * 100) : 0;
+      stackHtml += '<span class="stack-seg ' + cls + '" style="width:' + share.toFixed(2) + '%" title="' + esc(fItem.label) + ' ' + esc(fItem.count) + ' 部"></span>';
+      listHtml += ''
+        + '<div class="fmt-row">'
+        +   '<span class="fmt-left"><span class="fmt-dot ' + cls + '"></span><span>' + esc(fItem.label) + '</span></span>'
+        +   '<span class="fmt-num">' + esc(fItem.count) + ' 部 · ' + pct(fItem.count, fmtSum) + '</span>'
+        + '</div>';
+    }
+    els.formatStack.innerHTML = stackHtml;
+    els.formatList.innerHTML = listHtml;
+    els.formatNote.textContent = s.formatNote || '';
+  }
+
+  /* ---------- Build Filter Controls ---------- */
+  function buildControls(data) {
+    var eras = data.eras || [];
+    var picks = state.picks;
+
+    var eraCounts = {};
+    var genreMap = {};
+    var studioMap = {};
+    for (var i = 0; i < picks.length; i++) {
+      var row = picks[i];
+      eraCounts[row._era] = (eraCounts[row._era] || 0) + 1;
+      if (row.studio) studioMap[row.studio] = (studioMap[row.studio] || 0) + 1;
+      var gs = row.genres || [];
+      for (var gi = 0; gi < gs.length; gi++) {
+        genreMap[gs[gi]] = (genreMap[gs[gi]] || 0) + 1;
+      }
+    }
+
+    var pillsHtml = '<button type="button" class="era-pill is-active" data-era="all" aria-pressed="true">全部年代<small>' + picks.length + '</small></button>';
+    for (var e = 0; e < eras.length; e++) {
+      var er = eras[e];
+      pillsHtml += '<button type="button" class="era-pill" data-era="' + esc(er.id) + '" aria-pressed="false">' + esc(er.label) + '<small>' + (eraCounts[er.id] || 0) + '</small></button>';
+    }
+    els.eraPills.innerHTML = pillsHtml;
+
+    var sortedGenres = Object.keys(genreMap).sort(function (a, b) {
+      return genreMap[b] - genreMap[a] || a.localeCompare(b, 'zh-CN');
+    });
+    var gOpts = '<option value="">全部类型（' + sortedGenres.length + '）</option>';
+    for (var a = 0; a < sortedGenres.length; a++) {
+      var gName = sortedGenres[a];
       gOpts += '<option value="' + esc(gName) + '">' + esc(gName) + '（' + genreMap[gName] + '）</option>';
     }
     els.genreSelect.innerHTML = gOpts;
+
+    var sortedStudios = Object.keys(studioMap).sort(function (a, b) {
+      return studioMap[b] - studioMap[a] || a.localeCompare(b, 'zh-CN');
+    });
+    var sOpts = '<option value="">全部制作公司（' + sortedStudios.length + '）</option>';
+    for (var b = 0; b < sortedStudios.length; b++) {
+      var sName = sortedStudios[b];
+      sOpts += '<option value="' + esc(sName) + '">' + esc(sName) + '（' + studioMap[sName] + '）</option>';
+    }
+    els.studioSelect.innerHTML = sOpts;
   }
 
-  /* ---------- Filtering & Sorting ---------- */
+  /* ---------- Filter, Sort & Render Core + Four-Era Picks ---------- */
   function hasActiveFilters() {
-    return Boolean(state.query.trim() || state.decade !== 'all' || state.year || state.studio || state.genre);
+    return Boolean(state.query.trim() || state.era !== 'all' || state.genre || state.studio);
   }
 
   function syncControlUI() {
     els.searchClear.hidden = !state.query;
-    els.yearSelect.value = state.year;
-    els.studioSelect.value = state.studio;
     els.genreSelect.value = state.genre;
+    els.studioSelect.value = state.studio;
     els.sortSelect.value = state.sort;
-    var pills = els.decadePills.querySelectorAll('.decade-pill');
+    var pills = els.eraPills.querySelectorAll('.era-pill');
     for (var i = 0; i < pills.length; i++) {
-      var active = pills[i].getAttribute('data-decade') === state.decade;
+      var active = pills[i].getAttribute('data-era') === state.era;
       pills[i].classList.toggle('is-active', active);
       pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
+    var viewBtns = document.querySelectorAll('.view-btn[data-view]');
+    for (var v = 0; v < viewBtns.length; v++) {
+      var vActive = viewBtns[v].getAttribute('data-view') === state.viewMode;
+      viewBtns[v].classList.toggle('is-active', vActive);
+      viewBtns[v].setAttribute('aria-pressed', vActive ? 'true' : 'false');
+    }
+    els.picksModeNote.textContent = state.viewMode === 'detailed'
+      ? '当前为详细展开模式 · 全部展示原名与完整简介'
+      : '当前为简洁扫读模式 · 点卡片可展开原名与简介，或在上方切换详细';
     els.filterReset.hidden = !hasActiveFilters();
   }
 
-  function computeFiltered() {
+  function getFiltered() {
     var q = state.query.trim().toLowerCase();
-    var targetYear = state.year ? Number(state.year) : 0;
     var out = [];
-
-    for (var i = 0; i < state.items.length; i++) {
-      var it = state.items[i];
-      if (state.decade !== 'all' && it._decade !== state.decade) continue;
-      if (targetYear && it.year !== targetYear) continue;
-      if (state.studio && it.studio !== state.studio) continue;
-      if (state.genre && (!it.genres || it.genres.indexOf(state.genre) === -1)) continue;
-      if (q && it._search.indexOf(q) === -1) continue;
-      out.push(it);
+    for (var i = 0; i < state.picks.length; i++) {
+      var item = state.picks[i];
+      if (state.era !== 'all' && item._era !== state.era) continue;
+      if (state.genre && (!item.genres || item.genres.indexOf(state.genre) === -1)) continue;
+      if (state.studio && item.studio !== state.studio) continue;
+      if (q && item._search.indexOf(q) === -1) continue;
+      out.push(item);
     }
-
-    if (state.sort === 'title') {
-      out.sort(function (a, b) {
-        return String(a.title).localeCompare(String(b.title), 'zh-CN') || (b.year - a.year);
-      });
-    } else if (state.sort === 'asc') {
-      out.sort(function (a, b) {
-        return (a.year - b.year) || String(a.title).localeCompare(String(b.title), 'zh-CN');
-      });
-    } else {
-      out.sort(function (a, b) {
-        return (b.year - a.year) || String(a.title).localeCompare(String(b.title), 'zh-CN');
-      });
-    }
-    state.filtered = out;
+    out.sort(function (a, b) {
+      var diff = state.sort === 'asc' ? (sortKeyYM(a) - sortKeyYM(b)) : (sortKeyYM(b) - sortKeyYM(a));
+      if (diff !== 0) return diff;
+      return String(a.title).localeCompare(String(b.title), 'zh-CN');
+    });
+    return out;
   }
 
-  /* ---------- Entry Card Builder ---------- */
-  function buildEntryHtml(item) {
+  function buildTagsHtml(genres) {
+    var html = '';
+    var gs = genres || [];
+    for (var i = 0; i < gs.length; i++) {
+      html += '<button type="button" class="card-tag" data-filter-genre="' + esc(gs[i]) + '">' + esc(gs[i]) + '</button>';
+    }
+    return html;
+  }
+
+  function buildCoreCardHtml(item) {
     var href = safeHref(item.link);
     var titleHtml = href
       ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(item.title) + '</a>'
       : esc(item.title);
-    var linkBtnHtml = href
-      ? '<a class="entry-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">作品介绍 ↗</a>'
+    var linkBtn = href
+      ? '<a class="card-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">作品介绍 ↗</a>'
       : '';
-
-    var tagsHtml = '';
-    var gs = item.genres || [];
-    for (var i = 0; i < gs.length; i++) {
-      tagsHtml += '<button type="button" class="entry-tag" data-filter-genre="' + esc(gs[i]) + '">' + esc(gs[i]) + '</button>';
-    }
+    var tagsHtml = buildTagsHtml(item.genres);
 
     return ''
-      + '<article class="entry-row">'
-      +   '<div class="entry-top">'
-      +     '<div class="entry-meta">'
-      +       '<span class="entry-year">' + esc(item.year) + '</span>'
-      +       (item.format ? '<span class="entry-format">' + esc(item.format) + '</span>' : '')
-      +       (item.studio ? '<button type="button" class="entry-studio" data-filter-studio="' + esc(item.studio) + '" title="按制作公司筛选">' + esc(item.studio) + '</button>' : '')
+      + '<article class="core-card">'
+      +   '<div class="card-top">'
+      +     '<div class="card-meta">'
+      +       '<span class="core-seal">镇馆</span>'
+      +       '<span class="card-ym">' + esc(formatYM(item.year, item.month)) + '</span>'
+      +       (item.format ? '<span class="card-format">' + esc(item.format) + '</span>' : '')
+      +       (item.studio ? '<button type="button" class="card-studio" data-filter-studio="' + esc(item.studio) + '" title="按制作公司筛选">' + esc(item.studio) + '</button>' : '')
       +     '</div>'
-      +     linkBtnHtml
+      +     linkBtn
       +   '</div>'
-      +   '<div class="entry-title-wrap">'
-      +     '<h3 class="entry-title">' + titleHtml + '</h3>'
-      +     (item.orig ? '<p class="entry-orig">' + esc(item.orig) + '</p>' : '')
+      +   '<div class="card-title-row">'
+      +     '<div class="card-title-wrap">'
+      +       '<h3 class="card-title">' + titleHtml + '</h3>'
+      +       (item.orig ? '<p class="card-orig">' + esc(item.orig) + '</p>' : '')
+      +     '</div>'
+      +     (tagsHtml ? '<div class="card-tags">' + tagsHtml + '</div>' : '')
       +   '</div>'
-      +   (tagsHtml ? '<div class="entry-tags">' + tagsHtml + '</div>' : '')
-      +   (item.intro ? '<p class="entry-intro">' + esc(item.intro) + '</p>' : '')
-      +   (item.highlight ? '<p class="entry-highlight"><span class="hl-badge">爆点</span><span>' + esc(item.highlight) + '</span></p>' : '')
-      +   (item.note ? '<p class="entry-note">' + esc(item.note) + '</p>' : '')
+      +   (item.intro ? '<p class="card-intro">' + esc(item.intro) + '</p>' : '')
+      +   (item.highlight ? '<p class="card-highlight-full"><span class="hl-badge">爆点</span><span>' + esc(item.highlight) + '</span></p>' : '')
+      +   (item.note ? '<p class="card-note">' + esc(item.note) + '</p>' : '')
       + '</article>';
   }
 
-  /* ---------- Progressive / Chunked Renderer ---------- */
-  function updateStatusAndLoadBar() {
-    var total = state.items.length;
-    var matched = state.filtered.length;
-    var shown = state.renderedCount;
+  function buildPickCardHtml(item) {
+    var href = safeHref(item.link);
+    var titleHtml = href
+      ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(item.title) + '</a>'
+      : esc(item.title);
+    var linkBtn = href
+      ? '<a class="card-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">作品介绍 ↗</a>'
+      : '';
+    var tagsHtml = buildTagsHtml(item.genres);
+    var isDetailed = state.viewMode === 'detailed';
+    var isExpanded = isDetailed || Boolean(state.expandedIds[item._id]);
+
+    var toggleBtnHtml = !isDetailed
+      ? '<div class="pick-foot"><button type="button" class="pick-toggle" data-toggle-card="' + esc(item._id) + '" aria-expanded="' + (isExpanded ? 'true' : 'false') + '">'
+          + (isExpanded ? '收起简介 ▴' : '展开简介与原名 ▾')
+        + '</button></div>'
+      : '';
+
+    return ''
+      + '<article class="pick-card" data-card-id="' + esc(item._id) + '">'
+      +   '<div class="card-top">'
+      +     '<div class="card-meta">'
+      +       '<span class="card-ym">' + esc(formatYM(item.year, item.month)) + '</span>'
+      +       (item.format ? '<span class="card-format">' + esc(item.format) + '</span>' : '')
+      +       (item.studio ? '<button type="button" class="card-studio" data-filter-studio="' + esc(item.studio) + '" title="按制作公司筛选">' + esc(item.studio) + '</button>' : '')
+      +     '</div>'
+      +     linkBtn
+      +   '</div>'
+      +   '<div class="card-title-row">'
+      +     '<h4 class="card-title">' + titleHtml + '</h4>'
+      +     (tagsHtml ? '<div class="card-tags">' + tagsHtml + '</div>' : '')
+      +   '</div>'
+      +   (item.highlight ? '<p class="pick-hl-lite"><span class="hl-tag-lite">爆点</span><span>' + esc(item.highlight) + '</span></p>' : '')
+      +   '<div class="pick-expand-panel"' + (isExpanded ? '' : ' hidden') + '>'
+      +     (item.orig ? '<p class="card-orig">原名：' + esc(item.orig) + '</p>' : '')
+      +     (item.intro ? '<p class="card-intro">' + esc(item.intro) + '</p>' : '')
+      +     (item.note ? '<p class="card-note">' + esc(item.note) + '</p>' : '')
+      +   '</div>'
+      +   toggleBtnHtml
+      + '</article>';
+  }
+
+  function renderAll() {
+    if (!state.data) return;
+    syncControlUI();
+
+    var filtered = getFiltered();
+    var cores = [];
+    var picks = [];
+    for (var i = 0; i < filtered.length; i++) {
+      if (filtered[i].tier === 'core') cores.push(filtered[i]);
+      else picks.push(filtered[i]);
+    }
+
     var conds = [];
-    if (state.decade !== 'all') conds.push('年代：' + state.decade);
-    if (state.year) conds.push('年份：' + state.year);
-    if (state.studio) conds.push('工作室：' + state.studio);
+    if (state.era !== 'all') conds.push('年代：' + state.era);
     if (state.genre) conds.push('类型：' + state.genre);
+    if (state.studio) conds.push('工作室：' + state.studio);
     if (state.query.trim()) conds.push('关键词：「' + state.query.trim() + '」');
 
-    els.filterSummary.innerHTML = '当前匹配 <b>' + matched + '</b> / <b>' + total + '</b> 部'
-      + (shown < matched ? '（已渲染 <b>' + shown + '</b> 部）' : '')
+    els.filterSummary.innerHTML = '当前展示 <b>' + filtered.length + '</b> / <b>' + state.picks.length + '</b> 部精选（镇馆 <b>' + cores.length + '</b> · 优选 <b>' + picks.length + '</b>）'
       + (conds.length ? ' · ' + esc(conds.join(' / ')) : '');
 
-    var remaining = matched - shown;
-    if (remaining > 0) {
-      els.loadMoreText.textContent = '已显示 ' + shown + ' / ' + matched + ' 部，剩余 ' + remaining + ' 部';
-      els.loadMoreBar.hidden = false;
+    /* ② Core section */
+    els.coreCountNote.textContent = '共 ' + cores.length + ' 部核心代表作 · 全展开精排';
+    if (cores.length === 0) {
+      els.coreRoot.innerHTML = '<div class="empty-state" role="status"><p>当前筛选条件下暂无镇馆之作。</p></div>';
     } else {
-      els.loadMoreBar.hidden = true;
+      var coreHtml = '';
+      for (var c = 0; c < cores.length; c++) coreHtml += buildCoreCardHtml(cores[c]);
+      els.coreRoot.innerHTML = coreHtml;
     }
-  }
 
-  function appendNextChunk(targetCount) {
-    var list = state.filtered;
-    if (state.renderedCount >= list.length) return;
+    /* ③ Four-Era Picks section */
+    var erasOrdered = (state.data.eras || []).slice();
+    if (state.sort === 'asc') erasOrdered.reverse();
 
-    var end = Math.min(list.length, targetCount != null ? targetCount : (state.renderedCount + CHUNK_SIZE));
-    var groupedByYear = state.sort !== 'title';
+    var groups = {};
+    for (var p = 0; p < picks.length; p++) {
+      var it = picks[p];
+      if (!groups[it._era]) groups[it._era] = [];
+      groups[it._era].push(it);
+    }
 
-    if (!groupedByYear) {
-      var flatContainer = document.getElementById('flat-entry-list');
-      if (!flatContainer) {
-        flatContainer = document.createElement('div');
-        flatContainer.id = 'flat-entry-list';
-        flatContainer.className = 'entry-list';
-        els.archiveRoot.appendChild(flatContainer);
+    var visibleEras = [];
+    var picksHtml = '';
+    for (var e = 0; e < erasOrdered.length; e++) {
+      var era = erasOrdered[e];
+      var list = groups[era.id];
+      if (!list || !list.length) continue;
+      visibleEras.push({ id: 'era-' + era.id, label: era.label, count: list.length });
+
+      picksHtml += ''
+        + '<section class="era-section" id="era-' + esc(era.id) + '" aria-labelledby="h-era-' + esc(era.id) + '">'
+        +   '<div class="era-head">'
+        +     '<div class="era-head-main">'
+        +       '<h3 class="era-title" id="h-era-' + esc(era.id) + '">' + esc(era.label) + '</h3>'
+        +       '<span class="era-badge">' + list.length + ' 部优选</span>'
+        +     '</div>'
+        +   '</div>'
+        +   (era.lead ? '<p class="era-lead">' + esc(era.lead) + '</p>' : '')
+        +   '<div class="pick-list">';
+
+      for (var k = 0; k < list.length; k++) {
+        picksHtml += buildPickCardHtml(list[k]);
       }
-      var flatBuf = '';
-      for (var f = state.renderedCount; f < end; f++) {
-        flatBuf += buildEntryHtml(list[f]);
-      }
-      flatContainer.insertAdjacentHTML('beforeend', flatBuf);
-      state.renderedCount = end;
-      updateStatusAndLoadBar();
-      return;
+      picksHtml += '</div></section>';
     }
 
-    /* Count total items per year in current filtered set for accurate year badges */
-    var yearTotals = {};
-    for (var c = 0; c < list.length; c++) {
-      yearTotals[list[c].year] = (yearTotals[list[c].year] || 0) + 1;
-    }
-
-    var i = state.renderedCount;
-    while (i < end) {
-      var y = list[i].year;
-      var secId = 'year-' + y;
-      var sec = document.getElementById(secId);
-      var listEl;
-      if (!sec) {
-        sec = document.createElement('section');
-        sec.className = 'year-group';
-        sec.id = secId;
-        sec.setAttribute('data-year', String(y));
-        sec.setAttribute('aria-labelledby', 'h-year-' + y);
-        sec.innerHTML = ''
-          + '<div class="year-head">'
-          +   '<div class="year-head-main">'
-          +     '<h2 class="year-title" id="h-year-' + y + '">' + esc(y) + '</h2>'
-          +     '<span class="year-badge">' + yearTotals[y] + ' 部</span>'
-          +   '</div>'
-          +   '<span class="year-decade-tag">' + esc(decadeOf(y)) + '</span>'
-          + '</div>'
-          + '<div class="entry-list"></div>';
-        els.archiveRoot.appendChild(sec);
-      }
-      listEl = sec.querySelector('.entry-list');
-
-      var buf = '';
-      while (i < end && list[i].year === y) {
-        buf += buildEntryHtml(list[i]);
-        i++;
-      }
-      listEl.insertAdjacentHTML('beforeend', buf);
-    }
-
-    state.renderedCount = end;
-    updateStatusAndLoadBar();
-    updateScrollUI();
-  }
-
-  function ensureYearRendered(year) {
-    if (state.sort === 'title') {
-      state.sort = 'desc';
-      renderList();
-    }
-    var targetYear = Number(year);
-    var lastIdx = -1;
-    for (var i = 0; i < state.filtered.length; i++) {
-      if (state.filtered[i].year === targetYear) lastIdx = i;
-    }
-    if (lastIdx === -1) return null;
-    if (lastIdx + 1 > state.renderedCount) {
-      appendNextChunk(lastIdx + 1);
-    }
-    return document.getElementById('year-' + targetYear);
-  }
-
-  function renderList() {
-    syncControlUI();
-    computeFiltered();
-    state.renderedCount = 0;
-    els.archiveRoot.innerHTML = '';
-
-    if (state.filtered.length === 0) {
-      els.archiveRoot.innerHTML = ''
+    if (!picksHtml) {
+      els.picksRoot.innerHTML = ''
         + '<div class="empty-state" role="status">'
-        +   '<p>没有找到符合当前条件的追番记录。</p>'
-        +   '<button type="button" class="filter-reset" id="empty-reset-btn">重置全部筛选</button>'
+        +   '<p>当前筛选条件下暂无四年代优选作品。</p>'
+        +   (hasActiveFilters() ? '<button type="button" class="filter-reset" id="empty-reset-btn">重置全部筛选</button>' : '')
         + '</div>';
       var emptyBtn = document.getElementById('empty-reset-btn');
       if (emptyBtn) emptyBtn.addEventListener('click', resetFilters);
-      updateStatusAndLoadBar();
-      buildDirectory();
-      return;
+    } else {
+      els.picksRoot.innerHTML = picksHtml;
     }
 
-    appendNextChunk(CHUNK_SIZE);
-    buildDirectory();
+    buildDirectory(cores.length, visibleEras);
   }
 
   function resetFilters() {
     state.query = '';
-    state.decade = 'all';
-    state.year = '';
-    state.studio = '';
+    state.era = 'all';
     state.genre = '';
+    state.studio = '';
     els.searchInput.value = '';
-    renderList();
+    renderAll();
   }
 
-  /* ---------- Left Sticky Directory Rail & Mobile Drawer ---------- */
-  function buildDirectory() {
-    var list = state.filtered;
-    var yearCounts = {};
-    for (var i = 0; i < list.length; i++) {
-      var y = list[i].year;
-      yearCounts[y] = (yearCounts[y] || 0) + 1;
+  /* ---------- Directory Rail & Mobile Drawer ---------- */
+  var dirTargets = [];
+
+  function buildDirectory(coreCount, visibleEras) {
+    var items = [
+      { id: 'sec-stats', no: '01', label: '统计大盘', count: '658 部' },
+      { id: 'sec-controls', no: '02', label: '检索与视图', count: '' },
+      { id: 'sec-core', no: '03', label: '镇馆之作', count: coreCount + ' 部' }
+    ];
+    for (var i = 0; i < visibleEras.length; i++) {
+      var idx = i + 4;
+      items.push({
+        id: visibleEras[i].id,
+        no: (idx < 10 ? '0' : '') + idx,
+        label: visibleEras[i].label,
+        count: visibleEras[i].count + ' 部'
+      });
     }
+    dirTargets = items;
 
-    var decadesOrdered = DECADES.slice();
-    if (state.sort === 'asc') decadesOrdered.reverse();
-
-    var bodyHtml = '';
-    for (var d = 0; d < decadesOrdered.length; d++) {
-      var dec = decadesOrdered[d];
-      var yrs = [];
-      var decTotal = 0;
-      for (var yKey in yearCounts) {
-        if (!Object.prototype.hasOwnProperty.call(yearCounts, yKey)) continue;
-        var yNum = Number(yKey);
-        if (yNum >= dec.min && yNum <= dec.max) {
-          yrs.push(yNum);
-          decTotal += yearCounts[yKey];
-        }
-      }
-      if (!yrs.length) continue;
-      yrs.sort(function (a, b) { return state.sort === 'asc' ? (a - b) : (b - a); });
-
-      bodyHtml += '<div class="rail-decade">'
-        + '<div class="rail-decade-head"><span>' + esc(dec.label) + '</span><small>' + decTotal + ' 部</small></div>'
-        + '<div class="rail-years">';
-      for (var k = 0; k < yrs.length; k++) {
-        var yr = yrs[k];
-        bodyHtml += '<button type="button" class="rail-yr-btn" data-jump-year="' + yr + '">' + yr + '<small>' + yearCounts[yr] + '</small></button>';
-      }
-      bodyHtml += '</div></div>';
-    }
-
-    if (!bodyHtml) {
-      bodyHtml = '<p style="font-size:12px;color:var(--ink-3);padding:6px 8px;margin:0;">暂无匹配年份</p>';
+    var linksHtml = '';
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      linksHtml += ''
+        + '<a class="rail-link" href="#' + esc(it.id) + '" data-target="' + esc(it.id) + '">'
+        +   '<span class="rail-link-main">'
+        +     '<span class="rail-no">' + esc(it.no) + '</span>'
+        +     '<span class="rail-link-text">' + esc(it.label) + '</span>'
+        +   '</span>'
+        +   (it.count ? '<span class="rail-count">' + esc(it.count) + '</span>' : '')
+        + '</a>';
     }
 
     els.rail.innerHTML = ''
-      + '<div class="rail-head"><span>年份目录</span><span class="rail-pct" id="rail-pct">0%</span></div>'
+      + '<div class="rail-head"><span>本页目录</span><span class="rail-pct" id="rail-pct">0%</span></div>'
       + '<div class="rail-bar"><i id="rail-bar-fill"></i></div>'
-      + '<div class="rail-sub"><span>当前列表</span><small>' + list.length + ' 部</small></div>'
-      + bodyHtml
+      + '<div class="rail-sub"><span>追番档案</span><small>' + state.picks.length + ' 部精选</small></div>'
+      + '<nav aria-label="章节导航">' + linksHtml + '</nav>'
       + '<div class="rail-foot">'
-      +   '<a class="rail-link" href="#sec-controls">↑ 回到检索栏</a>'
-      +   '<a class="rail-link" href="index.html#anime">← 返回番影留帧</a>'
+      +   '<a class="rail-link" href="index.html#anime"><span class="rail-link-main"><span class="rail-no">←</span><span class="rail-link-text">返回番影留帧</span></span></a>'
       + '</div>';
 
-    els.tocDrawer.innerHTML = ''
-      + '<div class="rail-sub"><span>按年份跳转</span><small>' + list.length + ' 部</small></div>'
-      + bodyHtml;
-
+    els.tocDrawer.innerHTML = '<div class="rail-sub"><span>本页目录</span><small>' + state.picks.length + ' 部精选</small></div>' + linksHtml;
     updateScrollUI();
   }
 
@@ -1129,21 +1411,21 @@
     if (barEl) barEl.style.width = ratio + '%';
     if (els.topBtn) els.topBtn.hidden = scrollTop < 360;
 
-    var groups = els.archiveRoot.querySelectorAll('.year-group[data-year]');
-    var activeYear = groups.length ? groups[0].getAttribute('data-year') : '';
+    var activeId = dirTargets.length ? dirTargets[0].id : '';
     var atBottom = (scrollTop + window.innerHeight) >= (doc.scrollHeight - 24);
-    if (atBottom && groups.length) {
-      activeYear = groups[groups.length - 1].getAttribute('data-year');
+    if (atBottom && dirTargets.length) {
+      activeId = dirTargets[dirTargets.length - 1].id;
     } else {
-      for (var i = 0; i < groups.length; i++) {
-        if (groups[i].getBoundingClientRect().top <= 140) {
-          activeYear = groups[i].getAttribute('data-year');
+      for (var i = 0; i < dirTargets.length; i++) {
+        var node = document.getElementById(dirTargets[i].id);
+        if (node && node.getBoundingClientRect().top <= 140) {
+          activeId = dirTargets[i].id;
         }
       }
     }
-    var btns = document.querySelectorAll('.rail-yr-btn[data-jump-year]');
-    for (var j = 0; j < btns.length; j++) {
-      btns[j].classList.toggle('is-active', btns[j].getAttribute('data-jump-year') === activeYear);
+    var links = document.querySelectorAll('.page-rail .rail-link[data-target], .page-toc-drawer .rail-link[data-target]');
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle('is-active', links[j].getAttribute('data-target') === activeId);
     }
   }
 
@@ -1153,56 +1435,98 @@
     state.query = els.searchInput.value;
     els.searchClear.hidden = !state.query;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(renderList, 120);
+    searchTimer = setTimeout(renderAll, 120);
   });
 
   els.searchClear.addEventListener('click', function () {
     state.query = '';
     els.searchInput.value = '';
     els.searchInput.focus();
-    renderList();
+    renderAll();
   });
 
-  els.decadePills.addEventListener('click', function (e) {
-    var btn = e.target.closest('.decade-pill');
+  document.querySelector('.view-switch').addEventListener('click', function (e) {
+    var btn = e.target.closest('.view-btn[data-view]');
     if (!btn) return;
-    state.decade = btn.getAttribute('data-decade') || 'all';
-    if (state.decade !== 'all' && state.year && decadeOf(Number(state.year)) !== state.decade) {
-      state.year = '';
-    }
-    renderList();
+    var nextMode = btn.getAttribute('data-view');
+    if (nextMode === state.viewMode) return;
+    state.viewMode = nextMode;
+    renderAll();
   });
 
-  els.yearSelect.addEventListener('change', function () {
-    state.year = els.yearSelect.value;
-    if (state.year) state.decade = decadeOf(Number(state.year));
-    renderList();
-  });
-
-  els.studioSelect.addEventListener('change', function () {
-    state.studio = els.studioSelect.value;
-    renderList();
+  els.eraPills.addEventListener('click', function (e) {
+    var btn = e.target.closest('.era-pill');
+    if (!btn) return;
+    state.era = btn.getAttribute('data-era') || 'all';
+    renderAll();
   });
 
   els.genreSelect.addEventListener('change', function () {
     state.genre = els.genreSelect.value;
-    renderList();
+    renderAll();
+  });
+
+  els.studioSelect.addEventListener('change', function () {
+    state.studio = els.studioSelect.value;
+    renderAll();
   });
 
   els.sortSelect.addEventListener('change', function () {
     state.sort = els.sortSelect.value;
-    renderList();
+    renderAll();
   });
 
   els.filterReset.addEventListener('click', resetFilters);
 
-  /* Click studio or genre tag inside list to filter */
-  els.archiveRoot.addEventListener('click', function (e) {
+  /* Click dashboard genre/studio bar to filter curated picks */
+  els.genreBars.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-dash-genre]');
+    if (!btn) return;
+    var g = btn.getAttribute('data-dash-genre');
+    if (els.genreSelect.querySelector('option[value="' + g.replace(/"/g, '\\"') + '"]')) {
+      state.genre = (state.genre === g) ? '' : g;
+    } else {
+      state.query = g;
+      els.searchInput.value = g;
+    }
+    renderAll();
+    document.getElementById('sec-controls').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  els.studioBars.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-dash-studio]');
+    if (!btn) return;
+    var s = btn.getAttribute('data-dash-studio');
+    if (els.studioSelect.querySelector('option[value="' + s.replace(/"/g, '\\"') + '"]')) {
+      state.studio = (state.studio === s) ? '' : s;
+    } else {
+      state.query = s;
+      els.searchInput.value = s;
+    }
+    renderAll();
+    document.getElementById('sec-controls').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* Click tag / studio / expand toggle inside cards */
+  function handleCardClick(e) {
+    var toggleBtn = e.target.closest('[data-toggle-card]');
+    if (toggleBtn) {
+      var id = toggleBtn.getAttribute('data-toggle-card');
+      var card = toggleBtn.closest('.pick-card');
+      var panel = card ? card.querySelector('.pick-expand-panel') : null;
+      if (!panel) return;
+      var willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      state.expandedIds[id] = willOpen;
+      toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      toggleBtn.textContent = willOpen ? '收起简介 ▴' : '展开简介与原名 ▾';
+      return;
+    }
     var gBtn = e.target.closest('[data-filter-genre]');
     if (gBtn) {
       var g = gBtn.getAttribute('data-filter-genre');
       state.genre = (state.genre === g) ? '' : g;
-      renderList();
+      renderAll();
       els.filterSummary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
     }
@@ -1210,52 +1534,24 @@
     if (sBtn) {
       var s = sBtn.getAttribute('data-filter-studio');
       state.studio = (state.studio === s) ? '' : s;
-      renderList();
+      renderAll();
       els.filterSummary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  });
-
-  /* Directory rail / drawer year jump (auto-renders up to target year) */
-  function handleYearJump(e) {
-    var btn = e.target.closest('[data-jump-year]');
-    if (!btn) return;
-    var y = btn.getAttribute('data-jump-year');
-    var targetEl = ensureYearRendered(y);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    if (!els.tocDrawer.hidden) {
-      els.tocDrawer.hidden = true;
-      els.tocBtn.setAttribute('aria-expanded', 'false');
-    }
   }
-  els.rail.addEventListener('click', handleYearJump);
-  els.tocDrawer.addEventListener('click', handleYearJump);
-
-  /* Incremental load buttons + IntersectionObserver */
-  els.loadMoreBtn.addEventListener('click', function () {
-    appendNextChunk();
-  });
-  els.loadAllBtn.addEventListener('click', function () {
-    appendNextChunk(state.filtered.length);
-  });
-
-  if (typeof window.IntersectionObserver === 'function' && els.loadSentinel) {
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting && state.renderedCount > 0 && state.renderedCount < state.filtered.length) {
-          appendNextChunk();
-        }
-      }
-    }, { rootMargin: '280px 0px' });
-    io.observe(els.loadSentinel);
-  }
+  els.coreRoot.addEventListener('click', handleCardClick);
+  els.picksRoot.addEventListener('click', handleCardClick);
 
   /* Mobile TOC drawer & top button */
   els.tocBtn.addEventListener('click', function () {
     var willOpen = els.tocDrawer.hidden;
     els.tocDrawer.hidden = !willOpen;
     els.tocBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
+  els.tocDrawer.addEventListener('click', function (e) {
+    if (e.target.closest('a')) {
+      els.tocDrawer.hidden = true;
+      els.tocBtn.setAttribute('aria-expanded', 'false');
+    }
   });
   document.addEventListener('click', function (e) {
     if (!els.tocDrawer.hidden && !els.tocDrawer.contains(e.target) && e.target !== els.tocBtn) {
@@ -1279,21 +1575,22 @@
 
   /* ---------- Bootstrap & Load JSON ---------- */
   function hydrate(data) {
-    state.meta = data || {};
-    var raw = Array.isArray(data && data.items) ? data.items : [];
-    state.items = raw.map(function (item) {
+    state.data = data || {};
+    var eras = state.data.eras || [];
+    state.picks = (state.data.picks || []).map(function (item, idx) {
       var copy = Object.assign({}, item);
-      copy.year = Number(item.year) || 0;
-      copy._decade = decadeOf(copy.year);
+      copy._id = 'pick-' + idx;
+      copy._era = findEraId(copy, eras);
       copy._search = [
         item.title, item.orig, item.studio, item.format,
-        String(copy.year || ''), (item.genres || []).join(' '),
-        item.intro, item.highlight, item.note
+        formatYM(item.year, item.month), String(item.year || ''),
+        (item.genres || []).join(' '), item.intro, item.highlight, item.note
       ].join(' ').toLowerCase();
       return copy;
     });
-    renderOverviewAndControls();
-    renderList();
+    renderStats(state.data);
+    buildControls(state.data);
+    renderAll();
   }
 
   function showLoadError(err) {
@@ -1302,7 +1599,7 @@
       ? '当前通过本地文件（file://）直接打开，浏览器限制读取 data/anime-archive.json。请通过本地静态服务或线上地址访问。'
       : '追番档案数据加载失败（data/anime-archive.json），请刷新重试。';
     els.filterSummary.textContent = msg;
-    els.archiveRoot.innerHTML = '<div class="empty-state" role="alert"><p>' + esc(msg) + '</p></div>';
+    els.coreRoot.innerHTML = '<div class="empty-state" role="alert"><p>' + esc(msg) + '</p></div>';
     if (err && typeof console !== 'undefined' && console.error) {
       console.error('[anime-archive]', err);
     }
@@ -1310,6 +1607,12 @@
 
   window.AnimeArchive = {
     resetFilters: resetFilters,
+    setViewMode: function (mode) {
+      if (mode === 'compact' || mode === 'detailed') {
+        state.viewMode = mode;
+        renderAll();
+      }
+    },
     reload: function () {
       return fetch(DATA_URL, { cache: 'no-cache' })
         .then(function (res) {
