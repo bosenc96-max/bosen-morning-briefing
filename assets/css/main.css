@@ -278,6 +278,15 @@
       .tab-btn[aria-selected="true"] {
         background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700;
       }
+      .tab-sep {
+        flex: 0 0 auto;
+        width: 1px;
+        height: 16px;
+        margin: 0 4px;
+        background: var(--line-strong);
+        opacity: .75;
+        pointer-events: none;
+      }
       .tabs .upd {
         display: none; /* already shown cleanly in masthead & issue bar; kept in DOM for JS */
       }
@@ -1782,13 +1791,18 @@
       .about-card {
         background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--mint);
         border-radius: 16px; box-shadow: var(--shadow);
-        padding: 32px 36px; display: flex; gap: 28px; align-items: flex-start;
+        padding: 32px 36px; display: block;
+      }
+      .about-masthead {
+        display: flex; gap: 24px; align-items: center;
+        padding-bottom: 22px; border-bottom: 1px solid var(--line);
       }
       .about-avatar {
         width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
         border: 1px solid var(--line-strong); padding: 3px; background: var(--surface);
         flex: 0 0 auto;
       }
+      .about-intro-head { min-width: 0; }
       .about-body { min-width: 0; }
       .about-kicker {
         font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .22em;
@@ -1796,8 +1810,21 @@
       }
       .about-name {
         font-family: var(--serif); font-weight: 900; font-size: 24px; letter-spacing: .04em;
-        margin: 0 0 12px; color: var(--ink); line-height: 1.25;
+        margin: 0 0 8px; color: var(--ink); line-height: 1.25;
       }
+      .about-epigraph {
+        font-family: var(--serif); font-size: 15px; color: var(--ink-2);
+        letter-spacing: .06em; line-height: 1.65; margin: 0;
+      }
+      .about-chapters { margin-top: 6px; }
+      .about-chapter { padding: 20px 0; }
+      .about-chapter + .about-chapter { border-top: 1px dashed var(--line); }
+      .about-chapter:last-child { padding-bottom: 0; }
+      .about-chapter-title {
+        font-family: var(--serif); font-size: 15.5px; font-weight: 800;
+        color: var(--mint); letter-spacing: .08em; margin: 0 0 8px; line-height: 1.4;
+      }
+      .about-chapter p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.95; }
       .about-body p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.9; }
       .about-body p:last-child { margin-bottom: 0; }
 
@@ -2214,7 +2241,9 @@
         .tarot { padding: 24px 18px 20px; }
         .quote-card { padding: 22px 16px; }
         .quote-card .q { font-size: 20px; }
-        .about-card { flex-direction: column; align-items: center; text-align: center; padding: 22px 18px; gap: 14px; }
+        .about-card { padding: 22px 18px; text-align: left; }
+        .about-masthead { flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-bottom: 18px; }
+        .about-chapter { padding: 16px 0; }
         .brief-card, #view-about .mbti-card { padding: 18px 16px; }
         #view-about .char-foot { padding: 12px 16px; }
         #view-tutorial .tut-versions { grid-template-columns: 1fr; }
@@ -2874,8 +2903,9 @@ a, button, input, select, summary, [role="button"] { touch-action: manipulation;
    secnav 错位）。收紧后 861–1140px 均为单行、.tabs 高 59px。 */
 @media (min-width: 861px) and (max-width: 1140px) {
   .tabs { padding: 7px 16px; gap: 6px; }
-  .tabs-scroll { gap: 3px; flex-wrap: nowrap; }
-  .tabs > .tab-btn, .tabs-scroll > .tab-btn { padding: 6px 10px; }
+  .tabs-scroll { gap: 2px; flex-wrap: nowrap; }
+  .tabs > .tab-btn, .tabs-scroll > .tab-btn { padding: 6px 8px; font-size: 12.5px; }
+  .tab-sep { margin: 0 2px; height: 14px; }
   .tabs-actions { gap: 6px; width: 210px; /* 95+ P1: 定宽 160+6+44——搜索框内 <input> 的固有宽度（约 222px）会把 .tabs-actions 的 max-content 撑到 272px，挤占标签区，861px 下末个标签会与搜索框重叠；定宽后不再参与挤占 */ }
   .site-search { flex: 0 0 160px; min-width: 150px; }
   .masthead { padding: 12px 16px; }
