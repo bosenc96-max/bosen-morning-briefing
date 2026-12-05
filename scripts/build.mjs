@@ -1227,6 +1227,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'manifest.webmanifest')) ? ['manifest.webmanifest'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'specials.html')) ? ['specials.html'] : []),
   ];
   const contentMap = new Map(outputs.map((o) => [o.rel, o.content]));
   const fileRecords = trackedFiles.map((rel) => {
@@ -1242,6 +1243,7 @@ function main() {
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'specials.html')) ? ['specials.html'] : []),
   ];
   for (const rel of authoritativeSources) {
     const txt = readUtf8(rel);

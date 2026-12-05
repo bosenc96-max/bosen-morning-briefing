@@ -182,35 +182,144 @@
         }
       })();
 
-      /* ---------- masthead special issues dropdown ---------- */
+      /* ---------- masthead special issues dropdown (S-03/S-04/S-05) ---------- */
       (function () {
         var menu = document.getElementById('special-menu');
         var trigger = document.getElementById('special-trigger');
         var dropdown = document.getElementById('special-dropdown');
         if (!menu || !trigger || !dropdown) return;
-        function setOpen(open) {
+        var items = Array.prototype.slice.call(dropdown.querySelectorAll('a.special-item'));
+        var hoverMq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+        var openTimer = null;
+        var closeTimer = null;
+        /* V-S03 状态模型：pinned 表示用户用点击/键盘明确打开。
+           hover 打开后点箭头 = 钉住保持打开（不再被点击关掉）；
+           钉住后再点箭头才关闭。mouseleave/外部点击/Escape 仍关闭。 */
+        var pinned = false;
+
+        function canHover() {
+          return !!(hoverMq && hoverMq.matches);
+        }
+        function clearTimers() {
+          if (openTimer) { window.clearTimeout(openTimer); openTimer = null; }
+          if (closeTimer) { window.clearTimeout(closeTimer); closeTimer = null; }
+        }
+        function isOpen() {
+          return !dropdown.hidden;
+        }
+        function setOpen(open, pin) {
+          clearTimers();
+          pinned = !!(open && pin);
           trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+          trigger.setAttribute('aria-label', open ? '收起精选特刊清单' : '展开精选特刊清单');
+          trigger.title = open ? '收起精选特刊清单' : '展开精选特刊清单';
           dropdown.hidden = !open;
         }
+        function focusItem(idx) {
+          if (!items.length) return;
+          var next = (idx + items.length) % items.length;
+          items[next].focus();
+        }
+
         trigger.addEventListener('click', function (e) {
           e.stopPropagation();
-          setOpen(dropdown.hidden);
+          if (!isOpen()) {
+            setOpen(true, true);
+          } else if (!pinned) {
+            /* hover 已打开：点击是确认/钉住，不是关闭 */
+            setOpen(true, true);
+          } else {
+            setOpen(false);
+          }
         });
+        trigger.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            setOpen(true, true);
+            focusItem(0);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setOpen(true, true);
+            focusItem(0);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setOpen(true, true);
+            focusItem(items.length - 1);
+          } else if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+
         dropdown.addEventListener('click', function (e) {
           if (e.target.closest('a.special-item')) {
             setOpen(false);
           }
         });
+        dropdown.addEventListener('keydown', function (e) {
+          var idx = items.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            focusItem(idx < 0 ? 0 : idx + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            focusItem(idx < 0 ? items.length - 1 : idx - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            focusItem(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            focusItem(items.length - 1);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+
+        menu.addEventListener('mouseenter', function () {
+          if (!canHover()) return;
+          clearTimers();
+          if (!isOpen()) {
+            openTimer = window.setTimeout(function () { setOpen(true); }, 120);
+          }
+        });
+        menu.addEventListener('mouseleave', function () {
+          if (!canHover()) return;
+          clearTimers();
+          closeTimer = window.setTimeout(function () {
+            /* 焦点在下拉项内（键盘导航中）时不因鼠标移开关闭；
+               焦点只在触发器/主链接上时 mouseleave 照常关闭（含钉住态）。 */
+            if (items.indexOf(document.activeElement) === -1) {
+              setOpen(false);
+            }
+          }, 220);
+        });
+        menu.addEventListener('focusout', function (e) {
+          if (!isOpen()) return;
+          var next = e.relatedTarget;
+          if (!next || !menu.contains(next)) {
+            setOpen(false);
+          }
+        });
+
         document.addEventListener('click', function (e) {
-          if (!dropdown.hidden && !menu.contains(e.target)) {
+          if (isOpen() && !menu.contains(e.target)) {
             setOpen(false);
           }
         });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !dropdown.hidden) {
+          if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
             setOpen(false);
             trigger.focus();
           }
+        });
+        window.addEventListener('pageshow', function () {
+          setOpen(false);
         });
       })();
       /* ---------- About gallery evaluator filter ---------- */
