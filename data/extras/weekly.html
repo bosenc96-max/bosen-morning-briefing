@@ -5,11 +5,11 @@
             <span class="note" id="wk-range"></span>
           </div>
           <!-- The picker is part of the served markup, not built
-               only by script: the current complete week's pill is
-               here from the start, selected, even when it is the
-               only complete week so far. The script below refreshes
-               the row in place from the computed weeks. -->
-          <div class="wk-picker" id="wk-picker" role="group" aria-label="选择回顾周次"><button type="button" class="wk-pick" aria-pressed="true">11 月 9–15 日</button></div>
+               only by script: replaced in place by the computed
+               week switcher bar and month-grouped panel. -->
+          <div class="wk-picker" id="wk-picker" role="region" aria-label="选择回顾周次">
+            <div class="wk-bar"><span class="wk-cur-label serif">正在加载周次…</span></div>
+          </div>
           <div id="wk-root"></div>
         </section>
       </div>
