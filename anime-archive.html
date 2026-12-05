@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="moments-header.png">
+<title>追番档案：658 部统计大盘与代表作精选｜雨梦 · 朝间读物</title>
+<meta name="description" content="覆盖 1970s–2020s 共 658 部完整追番记录的聚合统计大盘，搭配镇馆之作与四年代优选长廊。雨梦 · 朝间读物。">
+<script>
+      /* Theme follow: matches the main site (src/index.template.html) and
+         standalone pages (buffett.html / tutorial-antigravity.html) — saved
+         localStorage 'briefing-theme' wins; otherwise follow system preference.
+         Runs before first paint. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return saved ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        window.addEventListener('pageshow', applyTheme);
+        window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+</script>
+<style>
+      :root {
+        color-scheme: light dark;
+        --radius: 12px;
+        --radius-sm: 6px;
+        --read-w: 880px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --blue: #6b9bc7; --blue-soft: #1d2935;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #7a7e86;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #946d14; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: var(--sans); font-size: 15px; line-height: 1.8;
+        -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+      }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.85; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      [hidden] { display: none !important; }
+
+      /* ---------- Masthead ---------- */
+      .masthead {
+        background: var(--surface);
+        border-top: 3px solid var(--ink);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 28px;
+      }
+      .mast-inner { max-width: calc(236px + var(--read-w) + 44px); margin: 0 auto; }
+      .mast-row {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 10px 20px;
+      }
+      .mast-brand { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px 10px; }
+      .mast-brand a.site {
+        font-family: var(--serif); font-weight: 900; font-size: 20px;
+        letter-spacing: .08em; color: var(--ink); text-decoration: none;
+      }
+      .seal {
+        display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em;
+        color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px;
+        vertical-align: 2px; text-decoration: none;
+      }
+      .mast-actions { display: inline-flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+      .mast-actions a.home {
+        font-size: 13px; color: var(--ink-2); text-decoration: none;
+        transition: color .16s ease;
+      }
+      .mast-actions a.home:hover { color: var(--mint); opacity: 1; }
+      .theme-toggle {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); width: 34px; height: 34px; border-radius: 999px;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+      }
+      .theme-toggle:hover { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
+
+      /* ---------- Page shell & left directory rail ---------- */
+      .page-rail { display: none; }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 38px 28px 56px; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 38px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat {
+          grid-column: 2; max-width: none; width: 100%; margin: 0;
+          padding-left: 0; padding-right: 0;
+        }
+      }
+      .rail-head {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 11px; font-weight: 700; letter-spacing: .12em;
+        color: var(--ink-3); margin-bottom: 6px;
+      }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 12px; font-weight: 700; color: var(--ink);
+        margin: 0 0 8px; padding: 0 6px;
+      }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link-main { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; }
+      .rail-link-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-count { font-family: var(--mono); font-size: 11px; color: var(--ink-3); flex: 0 0 auto; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no, .rail-link.is-active .rail-count { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
+      /* ---------- Hero ---------- */
+      .hero-kicker {
+        font-size: 11.5px; font-weight: 700; letter-spacing: .16em;
+        color: var(--mint); text-transform: uppercase; margin: 0 0 10px;
+      }
+      .feat h1 {
+        font-family: var(--serif); font-weight: 900;
+        font-size: clamp(26px, 4vw, 36px); line-height: 1.32; letter-spacing: .03em;
+        margin: 0 0 12px; color: var(--ink);
+      }
+      .feat .subtitle {
+        font-family: var(--serif); font-size: 16.5px; line-height: 1.82;
+        color: var(--ink-2); margin: 0 0 16px;
+      }
+      .byline {
+        display: flex; flex-wrap: wrap; gap: 6px 18px;
+        font-size: 12.5px; color: var(--ink-3); letter-spacing: .04em;
+        padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line);
+      }
+      .placeholder-banner {
+        background: var(--gold-soft);
+        border: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line-strong));
+        border-left: 3px solid var(--gold);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        padding: 13px 18px; margin: 0 0 28px;
+        font-size: 13.5px; line-height: 1.75; color: var(--ink);
+      }
+      .placeholder-banner strong { color: var(--gold); margin-right: 4px; }
+
+      /* ---------- Section headings ---------- */
+      section.blk { margin-bottom: 52px; scroll-margin-top: 20px; }
+      .blk-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 8px 14px;
+        border-bottom: 1.5px solid var(--line-strong); padding-bottom: 10px; margin-bottom: 22px;
+      }
+      .blk-head-left { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .blk-head .no {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: var(--mono); font-weight: 700; font-size: 11.5px; letter-spacing: .06em;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+      }
+      .blk-head h2 {
+        font-family: var(--serif); font-size: 22px; font-weight: 900;
+        margin: 0; letter-spacing: .04em; color: var(--ink);
+      }
+      .blk-head .head-note { font-size: 12.5px; color: var(--ink-3); }
+
+      /* ---------- ① Stats dashboard (658 real aggregate) ---------- */
+      .kpi-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px; margin-bottom: 22px;
+      }
+      .kpi-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 17px 18px 15px;
+        box-shadow: var(--shadow);
+      }
+      .kpi-card--accent { border-top: 2.5px solid var(--accent); }
+      .kpi-card--mint { border-top: 2.5px solid var(--mint); }
+      .kpi-label {
+        font-size: 12px; font-weight: 700; letter-spacing: .06em;
+        color: var(--ink-3); margin: 0 0 5px;
+      }
+      .kpi-val {
+        font-family: var(--serif); font-weight: 900; font-size: 26px;
+        line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums;
+      }
+      .kpi-unit {
+        font-family: var(--sans); font-size: 13px; font-weight: 600;
+        color: var(--ink-3); margin-left: 3px;
+      }
+      .kpi-sub { font-size: 12px; color: var(--ink-3); margin-top: 5px; line-height: 1.45; }
+
+      .dash-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .dash-panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px 22px 22px;
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column;
+      }
+      .dash-panel-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 8px; margin-bottom: 16px; padding-bottom: 10px;
+        border-bottom: 1px dashed var(--line);
+      }
+      .dash-panel-head h3 {
+        font-family: var(--serif); font-size: 16.5px; font-weight: 900;
+        margin: 0; color: var(--ink);
+      }
+      .dash-panel-head span { font-size: 12px; color: var(--ink-3); }
+
+      .bar-list { display: flex; flex-direction: column; gap: 11px; }
+      .bar-row { display: flex; flex-direction: column; gap: 4px; }
+      button.bar-row {
+        appearance: none; background: transparent; border: none; padding: 4px 6px;
+        margin: -4px -6px; border-radius: var(--radius-sm);
+        text-align: left; font: inherit; color: inherit; cursor: pointer;
+        transition: background-color .15s ease;
+      }
+      button.bar-row:hover { background: var(--surface-2); }
+      .bar-meta {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 10px; font-size: 13px;
+      }
+      .bar-label { font-weight: 700; color: var(--ink); }
+      .bar-num {
+        font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .bar-track {
+        height: 7px; background: var(--surface-2); border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%; border-radius: 999px; background: var(--mint);
+        transition: width .35s ease;
+      }
+      .bar-fill--peak { background: var(--accent); }
+      .dash-footnote {
+        margin: auto 0 0; padding-top: 14px; font-size: 12px; line-height: 1.65; color: var(--ink-3);
+      }
+
+      /* Stacked proportion bar for format distribution */
+      .stack-bar {
+        display: flex; height: 14px; border-radius: 999px; overflow: hidden;
+        background: var(--surface-2); margin: 4px 0 18px; gap: 2px;
+      }
+      .stack-seg { height: 100%; min-width: 4px; }
+      .fmt-c0 { background: var(--accent); }
+      .fmt-c1 { background: var(--mint); }
+      .fmt-c2 { background: var(--gold); }
+      .fmt-c3 { background: var(--blue); }
+      .fmt-list { display: flex; flex-direction: column; gap: 11px; }
+      .fmt-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; font-size: 13.5px; padding: 6px 8px;
+        background: var(--bg); border-radius: var(--radius-sm);
+      }
+      .fmt-left { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; color: var(--ink); }
+      .fmt-dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+      .fmt-num { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+      /* ---------- ② Filter & View Mode Toolbar ---------- */
+      .filter-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px 22px;
+        box-shadow: var(--shadow); margin-bottom: 30px; scroll-margin-top: 20px;
+      }
+      .filter-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+      }
+      .filter-row + .filter-row {
+        margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line);
+      }
+      .search-box { position: relative; flex: 1 1 280px; min-width: 0; }
+      .search-icon {
+        position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+        color: var(--ink-3); pointer-events: none; display: flex;
+      }
+      .search-input {
+        width: 100%; height: 40px; padding: 0 36px 0 36px;
+        background: var(--bg); color: var(--ink);
+        border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+        font: inherit; font-size: 14px;
+        transition: border-color .15s ease, background-color .15s ease;
+      }
+      .search-input::placeholder { color: var(--ink-3); }
+      .search-input:focus { border-color: var(--mint); background: var(--surface); outline: none; }
+      .search-clear {
+        position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+        appearance: none; border: none; background: transparent; color: var(--ink-3);
+        width: 28px; height: 28px; border-radius: 999px; cursor: pointer;
+        font-size: 16px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .search-clear:hover { background: var(--surface-2); color: var(--ink); }
+
+      /* Plan A: Compact / Detailed segmented switch */
+      .view-switch {
+        display: inline-flex; align-items: center;
+        background: var(--bg); border: 1px solid var(--line-strong);
+        border-radius: 999px; padding: 3px; flex: 0 0 auto;
+      }
+      .view-btn {
+        appearance: none; border: none; background: transparent;
+        color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 700;
+        padding: 5px 13px; border-radius: 999px; cursor: pointer;
+        transition: background-color .15s ease, color .15s ease;
+      }
+      .view-btn.is-active { background: var(--ink); color: var(--bg); }
+
+      .era-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+      .era-pill {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--bg);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600;
+        padding: 5px 13px; border-radius: 999px; cursor: pointer;
+        transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+      }
+      .era-pill:hover { border-color: var(--mint); color: var(--mint); }
+      .era-pill.is-active { background: var(--mint); border-color: var(--mint); color: #fff; }
+      .era-pill small { font-family: var(--mono); font-size: 11.5px; opacity: 0.82; margin-left: 4px; }
+
+      .filter-select {
+        height: 38px; padding: 0 11px;
+        background: var(--bg); color: var(--ink);
+        border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+        font: inherit; font-size: 13.5px; cursor: pointer;
+        flex: 1 1 160px; min-width: 140px;
+      }
+      .filter-select:focus { border-color: var(--mint); outline: none; }
+
+      .filter-status {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 8px 14px;
+        margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+        font-size: 13px; color: var(--ink-2);
+      }
+      .filter-status b { color: var(--ink); font-family: var(--mono); }
+      .filter-reset {
+        appearance: none; border: 1px solid var(--line-strong); background: transparent;
+        color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 700;
+        padding: 4px 12px; border-radius: 999px; cursor: pointer;
+        transition: background-color .15s ease, border-color .15s ease;
+      }
+      .filter-reset:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+      /* ---------- ③ Core Picks (镇馆之作 — full expanded feature cards) ---------- */
+      .core-lead {
+        margin: -8px 0 22px; font-size: 14.5px; line-height: 1.82; color: var(--ink-2);
+      }
+      .core-list { display: flex; flex-direction: column; gap: 18px; }
+      .core-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-top: 3px solid var(--accent);
+        border-radius: var(--radius); padding: 22px 24px;
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 12px;
+        transition: border-color .16s ease, box-shadow .16s ease;
+      }
+      .core-card:hover { border-color: var(--line-strong); border-top-color: var(--accent); box-shadow: var(--shadow-hover); }
+
+      .card-top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px 14px; flex-wrap: wrap;
+      }
+      .card-meta { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .core-seal {
+        font-size: 11px; font-weight: 800; letter-spacing: .08em;
+        color: #fff; background: var(--gold); padding: 2px 8px; border-radius: 4px;
+      }
+      .card-ym {
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 2px 8px; border-radius: 4px; font-variant-numeric: tabular-nums;
+      }
+      .card-format {
+        font-size: 12px; font-weight: 600; color: var(--ink-2);
+        background: var(--surface-2); padding: 2px 8px; border-radius: 4px;
+      }
+      .card-studio {
+        appearance: none; border: 1px solid transparent; background: transparent;
+        padding: 2px 7px; border-radius: 4px;
+        font: inherit; font-size: 12.5px; color: var(--ink-3); cursor: pointer;
+        transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+      }
+      .card-studio:hover {
+        color: var(--mint); background: var(--mint-soft);
+        border-color: color-mix(in srgb, var(--mint) 35%, var(--line));
+      }
+      .card-link {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 12.5px; font-weight: 700; color: var(--mint);
+        background: var(--mint-soft);
+        border: 1px solid color-mix(in srgb, var(--mint) 32%, var(--line));
+        padding: 4px 12px; border-radius: 999px;
+        text-decoration: none; white-space: nowrap;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .card-link:hover { background: var(--mint); color: #fff; border-color: var(--mint); opacity: 1; }
+
+      .card-title-row {
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 8px 14px;
+      }
+      .card-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .card-title {
+        font-family: var(--serif); font-weight: 900; font-size: 19px;
+        line-height: 1.4; margin: 0; color: var(--ink);
+      }
+      .card-title a { color: inherit; text-decoration: none; transition: color .15s ease; }
+      .card-title a:hover { color: var(--accent); opacity: 1; }
+      .card-orig {
+        font-size: 12.5px; color: var(--ink-3); line-height: 1.5;
+        margin: 0; overflow-wrap: anywhere;
+      }
+      .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+      .card-tag {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--bg);
+        color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600;
+        padding: 2px 10px; border-radius: 999px; cursor: pointer;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .card-tag:hover { background: var(--mint-soft); color: var(--mint); border-color: var(--mint); }
+
+      .card-intro {
+        margin: 0; font-size: 14.5px; line-height: 1.85; color: var(--ink-2);
+      }
+      .card-highlight-full {
+        margin: 0; padding: 11px 15px;
+        background: var(--accent-soft); border-left: 3px solid var(--accent);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        font-size: 14px; line-height: 1.75; color: var(--ink);
+        display: flex; align-items: baseline; gap: 9px;
+      }
+      .hl-badge {
+        flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .08em;
+        color: #fff; background: var(--accent); padding: 1px 7px; border-radius: 4px;
+      }
+      .card-note {
+        margin: 0; padding-top: 8px; border-top: 1px dashed var(--line);
+        font-size: 12.5px; line-height: 1.65; color: var(--ink-3);
+      }
+
+      /* ---------- ④ Four-Era Curated Picks (with narrative leads + Plan A compact/detailed) ---------- */
+      .era-section { margin-bottom: 48px; scroll-margin-top: 20px; }
+      .era-section:last-child { margin-bottom: 0; }
+      .era-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        flex-wrap: wrap; gap: 6px 16px;
+        padding-bottom: 10px; margin-bottom: 16px;
+        border-bottom: 1.5px solid var(--line-strong);
+      }
+      .era-head-main { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .era-title {
+        font-family: var(--serif); font-weight: 900; font-size: 22px;
+        letter-spacing: .04em; margin: 0; color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .era-badge {
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
+        color: var(--mint); background: var(--mint-soft);
+        padding: 2px 9px; border-radius: 999px;
+      }
+      .era-lead {
+        margin: 0 0 20px; padding: 14px 18px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-left: 3px solid var(--mint);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        font-family: var(--serif); font-size: 15px; line-height: 1.85; color: var(--ink-2);
+      }
+
+      .pick-list { display: flex; flex-direction: column; gap: 14px; }
+      .pick-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 17px 20px;
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 10px;
+        transition: border-color .16s ease, box-shadow .16s ease;
+      }
+      .pick-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-hover); }
+      .pick-card .card-title { font-size: 17.5px; }
+
+      /* Lighter editorial highlight line for compact scan mode */
+      .pick-hl-lite {
+        margin: 0; font-size: 13.5px; line-height: 1.72; color: var(--ink);
+        display: flex; align-items: baseline; gap: 8px;
+      }
+      .hl-tag-lite {
+        flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+        color: var(--accent); background: var(--accent-soft);
+        padding: 1px 6px; border-radius: 4px;
+      }
+      .pick-expand-panel {
+        display: flex; flex-direction: column; gap: 9px;
+        padding-top: 10px; border-top: 1px dashed var(--line);
+      }
+      .pick-foot {
+        display: flex; align-items: center; justify-content: flex-start;
+        margin-top: 2px;
+      }
+      .pick-toggle {
+        appearance: none; border: none; background: transparent; padding: 2px 0;
+        font: inherit; font-size: 12.5px; font-weight: 700; color: var(--mint);
+        cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        transition: opacity .15s ease;
+      }
+      .pick-toggle:hover { opacity: 0.78; }
+
+      .empty-state {
+        background: var(--surface); border: 1px dashed var(--line-strong);
+        border-radius: var(--radius); padding: 40px 24px; text-align: center;
+      }
+      .empty-state p { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; }
+
+      /* ---------- ⑤ Footer & scope note ---------- */
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 44px; }
+      .scope-note {
+        background: var(--surface); border: 1px solid var(--line);
+        border-left: 3px solid var(--mint);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        padding: 15px 18px; margin: 0 0 22px;
+        font-size: 13.5px; line-height: 1.8; color: var(--ink-2);
+      }
+      .scope-note strong { color: var(--ink); }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back {
+        display: block; text-align: center; font-size: 14px; padding: 14px 16px;
+        border: 1px solid var(--line-strong); border-radius: var(--radius);
+        background: var(--surface); color: var(--ink); text-decoration: none;
+        transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+      }
+      .feat-foot .back-primary {
+        border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+        font-weight: 700;
+      }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      .colophon {
+        text-align: center; font-size: 12px; color: var(--ink-3);
+        letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8;
+      }
+
+      /* ---------- Mobile TOC drawer & FAB ---------- */
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 40px; }
+        footer.feat-foot { padding: 0 16px 34px; }
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dash-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 640px) {
+        .feat .subtitle { font-size: 15.5px; }
+        .blk-head h2 { font-size: 19px; }
+        .kpi-card { padding: 14px 14px 12px; }
+        .kpi-val { font-size: 22px; }
+        .dash-panel { padding: 16px 16px 18px; }
+        .filter-card { padding: 16px; }
+        .filter-select { flex: 1 1 100%; min-width: 0; }
+        .core-card { padding: 18px 16px; }
+        .pick-card { padding: 15px 16px; }
+        .card-highlight-full { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 13px; }
+        .era-lead { padding: 12px 14px; font-size: 14.5px; }
+        .feat-foot-links { grid-template-columns: 1fr; }
+      }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span class="mast-brand">
+        <a class="site" href="index.html">雨梦 · 朝间读物</a>
+        <span class="seal">追番档案</span>
+      </span>
+      <div class="mast-actions">
+        <a class="home" href="index.html#anime">← 返回番影留帧</a>
+        <a class="home" href="index.html">首页</a>
+        <button class="theme-toggle" id="archive-theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="feat-shell">
+  <aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+
+  <main class="feat" id="main" tabindex="-1">
+    <p class="hero-kicker">Anime Archive · 1970s–2020s</p>
+    <h1>追番档案：统计大盘与代表作精选</h1>
+    <p class="subtitle">跨越六个年代的 658 部完整追番聚合画像，搭配重点精排的「镇馆之作」与按四年代脉络整理的「优选长廊」。</p>
+    <div class="byline">
+      <span id="byline-scope">统计口径：658 部完整记录（1970s–2020s）</span>
+      <span>公开展出：<b id="byline-picks-count">—</b> 部精选</span>
+      <span>更新：<time id="byline-updated">—</time></span>
+    </div>
+
+    <div class="placeholder-banner" id="placeholder-banner" role="note" hidden></div>
+
+    <!-- ① 统计大盘（658 部真实聚合） -->
+    <section class="blk" id="sec-stats" aria-labelledby="h-stats">
+      <div class="blk-head">
+        <div class="blk-head-left">
+          <span class="no">01</span>
+          <h2 id="h-stats">统计大盘</h2>
+        </div>
+        <span class="head-note" id="stats-scope-tag">聚合口径：658 部完整追番记录</span>
+      </div>
+
+      <div class="kpi-grid" aria-label="核心统计指标">
+        <div class="kpi-card kpi-card--accent">
+          <p class="kpi-label">完整追番记录</p>
+          <div class="kpi-val"><span id="kpi-total">—</span><span class="kpi-unit">部</span></div>
+          <div class="kpi-sub">真实聚合统计全量口径</div>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">横跨年代</p>
+          <div class="kpi-val"><span id="kpi-decades">—</span><span class="kpi-unit">个年代</span></div>
+          <div class="kpi-sub" id="kpi-span">1970s – 2020s</div>
+        </div>
+        <div class="kpi-card">
+          <p class="kpi-label">最偏爱类型</p>
+          <div class="kpi-val"><span id="kpi-top-genre">—</span></div>
+          <div class="kpi-sub" id="kpi-top-genre-sub">—</div>
+        </div>
+        <div class="kpi-card kpi-card--mint">
+          <p class="kpi-label">本页公开精选</p>
+          <div class="kpi-val"><span id="kpi-picks">—</span><span class="kpi-unit">部</span></div>
+          <div class="kpi-sub" id="kpi-picks-sub">镇馆 + 四年代优选</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-panel" aria-labelledby="h-era-dist">
+          <div class="dash-panel-head">
+            <h3 id="h-era-dist">年代分布</h3>
+            <span>共 658 部</span>
+          </div>
+          <div class="bar-list" id="era-bars"></div>
+        </div>
+
+        <div class="dash-panel" aria-labelledby="h-genre-pref">
+          <div class="dash-panel-head">
+            <h3 id="h-genre-pref">类型偏好 Top 9</h3>
+            <span>点击可在精选区筛选</span>
+          </div>
+          <div class="bar-list" id="genre-bars"></div>
+          <p class="dash-footnote" id="genre-note"></p>
+        </div>
+
+        <div class="dash-panel" aria-labelledby="h-studio-top">
+          <div class="dash-panel-head">
+            <h3 id="h-studio-top">制作公司 Top 8</h3>
+            <span>点击可在精选区筛选</span>
+          </div>
+          <div class="bar-list" id="studio-bars"></div>
+          <p class="dash-footnote" id="studio-note"></p>
+        </div>
+
+        <div class="dash-panel" aria-labelledby="h-format-dist">
+          <div class="dash-panel-head">
+            <h3 id="h-format-dist">作品形式分布</h3>
+            <span>主要放送形态</span>
+          </div>
+          <div class="stack-bar" id="format-stack" aria-hidden="true"></div>
+          <div class="fmt-list" id="format-list"></div>
+          <p class="dash-footnote" id="format-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 检索与视图切换（作用于精选层） -->
+    <section class="filter-card" id="sec-controls" aria-label="精选检索与视图切换">
+      <div class="filter-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input class="search-input" id="search-input" type="search" placeholder="搜索片名、原名、制作公司、类型、简介或爆点…" aria-label="搜索精选作品" autocomplete="off">
+          <button class="search-clear" id="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+        </div>
+        <div class="view-switch" role="group" aria-label="优选长廊显示模式">
+          <button type="button" class="view-btn is-active" data-view="compact" aria-pressed="true">简洁扫读</button>
+          <button type="button" class="view-btn" data-view="detailed" aria-pressed="false">详细展开</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="era-pills" id="era-pills" role="group" aria-label="按年代筛选"></div>
+      </div>
+
+      <div class="filter-row">
+        <select class="filter-select" id="genre-select" aria-label="按类型筛选">
+          <option value="">全部类型</option>
+        </select>
+        <select class="filter-select" id="studio-select" aria-label="按制作公司筛选">
+          <option value="">全部制作公司</option>
+        </select>
+        <select class="filter-select" id="sort-select" aria-label="排序方式">
+          <option value="desc">发布年月：新 → 旧</option>
+          <option value="asc">发布年月：旧 → 新</option>
+        </select>
+      </div>
+
+      <div class="filter-status">
+        <span id="filter-summary">正在加载追番档案数据…</span>
+        <button class="filter-reset" id="filter-reset" type="button" hidden>重置筛选</button>
+      </div>
+    </section>
+
+    <!-- ② 镇馆之作（15–20 部大卡全展开） -->
+    <section class="blk" id="sec-core" aria-labelledby="h-core">
+      <div class="blk-head">
+        <div class="blk-head-left">
+          <span class="no">02</span>
+          <h2 id="h-core">镇馆之作</h2>
+        </div>
+        <span class="head-note" id="core-count-note">核心代表作 · 全展开精排</span>
+      </div>
+      <p class="core-lead">从四十年片单中挑出的最核心代表作，默认全展开呈现完整简介、一句爆点与外部介绍直达。</p>
+      <div class="core-list" id="core-root" aria-live="polite"></div>
+    </section>
+
+    <!-- ③ 四年代优选长廊（每章 2–3 句年代导语 + 方案 A 简洁默认 / 详细切换） -->
+    <section class="blk" id="sec-picks" aria-labelledby="h-picks">
+      <div class="blk-head">
+        <div class="blk-head-left">
+          <span class="no">03</span>
+          <h2 id="h-picks">四年代优选长廊</h2>
+        </div>
+        <span class="head-note" id="picks-mode-note">默认简洁扫读 · 点卡片可展开简介，或在上方一键切换详细</span>
+      </div>
+      <div id="picks-root" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+<footer class="feat-foot">
+  <div class="scope-note">
+    <strong>统计口径说明：</strong>本页「统计大盘」基于完整追番记录（共 <span id="foot-total">658</span> 部，覆盖 <span id="foot-span">1970s–2020s</span>）聚合核算；「镇馆之作」与「四年代优选长廊」为公开代表作精选集，原始 658 条完整名单不收录于公开仓库。条目外链均在新标签页打开。
+  </div>
+  <div class="feat-foot-links">
+    <a class="back back-primary" href="index.html#anime">← 返回番影留帧</a>
+    <a class="back" href="index.html">返回晨间简报首页</a>
+  </div>
+  <p class="colophon">雨梦 · 朝间读物（公开版）｜追番档案（658 部统计大盘 · 代表作精选）</p>
+</footer>
+
+<div class="page-fab">
+  <button class="fab-btn" id="page-toc-btn" type="button" aria-expanded="false" aria-controls="page-toc-drawer">目录</button>
+  <button class="fab-btn" id="page-top-btn" type="button" aria-label="回到顶部" hidden>↑ 顶部</button>
+</div>
+<div class="page-toc-drawer" id="page-toc-drawer" hidden aria-label="本页目录"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA_URL = './data/anime-archive.json';
+
+  var state = {
+    data: null,
+    picks: [],
+    query: '',
+    era: 'all',
+    genre: '',
+    studio: '',
+    sort: 'desc',
+    viewMode: 'compact', /* 'compact' (Plan A default) | 'detailed' */
+    expandedIds: {}
+  };
+
+  var els = {
+    themeBtn: document.getElementById('archive-theme-toggle'),
+    iconMoon: document.getElementById('theme-icon-moon'),
+    iconSun: document.getElementById('theme-icon-sun'),
+    bylineScope: document.getElementById('byline-scope'),
+    bylinePicks: document.getElementById('byline-picks-count'),
+    bylineUpdated: document.getElementById('byline-updated'),
+    placeholderBanner: document.getElementById('placeholder-banner'),
+    statsScopeTag: document.getElementById('stats-scope-tag'),
+    kpiTotal: document.getElementById('kpi-total'),
+    kpiDecades: document.getElementById('kpi-decades'),
+    kpiSpan: document.getElementById('kpi-span'),
+    kpiTopGenre: document.getElementById('kpi-top-genre'),
+    kpiTopGenreSub: document.getElementById('kpi-top-genre-sub'),
+    kpiPicks: document.getElementById('kpi-picks'),
+    kpiPicksSub: document.getElementById('kpi-picks-sub'),
+    eraBars: document.getElementById('era-bars'),
+    genreBars: document.getElementById('genre-bars'),
+    genreNote: document.getElementById('genre-note'),
+    studioBars: document.getElementById('studio-bars'),
+    studioNote: document.getElementById('studio-note'),
+    formatStack: document.getElementById('format-stack'),
+    formatList: document.getElementById('format-list'),
+    formatNote: document.getElementById('format-note'),
+    searchInput: document.getElementById('search-input'),
+    searchClear: document.getElementById('search-clear'),
+    eraPills: document.getElementById('era-pills'),
+    genreSelect: document.getElementById('genre-select'),
+    studioSelect: document.getElementById('studio-select'),
+    sortSelect: document.getElementById('sort-select'),
+    filterSummary: document.getElementById('filter-summary'),
+    filterReset: document.getElementById('filter-reset'),
+    secCore: document.getElementById('sec-core'),
+    coreCountNote: document.getElementById('core-count-note'),
+    coreRoot: document.getElementById('core-root'),
+    secPicks: document.getElementById('sec-picks'),
+    picksModeNote: document.getElementById('picks-mode-note'),
+    picksRoot: document.getElementById('picks-root'),
+    footTotal: document.getElementById('foot-total'),
+    footSpan: document.getElementById('foot-span'),
+    rail: document.getElementById('page-rail'),
+    tocBtn: document.getElementById('page-toc-btn'),
+    tocDrawer: document.getElementById('page-toc-drawer'),
+    topBtn: document.getElementById('page-top-btn')
+  };
+
+  /* ---------- Theme toggle synced with main site ---------- */
+  function syncThemeButton() {
+    var isDark = document.documentElement.classList.contains('dark');
+    if (els.iconMoon) els.iconMoon.hidden = isDark;
+    if (els.iconSun) els.iconSun.hidden = !isDark;
+    if (els.themeBtn) {
+      var label = isDark ? '切换到浅色模式' : '切换到深色模式';
+      els.themeBtn.setAttribute('aria-label', label);
+      els.themeBtn.setAttribute('title', label);
+    }
+  }
+  syncThemeButton();
+  window.addEventListener('pageshow', syncThemeButton);
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'briefing-theme') syncThemeButton();
+  });
+  if (els.themeBtn) {
+    els.themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      try { localStorage.setItem('briefing-theme', next); } catch (e) {}
+      if (typeof window.syncStandaloneTheme === 'function') {
+        window.syncStandaloneTheme();
+      } else {
+        document.documentElement.classList.remove('dark', 'light');
+        document.documentElement.classList.add(next);
+      }
+      syncThemeButton();
+    });
+  }
+
+  /* ---------- Helpers ---------- */
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function safeHref(url) {
+    var s = String(url || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
+
+  function formatYM(year, month) {
+    var y = Number(year) || 0;
+    var m = Number(month) || 0;
+    if (!y) return '—';
+    if (m >= 1 && m <= 12) return y + '.' + (m < 10 ? '0' + m : String(m));
+    return String(y);
+  }
+
+  function sortKeyYM(item) {
+    return (Number(item.year) || 0) * 100 + (Number(item.month) || 0);
+  }
+
+  function pct(part, total) {
+    if (!total) return '0%';
+    return ((part / total) * 100).toFixed(1) + '%';
+  }
+
+  function findEraId(item, eras) {
+    if (item.era) return item.era;
+    var y = Number(item.year) || 0;
+    for (var i = 0; i < eras.length; i++) {
+      if (y >= eras[i].min && y <= eras[i].max) return eras[i].id;
+    }
+    return 'other';
+  }
+
+  /* ---------- ① Render Stats Dashboard ---------- */
+  function renderStats(data) {
+    var s = data.stats || {};
+    var total = Number(s.totalRecords) || 658;
+    var spanLabel = s.spanLabel || '1970s–2020s';
+    var decadeCount = Number(s.decadeCount) || (s.eraDistribution ? s.eraDistribution.length : 6);
+    var coreCount = 0;
+    var pickCount = 0;
+    for (var i = 0; i < state.picks.length; i++) {
+      if (state.picks[i].tier === 'core') coreCount++;
+      else pickCount++;
+    }
+
+    els.bylineScope.textContent = '统计口径：' + total + ' 部完整记录（' + spanLabel + '）';
+    els.bylinePicks.textContent = String(state.picks.length);
+    els.bylineUpdated.textContent = data.updatedAt || '—';
+    els.statsScopeTag.textContent = '聚合口径：' + total + ' 部完整追番记录';
+
+    els.kpiTotal.textContent = String(total);
+    els.kpiDecades.textContent = String(decadeCount);
+    els.kpiSpan.textContent = spanLabel.replace('–', ' – ');
+    if (s.genrePreferences && s.genrePreferences.length) {
+      var topG = s.genrePreferences[0];
+      els.kpiTopGenre.textContent = topG.label;
+      els.kpiTopGenreSub.textContent = topG.count + ' 部 · 占 ' + pct(topG.count, total);
+    }
+    els.kpiPicks.textContent = String(state.picks.length);
+    els.kpiPicksSub.textContent = '镇馆 ' + coreCount + ' 部 + 四年代优选 ' + pickCount + ' 部';
+
+    els.footTotal.textContent = String(total);
+    els.footSpan.textContent = spanLabel;
+
+    if (data.isPlaceholder && data.placeholderNotice) {
+      els.placeholderBanner.innerHTML = '<strong>骨架与占位说明</strong>' + esc(data.placeholderNotice);
+      els.placeholderBanner.hidden = false;
+    } else {
+      els.placeholderBanner.hidden = true;
+    }
+
+    /* Era distribution (1970s–2020s) */
+    var eraList = s.eraDistribution || [];
+    var maxEra = 0;
+    for (var e = 0; e < eraList.length; e++) {
+      if (eraList[e].count > maxEra) maxEra = eraList[e].count;
+    }
+    var eraHtml = '';
+    for (var j = 0; j < eraList.length; j++) {
+      var item = eraList[j];
+      var w = maxEra ? Math.max(2, Math.round((item.count / maxEra) * 100)) : 0;
+      var isPeak = item.count === maxEra && maxEra > 0;
+      eraHtml += ''
+        + '<div class="bar-row">'
+        +   '<div class="bar-meta">'
+        +     '<span class="bar-label">' + esc(item.label) + '</span>'
+        +     '<span class="bar-num">' + esc(item.count) + ' 部 · ' + pct(item.count, total) + '</span>'
+        +   '</div>'
+        +   '<div class="bar-track"><div class="bar-fill' + (isPeak ? ' bar-fill--peak' : '') + '" style="width:' + w + '%"></div></div>'
+        + '</div>';
+    }
+    els.eraBars.innerHTML = eraHtml;
+
+    /* Genre preference Top 9 (clickable to filter picks) */
+    var genreList = s.genrePreferences || [];
+    var maxGenre = 0;
+    for (var g = 0; g < genreList.length; g++) {
+      if (genreList[g].count > maxGenre) maxGenre = genreList[g].count;
+    }
+    var genreHtml = '';
+    for (var k = 0; k < genreList.length; k++) {
+      var gItem = genreList[k];
+      var gw = maxGenre ? Math.max(4, Math.round((gItem.count / maxGenre) * 100)) : 0;
+      genreHtml += ''
+        + '<button type="button" class="bar-row" data-dash-genre="' + esc(gItem.label) + '" title="在下方精选区筛选「' + esc(gItem.label) + '」">'
+        +   '<div class="bar-meta">'
+        +     '<span class="bar-label">' + esc(gItem.label) + '</span>'
+        +     '<span class="bar-num">' + esc(gItem.count) + ' 部 · ' + pct(gItem.count, total) + '</span>'
+        +   '</div>'
+        +   '<div class="bar-track"><div class="bar-fill' + (k === 0 ? ' bar-fill--peak' : '') + '" style="width:' + gw + '%"></div></div>'
+        + '</button>';
+    }
+    els.genreBars.innerHTML = genreHtml;
+    els.genreNote.textContent = s.genreNote || '';
+
+    /* Studio Top 8 (clickable to filter picks) */
+    var studioList = s.studioTop || [];
+    var maxStudio = 0;
+    for (var st = 0; st < studioList.length; st++) {
+      if (studioList[st].count > maxStudio) maxStudio = studioList[st].count;
+    }
+    var studioHtml = '';
+    for (var si = 0; si < studioList.length; si++) {
+      var sItem = studioList[si];
+      var sw = maxStudio ? Math.max(6, Math.round((sItem.count / maxStudio) * 100)) : 0;
+      studioHtml += ''
+        + '<button type="button" class="bar-row" data-dash-studio="' + esc(sItem.label) + '" title="在下方精选区筛选「' + esc(sItem.label) + '」">'
+        +   '<div class="bar-meta">'
+        +     '<span class="bar-label">' + esc(sItem.label) + '</span>'
+        +     '<span class="bar-num">' + esc(sItem.count) + ' 部</span>'
+        +   '</div>'
+        +   '<div class="bar-track"><div class="bar-fill' + (si === 0 ? ' bar-fill--peak' : '') + '" style="width:' + sw + '%"></div></div>'
+        + '</button>';
+    }
+    els.studioBars.innerHTML = studioHtml;
+    els.studioNote.textContent = s.studioNote || '';
+
+    /* Format distribution (stacked bar + legend) */
+    var fmtList = s.formatDistribution || [];
+    var fmtSum = 0;
+    for (var f = 0; f < fmtList.length; f++) fmtSum += (Number(fmtList[f].count) || 0);
+    var stackHtml = '';
+    var listHtml = '';
+    for (var fi = 0; fi < fmtList.length; fi++) {
+      var fItem = fmtList[fi];
+      var cls = 'fmt-c' + (fi % 4);
+      var share = fmtSum ? ((fItem.count / fmtSum) * 100) : 0;
+      stackHtml += '<span class="stack-seg ' + cls + '" style="width:' + share.toFixed(2) + '%" title="' + esc(fItem.label) + ' ' + esc(fItem.count) + ' 部"></span>';
+      listHtml += ''
+        + '<div class="fmt-row">'
+        +   '<span class="fmt-left"><span class="fmt-dot ' + cls + '"></span><span>' + esc(fItem.label) + '</span></span>'
+        +   '<span class="fmt-num">' + esc(fItem.count) + ' 部 · ' + pct(fItem.count, fmtSum) + '</span>'
+        + '</div>';
+    }
+    els.formatStack.innerHTML = stackHtml;
+    els.formatList.innerHTML = listHtml;
+    els.formatNote.textContent = s.formatNote || '';
+  }
+
+  /* ---------- Build Filter Controls ---------- */
+  function buildControls(data) {
+    var eras = data.eras || [];
+    var picks = state.picks;
+
+    var eraCounts = {};
+    var genreMap = {};
+    var studioMap = {};
+    for (var i = 0; i < picks.length; i++) {
+      var row = picks[i];
+      eraCounts[row._era] = (eraCounts[row._era] || 0) + 1;
+      if (row.studio) studioMap[row.studio] = (studioMap[row.studio] || 0) + 1;
+      var gs = row.genres || [];
+      for (var gi = 0; gi < gs.length; gi++) {
+        genreMap[gs[gi]] = (genreMap[gs[gi]] || 0) + 1;
+      }
+    }
+
+    var pillsHtml = '<button type="button" class="era-pill is-active" data-era="all" aria-pressed="true">全部年代<small>' + picks.length + '</small></button>';
+    for (var e = 0; e < eras.length; e++) {
+      var er = eras[e];
+      pillsHtml += '<button type="button" class="era-pill" data-era="' + esc(er.id) + '" aria-pressed="false">' + esc(er.label) + '<small>' + (eraCounts[er.id] || 0) + '</small></button>';
+    }
+    els.eraPills.innerHTML = pillsHtml;
+
+    var sortedGenres = Object.keys(genreMap).sort(function (a, b) {
+      return genreMap[b] - genreMap[a] || a.localeCompare(b, 'zh-CN');
+    });
+    var gOpts = '<option value="">全部类型（' + sortedGenres.length + '）</option>';
+    for (var a = 0; a < sortedGenres.length; a++) {
+      var gName = sortedGenres[a];
+      gOpts += '<option value="' + esc(gName) + '">' + esc(gName) + '（' + genreMap[gName] + '）</option>';
+    }
+    els.genreSelect.innerHTML = gOpts;
+
+    var sortedStudios = Object.keys(studioMap).sort(function (a, b) {
+      return studioMap[b] - studioMap[a] || a.localeCompare(b, 'zh-CN');
+    });
+    var sOpts = '<option value="">全部制作公司（' + sortedStudios.length + '）</option>';
+    for (var b = 0; b < sortedStudios.length; b++) {
+      var sName = sortedStudios[b];
+      sOpts += '<option value="' + esc(sName) + '">' + esc(sName) + '（' + studioMap[sName] + '）</option>';
+    }
+    els.studioSelect.innerHTML = sOpts;
+  }
+
+  /* ---------- Filter, Sort & Render Core + Four-Era Picks ---------- */
+  function hasActiveFilters() {
+    return Boolean(state.query.trim() || state.era !== 'all' || state.genre || state.studio);
+  }
+
+  function syncControlUI() {
+    els.searchClear.hidden = !state.query;
+    els.genreSelect.value = state.genre;
+    els.studioSelect.value = state.studio;
+    els.sortSelect.value = state.sort;
+    var pills = els.eraPills.querySelectorAll('.era-pill');
+    for (var i = 0; i < pills.length; i++) {
+      var active = pills[i].getAttribute('data-era') === state.era;
+      pills[i].classList.toggle('is-active', active);
+      pills[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    var viewBtns = document.querySelectorAll('.view-btn[data-view]');
+    for (var v = 0; v < viewBtns.length; v++) {
+      var vActive = viewBtns[v].getAttribute('data-view') === state.viewMode;
+      viewBtns[v].classList.toggle('is-active', vActive);
+      viewBtns[v].setAttribute('aria-pressed', vActive ? 'true' : 'false');
+    }
+    els.picksModeNote.textContent = state.viewMode === 'detailed'
+      ? '当前为详细展开模式 · 全部展示原名与完整简介'
+      : '当前为简洁扫读模式 · 点卡片可展开原名与简介，或在上方切换详细';
+    els.filterReset.hidden = !hasActiveFilters();
+  }
+
+  function getFiltered() {
+    var q = state.query.trim().toLowerCase();
+    var out = [];
+    for (var i = 0; i < state.picks.length; i++) {
+      var item = state.picks[i];
+      if (state.era !== 'all' && item._era !== state.era) continue;
+      if (state.genre && (!item.genres || item.genres.indexOf(state.genre) === -1)) continue;
+      if (state.studio && item.studio !== state.studio) continue;
+      if (q && item._search.indexOf(q) === -1) continue;
+      out.push(item);
+    }
+    out.sort(function (a, b) {
+      var diff = state.sort === 'asc' ? (sortKeyYM(a) - sortKeyYM(b)) : (sortKeyYM(b) - sortKeyYM(a));
+      if (diff !== 0) return diff;
+      return String(a.title).localeCompare(String(b.title), 'zh-CN');
+    });
+    return out;
+  }
+
+  function buildTagsHtml(genres) {
+    var html = '';
+    var gs = genres || [];
+    for (var i = 0; i < gs.length; i++) {
+      html += '<button type="button" class="card-tag" data-filter-genre="' + esc(gs[i]) + '">' + esc(gs[i]) + '</button>';
+    }
+    return html;
+  }
+
+  function buildCoreCardHtml(item) {
+    var href = safeHref(item.link);
+    var titleHtml = href
+      ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(item.title) + '</a>'
+      : esc(item.title);
+    var linkBtn = href
+      ? '<a class="card-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">作品介绍 ↗</a>'
+      : '';
+    var tagsHtml = buildTagsHtml(item.genres);
+
+    return ''
+      + '<article class="core-card">'
+      +   '<div class="card-top">'
+      +     '<div class="card-meta">'
+      +       '<span class="core-seal">镇馆</span>'
+      +       '<span class="card-ym">' + esc(formatYM(item.year, item.month)) + '</span>'
+      +       (item.format ? '<span class="card-format">' + esc(item.format) + '</span>' : '')
+      +       (item.studio ? '<button type="button" class="card-studio" data-filter-studio="' + esc(item.studio) + '" title="按制作公司筛选">' + esc(item.studio) + '</button>' : '')
+      +     '</div>'
+      +     linkBtn
+      +   '</div>'
+      +   '<div class="card-title-row">'
+      +     '<div class="card-title-wrap">'
+      +       '<h3 class="card-title">' + titleHtml + '</h3>'
+      +       (item.orig ? '<p class="card-orig">' + esc(item.orig) + '</p>' : '')
+      +     '</div>'
+      +     (tagsHtml ? '<div class="card-tags">' + tagsHtml + '</div>' : '')
+      +   '</div>'
+      +   (item.intro ? '<p class="card-intro">' + esc(item.intro) + '</p>' : '')
+      +   (item.highlight ? '<p class="card-highlight-full"><span class="hl-badge">爆点</span><span>' + esc(item.highlight) + '</span></p>' : '')
+      +   (item.note ? '<p class="card-note">' + esc(item.note) + '</p>' : '')
+      + '</article>';
+  }
+
+  function buildPickCardHtml(item) {
+    var href = safeHref(item.link);
+    var titleHtml = href
+      ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(item.title) + '</a>'
+      : esc(item.title);
+    var linkBtn = href
+      ? '<a class="card-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">作品介绍 ↗</a>'
+      : '';
+    var tagsHtml = buildTagsHtml(item.genres);
+    var isDetailed = state.viewMode === 'detailed';
+    var isExpanded = isDetailed || Boolean(state.expandedIds[item._id]);
+
+    var toggleBtnHtml = !isDetailed
+      ? '<div class="pick-foot"><button type="button" class="pick-toggle" data-toggle-card="' + esc(item._id) + '" aria-expanded="' + (isExpanded ? 'true' : 'false') + '">'
+          + (isExpanded ? '收起简介 ▴' : '展开简介与原名 ▾')
+        + '</button></div>'
+      : '';
+
+    return ''
+      + '<article class="pick-card" data-card-id="' + esc(item._id) + '">'
+      +   '<div class="card-top">'
+      +     '<div class="card-meta">'
+      +       '<span class="card-ym">' + esc(formatYM(item.year, item.month)) + '</span>'
+      +       (item.format ? '<span class="card-format">' + esc(item.format) + '</span>' : '')
+      +       (item.studio ? '<button type="button" class="card-studio" data-filter-studio="' + esc(item.studio) + '" title="按制作公司筛选">' + esc(item.studio) + '</button>' : '')
+      +     '</div>'
+      +     linkBtn
+      +   '</div>'
+      +   '<div class="card-title-row">'
+      +     '<h4 class="card-title">' + titleHtml + '</h4>'
+      +     (tagsHtml ? '<div class="card-tags">' + tagsHtml + '</div>' : '')
+      +   '</div>'
+      +   (item.highlight ? '<p class="pick-hl-lite"><span class="hl-tag-lite">爆点</span><span>' + esc(item.highlight) + '</span></p>' : '')
+      +   '<div class="pick-expand-panel"' + (isExpanded ? '' : ' hidden') + '>'
+      +     (item.orig ? '<p class="card-orig">原名：' + esc(item.orig) + '</p>' : '')
+      +     (item.intro ? '<p class="card-intro">' + esc(item.intro) + '</p>' : '')
+      +     (item.note ? '<p class="card-note">' + esc(item.note) + '</p>' : '')
+      +   '</div>'
+      +   toggleBtnHtml
+      + '</article>';
+  }
+
+  function renderAll() {
+    if (!state.data) return;
+    syncControlUI();
+
+    var filtered = getFiltered();
+    var cores = [];
+    var picks = [];
+    for (var i = 0; i < filtered.length; i++) {
+      if (filtered[i].tier === 'core') cores.push(filtered[i]);
+      else picks.push(filtered[i]);
+    }
+
+    var conds = [];
+    if (state.era !== 'all') conds.push('年代：' + state.era);
+    if (state.genre) conds.push('类型：' + state.genre);
+    if (state.studio) conds.push('工作室：' + state.studio);
+    if (state.query.trim()) conds.push('关键词：「' + state.query.trim() + '」');
+
+    els.filterSummary.innerHTML = '当前展示 <b>' + filtered.length + '</b> / <b>' + state.picks.length + '</b> 部精选（镇馆 <b>' + cores.length + '</b> · 优选 <b>' + picks.length + '</b>）'
+      + (conds.length ? ' · ' + esc(conds.join(' / ')) : '');
+
+    /* ② Core section */
+    els.coreCountNote.textContent = '共 ' + cores.length + ' 部核心代表作 · 全展开精排';
+    if (cores.length === 0) {
+      els.coreRoot.innerHTML = '<div class="empty-state" role="status"><p>当前筛选条件下暂无镇馆之作。</p></div>';
+    } else {
+      var coreHtml = '';
+      for (var c = 0; c < cores.length; c++) coreHtml += buildCoreCardHtml(cores[c]);
+      els.coreRoot.innerHTML = coreHtml;
+    }
+
+    /* ③ Four-Era Picks section */
+    var erasOrdered = (state.data.eras || []).slice();
+    if (state.sort === 'asc') erasOrdered.reverse();
+
+    var groups = {};
+    for (var p = 0; p < picks.length; p++) {
+      var it = picks[p];
+      if (!groups[it._era]) groups[it._era] = [];
+      groups[it._era].push(it);
+    }
+
+    var visibleEras = [];
+    var picksHtml = '';
+    for (var e = 0; e < erasOrdered.length; e++) {
+      var era = erasOrdered[e];
+      var list = groups[era.id];
+      if (!list || !list.length) continue;
+      visibleEras.push({ id: 'era-' + era.id, label: era.label, count: list.length });
+
+      picksHtml += ''
+        + '<section class="era-section" id="era-' + esc(era.id) + '" aria-labelledby="h-era-' + esc(era.id) + '">'
+        +   '<div class="era-head">'
+        +     '<div class="era-head-main">'
+        +       '<h3 class="era-title" id="h-era-' + esc(era.id) + '">' + esc(era.label) + '</h3>'
+        +       '<span class="era-badge">' + list.length + ' 部优选</span>'
+        +     '</div>'
+        +   '</div>'
+        +   (era.lead ? '<p class="era-lead">' + esc(era.lead) + '</p>' : '')
+        +   '<div class="pick-list">';
+
+      for (var k = 0; k < list.length; k++) {
+        picksHtml += buildPickCardHtml(list[k]);
+      }
+      picksHtml += '</div></section>';
+    }
+
+    if (!picksHtml) {
+      els.picksRoot.innerHTML = ''
+        + '<div class="empty-state" role="status">'
+        +   '<p>当前筛选条件下暂无四年代优选作品。</p>'
+        +   (hasActiveFilters() ? '<button type="button" class="filter-reset" id="empty-reset-btn">重置全部筛选</button>' : '')
+        + '</div>';
+      var emptyBtn = document.getElementById('empty-reset-btn');
+      if (emptyBtn) emptyBtn.addEventListener('click', resetFilters);
+    } else {
+      els.picksRoot.innerHTML = picksHtml;
+    }
+
+    buildDirectory(cores.length, visibleEras);
+  }
+
+  function resetFilters() {
+    state.query = '';
+    state.era = 'all';
+    state.genre = '';
+    state.studio = '';
+    els.searchInput.value = '';
+    renderAll();
+  }
+
+  /* ---------- Directory Rail & Mobile Drawer ---------- */
+  var dirTargets = [];
+
+  function buildDirectory(coreCount, visibleEras) {
+    var items = [
+      { id: 'sec-stats', no: '01', label: '统计大盘', count: '658 部' },
+      { id: 'sec-controls', no: '02', label: '检索与视图', count: '' },
+      { id: 'sec-core', no: '03', label: '镇馆之作', count: coreCount + ' 部' }
+    ];
+    for (var i = 0; i < visibleEras.length; i++) {
+      var idx = i + 4;
+      items.push({
+        id: visibleEras[i].id,
+        no: (idx < 10 ? '0' : '') + idx,
+        label: visibleEras[i].label,
+        count: visibleEras[i].count + ' 部'
+      });
+    }
+    dirTargets = items;
+
+    var linksHtml = '';
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      linksHtml += ''
+        + '<a class="rail-link" href="#' + esc(it.id) + '" data-target="' + esc(it.id) + '">'
+        +   '<span class="rail-link-main">'
+        +     '<span class="rail-no">' + esc(it.no) + '</span>'
+        +     '<span class="rail-link-text">' + esc(it.label) + '</span>'
+        +   '</span>'
+        +   (it.count ? '<span class="rail-count">' + esc(it.count) + '</span>' : '')
+        + '</a>';
+    }
+
+    els.rail.innerHTML = ''
+      + '<div class="rail-head"><span>本页目录</span><span class="rail-pct" id="rail-pct">0%</span></div>'
+      + '<div class="rail-bar"><i id="rail-bar-fill"></i></div>'
+      + '<div class="rail-sub"><span>追番档案</span><small>' + state.picks.length + ' 部精选</small></div>'
+      + '<nav aria-label="章节导航">' + linksHtml + '</nav>'
+      + '<div class="rail-foot">'
+      +   '<a class="rail-link" href="index.html#anime"><span class="rail-link-main"><span class="rail-no">←</span><span class="rail-link-text">返回番影留帧</span></span></a>'
+      + '</div>';
+
+    els.tocDrawer.innerHTML = '<div class="rail-sub"><span>本页目录</span><small>' + state.picks.length + ' 部精选</small></div>' + linksHtml;
+    updateScrollUI();
+  }
+
+  function updateScrollUI() {
+    var doc = document.documentElement;
+    var scrollTop = window.scrollY || doc.scrollTop || 0;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var ratio = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+    var pctEl = document.getElementById('rail-pct');
+    var barEl = document.getElementById('rail-bar-fill');
+    if (pctEl) pctEl.textContent = ratio + '%';
+    if (barEl) barEl.style.width = ratio + '%';
+    if (els.topBtn) els.topBtn.hidden = scrollTop < 360;
+
+    var activeId = dirTargets.length ? dirTargets[0].id : '';
+    var atBottom = (scrollTop + window.innerHeight) >= (doc.scrollHeight - 24);
+    if (atBottom && dirTargets.length) {
+      activeId = dirTargets[dirTargets.length - 1].id;
+    } else {
+      for (var i = 0; i < dirTargets.length; i++) {
+        var node = document.getElementById(dirTargets[i].id);
+        if (node && node.getBoundingClientRect().top <= 140) {
+          activeId = dirTargets[i].id;
+        }
+      }
+    }
+    var links = document.querySelectorAll('.page-rail .rail-link[data-target], .page-toc-drawer .rail-link[data-target]');
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle('is-active', links[j].getAttribute('data-target') === activeId);
+    }
+  }
+
+  /* ---------- Event Wiring ---------- */
+  var searchTimer = null;
+  els.searchInput.addEventListener('input', function () {
+    state.query = els.searchInput.value;
+    els.searchClear.hidden = !state.query;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderAll, 120);
+  });
+
+  els.searchClear.addEventListener('click', function () {
+    state.query = '';
+    els.searchInput.value = '';
+    els.searchInput.focus();
+    renderAll();
+  });
+
+  document.querySelector('.view-switch').addEventListener('click', function (e) {
+    var btn = e.target.closest('.view-btn[data-view]');
+    if (!btn) return;
+    var nextMode = btn.getAttribute('data-view');
+    if (nextMode === state.viewMode) return;
+    state.viewMode = nextMode;
+    renderAll();
+  });
+
+  els.eraPills.addEventListener('click', function (e) {
+    var btn = e.target.closest('.era-pill');
+    if (!btn) return;
+    state.era = btn.getAttribute('data-era') || 'all';
+    renderAll();
+  });
+
+  els.genreSelect.addEventListener('change', function () {
+    state.genre = els.genreSelect.value;
+    renderAll();
+  });
+
+  els.studioSelect.addEventListener('change', function () {
+    state.studio = els.studioSelect.value;
+    renderAll();
+  });
+
+  els.sortSelect.addEventListener('change', function () {
+    state.sort = els.sortSelect.value;
+    renderAll();
+  });
+
+  els.filterReset.addEventListener('click', resetFilters);
+
+  /* Click dashboard genre/studio bar to filter curated picks */
+  els.genreBars.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-dash-genre]');
+    if (!btn) return;
+    var g = btn.getAttribute('data-dash-genre');
+    if (els.genreSelect.querySelector('option[value="' + g.replace(/"/g, '\\"') + '"]')) {
+      state.genre = (state.genre === g) ? '' : g;
+    } else {
+      state.query = g;
+      els.searchInput.value = g;
+    }
+    renderAll();
+    document.getElementById('sec-controls').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  els.studioBars.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-dash-studio]');
+    if (!btn) return;
+    var s = btn.getAttribute('data-dash-studio');
+    if (els.studioSelect.querySelector('option[value="' + s.replace(/"/g, '\\"') + '"]')) {
+      state.studio = (state.studio === s) ? '' : s;
+    } else {
+      state.query = s;
+      els.searchInput.value = s;
+    }
+    renderAll();
+    document.getElementById('sec-controls').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* Click tag / studio / expand toggle inside cards */
+  function handleCardClick(e) {
+    var toggleBtn = e.target.closest('[data-toggle-card]');
+    if (toggleBtn) {
+      var id = toggleBtn.getAttribute('data-toggle-card');
+      var card = toggleBtn.closest('.pick-card');
+      var panel = card ? card.querySelector('.pick-expand-panel') : null;
+      if (!panel) return;
+      var willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      state.expandedIds[id] = willOpen;
+      toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      toggleBtn.textContent = willOpen ? '收起简介 ▴' : '展开简介与原名 ▾';
+      return;
+    }
+    var gBtn = e.target.closest('[data-filter-genre]');
+    if (gBtn) {
+      var g = gBtn.getAttribute('data-filter-genre');
+      state.genre = (state.genre === g) ? '' : g;
+      renderAll();
+      els.filterSummary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    var sBtn = e.target.closest('[data-filter-studio]');
+    if (sBtn) {
+      var s = sBtn.getAttribute('data-filter-studio');
+      state.studio = (state.studio === s) ? '' : s;
+      renderAll();
+      els.filterSummary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+  els.coreRoot.addEventListener('click', handleCardClick);
+  els.picksRoot.addEventListener('click', handleCardClick);
+
+  /* Mobile TOC drawer & top button */
+  els.tocBtn.addEventListener('click', function () {
+    var willOpen = els.tocDrawer.hidden;
+    els.tocDrawer.hidden = !willOpen;
+    els.tocBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
+  els.tocDrawer.addEventListener('click', function (e) {
+    if (e.target.closest('a')) {
+      els.tocDrawer.hidden = true;
+      els.tocBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!els.tocDrawer.hidden && !els.tocDrawer.contains(e.target) && e.target !== els.tocBtn) {
+      els.tocDrawer.hidden = true;
+      els.tocBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  els.topBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  var scrollTicking = false;
+  window.addEventListener('scroll', function () {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(function () {
+      scrollTicking = false;
+      updateScrollUI();
+    });
+  }, { passive: true });
+
+  /* ---------- Bootstrap & Load JSON ---------- */
+  function hydrate(data) {
+    state.data = data || {};
+    var eras = state.data.eras || [];
+    state.picks = (state.data.picks || []).map(function (item, idx) {
+      var copy = Object.assign({}, item);
+      copy._id = 'pick-' + idx;
+      copy._era = findEraId(copy, eras);
+      copy._search = [
+        item.title, item.orig, item.studio, item.format,
+        formatYM(item.year, item.month), String(item.year || ''),
+        (item.genres || []).join(' '), item.intro, item.highlight, item.note
+      ].join(' ').toLowerCase();
+      return copy;
+    });
+    renderStats(state.data);
+    buildControls(state.data);
+    renderAll();
+  }
+
+  function showLoadError(err) {
+    var isFile = window.location && window.location.protocol === 'file:';
+    var msg = isFile
+      ? '当前通过本地文件（file://）直接打开，浏览器限制读取 data/anime-archive.json。请通过本地静态服务或线上地址访问。'
+      : '追番档案数据加载失败（data/anime-archive.json），请刷新重试。';
+    els.filterSummary.textContent = msg;
+    els.coreRoot.innerHTML = '<div class="empty-state" role="alert"><p>' + esc(msg) + '</p></div>';
+    if (err && typeof console !== 'undefined' && console.error) {
+      console.error('[anime-archive]', err);
+    }
+  }
+
+  window.AnimeArchive = {
+    resetFilters: resetFilters,
+    setViewMode: function (mode) {
+      if (mode === 'compact' || mode === 'detailed') {
+        state.viewMode = mode;
+        renderAll();
+      }
+    },
+    reload: function () {
+      return fetch(DATA_URL, { cache: 'no-cache' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(hydrate)
+        .catch(showLoadError);
+    }
+  };
+
+  window.AnimeArchive.reload();
+})();
+</script>
+</body>
+</html>
