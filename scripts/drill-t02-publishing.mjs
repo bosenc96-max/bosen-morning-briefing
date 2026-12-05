@@ -29,9 +29,24 @@ const sha256FeedNormalized = (p) => {
   const txt = fs.readFileSync(p, 'utf8').replace(/<lastBuildDate>.*<\/lastBuildDate>/, '<lastBuildDate>X</lastBuildDate>');
   return crypto.createHash('sha256').update(txt).digest('hex');
 };
+// collections.json 的 generatedAt 是构建时刻，确定性比对前归一化（O-632 扩围）。
+const sha256JsonNormalized = (p) => {
+  const txt = fs.readFileSync(p, 'utf8').replace(/"generatedAt": "[^"]*"/, '"generatedAt": "X"');
+  return crypto.createHash('sha256').update(txt).digest('hex');
+};
+const snapshotHashes = () => ({
+  index: sha256(path.join(ROOT, 'index.html')),
+  feed: sha256FeedNormalized(path.join(ROOT, 'feed.xml')),
+  sitemap: sha256(path.join(ROOT, 'sitemap.xml')),
+  manifest: sha256(path.join(ROOT, 'data/issues-manifest.json')),
+  search: sha256(path.join(ROOT, 'data/search-index.json')),
+  collections: sha256JsonNormalized(path.join(ROOT, 'data/collections.json')),
+  updates: sha256(path.join(ROOT, 'data/updates-manifest.json')),
+  integrity: sha256(path.join(ROOT, 'build-meta/integrity-manifest.json')),
+});
 
 function run(cmd) {
-  return execSync(cmd, { encoding: 'utf8', stdio: 'pipe' });
+  return execSync(cmd, { encoding: 'utf8', stdio: 'pipe', timeout: 180000 });
 }
 
 function assert(cond, msg) {
@@ -47,6 +62,9 @@ function main() {
   const manifestPath = path.join(ROOT, 'build-meta/extract-manifest.json');
   const rssMetaPath = path.join(ROOT, 'data/rss-meta.json');
 
+  if (fs.existsSync(testIssuePath)) {
+    throw new Error('data/issues/999.html 已存在，演练拒绝覆盖既有文件（O-627）；请先确认其来源再手动处理');
+  }
   const orig001 = fs.readFileSync(issue001Path, 'utf8');
   const origCollections = fs.readFileSync(collectionsPath, 'utf8');
   const origManifest = fs.readFileSync(manifestPath, 'utf8');
@@ -94,22 +112,10 @@ function main() {
     // P5-07 承接（033 期 17 栏结构适配）：新期经同一模板/脚本链路组装，槽位与
     // 合集提取逻辑未动；完整 17 栏回归属真实 034 期的 F-02 门禁，本演练只验证
     // 新期走通同一发刊链路（见报告 T-02 节说明）。
-    const hashRun1 = {
-      index: sha256(path.join(ROOT, 'index.html')),
-      feed: sha256FeedNormalized(path.join(ROOT, 'feed.xml')),
-      sitemap: sha256(path.join(ROOT, 'sitemap.xml')),
-      manifest: sha256(path.join(ROOT, 'data/issues-manifest.json')),
-      search: sha256(path.join(ROOT, 'data/search-index.json')),
-    };
+    const hashRun1 = snapshotHashes();
 
     run('node scripts/build.mjs');
-    const hashRun2 = {
-      index: sha256(path.join(ROOT, 'index.html')),
-      feed: sha256FeedNormalized(path.join(ROOT, 'feed.xml')),
-      sitemap: sha256(path.join(ROOT, 'sitemap.xml')),
-      manifest: sha256(path.join(ROOT, 'data/issues-manifest.json')),
-      search: sha256(path.join(ROOT, 'data/search-index.json')),
-    };
+    const hashRun2 = snapshotHashes();
 
     if (JSON.stringify(hashRun1) !== JSON.stringify(hashRun2)) {
       throw new Error('确定性构建失败：两次相同输入构建产物哈希不一致！run1=' + JSON.stringify(hashRun1) + ' run2=' + JSON.stringify(hashRun2));

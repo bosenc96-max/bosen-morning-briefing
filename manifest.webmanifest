@@ -1,1 +1,46 @@
-{"background_color":"#f6f4ee","display":"standalone","icons":[{"sizes":"1086x1448","src":"moments-header.png","type":"image/png"}],"name":"雨梦 · 朝间读物","short_name":"雨梦","start_url":".","theme_color":"#f6f4ee"}
+{
+  "id": ".",
+  "name": "雨梦 · 朝间读物",
+  "short_name": "雨梦",
+  "description": "每天更新的五城晨间简报，数据截至当日 11:00。",
+  "lang": "zh-CN",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "今朝新刊",
+      "url": "."
+    },
+    {
+      "name": "精选特刊",
+      "url": "specials.html"
+    },
+    {
+      "name": "追番档案",
+      "url": "anime-archive.html"
+    }
+  ]
+}
