@@ -1150,7 +1150,7 @@
                   if (isStale()) return;
                   if (!ds) {
                     if (typeof window.__showLoadStatus === 'function') {
-                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     }
                     finish(); return;
                   }
@@ -1158,7 +1158,7 @@
                   if (el2) { routeToSection(el2); }
                   else {
                     if (typeof window.__showLoadStatus === 'function') {
-                      window.__showLoadStatus('error', '未找到目标栏目，它可能已被更新。'); /* O-568 */
+                      history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
                     }
                     finish();
                   }
