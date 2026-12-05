@@ -149,6 +149,35 @@ def inspect(root):
         if dups:fail('duplicate_ids',name+' repeated IDs: '+', '.join(dups[:8]))
         if sp.dup_attrs:fail('duplicate_attributes',name+' repeated attributes: '+', '.join(sorted(set(sp.dup_attrs))[:8]))
     stats['html_pages_checked']=len(pages)
+    # O-939: cover the split-architecture fragments too, not just whole
+    # pages — a duplicate id or a dead local resource inside an issue /
+    # extra fragment is invisible to the index-only checks above.
+    # Fragment resource refs resolve against the site root (they are
+    # hydrated into index.html), not against data/issues/ or data/extras/.
+    # Ids must be unique within a fragment and across fragments (panels
+    # can be co-loaded); overlap with index.html is by design (the latest
+    # issue and extra placeholders are inlined there) and not checked.
+    fragment_files=[]
+    for sub in ('data/issues','data/extras'):
+        d=root/sub
+        if d.is_dir(): fragment_files.extend(sorted(d.glob('*.html')))
+    fragment_id_owner={}
+    for f in fragment_files:
+        rel=str(f.relative_to(root))
+        try:text=f.read_text(encoding='utf-8-sig')
+        except (OSError,UnicodeError) as e:fail('html_read_error',rel+': '+str(e));continue
+        if not text.strip():fail('empty_fragment',rel+' is empty');continue
+        fp=SiteParser()
+        try:fp.feed(text)
+        except ValueError as e:fail('html_read_error',rel+': '+str(e));continue
+        dups=[x for x,n in Counter(fp.ids).items() if n>1]
+        if dups:fail('duplicate_ids',rel+' repeated IDs: '+', '.join(dups[:8]))
+        for fid in set(fp.ids):
+            owner=fragment_id_owner.setdefault(fid,rel)
+            if owner!=rel:fail('duplicate_ids',f'ID {fid} in both {owner} and {rel}')
+        if fp.dup_attrs:fail('duplicate_attributes',rel+' repeated attributes: '+', '.join(sorted(set(fp.dup_attrs))[:8]))
+        pages.append((rel,fp))
+    stats['fragment_files_checked']=len(fragment_files)
     missing_res=[]
     for name,pg in pages:
         for ref in pg.resources:
@@ -158,7 +187,8 @@ def inspect(root):
             if parts.scheme in ('http','https'):continue
             target=unquote(parts.path)
             if not target:continue
-            cand=(root/target.lstrip('/')) if target.startswith('/') else (root/name).parent/target
+            # Fragments hydrate into index.html, so their refs are root-relative.
+            cand=(root/target.lstrip('/')) if target.startswith('/') or name.startswith('data/') else (root/name).parent/target
             if not cand.exists():missing_res.append(name+' -> '+ref)
     if missing_res:fail('missing_resources',f'{len(missing_res)} local resources missing; examples: '+', '.join(sorted(set(missing_res))[:10]))
     stats['missing_resources']=len(missing_res)
@@ -185,7 +215,7 @@ def inspect(root):
     return failures,warnings,stats
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--root',default='.');ap.add_argument('--report',default='quality-report.json');ap.add_argument('--strict',action='store_true',help='Also fail on warnings; not recommended for initial rollout')
+    ap=argparse.ArgumentParser();ap.add_argument('--root',default='.');ap.add_argument('--report',default='quality-report.json');ap.add_argument('--strict',action='store_true',help='Also fail on warnings (CI runs with --strict; O-940)')
     args=ap.parse_args()
     failures,warnings,stats=inspect(Path(args.root))
     payload={'result':'fail' if failures or (args.strict and warnings) else 'pass_with_warnings' if warnings else 'pass','failures':failures,'warnings':warnings,'stats':stats,'scope':'offline structural checks only; not news fact-check or browser QA'}

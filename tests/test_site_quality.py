@@ -23,6 +23,17 @@ class TestSiteQuality(unittest.TestCase):
             p=Path(d);self.seed(p,'<html><title>X</title><div id="x"></div><div id="x"></div></html>')
             errors,_,_=inspect(p)
             self.assertTrue(any(x['code']=='duplicate_ids' for x in errors))
+    def test_issue_fragment_duplicate_id_and_missing_resource_fail(self):
+        # O-939: data/issues + data/extras fragments are checked, with
+        # resource refs resolved against the site root.
+        with TemporaryDirectory() as d:
+            p=Path(d);self.seed(p,'<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title></head><body></body></html>')
+            (p/'data'/'issues').mkdir(parents=True)
+            (p/'data'/'issues'/'001.html').write_text('<section id="x"></section><section id="x"></section><img src="images/gone.png">',encoding='utf-8')
+            errors,_,stats=inspect(p)
+            self.assertEqual(stats['fragment_files_checked'],1)
+            self.assertTrue(any(x['code']=='duplicate_ids' for x in errors))
+            self.assertTrue(any(x['code']=='missing_resources' for x in errors))
     def test_unresolved_fragment_warns(self):
         with TemporaryDirectory() as d:
             p=Path(d);self.seed(p,'<html><title>X</title><a href="#absent">go</a></html>')

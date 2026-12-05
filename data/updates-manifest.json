@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-107034a0",
+  "buildVersion": "v6-a-1c7fc57d",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
@@ -45,7 +45,7 @@
     {
       "id": "brk-2026-11-21-riemann",
       "type": "extra",
-      "title": "黎曼猜想证明通过独立验证：AI 辅助证明获 Lean 与 Mathlib 认证",
+      "title": "黎曼猜想证明获 Lean 与 Mathlib 社区声明认证（待学界后续确认）",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-21-riemann",
       "publishedAt": "2026-11-22T12:22:00+08:00",
       "status": "published"
@@ -133,7 +133,7 @@
     {
       "id": "brk-2026-11-14",
       "type": "extra",
-      "title": "美国全国航班停飞：航管通信故障，全美离港航班一律停飞",
+      "title": "美国全国离港航班地面停飞：航管通信故障（空中航班可降落）",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-14",
       "publishedAt": "2026-11-14T08:45:00+08:00",
       "status": "published"
