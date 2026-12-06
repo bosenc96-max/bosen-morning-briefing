@@ -91,6 +91,27 @@ R2 batch 35 (O144/O145/O147) hardening:
 - O147: the public sensitive-detail scan covers all shipped text
   source suffixes, not only md/html, with this file itself excluded.
 
+R2 batch 47 (O208-O211) hardening:
+- O208/O209/O210: derived data is reconciled three layers deep --
+  issue fragments are re-extracted with the builder's own rules
+  (pregenExtractIssue / pregenKeyItems / search section text ported
+  below) and collections rows, week keyItems and issue-section
+  search title/text must match the fragments, not merely each
+  other, so tampering both derived layers consistently still fails.
+- O211: weeks days elements are type-guarded before any sorted()/
+  set() arithmetic; non-string or invalid days produce a
+  structured derived_data_mismatch, never an uncaught TypeError.
+  Search-entry anchor/date/module lookups are guarded the same way.
+
+R2 batch 48 (O212-O215) hardening:
+- O212: static core split REQUIRED (unconditional coverage; missing
+  file or record hard-fails) vs OPTIONAL (themes.css only, historic
+  absence); deleting file+record no longer bypasses.
+- O213: images coverage recurses subdirectories (rglob, POSIX rel).
+- O214: update-notice stamp exactly once on all five carrier pages.
+- O215: quality-report binds checkerSha256 (Path(__file__) bytes);
+  missing/mismatched counts stale.
+
 R2 batch 45 (O200-O203) hardening:
 - O201/O202: zero-CDN gate in the formal checker (previously only
   the manual verify-parity tool, double-quote-only): static asset
@@ -489,6 +510,226 @@ def _schema_errors(name, data):
     return errs
 
 
+
+# R2-O208/O209/O210: faithful Python port of scripts/build.mjs
+# pregenText / pregenExtractIssue / pregenKeyItems / scanSections /
+# stripHtmlToText, so the offline gate re-derives collections rows,
+# week keyItems and search section title/text from the authoritative
+# issue fragments with exactly the builder's rules. Verified against
+# the live tree: 5 groups + anime + agent + keyItems + byDate and
+# all 822 issue-section title/text pairs reproduce byte-for-byte.
+def _x_entities(s):
+    return (s.replace('&nbsp;',' ').replace('&amp;','&').replace('&lt;','<')
+             .replace('&gt;','>').replace('&quot;','"').replace('&#39;',"'"))
+def _x_pregen_text(html):
+    html=re.sub(r'<script[\s\S]*?</script>','',html,flags=re.I)
+    html=re.sub(r'<style[\s\S]*?</style>','',html,flags=re.I)
+    html=re.sub(r'<[^>]+>','',html)
+    return re.sub(r'\s+',' ',_x_entities(html)).strip()
+def _x_strip_text(html):
+    html=re.sub(r'<script[\s\S]*?</script>',' ',html,flags=re.I)
+    html=re.sub(r'<style[\s\S]*?</style>',' ',html,flags=re.I)
+    html=re.sub(r'<[^>]+>',' ',html)
+    return re.sub(r'\s+',' ',_x_entities(html)).strip()
+def _x_balanced(html,start,tag):
+    re_=re.compile(r'<'+tag+r'\b[^>]*>|</'+tag+r'\s*>',re.I)
+    depth=1
+    for m in re_.finditer(html,start):
+        if m.group(0).startswith('</'):
+            depth-=1
+            if depth==0: return html[start:m.start()]
+        elif not m.group(0).endswith('/>'):
+            depth+=1
+    return None
+def _x_el_by_class(html,tag,cls):
+    if not html: return None
+    for m in re.finditer(r'<'+tag+r'\b[^>]*>',html,re.I):
+        cm=re.search(r'\bclass="([^"]*)"',m.group(0))
+        if not cm or cls not in cm.group(1).split(): continue
+        return _x_balanced(html,m.end(),tag)
+    return None
+def _x_all_by_class(html,tag,cls):
+    out=[]
+    if not html: return out
+    pos=0
+    pat=re.compile(r'<'+tag+r'\b[^>]*>',re.I)
+    while True:
+        m=pat.search(html,pos)
+        if not m: break
+        cm=re.search(r'\bclass="([^"]*)"',m.group(0))
+        if not cm or cls not in cm.group(1).split():
+            pos=m.end(); continue
+        inner=_x_balanced(html,m.end(),tag)
+        if inner is not None: out.append(inner)
+        pos=m.end()+(len(inner) if inner else 0)
+    return out
+def _x_el_by_attr(html,attr,value):
+    if not html: return None
+    pat=re.compile(r'<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*\b'+attr+r'="'+re.escape(value)+r'"[^>]*>',re.I)
+    m=pat.search(html)
+    if not m: return None
+    return _x_balanced(html,m.end(),m.group(1))
+def _x_all_p(html):
+    out=[]
+    if not html: return out
+    for m in re.finditer(r'<p\b([^>]*)>([\s\S]*?)</p>',html,re.I):
+        cm=re.search(r'\bclass="([^"]*)"',m.group(1))
+        out.append({'cls':cm.group(1) if cm else '','inner':m.group(2)})
+    return out
+def _x_all_li(html):
+    if not html: return []
+    return [m.group(1) for m in re.finditer(r'<li\b[^>]*>([\s\S]*?)</li>',html,re.I)]
+def _x_sections(html,blk_only=False):
+    out=[];stack=[]
+    token=re.compile(r'<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>|<section\b[^>]*>|</section>')
+    for m in token.finditer(html):
+        tok=m.group(0)
+        if tok.startswith('<!--') or tok.startswith('<script') or tok.startswith('<style'): continue
+        if tok=='</section>':
+            if stack:
+                o=stack.pop()
+                if o['id'] and (not blk_only or 'blk' in o['cls'].split()):
+                    out.append({'id':o['id'],'html':html[o['start']:m.start()]})
+            continue
+        idm=re.search(r'\bid="([^"]+)"',tok); clsm=re.search(r'\bclass="([^"]*)"',tok)
+        stack.append({'id':idm.group(1) if idm else None,'cls':clsm.group(1) if clsm else '','start':m.end()})
+    return out
+def _x_strip_parens(s):
+    if not s: return s
+    close='）' if s[0]=='（' else (')' if s[0]=='(' else '')
+    if not close or s[-1]!=close: return s
+    depth=0
+    for i,ch in enumerate(s):
+        if ch in '（(': depth+=1
+        elif ch in '）)':
+            depth-=1
+            if depth==0 and i<len(s)-1: return s
+    return s[1:-1].strip() if depth==0 else s
+def _x_parse_ttl(raw):
+    t=re.sub(r'^今日推荐：','',raw); t=re.sub(r'^今日书目：','',t).strip()
+    m=re.search(r'《([^》]+)》([\s\S]*)$',t)
+    if not m: return {'title':t,'sub':''}
+    rest=m.group(2).strip(); sub=''
+    if rest.startswith('——'): sub=rest[2:].strip()
+    elif rest:
+        sub=re.sub(r'^[·・]\s*','',rest); sub=_x_strip_parens(sub)
+    return {'title':'《'+m.group(1)+'》','sub':sub}
+def _x_extract_issue(html):
+    secs=_x_sections(html,blk_only=True)
+    def section_for(key):
+        for s in secs:
+            if s['id']=='s-'+key or s['id'].endswith('-'+key): return s['html']
+        return None
+    def sub_blk(key,cls):
+        sec=section_for(key)
+        return _x_el_by_class(sec,'div',cls) if sec else None
+    def ttl_of(sec):
+        if not sec: return None
+        p=_x_el_by_class(sec,'p','ttl')
+        return _x_parse_ttl(_x_pregen_text(p)) if p else None
+    def ttl_text(sec,lead):
+        if not sec: return None
+        p=_x_el_by_class(sec,'p','ttl')
+        if not p: return None
+        t=_x_pregen_text(p)
+        if lead and t.startswith(lead): t=t[len(lead):]
+        return {'title':t,'sub':''} if t else None
+    e={}
+    e['reading']=ttl_of(section_for('reading'))
+    e['song']=ttl_of(section_for('song'))
+    e['anime']=ttl_of(section_for('anime'))
+    if e['anime']:
+        atext=_x_pregen_text(section_for('anime'))
+        um=re.search(r'出品 · ([^｜，。；]+) ｜ 原作 · ([^，。；]+)',atext)
+        uo=re.search(r'出品 · ([^｜，。；]+) ｜ 原创',atext)
+        if um: e['anime']['sub']='出品 · '+re.sub(r'\s+',' ',um.group(1)).strip()+' ｜ 原作 · '+re.sub(r'\s+','',um.group(2))
+        elif uo: e['anime']['sub']='出品 · '+re.sub(r'\s+',' ',uo.group(1)).strip()+' ｜ 原创'
+        else: e['anime']['sub']=''
+        aps=[p for p in _x_all_p(section_for('anime')) if 'ttl' not in p['cls'].split() and 'ttl-link' not in p['cls'].split()]
+        syn=''
+        for p in aps:
+            pt=_x_pregen_text(p['inner'])
+            if pt.startswith('推荐理由'):
+                syn=re.sub(r'^推荐理由[：:]\s*','',pt); break
+        if not syn:
+            for p in aps:
+                pt=_x_pregen_text(p['inner'])
+                if not pt: continue
+                if pt.startswith('本周主题') or pt.startswith('圣地巡礼') or '出品 ·' in pt: continue
+                syn=pt; break
+        if syn: e['anime']['syn']=re.sub(r'^(推荐理由|理由)[：:]\s*','',syn)
+    e['poem']=ttl_of(section_for('poem')) or ttl_of(sub_blk('quote','sub-poem'))
+    e['ai']=ttl_text(section_for('ai'),'今日一招：')
+    agent_el=section_for('agent') or sub_blk('ai','sub-agent')
+    e['agent']=ttl_text(agent_el,'今日一课：')
+    if e['agent']:
+        txt=_x_pregen_text(agent_el) if agent_el else ''
+        best=-1;tool=''
+        for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI']:
+            at=txt.find(t)
+            if at!=-1 and (best==-1 or at<best): best,tool=at,t
+        if tool: e['agent']['tool']=tool
+    e['astronomy']=ttl_text(section_for('astronomy'),'今日主题：')
+    qsec=section_for('quote')
+    if qsec:
+        card=_x_el_by_class(qsec,'div','quote-card')
+        if card:
+            q=_x_el_by_class(card,'p','q'); f=_x_el_by_class(card,'p','from')
+            if q: e['quote']={'q':_x_pregen_text(q),'from':re.sub(r'^——\s*','',_x_pregen_text(f or ''))}
+    if e.get('quote'): e['quoteColl']={'title':e['quote']['q'],'sub':e['quote']['from']}
+    nsec=section_for('headlines')
+    hmod=_x_el_by_attr(nsec,'data-mod','headlines') if nsec else None
+    if hmod is not None:
+        e['headlines']=[]
+        for art in _x_all_by_class(hmod,'article','hl'):
+            h3=re.search(r'<h3\b[^>]*>([\s\S]*?)</h3>',art,re.I)
+            titles=[]
+            for li in _x_all_li(art):
+                for b in re.finditer(r'<b\b[^>]*>([\s\S]*?)</b>',li,re.I): titles.append(_x_pregen_text(b.group(1)))
+            if titles: e['headlines'].append({'cat':_x_pregen_text(h3.group(1) if h3 else ''),'titles':titles})
+    fsec=section_for('flashnews') or sub_blk('song','sub-flashnews')
+    if fsec:
+        ul=_x_el_by_class(fsec,'ul','flash'); ftitles=[]
+        if ul:
+            for li in _x_all_li(ul):
+                fb=re.search(r'<b\b[^>]*>([\s\S]*?)</b>',li,re.I)
+                ft=_x_pregen_text(fb.group(1)) if fb else _x_pregen_text(li)
+                if not fb:
+                    cut=ft.find('——')
+                    if cut>=0: ft=ft[:cut]
+                ft=re.sub(r'\s+',' ',ft).strip()
+                if ft: ftitles.append(ft)
+        if ftitles: e['flashnews']=ftitles
+    qr=_x_el_by_class(html,'details','quickread')
+    if qr:
+        items=[]
+        for li in _x_all_li(qr):
+            qa=re.search(r'<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)</a>',li,re.I)
+            qt0=_x_pregen_text(qa.group(2)) if qa else _x_pregen_text(li)
+            qh=qa.group(1) if qa else ''
+            qt=re.sub(r'\s+',' ',qt0).strip()
+            if qt: items.append({'t':qt,'href':qh})
+        if items: e['quickread']=items
+    return e
+def _x_key_items(week,data):
+    seen=set();items=[]
+    for ds in week:
+        if len(items)>=5: break
+        de=data.get(ds)
+        if not de: continue
+        cands=[]
+        if de.get('quickread'):
+            for q in de['quickread'][:2]: cands.append({'t':q['t'],'href':q['href'],'ds':ds})
+        elif de.get('headlines') and de['headlines'][0].get('titles'):
+            cands.append({'t':de['headlines'][0]['titles'][0],'href':'','ds':ds})
+        for c in cands:
+            if len(items)>=5: break
+            k=re.sub(r'\s+','',c['t'])
+            if k in seen: continue
+            seen.add(k);items.append(c)
+    return items
+
+
 def inspect(root, verify_report=True):
     failures = []
     warnings = []
@@ -564,6 +805,72 @@ def inspect(root, verify_report=True):
     except (OSError, UnicodeError) as e:
         fail('special_whitelist_mismatch',
              f'cannot cross-check special whitelist: {e}')
+
+    # O225: special-issue counts are hard-coded in five places
+    # (specials dropdown head, three column heads, homepage template
+    # dropdown head); reconcile every number and href set against the
+    # actual dropdown items / column cards so an add/remove that
+    # forgets a count fails here instead of drifting silently.
+    try:
+        def _dropdown(text):
+            items = re.findall(
+                r'<a class="special-item"[^>]*href="([^"]+\.html)"', text)
+            head = re.search(
+                r'special-dropdown-head[\s\S]*?共\s*(\d+)\s*篇', text)
+            return items, (int(head.group(1)) if head else None)
+
+        _sp_items, _sp_head = _dropdown(_specials_text)
+        _tpl_text = (root / 'src' / 'index.template.html').read_text(
+            encoding='utf-8-sig')
+        _tpl_items, _tpl_head = _dropdown(_tpl_text)
+        _cols = []
+        for _cm in re.finditer(
+                r'<section class="special-col"[^>]*>'
+                r'([\s\S]*?)(?=<section class="special-col"|</main>'
+                r'|</body>|$)', _specials_text):
+            _body = _cm.group(1)
+            _cnt = re.search(
+                r'special-col-count">共\s*(\d+)\s*篇', _body)
+            _cards = re.findall(
+                r'<a class="special-card" href="([^"]+\.html)">', _body)
+            _cols.append((int(_cnt.group(1)) if _cnt else None, _cards))
+        _card_all = [h for _, cards in _cols for h in cards]
+        _problems = []
+        if _sp_head is None or _tpl_head is None or not _cols \
+                or any(c is None for c, _ in _cols):
+            _problems.append('missing count text or column structure')
+        if len(_sp_items) != _sp_head:
+            _problems.append(
+                f'specials dropdown {len(_sp_items)} items vs '
+                f'head count {_sp_head}')
+        if len(_tpl_items) != _tpl_head:
+            _problems.append(
+                f'template dropdown {len(_tpl_items)} items vs '
+                f'head count {_tpl_head}')
+        if len(_card_all) != _sp_head:
+            _problems.append(
+                f'column cards {len(_card_all)} vs head count {_sp_head}')
+        for _i, (_cnt, _cards) in enumerate(_cols):
+            if len(_cards) != _cnt:
+                _problems.append(
+                    f'column {_i} {len(_cards)} cards vs count {_cnt}')
+        if set(_sp_items) != set(_card_all):
+            _problems.append(
+                f'specials dropdown hrefs {sorted(set(_sp_items))} vs '
+                f'card hrefs {sorted(set(_card_all))}')
+        if set(_tpl_items) != set(_card_all):
+            _problems.append(
+                f'template dropdown hrefs {sorted(set(_tpl_items))} vs '
+                f'card hrefs {sorted(set(_card_all))}')
+        if _problems:
+            fail('special_count_mismatch',
+                 'special-issue counts out of sync: '
+                 + '; '.join(_problems)
+                 + '; sync homepage dropdown, specials dropdown and '
+                   'specials columns in one commit')
+    except (OSError, UnicodeError, NameError) as e:
+        fail('special_count_mismatch',
+             f'cannot cross-check special counts: {e}')
 
     # O106: real dynamic-route target sets. Issue dates come from the
     # manifest; section ids from the parsed fragments; brk- ids only
@@ -1222,6 +1529,27 @@ def inspect(root, verify_report=True):
             extras_x = [i for i in im_x['extras'] if isinstance(i, dict)]
     issue_by_date = {i['date']: i for i in issues_x if _is_str(i.get('date'))}
     issue_dates_x = set(issue_by_date)
+    # R2-O208/O209/O210: authoritative fragments, re-extracted once.
+    frag_html_by_date = {}
+    extract_by_ds = {}
+    section_text_by_id = {}
+    for it in issues_x:
+        rel = it.get('sourcePath')
+        ds = it.get('date')
+        if not _is_str(rel) or not _is_str(ds) or '..' in rel.split('/'):
+            continue
+        target = root / rel
+        if not target.is_file():
+            continue
+        html = target.read_text(encoding='utf-8-sig', errors='replace')
+        frag_html_by_date[ds] = html
+        extract_by_ds[ds] = _x_extract_issue(html)
+        for sec in _x_sections(html):
+            hm = re.search(r'<h[234][^>]*>([\s\S]*?)</h[234]>',
+                           sec['html'], re.I)
+            section_text_by_id[sec['id']] = (
+                _x_strip_text(hm.group(1)) if hm else it.get('title'),
+                _x_strip_text(sec['html']))
     if isinstance(coll_x, dict) and issues_x:
         dates_x = coll_x.get('dates')
         if isinstance(dates_x, list) and all(_is_str(d) for d in dates_x):
@@ -1250,6 +1578,77 @@ def inspect(root, verify_report=True):
                     if it is not None and rel != it.get('sourcePath'):
                         x_problems.append(
                             f'collections files[{ds}] != sourcePath')
+        # R2-O209: collections rows must match the fragments, not
+        # only the search index (both derived layers tampered
+        # consistently must still fail).
+        if extract_by_ds:
+            sorted_ds = sorted(extract_by_ds)
+            def _rows(key, fields, reverse):
+                seq = reversed(sorted_ds) if reverse else sorted_ds
+                out = []
+                for ds in seq:
+                    v = extract_by_ds[ds].get(key)
+                    if v:
+                        row = {'ds': ds, 'title': v.get('title')}
+                        for f in fields:
+                            row[f] = v.get(f) or ''
+                        out.append(row)
+                return out
+            def _norm_rows(rows, fields):
+                if not isinstance(rows, list):
+                    return None
+                out = []
+                for r in rows:
+                    if not isinstance(r, dict):
+                        return None
+                    row = {'ds': r.get('ds'), 'title': r.get('title')}
+                    for f in fields:
+                        row[f] = r.get(f) or ''
+                    out.append(row)
+                return out
+            groups_x = coll_x.get('groups')
+            seen_group_keys = set()
+            if isinstance(groups_x, list):
+                for g in groups_x:
+                    if not isinstance(g, dict):
+                        continue
+                    gkey = g.get('key')
+                    if gkey not in ('reading', 'song', 'poem',
+                                    'quoteColl', 'astronomy'):
+                        x_problems.append(
+                            f'collections group {gkey!r} unknown')
+                        continue
+                    seen_group_keys.add(gkey)
+                    if _norm_rows(g.get('rows'), ('sub',)) != \
+                            _rows(gkey, ('sub',), True):
+                        x_problems.append(
+                            f'collections group {gkey} rows != '
+                            'fragment extraction')
+            for gkey in ('reading', 'song', 'poem', 'quoteColl',
+                         'astronomy'):
+                if gkey not in seen_group_keys and _rows(gkey, ('sub',), True):
+                    x_problems.append(
+                        f'collections group {gkey} missing but '
+                        'fragments extract rows')
+            for kind, fields, reverse in (('anime', ('sub', 'syn'), True),
+                                          ('agent', ('sub', 'tool'), False)):
+                obj = coll_x.get(kind)
+                rows = obj.get('rows') if isinstance(obj, dict) else None
+                if _norm_rows(rows, fields) != _rows(kind, fields, reverse):
+                    x_problems.append(
+                        f'collections {kind} rows != fragment extraction')
+            # byDate payload (headlines/flashnews/quickread) likewise.
+            by_date_x = coll_x.get('byDate')
+            if isinstance(by_date_x, dict):
+                for ds in sorted_ds:
+                    rec = {}
+                    for k in ('headlines', 'flashnews', 'quickread'):
+                        if extract_by_ds[ds].get(k):
+                            rec[k] = extract_by_ds[ds][k]
+                    if by_date_x.get(ds) != rec:
+                        x_problems.append(
+                            f'collections byDate[{ds}] != fragment '
+                            'extraction')
         # O196: weeks partition.
         weeks_x = coll_x.get('weeks')
         spans_x = weeks_x.get('spans') if isinstance(weeks_x, dict) else None
@@ -1281,13 +1680,23 @@ def inspect(root, verify_report=True):
                 if not isinstance(days, list) or not days:
                     x_problems.append(f'weeks.spans[{wi}].days must be non-empty')
                     days = []
+                # R2-O211: only valid date strings enter seen_days /
+                # sorted(); non-string or invalid elements are a
+                # structured mismatch, never a TypeError crash.
+                valid_days = []
                 for ds in days:
                     d = _valid_ds(ds)
-                    if d is None or not (mon <= d <= sun):
+                    if d is None:
+                        x_problems.append(
+                            f'weeks.spans[{wi}] day {ds!r} is not a '
+                            'valid YYYY-MM-DD date string')
+                        continue
+                    if not (mon <= d <= sun):
                         x_problems.append(
                             f'weeks.spans[{wi}] day {ds} outside mon-sun')
+                    valid_days.append(ds)
                     seen_days.append(ds)
-                if days != sorted(days):
+                if valid_days != sorted(valid_days):
                     x_problems.append(f'weeks.spans[{wi}].days not sorted')
                 latest_flags.append(span.get('isLatest') is True)
                 key_items = span.get('keyItems')
@@ -1296,13 +1705,26 @@ def inspect(root, verify_report=True):
                 else:
                     for ki in key_items:
                         if not isinstance(ki, dict) \
-                                or ki.get('ds') not in days \
+                                or ki.get('ds') not in valid_days \
                                 or not _is_str(ki.get('t')) \
                                 or not isinstance(ki.get('href'), str):
                             x_problems.append(
                                 f'weeks.spans[{wi}].keyItems entry '
                                 'outside its week or malformed')
                             break
+                    # R2-O208: keyItems content re-derived from the
+                    # fragments (quickread/headlines, builder rules).
+                    if extract_by_ds:
+                        norm_ki = [
+                            {'t': ki.get('t'), 'href': ki.get('href'),
+                             'ds': ki.get('ds')}
+                            if isinstance(ki, dict) else ki
+                            for ki in key_items]
+                        if norm_ki != _x_key_items(valid_days,
+                                                   extract_by_ds):
+                            x_problems.append(
+                                f'weeks.spans[{wi}].keyItems != '
+                                'fragment quickread/headlines extraction')
             if len(seen_days) != len(set(seen_days)):
                 x_problems.append('a date appears in more than one week')
             if set(seen_days) != issue_dates_x:
@@ -1398,8 +1820,15 @@ def inspect(root, verify_report=True):
         for e in entries_x:
             typ = e.get('type')
             anchor = e.get('anchorId')
+            # R2-O211 audit: unhashable anchor/date/module values
+            # must fail structurally, never crash set/dict lookups.
+            if not _is_str(anchor):
+                x_problems.append(
+                    f'search entry anchorId {anchor!r} is not a string')
+                continue
             if typ in ('issue', 'issue-section'):
-                it = issue_by_date.get(e.get('date'))
+                it = issue_by_date.get(e.get('date')) \
+                    if _is_str(e.get('date')) else None
                 if it is None:
                     x_problems.append(
                         f'search {anchor}: date {e.get("date")} is not an issue')
@@ -1413,7 +1842,23 @@ def inspect(root, verify_report=True):
                 if typ == 'issue':
                     if anchor != it.get('viewId'):
                         x_problems.append(f'search {anchor}: issue anchor != viewId')
+                    # R2-O210: whole-issue title/text from fragment.
+                    html = frag_html_by_date.get(e.get('date'))
+                    if html is not None and (
+                            e.get('title') != it.get('title')
+                            or e.get('text') != _x_strip_text(html)):
+                        x_problems.append(
+                            f'search {anchor}: issue title/text != '
+                            'fragment extraction')
                 else:
+                    # R2-O210: section title/text re-extracted.
+                    exp_sec = section_text_by_id.get(anchor)
+                    if exp_sec is not None and (
+                            e.get('title') != exp_sec[0]
+                            or e.get('text') != exp_sec[1]):
+                        x_problems.append(
+                            f'search {anchor}: section title/text != '
+                            'fragment extraction')
                     seen_sections.add(anchor)
                     owner = section_owner.get(anchor)
                     if owner is None:
@@ -1424,8 +1869,10 @@ def inspect(root, verify_report=True):
                             f'search {anchor}: section belongs to '
                             f"{owner.get('date')}, entry says {e.get('date')}")
             elif typ == 'extra':
-                seen_extra.add(e.get('moduleId'))
-                ex = extra_by_module.get(e.get('moduleId'))
+                if _is_str(e.get('moduleId')):
+                    seen_extra.add(e.get('moduleId'))
+                ex = extra_by_module.get(e.get('moduleId')) \
+                    if _is_str(e.get('moduleId')) else None
                 if ex is None:
                     x_problems.append(
                         f"search {anchor}: moduleId {e.get('moduleId')} "
@@ -1562,13 +2009,14 @@ def inspect(root, verify_report=True):
                         'assets/js/app.js', 'assets/js/search.js',
                         'assets/js/update-notice.js', 'assets/css/main.css'}
             coverage.update(STANDALONE)
-            # O105 residual: static core aligned with build.mjs
-            # trackedFiles; existence-gated so miniature fixtures
-            # without these files are not forced to list them.
-            static_core = (
+            # R2-O212: formal-site essentials are unconditional --
+            # deleting the file together with its integrity record
+            # must not bypass coverage (that undid O190). Fixtures
+            # seed these files; no existence gate for them.
+            REQUIRED_STATIC_CORE = (
                 'feed.xml', 'sitemap.xml', 'robots.txt',
                 'src/index.template.html', 'manifest.webmanifest',
-                'assets/css/themes.css', 'assets/css/flcalc.css',
+                'assets/css/flcalc.css',
                 'data/anime-archive.json',
                 # R2-O190: authoritative business inputs that feed
                 # the buildVersion hash must be integrity-covered.
@@ -1578,7 +2026,20 @@ def inspect(root, verify_report=True):
                 'icon-192.png', 'icon-512.png',
                 'icon-maskable-512.png', 'apple-touch-icon.png',
                 'moments-header.png')
-            coverage.update(rel for rel in static_core
+            # Only historic-absence precedent stays optional:
+            # themes.css is listed by build.mjs when present but
+            # the live site has never shipped it.
+            OPTIONAL_STATIC_CORE = ('assets/css/themes.css',)
+            missing_required = sorted(
+                rel for rel in REQUIRED_STATIC_CORE
+                if not (root / rel).is_file())
+            if missing_required:
+                fail('missing_required_file',
+                     f'{len(missing_required)} required static core '
+                     'files missing on disk; examples: '
+                     + ', '.join(missing_required[:10]))
+            coverage.update(REQUIRED_STATIC_CORE)
+            coverage.update(rel for rel in OPTIONAL_STATIC_CORE
                             if (root / rel).is_file())
             parts_dir = root / 'assets' / 'js' / 'parts'
             if parts_dir.is_dir():
@@ -1587,9 +2048,11 @@ def inspect(root, verify_report=True):
                     for f in parts_dir.glob('part-*.js') if f.is_file())
             images_dir = root / 'images'
             if images_dir.is_dir():
-                coverage.update('images/' + f.name
-                                for f in images_dir.iterdir()
-                                if f.is_file())
+                # R2-O213: recurse; a nested image (even referenced)
+                # must not sit outside integrity coverage.
+                coverage.update(
+                    f.relative_to(root).as_posix()
+                    for f in images_dir.rglob('*') if f.is_file())
             coverage.update('data/' + name for name in REQUIRED_JSON)
             im = parsed_core.get('issues-manifest.json')
             if isinstance(im, dict):
@@ -1622,10 +2085,17 @@ def inspect(root, verify_report=True):
         found = re.findall(r'update-notice\.js\?v=([0-9a-f]+)', text)
         if found:
             stamps[name] = found
-    if len(stamps.get('index.html', [])) != 1:
-        fail('update_notice_stamp',
-             'index.html must carry exactly one update-notice.js?v= stamp, found '
-             + str(len(stamps.get('index.html', []))))
+    # R2-O214: every carrier page exactly once (anime-archive.html
+    # and 404.html intentionally carry no update notice).
+    UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
+                           'buffett.html', 'nvidia.html',
+                           'tutorial-antigravity.html'}
+    for name in sorted(UPDATE_NOTICE_PAGES):
+        if len(stamps.get(name, [])) != 1:
+            fail('update_notice_stamp',
+                 f'{name} must carry exactly one '
+                 'update-notice.js?v= stamp, found '
+                 + str(len(stamps.get(name, []))))
     if stamps:
         if not notice.is_file():
             fail('missing_version_source',
@@ -1732,6 +2202,18 @@ def inspect(root, verify_report=True):
                     'integrityManifestSha256 '
                     f"{report.get('integrityManifestSha256')!r} != "
                     f'current integrity-manifest {current_im_sha!r}')
+            # R2-O215: bind the checker itself; Path(__file__)
+            # self-locates in any fixture, no exemption needed.
+            try:
+                current_checker_sha = hashlib.sha256(
+                    Path(__file__).read_bytes()).hexdigest()
+            except OSError:
+                current_checker_sha = None
+            if report.get('checkerSha256') != current_checker_sha:
+                stale.append(
+                    'checkerSha256 '
+                    f"{report.get('checkerSha256')!r} != "
+                    f'current checker {current_checker_sha!r}')
             rstats = report.get('stats') if isinstance(report.get('stats'), dict) else {}
             for key in sorted(set(stats) | set(rstats)):
                 if rstats.get(key) != stats.get(key):
@@ -1771,6 +2253,9 @@ def main():
         'buildVersion': stats.get('buildVersion'),
         'generatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'integrityManifestSha256': integrity_sha,
+        # R2-O215: checker self-fingerprint (see verify side).
+        'checkerSha256': hashlib.sha256(
+            Path(__file__).read_bytes()).hexdigest(),
         'failures': failures,
         'warnings': warnings,
         'stats': stats,

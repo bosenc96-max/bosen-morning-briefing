@@ -1080,12 +1080,23 @@ function main() {
      请求 cache:'no-store'，避免反复拿到同一份缓存旧索引。 */
   function validSearchIndex(idx) {
     if (!idx || typeof idx !== 'object' || !Array.isArray(idx.entries)) { return false; }
+    /* R2-O229: an empty index is never legitimate here; reject it
+       before it can enter the verified cache and suppress the DOM
+       fallback for the whole session. */
+    if (idx.entries.length === 0) { return false; }
     if ('totalEntries' in idx && idx.totalEntries !== idx.entries.length) { return false; }
     var req = ['type', 'date', 'anchorId', 'title', 'text'];
     var opt = ['ds', 'group', 'moreBtnId', 'moduleId', 'viewId', 'issueId'];
+    /* R2-O228: entry.type must hit the known enum (kept in sync
+       with the part-09.js copy); unknown/empty types are silently
+       skipped downstream, so they invalidate the index here.
+       Optional fields stay type-guarded only when present. */
+    var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+                  'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
     for (var i = 0; i < idx.entries.length; i++) {
       var e = idx.entries[i];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
+      if (!types[e.type]) { return false; }
       for (var r = 0; r < req.length; r++) {
         if (typeof e[req[r]] !== 'string') { return false; }
       }
@@ -1756,10 +1767,13 @@ function main() {
      ...(fs.existsSync(path.join(ROOT, 'robots.txt')) ? ['robots.txt'] : []),
     ...(fs.existsSync(path.join(ROOT, '404.html')) ? ['404.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'moments-header.png')) ? ['moments-header.png'] : []),
+    /* R2-O213: recurse images/ so nested assets join integrity
+       coverage, matching site_quality.py rglob. */
     ...(fs.existsSync(path.join(ROOT, 'images'))
-      ? fs.readdirSync(path.join(ROOT, 'images')).sort()
+      ? fs.readdirSync(path.join(ROOT, 'images'),
+          { recursive: true }).sort()
         .filter((f) => fs.statSync(path.join(ROOT, 'images', f)).isFile())
-        .map((f) => `images/${f}`) : []),
+        .map((f) => `images/${f.split(path.sep).join('/')}`) : []),
   ];
   const contentMap = new Map(outputs.map((o) => [o.rel, o.content]));
   const fileRecords = trackedFiles.map((rel) => {

@@ -3,6 +3,7 @@
   "isPlaceholder": false,
   "statsIsReal": true,
   "updatedAt": "2026-12-06",
+  "_maintenanceNote": "R2-O216: when stats.totalRecords changes, sync the static total in anime-archive.html <title>, meta description, og/twitter and subtitle copy; directory/stats counts render dynamically from totalRecords.",
   "stats": {
     "totalRecords": 658,
     "spanLabel": "1970s–2020s",

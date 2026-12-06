@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
+window.__SEARCH_JS_VERSION__ = "v6-a-0521b847";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -37,7 +37,13 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
           { ver: 'c', id: 'tut-c', label: '教程 C 版' }
         ];
         var tutIndexed = false;
-        var tutFetchStarted = false;
+        /* R2-O226: in-flight lock + failure timestamp for the 45s
+           retry cooldown (same calibre as the O001 main-index
+           mismatch cooldown). A failed or empty tutorial fetch
+           must not pin the session without tutorial results. */
+        var tutFetchInFlight = false;
+        var tutLastFailAt = 0;
+        var TUT_RETRY_COOLDOWN_MS = 45000;
         function indexTutorialFromDoc(doc) {
           if (tutIndexed || !doc) { return 0; }
           var added = 0;
@@ -70,22 +76,46 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
           return added;
         }
         function loadExternalTutorialIndex() {
-          if (tutIndexed || tutFetchStarted) { return; }
+          if (tutIndexed || tutFetchInFlight) { return; }
+          if (tutLastFailAt && (Date.now() - tutLastFailAt) < TUT_RETRY_COOLDOWN_MS) { return; }
           if (typeof window.fetch !== 'function' || typeof window.DOMParser !== 'function') { return; }
           if (window.location.protocol === 'file:') { return; }
-          tutFetchStarted = true;
-          window.fetch('./tutorial-antigravity.html')
+          tutFetchInFlight = true;
+          /* R2-O227: hard 15s timeout covering headers and the
+             res.text() body read, reusing part-05's shared
+             __fetchWithTimeout; local AbortController fallback
+             (same calibre as the SEARCH_HOOK index fetch). */
+          var fetchTut = (typeof window.__fetchWithTimeout === 'function')
+            ? function (u) { return window.__fetchWithTimeout(u, null, 15000); }
+            : function (u) {
+                if (typeof AbortController !== 'function') { return window.fetch(u); }
+                var ctrl = new AbortController();
+                setTimeout(function () { ctrl.abort(); }, 15000);
+                return window.fetch(u, { signal: ctrl.signal });
+              };
+          fetchTut('./tutorial-antigravity.html')
             .then(function (res) {
               if (!res.ok) { throw new Error('HTTP ' + res.status); }
               return res.text();
             })
             .then(function (html) {
+              tutFetchInFlight = false;
               var doc = new window.DOMParser().parseFromString(html, 'text/html');
-              if (indexTutorialFromDoc(doc) > 0 && input.value.trim()) {
-                runSearch();
+              var added = indexTutorialFromDoc(doc);
+              if (added > 0) {
+                tutLastFailAt = 0;
+                if (input.value.trim()) { runSearch(); }
+              } else {
+                /* R2-O226: empty extraction (page structure drift)
+                   counts as a failure: cool down, then retry on a
+                   later search instead of locking the session. */
+                tutLastFailAt = Date.now();
               }
             })
-            .catch(function () {});
+            .catch(function () {
+              tutFetchInFlight = false;
+              tutLastFailAt = Date.now();
+            });
         }
         function indexAboutAndTutorial() {
           if (indexTutorialFromDoc(document) === 0) {
@@ -119,12 +149,26 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
            or silently build an empty index. */
         function validSearchIndex(idx) {
           if (!idx || typeof idx !== 'object' || !Array.isArray(idx.entries)) { return false; }
+          /* R2-O229: an empty index is never legitimate here (the
+             site always has issues); reject it so search falls
+             back to the DOM instead of building a near-empty index
+             that suppresses the fallback for the whole session. */
+          if (idx.entries.length === 0) { return false; }
           if ('totalEntries' in idx && idx.totalEntries !== idx.entries.length) { return false; }
           var req = ['type', 'date', 'anchorId', 'title', 'text'];
           var opt = ['ds', 'group', 'moreBtnId', 'moduleId', 'viewId', 'issueId'];
+          /* R2-O228: entry.type must hit the known enum; an unknown
+             or empty type would be silently skipped by
+             buildJsonIndex, making that content unsearchable while
+             the index still counts as valid. Optional fields stay
+             type-guarded only when present (moreBtnId may be
+             absent on some collections). */
+          var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+                        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
+            if (!types[e.type]) { return false; }
             for (var r = 0; r < req.length; r++) {
               if (typeof e[req[r]] !== 'string') { return false; }
             }
@@ -139,7 +183,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
           index = [];
           srN = 0;
           tutIndexed = false;
-          tutFetchStarted = false;
+          tutFetchInFlight = false;
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             var text = norm(e.text || '');
@@ -204,7 +248,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
            路上时返回 false（runSearch 显示加载态，不走 DOM 分支抢跑）；
            否则走现有 DOM 分支。返回 true 表示索引已就绪。 */
         function buildIndex() {
-          if (jsonIndexBuilt || domIndexBuilt) { return true; }
+          if (jsonIndexBuilt || domIndexBuilt) {
+            /* R2-O226: a later search is the retry trigger for a
+               failed tutorial fetch (in-flight lock and 45s
+               cooldown inside loadExternalTutorialIndex keep this
+               cheap and storm-free; no-op once indexed). */
+            loadExternalTutorialIndex();
+            return true;
+          }
           if (window.__MONOLITH_MODE__ && window.__INLINE_SEARCH_INDEX__) {
             if (buildJsonIndex(window.__INLINE_SEARCH_INDEX__)) { return true; }
             buildDomIndex(); /* R2-O127: bad inline index -> DOM, not stuck loading */
@@ -383,7 +434,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
               from = ix + tk.length;
             }
           }
-          var merged = mergeTokSpans(spans);
+          /* R2-O230: same Unicode guard as applyHits — lowercasing
+             can change length (e.g. dotted capital I), shifting
+             offsets computed on lowerWin; drop any span whose
+             original slice does not lowercase back to the matched
+             segment (never mark the wrong characters). */
+          var merged = mergeTokSpans(spans).filter(function (sp) {
+            return win.slice(sp[0], sp[1]).toLowerCase() === lowerWin.slice(sp[0], sp[1]);
+          });
           var html = '', last = 0;
           for (var mi = 0; mi < merged.length; mi++) {
             html += esc(win.slice(last, merged[mi][0])) + '<mark>' + esc(win.slice(merged[mi][0], merged[mi][1])) + '</mark>';
@@ -1412,12 +1470,23 @@ window.__SEARCH_JS_VERSION__ = "v6-a-01911617";
      请求 cache:'no-store'，避免反复拿到同一份缓存旧索引。 */
   function validSearchIndex(idx) {
     if (!idx || typeof idx !== 'object' || !Array.isArray(idx.entries)) { return false; }
+    /* R2-O229: an empty index is never legitimate here; reject it
+       before it can enter the verified cache and suppress the DOM
+       fallback for the whole session. */
+    if (idx.entries.length === 0) { return false; }
     if ('totalEntries' in idx && idx.totalEntries !== idx.entries.length) { return false; }
     var req = ['type', 'date', 'anchorId', 'title', 'text'];
     var opt = ['ds', 'group', 'moreBtnId', 'moduleId', 'viewId', 'issueId'];
+    /* R2-O228: entry.type must hit the known enum (kept in sync
+       with the part-09.js copy); unknown/empty types are silently
+       skipped downstream, so they invalidate the index here.
+       Optional fields stay type-guarded only when present. */
+    var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+                  'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
     for (var i = 0; i < idx.entries.length; i++) {
       var e = idx.entries[i];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
+      if (!types[e.type]) { return false; }
       for (var r = 0; r < req.length; r++) {
         if (typeof e[req[r]] !== 'string') { return false; }
       }

@@ -337,6 +337,14 @@
         var dropdown = document.getElementById('special-dropdown');
         if (!menu || !trigger || !dropdown) return;
         var items = Array.prototype.slice.call(dropdown.querySelectorAll('a.special-item'));
+        /* R2-O225: dropdown head count derives from rendered items;
+           the static HTML number stays as the no-JS fallback and is
+           pinned against the items by the site_quality gate. */
+        var countEl = dropdown.querySelector(
+          '.special-dropdown-head span:last-child');
+        if (countEl) {
+          countEl.textContent = '共 ' + items.length + ' 篇';
+        }
         var hoverMq = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
         var openTimer = null;
         var closeTimer = null;
@@ -382,9 +390,19 @@
         });
         trigger.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            /* R2-O221: same three-state toggle as mouse click, so the
+               '收起' aria-label never lies: closed -> pin open + focus
+               first item; hover-open -> pin (focus stays on trigger);
+               pinned -> close (focus stays on trigger). */
             e.preventDefault();
-            setOpen(true, true);
-            focusItem(0);
+            if (!isOpen()) {
+              setOpen(true, true);
+              focusItem(0);
+            } else if (!pinned) {
+              setOpen(true, true);
+            } else {
+              setOpen(false);
+            }
           } else if (e.key === 'ArrowDown') {
             e.preventDefault();
             setOpen(true, true);
@@ -447,23 +465,41 @@
           }, 220);
         });
         menu.addEventListener('focusout', function (e) {
-          if (!isOpen()) return;
           var next = e.relatedTarget;
           if (!next || !menu.contains(next)) {
-            setOpen(false);
+            /* R2-O223: cancel a queued hover-open even when the menu
+               is not open yet, so Tabbing away inside the 120ms
+               window cannot pop it open after focus has left. */
+            clearTimers();
+            if (isOpen()) {
+              setOpen(false);
+            }
           }
         });
 
         document.addEventListener('click', function (e) {
-          if (isOpen() && !menu.contains(e.target)) {
-            setOpen(false);
+          if (!menu.contains(e.target)) {
+            /* R2-O222: unconditional timer cancel first (mixed input:
+               hover-queued open + touch/programmatic outside click). */
+            clearTimers();
+            if (isOpen()) {
+              setOpen(false);
+            }
           }
         });
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && isOpen()) {
-            e.preventDefault();
+            /* R2-O224: only steal the key + return focus when focus is
+               inside the menu; hover-open with focus elsewhere just
+               closes, leaving focus and other Escape handlers alone. */
+            var insideMenu = menu.contains(document.activeElement);
+            if (insideMenu) {
+              e.preventDefault();
+            }
             setOpen(false);
-            trigger.focus();
+            if (insideMenu) {
+              trigger.focus();
+            }
           }
         });
         window.addEventListener('pageshow', function () {

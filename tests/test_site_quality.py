@@ -70,13 +70,27 @@ class TestSiteQuality(unittest.TestCase):
             body = '<h1>x</h1><a href="#sec">s</a><section id="sec"></section>'
             if name == 'specials.html':
                 # O206 seed: card special pages match the whitelist.
+                # O225 seed: dropdown items/head count/column cards and
+                # per-column counts all reconcile (2 total, 1 per col).
                 body += ('<div id="list"></div>'
+                         '<div class="special-dropdown-head">'
+                         '<span>精选特刊</span><span>共 2 篇</span></div>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="buffett.html">b</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="nvidia.html">n</a>'
                          '<section class="special-col" aria-labelledby="cat-biography">'
+                         '<span class="special-col-count">共 1 篇</span>'
                          '<a class="special-card" href="buffett.html">b</a></section>'
                          '<section class="special-col" aria-labelledby="cat-events">'
+                         '<span class="special-col-count">共 1 篇</span>'
                          '<a class="special-card" href="nvidia.html">n</a></section>')
             if name == 'anime-archive.html':
                 body += '<a href="index.html#anime">back</a>'  # dynamic route
+            else:
+                # R2-O214: carrier pages carry exactly one stamp.
+                body += (f'<script src="assets/js/update-notice.js'
+                         f'?v={NOTICE_STAMP}"></script>')
             (p / name).write_text(page(name, body), encoding='utf-8')
         (p / '404.html').write_text(page(
             '404', '<h1>404</h1><a href="/bosen-morning-briefing/">home</a>'
@@ -98,9 +112,14 @@ class TestSiteQuality(unittest.TestCase):
         (p / 'data' / 'issues').mkdir(parents=True)
         (p / 'data' / 'extras').mkdir(parents=True)
         (p / 'data' / 'issues' / '035.html').write_text(
-            '<section id="d1205-weather"></section>', encoding='utf-8')
+            '<section id="d1205-weather"><h2>Weather</h2>sunny</section>',
+            encoding='utf-8')
         (p / 'data' / 'issues' / '036.html').write_text(
-            '<section id="d1206-weather"></section>', encoding='utf-8')
+            '<section id="d1206-weather"><h2>Weather</h2>sunny</section>'
+            '<section class="blk" id="d1206-reading">'
+            '<p class="ttl">Book</p></section>'
+            '<details class="quickread"><ul><li>Day</li></ul></details>',
+            encoding='utf-8')
         (p / 'data' / 'extras' / 'breaking.html').write_text(
             '<article class="brk-item" id="brk-some-extra"></article>', encoding='utf-8')
         def frag_sha(rel):
@@ -110,8 +129,9 @@ class TestSiteQuality(unittest.TestCase):
             'title': 'Issue ' + n, 'cutoffLabel': '11:00',
             'sourcePath': f'data/issues/{n}.html',
             'sha256': frag_sha(f'data/issues/{n}.html'),
-            'anchors': ['view-' + d, 'd' + d[5:7] + d[8:10] + '-weather'],
-            'keys': ['weather']}
+            'anchors': ['view-' + d, 'd' + d[5:7] + d[8:10] + '-weather']
+                       + (['d1206-reading'] if n == '036' else []),
+            'keys': ['weather'] + (['reading'] if n == '036' else [])}
         data = {
             'issues-manifest.json': {
                 'buildVersion': VERSION, 'totalIssues': 2,
@@ -122,15 +142,15 @@ class TestSiteQuality(unittest.TestCase):
                             'sha256': frag_sha('data/extras/breaking.html'),
                             'anchors': ['view-breaking', 'brk-some-extra']}]},
             'search-index.json': {
-                'buildVersion': VERSION, 'totalEntries': 5,
+                'buildVersion': VERSION, 'totalEntries': 6,
                 'entries': [
                     {'type': 'issue-section', 'issueId': '035',
                      'viewId': 'view-2026-12-05', 'anchorId': 'd1205-weather',
-                     'title': 'Weather', 'text': 'sunny',
+                     'title': 'Weather', 'text': 'Weather sunny',
                      'date': '2026-12-05'},
                     {'type': 'issue-section', 'issueId': '036',
                      'viewId': 'view-2026-12-06', 'anchorId': 'd1206-weather',
-                     'title': 'Weather', 'text': 'sunny',
+                     'title': 'Weather', 'text': 'Weather sunny',
                      'date': '2026-12-06'},
                     {'type': 'extra', 'moduleId': 'breaking',
                      'viewId': 'view-breaking', 'anchorId': 'view-breaking',
@@ -142,7 +162,12 @@ class TestSiteQuality(unittest.TestCase):
                      'ds': '2026-12-06', 'date': '清赏雅集 · Read',
                      'anchorId': 'coll-reading-2026-12-06', 'title': 'Book',
                      'text': 'Book 2026年12月6日',
-                     'moreBtnId': 'coll-more-reading'}]},
+                     'moreBtnId': 'coll-more-reading'},
+                    {'type': 'issue-section', 'issueId': '036',
+                     'viewId': 'view-2026-12-06',
+                     'anchorId': 'd1206-reading',
+                     'title': 'Issue 036', 'text': 'Book',
+                     'date': '2026-12-06'}]},
             'collections.json': {
                 'buildVersion': VERSION, 'totalIssues': 2, 'totalDates': 2,
                 'latestDate': '2026-12-06',
@@ -150,7 +175,9 @@ class TestSiteQuality(unittest.TestCase):
                 'lunarByDate': {},
                 'files': {'2026-12-05': 'data/issues/035.html',
                           '2026-12-06': 'data/issues/036.html'},
-                'byDate': {'2026-12-05': {}, '2026-12-06': {}},
+                'byDate': {'2026-12-05': {},
+                           '2026-12-06': {'quickread': [
+                               {'t': 'Day', 'href': ''}]}},
                 'groups': [{'key': 'reading', 'title': 'Read', 'note': '',
                             'total': 1,
                             'rows': [{'ds': '2026-12-06', 'title': 'Book',
@@ -186,6 +213,28 @@ class TestSiteQuality(unittest.TestCase):
         (p / 'build-meta').mkdir()
         (p / 'build-meta' / 'extract-manifest.json').write_text(
             json.dumps({'issues': []}), encoding='utf-8')
+        # R2-O212: required static core seeded unconditionally.
+        (p / 'src').mkdir()
+        # O225 seed: template dropdown mirrors specials (2 items).
+        (p / 'src' / 'index.template.html').write_text(
+            '<html lang="zh"><body>'
+            '<div class="special-dropdown-head">'
+            '<span>精选特刊</span><span>共 2 篇</span></div>'
+            '<a class="special-item" role="menuitem" '
+            'href="buffett.html">b</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="nvidia.html">n</a>'
+            '</body></html>', encoding='utf-8')
+        (p / 'manifest.webmanifest').write_text(
+            json.dumps({'name': 'T'}), encoding='utf-8')
+        (p / 'assets' / 'css' / 'flcalc.css').write_text(
+            '.x{}\n', encoding='utf-8')
+        (p / 'data' / 'anime-archive.json').write_text(
+            json.dumps({'items': []}), encoding='utf-8')
+        for icon in ('icon-192.png', 'icon-512.png',
+                     'icon-maskable-512.png', 'apple-touch-icon.png',
+                     'moments-header.png'):
+            (p / icon).write_bytes(b'\x89PNG\r\n')
         self.refresh_integrity(p)
         self.refresh_report(p)
 
@@ -200,7 +249,13 @@ class TestSiteQuality(unittest.TestCase):
                      'feed.xml', 'sitemap.xml', 'robots.txt',
                      'data/rss-extras-meta.json',
                      'build-meta/extract-manifest.json',
-                     'favicon-32.png']
+                     'favicon-32.png',
+                     # R2-O212 required static core
+                     'src/index.template.html', 'manifest.webmanifest',
+                     'assets/css/flcalc.css', 'data/anime-archive.json',
+                     'icon-192.png', 'icon-512.png',
+                     'icon-maskable-512.png', 'apple-touch-icon.png',
+                     'moments-header.png']
                     + STANDALONE
                     + ['data/' + n for n in (
                         'issues-manifest.json', 'search-index.json',
@@ -226,6 +281,10 @@ class TestSiteQuality(unittest.TestCase):
             'generatedAt': '2026-12-06T00:00:00+00:00',
             'integrityManifestSha256': hashlib.sha256(
                 im.read_bytes()).hexdigest() if im.is_file() else None,
+            # R2-O215: checker self-fingerprint.
+            'checkerSha256': hashlib.sha256(
+                (Path(__file__).resolve().parents[1] / 'scripts'
+                 / 'site_quality.py').read_bytes()).hexdigest(),
             'failures': [], 'warnings': [], 'stats': stats}), encoding='utf-8')
 
     def codes(self, errors):
@@ -822,6 +881,63 @@ class TestSiteQuality(unittest.TestCase):
             errors, _, _ = inspect(p)
             self.assertIn('derived_data_mismatch', self.codes(errors))
 
+    def test_derived_layers_reconcile_with_fragments(self):
+        # T47 O208/O209/O210: tampering derived layers consistently
+        # (collections + search index together, integrity refreshed)
+        # still fails against the authoritative fragments.
+        cases = {}
+        def key_item_title(d):
+            d['weeks']['spans'][0]['keyItems'][0]['t'] = 'Forged event'
+        cases['keyItem title'] = ('collections.json', key_item_title)
+        def key_item_href(d):
+            d['weeks']['spans'][0]['keyItems'][0]['href'] = \
+                'https://example.com/wrong'
+        cases['keyItem href'] = ('collections.json', key_item_href)
+        def section_title(d):
+            d['entries'][1]['title'] = 'Forged section'
+        cases['section title'] = ('search-index.json', section_title)
+        def section_text(d):
+            d['entries'][1]['text'] = 'unrelated keyword'
+        cases['section text'] = ('search-index.json', section_text)
+        for label, (name, mutate) in cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as td:
+                p = Path(td)
+                self.seed(p)
+                self._mutate_json(p, name, mutate)
+                errors, _, _ = inspect(p)
+                self.assertIn('derived_data_mismatch', self.codes(errors),
+                              label)
+        # O209: collection row + its search entry retitled together.
+        with TemporaryDirectory() as td:
+            p = Path(td)
+            self.seed(p)
+            self._mutate_json(
+                p, 'collections.json',
+                lambda d: d['groups'][0]['rows'][0].update(
+                    title='Forged Book'))
+            self._mutate_json(
+                p, 'search-index.json',
+                lambda d: d['entries'][4].update(
+                    title='Forged Book',
+                    text='Forged Book 2026年12月6日'))
+            errors, _, _ = inspect(p)
+            self.assertIn('derived_data_mismatch', self.codes(errors))
+
+    def test_weeks_days_type_pollution_fails_structurally(self):
+        # T47 O211: int/object/array/null in days must produce a
+        # structured derived_data_mismatch, never a TypeError crash.
+        for bad in (20261206, {'ds': '2026-12-06'}, ['2026-12-06'],
+                    None, '2026-13-45'):
+            with self.subTest(bad=repr(bad)), TemporaryDirectory() as td:
+                p = Path(td)
+                self.seed(p)
+                self._mutate_json(
+                    p, 'collections.json',
+                    lambda d, bad=bad: d['weeks']['spans'][0].update(
+                        days=['2026-12-05', bad]))
+                errors, _, _ = inspect(p)  # must not raise
+                self.assertIn('derived_data_mismatch', self.codes(errors))
+
     def test_fake_dynamic_routes_fail(self):
         with TemporaryDirectory() as d:
             p = Path(d)
@@ -1096,6 +1212,96 @@ class TestSiteQuality(unittest.TestCase):
             self.assertEqual(stats['external_cdn_assets'], 0)
 
 
+    # ---- R2 batch 48 (O212-O215) ----
+    def _drop_integrity_record(self, p, rel):
+        im = p / 'build-meta' / 'integrity-manifest.json'
+        doc = json.loads(im.read_text(encoding='utf-8'))
+        doc['files'] = [f for f in doc['files'] if f['path'] != rel]
+        im.write_text(json.dumps(doc), encoding='utf-8')
+
+    def test_o212_delete_file_and_record_fails(self):
+        for rel in ('data/rss-extras-meta.json',
+                    'build-meta/extract-manifest.json',
+                    'src/index.template.html',
+                    'data/anime-archive.json', 'moments-header.png'):
+            with TemporaryDirectory() as d:
+                p = Path(d); self.seed(p)
+                (p / rel).unlink()
+                self._drop_integrity_record(p, rel)
+                errors, _, _ = inspect(p, verify_report=False)
+                self.assertIn('missing_required_file',
+                              self.codes(errors), rel)
+
+    def test_o213_nested_image_unlisted_fails(self):
+        with TemporaryDirectory() as d:
+            p = Path(d); self.seed(p)
+            (p / 'images' / 'test').mkdir(parents=True)
+            (p / 'images' / 'test' / 'example.png').write_bytes(b'x')
+            errors, _, _ = inspect(p, verify_report=False)
+            self.assertIn('missing_integrity_entry', self.codes(errors))
+
+    def test_o214_stamp_missing_or_duplicate_fails(self):
+        for mutate in ('drop', 'dup'):
+            with TemporaryDirectory() as d:
+                p = Path(d); self.seed(p)
+                f = p / 'buffett.html'
+                text = f.read_text(encoding='utf-8')
+                tag = (f'<script src="assets/js/update-notice.js'
+                       f'?v={NOTICE_STAMP}"></script>')
+                f.write_text(text.replace(tag, '' if mutate == 'drop'
+                                          else tag + tag),
+                             encoding='utf-8')
+                self.refresh_integrity(p)
+                errors, _, _ = inspect(p, verify_report=False)
+                self.assertIn('update_notice_stamp',
+                              self.codes(errors), mutate)
+
+    def test_o215_checker_sha_stale(self):
+        for mutate in ('drop', 'wrong'):
+            with TemporaryDirectory() as d:
+                p = Path(d); self.seed(p)
+                rf = p / 'quality-report.json'
+                doc = json.loads(rf.read_text(encoding='utf-8'))
+                if mutate == 'drop':
+                    doc.pop('checkerSha256', None)
+                else:
+                    doc['checkerSha256'] = '0' * 64
+                rf.write_text(json.dumps(doc), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('stale_quality_report',
+                              self.codes(errors), mutate)
+
+    def test_o225_special_count_reconcile(self):
+        def mutate(rel, old, new):
+            def fn(p):
+                f = p / rel
+                text = f.read_text(encoding='utf-8')
+                assert old in text, (rel, old)
+                f.write_text(text.replace(old, new, 1), encoding='utf-8')
+            return fn
+        cases = (
+            mutate('specials.html', '共 2 篇', '共 3 篇'),
+            mutate('src/index.template.html', '共 2 篇', '共 3 篇'),
+            mutate('specials.html',
+                   'special-col-count">共 1 篇',
+                   'special-col-count">共 2 篇'),
+            mutate('specials.html',
+                   'special-item" role="menuitem" href="nvidia.html"',
+                   'special-item" role="menuitem" href="buffett.html"'),
+            mutate('src/index.template.html',
+                   'special-item" role="menuitem" href="nvidia.html"',
+                   'special-item" role="menuitem" href="buffett.html"'),
+        )
+        for fn in cases:
+            with TemporaryDirectory() as d:
+                p = Path(d); self.seed(p)
+                fn(p)
+                self.refresh_integrity(p)
+                errors, _, _ = inspect(p, verify_report=False)
+                self.assertIn('special_count_mismatch',
+                              self.codes(errors))
+
+
 class TestLegacyAndWorkflowGuards(unittest.TestCase):
     """R2-O200/O203 static contracts over the real repo files.
 
@@ -1118,6 +1324,29 @@ class TestLegacyAndWorkflowGuards(unittest.TestCase):
             # Guard sits before any artifact write.
             self.assertLess(text.index('--force-legacy'),
                             text.index('writeFileSync'), name)
+
+    def test_special_menu_copies_stay_in_sync(self):
+        """R2-O221..O225: specials.html inline menu and part-22.js are
+        verbatim copies; both must carry the three-state keyboard
+        toggle, unconditional timer cancels, non-stealing global
+        Escape, and runtime count derivation. Static pin (no DOM
+        harness); behaviour follows the pinned branches."""
+        copies = {
+            'specials.html': (self.root / 'specials.html').read_text(
+                encoding='utf-8'),
+            'part-22.js': (self.root / 'assets/js/parts/part-22.js')
+            .read_text(encoding='utf-8'),
+        }
+        pins = (
+            'R2-O221: same three-state toggle as mouse click',
+            'R2-O222: unconditional timer cancel first',
+            'R2-O223: cancel a queued hover-open',
+            'var insideMenu = menu.contains(document.activeElement);',
+            "countEl.textContent = '共 ' + items.length + ' 篇';",
+        )
+        for name, text in copies.items():
+            for pin in pins:
+                self.assertIn(pin, text, f'{name}: {pin}')
 
     def test_workflow_runs_js_runtime_tests(self):
         text = (self.root / '.github' / 'workflows'

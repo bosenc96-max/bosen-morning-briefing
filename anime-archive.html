@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<!-- R2-O216 maintenance: when stats.totalRecords in data/anime-archive.json changes,
+     sync the static total in <title>, meta description, og/twitter and subtitle copy below.
+     Directory/stats counts render dynamically from totalRecords. -->
 <title>追番档案：658 部统计大盘与代表作精选｜雨梦 · 朝间读物</title>
 <meta name="description" content="覆盖 1970s–2020s 共 658 部完整追番记录的聚合统计大盘，搭配镇馆之作与四年代优选长廊。雨梦 · 朝间读物。">
 <script>
@@ -12,11 +15,34 @@
          localStorage 'briefing-theme' wins; otherwise follow system preference.
          Runs before first paint. */
       (function () {
-        function currentTheme() {
+        /* R2-O217: in-memory manual choice. If localStorage writes fail
+           (disabled/full/private mode), the old saved value (or system
+           preference) must not override this session's manual toggle on
+           pageshow / system-scheme change. memStorageSnapshot records the
+           saved value seen just before the manual toggle: while storage
+           still holds that snapshot, the manual choice wins; if storage
+           later holds a different value, an external change wins. */
+        var memManualTheme = null;
+        var memStorageSnapshot = null;
+        function savedTheme() {
           var saved = null;
           try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
-          return saved ? saved
-            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+          return (saved === 'dark' || saved === 'light') ? saved : null;
+        }
+        function systemTheme() {
+          return ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function currentTheme() {
+          var saved = savedTheme();
+          if (memManualTheme) {
+            if (saved === memManualTheme || saved === memStorageSnapshot) {
+              return memManualTheme;
+            }
+            /* Storage changed externally since the manual toggle. */
+            memManualTheme = null;
+            memStorageSnapshot = null;
+          }
+          return saved || systemTheme();
         }
         function applyTheme() {
           var t = currentTheme();
@@ -24,6 +50,10 @@
           document.documentElement.classList.add(t);
         }
         window.syncStandaloneTheme = applyTheme;
+        window.rememberManualTheme = function (next) {
+          memStorageSnapshot = savedTheme();
+          memManualTheme = (next === 'dark' || next === 'light') ? next : null;
+        };
         applyTheme();
         window.addEventListener('pageshow', applyTheme);
         /* R2-O045: follow live system theme changes only while the
@@ -35,7 +65,13 @@
           if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
           else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
         }
-        window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
+        window.addEventListener('storage', function (e) {
+          if (e.key === 'briefing-theme') {
+            memManualTheme = (e.newValue === 'dark' || e.newValue === 'light') ? e.newValue : null;
+            memStorageSnapshot = memManualTheme;
+            applyTheme();
+          }
+        });
       })();
 </script>
 <style>
@@ -935,14 +971,15 @@
   if (els.themeBtn) {
     els.themeBtn.addEventListener('click', function () {
       var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-      try { localStorage.setItem('briefing-theme', next); } catch (e) {}
-      if (typeof window.syncStandaloneTheme === 'function') {
-        window.syncStandaloneTheme();
-      } else {
-        document.documentElement.classList.remove('dark', 'light');
-        document.documentElement.classList.add(next);
+      /* R2-O217: apply immediately, persist best-effort. Re-reading
+         storage after a failed write used to make this a no-op. */
+      if (typeof window.rememberManualTheme === 'function') {
+        window.rememberManualTheme(next);
       }
+      document.documentElement.classList.remove('dark', 'light');
+      document.documentElement.classList.add(next);
       syncThemeButton();
+      try { localStorage.setItem('briefing-theme', next); } catch (e) {}
     });
   }
 
@@ -1369,7 +1406,7 @@
       els.picksRoot.innerHTML = picksHtml;
     }
 
-    buildDirectory(cores.length, visibleEras);
+    buildDirectory(state.data && state.data.stats ? state.data.stats.totalRecords : 0, cores.length, visibleEras);
   }
 
   function resetFilters() {
@@ -1384,9 +1421,9 @@
   /* ---------- Directory Rail & Mobile Drawer ---------- */
   var dirTargets = [];
 
-  function buildDirectory(coreCount, visibleEras) {
+  function buildDirectory(totalCount, coreCount, visibleEras) {
     var items = [
-      { id: 'sec-stats', no: '01', label: '统计大盘', count: '658 部' },
+      { id: 'sec-stats', no: '01', label: '统计大盘', count: totalCount + ' 部' },
       { id: 'sec-controls', no: '02', label: '检索与视图', count: '' },
       { id: 'sec-core', no: '03', label: '镇馆之作', count: coreCount + ' 部' }
     ];
@@ -1452,7 +1489,11 @@
     }
     var links = document.querySelectorAll('.page-rail .rail-link[data-target], .page-toc-drawer .rail-link[data-target]');
     for (var j = 0; j < links.length; j++) {
-      links[j].classList.toggle('is-active', links[j].getAttribute('data-target') === activeId);
+      var isActive = links[j].getAttribute('data-target') === activeId;
+      links[j].classList.toggle('is-active', isActive);
+      /* R2-O218: keep aria-current in the same frame as is-active. */
+      if (isActive) { links[j].setAttribute('aria-current', 'location'); }
+      else { links[j].removeAttribute('aria-current'); }
     }
   }
 
@@ -1586,19 +1627,31 @@
       els.tocBtn.setAttribute('aria-expanded', 'false');
     }
   });
+  /* R2-O219: Escape closes the mobile directory and returns focus. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !els.tocDrawer.hidden) {
+      els.tocDrawer.hidden = true;
+      els.tocBtn.setAttribute('aria-expanded', 'false');
+      els.tocBtn.focus();
+    }
+  });
   els.topBtn.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
   });
 
   var scrollTicking = false;
-  window.addEventListener('scroll', function () {
+  function scheduleScrollUI() {
     if (scrollTicking) return;
     scrollTicking = true;
     window.requestAnimationFrame(function () {
       scrollTicking = false;
       updateScrollUI();
     });
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', scheduleScrollUI, { passive: true });
+  /* R2-O220: rotation/resize changes scrollHeight/innerHeight, so
+     recompute progress + active chapter through the same throttle. */
+  window.addEventListener('resize', scheduleScrollUI, { passive: true });
 
   /* ---------- Bootstrap & Load JSON ---------- */
   /* R2-O062/O108: full per-element contract check (52 picks, negligible
