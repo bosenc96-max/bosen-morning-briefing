@@ -32,6 +32,11 @@
           strip.addEventListener('scroll', function () { upd(strip); }, { passive: true });
           upd(strip);
         };
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__unregisterSecnavStrip = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          strips = strips.filter(function (s) { return !panel.contains(s); });
+        };
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', init);
         } else { init(); }

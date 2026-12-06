@@ -891,8 +891,10 @@ function main() {
         return res.json();
       })
       .then(function (manifest) {
-        if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
-          handleVersionMismatch('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+        if (!manifest || typeof manifest.buildVersion !== 'string' || manifest.buildVersion !== pageVersion) {
+          /* R2-O109: a manifest without buildVersion is not verified
+             either (same contract as collections/search-index). */
+          handleVersionMismatch('HTML=' + pageVersion + ' / manifest=' + (manifest && manifest.buildVersion));
           /* 无论正在刷新还是已降级，都不把版本不一致的 manifest
              暴露为已验证索引；最新一期仍可直接阅读。 */
           window.__MANIFEST_PROMISE__ = null;
@@ -1484,7 +1486,16 @@ function main() {
     return `${y}年${mo}月${d}日`;
   }
   let feedOrder = [...rssMeta.order];
-  const feedItems = new Map(Object.entries(rssMeta.items));
+  // R2-O141：结构化字段是 feed 唯一事实来源，全部条目统一经
+  // makeFeedItem 序列化；存量 raw 仅作迁移等价断言，改了结构化
+  // 字段却没同步 raw（或反之）直接硬失败，杜绝双重事实来源分叉。
+  const feedItems = new Map(Object.entries(rssMeta.items).map(([link, item]) => {
+    const generated = makeFeedItem(item);
+    if (item.raw !== undefined && item.raw !== generated) {
+      fail(`data/rss-meta.json 条目 raw 与结构化字段序列化不一致（请改结构化字段并同步 raw）：${link}`);
+    }
+    return [link, { ...item, raw: generated }];
+  }));
   // feedOrder 与 feedItems 必须一一对应，缺项/多项/重复直接失败（O-578/O-579）。
   {
     const seenLinks = new Set();
@@ -1532,7 +1543,18 @@ function main() {
   }
   let newExtraCount = 0;
   for (const ext of rssExtrasMeta) {
-    if (feedItems.has(ext.link)) continue;
+    if (feedItems.has(ext.link)) {
+      // R2-O142：rss-meta 是存量权威表，rss-extras-meta 仅作冻结
+      // 补录源；重叠条目逐字段比对，完全一致才跳过，不一致硬失败，
+      // 严禁静默吞掉号外更正。
+      const cur = feedItems.get(ext.link);
+      for (const f of ['title', 'description', 'pubDate', 'guid']) {
+        if (cur[f] !== ext[f]) {
+          fail(`号外 feed 重叠条目字段不一致（${f}）：${ext.link}；请改 data/rss-meta.json 权威条目，勿只改 rss-extras-meta.json`);
+        }
+      }
+      continue;
+    }
     const item = { ...ext, raw: makeFeedItem(ext) };
     feedItems.set(ext.link, item);
     // 按 pubDate（实际发布时刻）倒序插入；slug 日期是事件日，不得用作排序键（O-572）。
@@ -1554,9 +1576,8 @@ function main() {
   // RSS pubDate 口径标注：各期默认 11:00 是数据截止时刻、不是实际发布时间
   // （实际发布于审校后的午后）；pending.pubDate 填真实上线时刻的期次除外。
   const channelDescription = rssMeta.channel.description
-    .replace('每天上午 11:00 更新', '每日更新（数据截至上午 11:00）')
     + '各期 pubDate 默认取当日 11:00 数据截止口径，并非实际发布时间，实际发布于审校后的午后。';
-  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(channelDescription)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => feedItems.get(l).raw).join('\n')}\n  </channel>\n</rss>\n`;
+  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(channelDescription)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => makeFeedItem(feedItems.get(l))).join('\n')}\n  </channel>\n</rss>\n`;
 
   // ---- 5b. updates-manifest.json（先派生，sitemap 独立页 lastmod 要用）----
   const updatesItems = deriveUpdatesManifest();
@@ -1606,14 +1627,14 @@ function main() {
   // article:modified_time（真实改版日），否则 lastmod 停在首发日。
   const pageDate = (rel) => {
     const html = readUtf8(rel);
-    const m = html.match(/<meta name="article:modified_time" content="(\d{4}-\d{2}-\d{2})/)
-      || html.match(/<meta name="article:published_time" content="(\d{4}-\d{2}-\d{2})/)
+    const m = html.match(/<meta (?:name|property)="article:modified_time" content="(\d{4}-\d{2}-\d{2})/)
+      || html.match(/<meta (?:name|property)="article:published_time" content="(\d{4}-\d{2}-\d{2})/)
       || html.match(/<time datetime="(\d{4}-\d{2}-\d{2})/);
     return m ? m[1] : null;
   };
-  const specialsDate = updatesItems
+  const specialsDate = [pageDate('specials.html'), ...updatesItems
     .filter((i) => i.type === 'special' || i.type === 'tutorial')
-    .map((i) => i.publishedAt.slice(0, 10)).sort().at(-1) || latestIssueDate;
+    .map((i) => i.publishedAt.slice(0, 10))].filter(Boolean).sort().at(-1) || latestIssueDate;
   const animeDate = fs.existsSync(path.join(ROOT, 'data/anime-archive.json'))
     ? (readJson('data/anime-archive.json').updatedAt || latestIssueDate) : latestIssueDate;
   const standalonePages = [
@@ -1627,7 +1648,15 @@ function main() {
     if (!fs.existsSync(path.join(ROOT, rel))) continue;
     if (!lastmod) fail(`sitemap：${rel} 解析不出真实日期（article:modified_time/published_time/time），拒绝伪造 lastmod`);
     const loc = `${SITE_BASE_URL}${rel}`;
-    if (haveLoc.has(loc)) continue;
+    if (haveLoc.has(loc)) {
+      // R2-O023：存量清单已有独立页时也按最新提取 lastmod 覆盖更新，
+      // 与期次条目重算口径一致，防 lastmod 冻结在旧日期。
+      const idx = smUrls.findIndex((u) => u.loc === loc);
+      const u = smUrls[idx];
+      const merged = lastmod > (u.lastmod || '') ? lastmod : u.lastmod;
+      smUrls[idx] = { ...u, lastmod: merged, raw: smRaw(loc, merged, u.changefreq || changefreq, u.priority || priority) };
+      continue;
+    }
     smUrls.push({ loc, lastmod, changefreq, priority, raw: smRaw(loc, lastmod, changefreq, priority) });
     haveLoc.add(loc);
     newSmCount++;

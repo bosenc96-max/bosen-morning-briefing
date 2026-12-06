@@ -11,6 +11,7 @@
     <meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/specials.html" />
+    <meta name="article:modified_time" content="2026-12-06" />
     <link rel="alternate" type="application/rss+xml" title="雨梦 · 朝间读物" href="feed.xml" />
     <script>
       /* S-07/V-07：与主站 index.html 共用 localStorage 键 'briefing-theme' 与默认规则 */
@@ -852,6 +853,15 @@
           themeBtn.addEventListener('click', toggleSiteTheme);
         }
         window.addEventListener('pageshow', syncSiteTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (syncSiteTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { syncSiteTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
         window.addEventListener('storage', function (e) {
           if (!e || e.key === null || e.key === 'briefing-theme') {
             syncSiteTheme();
@@ -1001,6 +1011,6 @@
         });
       })();
     </script>
-      <script src="assets/js/update-notice.js?v=e7c962f3" defer></script>
+      <script src="assets/js/update-notice.js?v=ee57fefd" defer></script>
   </body>
 </html>

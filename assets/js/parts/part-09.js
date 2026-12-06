@@ -707,7 +707,7 @@
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
             if (hits === 0 && typeof window.__showLoadStatus === 'function') {
-              window.__showLoadStatus('info', '已定位到该节，关键词位于链接或控件内，未在正文高亮。');
+              window.__showLoadStatus('info', '已定位到该节，未能在正文中高亮关键词。');
             }
           }
           if (entry.type === 'breaking') {

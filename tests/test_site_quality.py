@@ -135,7 +135,7 @@ class TestSiteQuality(unittest.TestCase):
             'updates-manifest.json': {
                 'buildVersion': VERSION,
                 'items': [{'id': 'extra-1', 'type': 'extra', 'title': 'Extra',
-                           'url': BASE + '/#brk-some-extra',
+                           'url': 'https://bosenc96-max.github.io/bosen-morning-briefing/#brk-some-extra',
                            'publishedAt': '2026-12-06T11:00:00+08:00',
                            'status': 'published'}]},
             'rss-meta.json': {
@@ -647,6 +647,135 @@ class TestSiteQuality(unittest.TestCase):
                 'contact someone' + '@gmail.com\n', encoding='utf-8')
             errors, _, _ = inspect(p, verify_report=False)
             self.assertIn('public_sensitive_detail', self.codes(errors))
+
+
+    # ---- O144: URL scheme allowlist + noopener ----
+    def test_unsafe_url_schemes_fail(self):
+        bad = ['javascript:void(0)', 'JaVaScRiPt:void(0)',
+               'java\tscript:void(0)', 'vbscript:x',
+               'data:text/html,hi', '//evil.example/x']
+        for href in bad:
+            with self.subTest(href=href), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                text = (p / '404.html').read_text(encoding='utf-8')
+                (p / '404.html').write_text(text.replace(
+                    '</body>', f'<a href="{href}">x</a></body>'),
+                    encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('unsafe_url_scheme', self.codes(errors), href)
+                self.assertNotIn('missing_resources', self.codes(errors), href)
+
+    def test_target_blank_without_noopener_fails(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            text = (p / '404.html').read_text(encoding='utf-8')
+            (p / '404.html').write_text(text.replace(
+                '</body>',
+                '<a href="https://example.org/" target="_blank">x</a></body>'),
+                encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('missing_noopener', self.codes(errors))
+
+    # ---- O145: updates-manifest url/type correspondence ----
+    def test_updates_manifest_bad_urls_fail_schema(self):
+        site = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
+        cases = [
+            ('extra', 'javascript:void(0)'),
+            ('extra', 'https://evil.example/#brk-x'),
+            ('extra', site + 'buffett.html'),
+            ('special', site + '#brk-x'),
+            ('tutorial', site + '../secret.html'),
+            ('bogus', site + '#brk-x'),
+        ]
+        for type_, url in cases:
+            with self.subTest(type=type_, url=url), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / 'data' / 'updates-manifest.json'
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data['items'][0]['type'] = type_
+                data['items'][0]['url'] = url
+                f.write_text(json.dumps(data), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('json_schema', self.codes(errors),
+                              f'{type_} {url} must fail schema')
+
+    # ---- O147: sensitive scan covers json/js/xml/css ----
+    def test_sensitive_detail_in_data_and_code_files_fails(self):
+        probe = 'probe@' + 'gma' + 'il.com'
+        for rel in ('data/probe.json', 'assets/js/probe.js',
+                    'probe.xml', 'assets/probe.css'):
+            with self.subTest(rel=rel), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / rel
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(probe, encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('public_sensitive_detail', self.codes(errors), rel)
+                # Report names path + category only, never the value.
+                for e in errors:
+                    self.assertNotIn(probe, e['message'])
+
+
+class TestPanelLifecycleContract(unittest.TestCase):
+    """R2-O150/O151/O152/O153 static contract over the real parts.
+
+    The parts are browser IIFEs with no DOM test harness, so this
+    pins the unregister hooks, both rollback call sites, the
+    visible-only rail observer filter, and the rail signature /
+    focus-restore / scroll short-circuits against silent removal.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).resolve().parents[1]
+        cls.parts = {
+            n: (root / 'assets/js/parts' / f'part-{n}.js').read_text(
+                encoding='utf-8')
+            for n in ('03', '05', '06', '11', '13', '17', '19', '21')
+        }
+
+    def test_unregister_hooks_exist(self):
+        hooks = {
+            '03': '__unpinSecnav',
+            '06': '__unbindSecnav',
+            '11': '__unregisterTocWrap',
+            '13': '__part13UnobservePanel',
+            '17': '__part17UnobservePanel',
+            '19': '__unregisterSecnavStrip',
+            '21': '__part21UnobservePanel',
+        }
+        for part, hook in hooks.items():
+            self.assertIn(f'window.{hook} = function', self.parts[part], hook)
+            self.assertIn(f"'{hook}'", self.parts['05'], hook)
+
+    def test_both_rollbacks_unregister_before_remove(self):
+        self.assertEqual(
+            self.parts['05'].count('unregisterPanel(panel); /* R2-O150 */'), 2)
+        self.assertIn('window.__unregisterPanel = unregisterPanel',
+                      self.parts['05'])
+        # O149 revisit threshold is written down, not tribal knowledge.
+        self.assertIn('published issues reach 100', self.parts['05'])
+
+    def test_resize_observer_disconnects(self):
+        self.assertIn('state.ro.disconnect()', self.parts['06'])
+        self.assertIn('state.dispose = function', self.parts['06'])
+
+    def test_rail_observer_filters_hidden_panels(self):
+        self.assertIn("closest('[role=\"tabpanel\"]')", self.parts['21'])
+        self.assertIn('if (!visibleChange) { return; }', self.parts['21'])
+
+    def test_rail_signature_focus_and_scroll_guards(self):
+        self.assertIn('sig === lastRailSig', self.parts['21'])
+        self.assertIn('focusWasInRail', self.parts['21'])
+        self.assertIn('if (r.top > offset) break;', self.parts['21'])
+        self.assertIn('if (cur !== prevCur)', self.parts['21'])
+        self.assertIn('if (pct !== prevPct)', self.parts['21'])
+        # Duplicate getVisiblePanel definition stays deleted.
+        self.assertEqual(self.parts['21'].count('function getVisiblePanel()'), 1)
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
+window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -708,7 +708,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
             if (hits === 0 && typeof window.__showLoadStatus === 'function') {
-              window.__showLoadStatus('info', '已定位到该节，关键词位于链接或控件内，未在正文高亮。');
+              window.__showLoadStatus('info', '已定位到该节，未能在正文中高亮关键词。');
             }
           }
           if (entry.type === 'breaking') {
@@ -962,9 +962,18 @@ window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
         function jumpTo(sec) {
           if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           closePanel();
+          /* R2-O132: snapshot the nav epoch after our own __userNav;
+             if the reader switches view inside the 40ms window (or
+             the section left the DOM / got hidden), abandon instead
+             of dragging focus into a hidden panel (openIssue parity). */
+          var startEpoch = (typeof window.__getNavEpoch === 'function')
+            ? window.__getNavEpoch() : undefined;
           /* Nothing is collapsed, so the section's position is already
              final; a short delay lets the panel close first. */
           window.setTimeout(function () {
+            if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
+                window.__getNavEpoch() !== startEpoch) { return; }
+            if (!sec.isConnected || (sec.closest && sec.closest('[hidden]'))) { return; }
             sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
             if (typeof window.__focusSection === 'function') { window.__focusSection(sec); } /* R2-O040 */
           }, 40);
@@ -1012,6 +1021,15 @@ window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
           pair.btn.addEventListener('click', function () { openPanel(pair); });
         }
         window.__registerTocWrap = registerTocWrap;
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__unregisterTocWrap = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          pairs = pairs.filter(function (pair) {
+            if (!panel.contains(pair.wrap)) { return true; }
+            if (pair.wrap.dataset) { delete pair.wrap.dataset.tocBound; }
+            return false;
+          });
+        };
         for (var w = 0; w < wraps.length; w++) {
           registerTocWrap(wraps[w]);
         }
@@ -1104,6 +1122,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
             fmo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
           }
         };
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__part13UnobservePanel = function (panel) {
+          if (panel && typeof fmo !== 'undefined' && fmo) { fmo.unobserve(panel); }
+        };
         syncFooter();
       })();
       /* Footer quick links (batch 1, 2026-12-01, D45): search focuses
@@ -1176,11 +1198,25 @@ window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
         }
         function closeMenu() {
           if (menu.hidden) { return; }
+          /* R2-O134: if keyboard focus sits inside the menu, hiding
+             it would drop focus to body. Return it to the trigger
+             while the trigger is visible; near the top the trigger
+             hides too, so land on #main instead. Focus outside the
+             menu (mouse dismissal) is never touched. Item actions
+             that move focus themselves run after this and win. */
+          var hadFocus = menu.contains(document.activeElement);
           menu.hidden = true;
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-label', '打开快捷功能菜单');
           btn.title = '快捷功能';
           setBtnIcon(ICON_UP);
+          if (hadFocus) {
+            if (btn.classList.contains('visible') && btn.offsetParent !== null) {
+              btn.focus();
+            } else if (typeof window.__focusSection === 'function') {
+              window.__focusSection(document.getElementById('main'));
+            }
+          }
         }
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -1231,7 +1267,19 @@ window.__SEARCH_JS_VERSION__ = "v6-a-06aff37d";
             if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
+              /* R2-O133: the 420ms re-focus must not steal focus back
+                 (or re-pop the soft keyboard) after the reader moved
+                 on: require same nav epoch, input still visible, and
+                 focus still on the input or body (not deliberately
+                 moved elsewhere). */
+              var startEpoch = (typeof window.__getNavEpoch === 'function')
+                ? window.__getNavEpoch() : undefined;
               window.setTimeout(function () {
+                if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
+                    window.__getNavEpoch() !== startEpoch) { return; }
+                if (input.closest && input.closest('[hidden]')) { return; }
+                var ae = document.activeElement;
+                if (ae !== input && ae !== document.body) { return; }
                 input.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'center', inline: 'nearest' }); /* R2-O044 */
                 input.focus();
               }, 420);

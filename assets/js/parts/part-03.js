@@ -26,6 +26,15 @@
           items.push({ nav: nav, spacer: spacer, pinned: false });
         }
         window.__pinSecnav = pinSecnav;
+        /* R2-O150: idempotent unregister for hydration rollback and
+           future panel eviction (O149) — drop pin items owned by
+           the panel so update() stops traversing detached bars. */
+        window.__unpinSecnav = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          items = items.filter(function (it) {
+            return !panel.contains(it.nav) && !panel.contains(it.spacer);
+          });
+        };
         for (var i = 0; i < navs.length; i++) {
           pinSecnav(navs[i]);
         }

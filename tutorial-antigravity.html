@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Antigravity 实战教程：从入门到超全手册｜雨梦 · 朝间读物</title>
 <meta name="article:published_time" content="2026-12-04T16:57:00+08:00" />
+<meta name="article:modified_time" content="2026-12-06" />
 <meta name="description" content="Antigravity 零基础入门（A 版）、进阶实战（B 版）与超全手册（C 版）三版本教程，Xiaosen（Gemini）执笔、Lemon（muse）审核。雨梦 · 朝间读物。">
 <script>
       /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
@@ -33,6 +34,15 @@
         /* Re-sync when returning from the main site (bfcache) or when another
            tab changes the saved theme. Never touches history. */
         window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
         window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
       })();
     </script>
@@ -1721,7 +1731,7 @@ asyncio.run(main())</code></pre>
           } else if (ver) {
             ev.preventDefault();
             for (var k = 0; k < panels.length; k++) {
-              if (panels[k].ver === ver) { showPanel(panels[k], true); break; }
+              if (panels[k].ver === ver) { openVersion(panels[k]); break; }
             }
           }
           var href = this.getAttribute("href") || "";
@@ -1836,15 +1846,22 @@ asyncio.run(main())</code></pre>
       });
     }
   }
+  /* R2-O135: single active-switch path for the version buttons and the
+     TOC version entries (desktop rail + mobile drawer) — expand and sync
+     the deep link. openFromHash (passive restore) never rewrites the hash,
+     so section deep links (#tut-sec-...) are preserved. */
+  function openVersion(p) {
+    showPanel(p, true);
+    if (p.ver && history.replaceState) {
+      history.replaceState(null, '', '#tut-' + p.ver);
+    }
+  }
   panels.forEach(function (p) {
     if (p.btn && p.body) {
       p.btn.addEventListener("click", function () {
         var willShow = p.body.hidden;
         if (willShow) {
-          showPanel(p, true);
-          if (p.ver && history.replaceState) {
-            history.replaceState(null, '', '#tut-' + p.ver);
-          }
+          openVersion(p);
         } else {
           showPanel(null, false);
           if (history.replaceState) {
@@ -1856,7 +1873,10 @@ asyncio.run(main())</code></pre>
   });
   function openFromHash() {
     var h = (window.location.hash || "").replace(/^#/, "").trim();
-    if (!h) { buildToc(); return; }
+    /* R2-O136: an empty hash is the version-picker home view — close any
+       expanded version so URL and body agree. Unknown hashes keep the
+       current panel (only the TOC rebuilds below). */
+    if (!h) { showPanel(null, false); return; }
     var targetEl = document.getElementById(h);
     var vm = h.match(/^tut-(?:sec-)?([abc])(?:-|$)/i);
     var matchedPanel = null;
@@ -1889,6 +1909,6 @@ asyncio.run(main())</code></pre>
   window.addEventListener("hashchange", openFromHash);
 })();
 </script>
-    <script src="assets/js/update-notice.js?v=e7c962f3" defer></script>
+    <script src="assets/js/update-notice.js?v=ee57fefd" defer></script>
   </body>
 </html>

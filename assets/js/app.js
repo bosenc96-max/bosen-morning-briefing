@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-06aff37d";
+window.__APP_JS_VERSION__ = "v6-a-cbfc8c2e";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -188,6 +188,15 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           items.push({ nav: nav, spacer: spacer, pinned: false });
         }
         window.__pinSecnav = pinSecnav;
+        /* R2-O150: idempotent unregister for hydration rollback and
+           future panel eviction (O149) — drop pin items owned by
+           the panel so update() stops traversing detached bars. */
+        window.__unpinSecnav = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          items = items.filter(function (it) {
+            return !panel.contains(it.nav) && !panel.contains(it.spacer);
+          });
+        };
         for (var i = 0; i < navs.length; i++) {
           pinSecnav(navs[i]);
         }
@@ -359,18 +368,27 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
         }
         window.__fetchWithTimeout = fetchWithTimeout;
         /* R2-O109: verify a fetched fragment against the sha256 in
-           its same-build issues-manifest record. Missing record hash
-           (old manifest) or no SubtleCrypto (file://, old engine)
-           skips the check instead of bricking navigation; a real
-           mismatch resolves false and the caller treats it as a
-           load failure (no caching, retry offered). */
+           its same-build issues-manifest record. A missing/malformed
+           record hash rejects (same contract as O118/O127: a formal
+           build always carries one, so absence means a broken or
+           stale manifest); only a missing SubtleCrypto/TextEncoder
+           (file://, old engine) degrades, resolving 'unverified':
+           the caller then inserts the fragment with every <script>
+           and inline event handler stripped (R2-O146 scheme B), so
+           unverified code never executes while the text stays
+           readable offline. A mismatch or digest error resolves
+           false and the caller treats it as a load failure (no
+           caching, retry offered). Note the trust boundary: hash
+           and fragment are same-origin, so this guards against
+           build drift / version mismatch, not a compromised repo
+           or server (both could be altered together). */
         function verifyFragmentHash(html, expected) {
-          if (!expected || typeof expected !== 'string') {
-            return Promise.resolve(true);
+          if (typeof expected !== 'string' || !/^[0-9a-f]{64}$/.test(expected)) {
+            return Promise.resolve(false);
           }
           if (!window.crypto || !window.crypto.subtle ||
               typeof TextEncoder !== 'function') {
-            return Promise.resolve(true);
+            return Promise.resolve('unverified'); /* R2-O146 */
           }
           return window.crypto.subtle.digest(
             'SHA-256', new TextEncoder().encode(html)
@@ -380,7 +398,54 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
               hex += ('0' + bytes[i].toString(16)).slice(-2);
             }
             return hex === expected;
-          }).catch(function () { return true; });
+          }).catch(function () { return false; }); /* R2-O109: digest error = untrusted */
+        }
+        /* R2-O146: build a fragment from fetched HTML. Verified
+           fragments keep the executable path (createContextualFragment,
+           or script re-creation where unavailable) so the 036
+           calculator / breaking empty-state script run. Unverified
+           fragments (no SubtleCrypto degrade) are parsed inertly and
+           stripped of <script>, on* handlers and executable-scheme
+           href/src/action before insertion. */
+        function makeFragment(html, unverified) {
+          if (unverified) {
+            var holder = document.createElement('div');
+            holder.innerHTML = html; /* scripts inserted this way never run */
+            var scripts = holder.querySelectorAll('script');
+            for (var i = 0; i < scripts.length; i++) scripts[i].remove();
+            var all = holder.querySelectorAll('*');
+            for (var j = 0; j < all.length; j++) {
+              var attrs = all[j].attributes;
+              for (var a = attrs.length - 1; a >= 0; a--) {
+                var name = attrs[a].name.toLowerCase();
+                var val = attrs[a].value.replace(/[\t\r\n]/g, '').trim().toLowerCase();
+                if (name.indexOf('on') === 0 ||
+                    ((name === 'href' || name === 'src' || name === 'action') &&
+                     /^(javascript|vbscript|data:text\/html)/.test(val))) {
+                  all[j].removeAttribute(attrs[a].name);
+                }
+              }
+            }
+            var fragU = document.createDocumentFragment();
+            while (holder.firstChild) fragU.appendChild(holder.firstChild);
+            return fragU;
+          }
+          if (document.createRange && document.createRange().createContextualFragment) {
+            return document.createRange().createContextualFragment(html);
+          }
+          var tmp = document.createElement('div');
+          tmp.innerHTML = html;
+          /* O-552: innerHTML scripts don't run; re-create them so they do. */
+          var dead = tmp.querySelectorAll('script');
+          for (var si = 0; si < dead.length; si++) {
+            var live = document.createElement('script');
+            for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
+            live.textContent = dead[si].textContent;
+            dead[si].parentNode.replaceChild(live, dead[si]);
+          }
+          var frag = document.createDocumentFragment();
+          while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
+          return frag;
         }
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
@@ -532,7 +597,7 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
             window.__MANIFEST_PROMISE__ = fetchWithTimeout('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'}, 15000)
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) {
-                if (m && v && m.buildVersion && m.buildVersion !== v) {
+                if (!m || typeof m.buildVersion !== 'string' || !v || m.buildVersion !== v) { /* R2-O109: missing version rejects, never verified */
                   window.__MANIFEST_PROMISE__ = null;
                   window.__MANIFEST_DEGRADED__ = true;
                   return null;
@@ -546,6 +611,11 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
         }
 
         /* ---------- [95+ L2] 按需加载：ensurePanel + hydrateIssue ---------- */
+        /* R2-O149 (architecture candidate, no cap yet): panelCache
+           grows with every issue read. Revisit with an LRU cap when
+           published issues reach 100 or continuous reading shows a
+           >50ms main-thread long task; eviction must reuse the
+           R2-O150 unregisterPanel contract below. */
         var panelCache = {};
         var panelInflight = {};
         function panelRecord(manifest, date) {
@@ -645,31 +715,14 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
             }).then(function (html) {
               return verifyFragmentHash(html, rec.sha256).then(function (ok) {
                 if (!ok) throw new Error('fragment version mismatch');
-                return html;
+                return { html: html, unverified: ok === 'unverified' };
               });
-            }).then(function (html) {
+            }).then(function (loaded) {
               var dup = document.getElementById('view-' + date);
               if (dup) return dup;
-              /* createContextualFragment：插行内 <script> 时脚本随插入执行
-                 （innerHTML 插入的 script 不执行）；034 期的减脂计算器脚本
-                 即属此类，035 起 034 变归档期后仍靠它工作。 */
-              var frag;
-              if (document.createRange && document.createRange().createContextualFragment) {
-                frag = document.createRange().createContextualFragment(html);
-              } else {
-                var tmp = document.createElement('div');
-                tmp.innerHTML = html;
-                /* O-552: innerHTML scripts don't run; re-create them so they do. */
-                var dead = tmp.querySelectorAll('script');
-                for (var si = 0; si < dead.length; si++) {
-                  var live = document.createElement('script');
-                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
-                  live.textContent = dead[si].textContent;
-                  dead[si].parentNode.replaceChild(live, dead[si]);
-                }
-                frag = document.createDocumentFragment();
-                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
-              }
+              /* 已验证片段行内 <script> 随插入执行（减脂计算器靠此）；
+                 未验证降级片段剥离脚本后插入（R2-O146）。 */
+              var frag = makeFragment(loaded.html, loaded.unverified);
               var panel = frag.querySelector ? frag.querySelector('#view-' + date) : frag.firstElementChild;
               if (!panel) return null;
               panel.hidden = true;
@@ -677,6 +730,7 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
               try {
                 hydrateIssue(panel);
               } catch (e) {
+                unregisterPanel(panel); /* R2-O150 */
                 panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
                 throw e;
               }
@@ -697,6 +751,30 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
            不做 data-lazy-src 兜底（设计 §8 待定项 5，默认口径）。 */
         var extraCache = {};
         var extraInflight = {};
+        /* R2-O150: single unregister contract for hydration
+           rollback and future O149 eviction — every long-lived
+           registry/observer a panel joined during hydration is
+           released before the node leaves the DOM. Each hook is
+           idempotent and isolated so one failure cannot mask the
+           original hydration error or skip the rest. */
+        function unregisterPanel(panel) {
+          if (!panel) { return; }
+          ['__unregisterTocWrap', '__unpinSecnav', '__unbindSecnav',
+           '__unregisterSecnavStrip', '__part13UnobservePanel',
+           '__part21UnobservePanel', '__part17UnobservePanel']
+            .forEach(function (k) {
+              if (typeof window[k] === 'function') {
+                try { window[k](panel); } catch (e) { /* keep releasing */ }
+              }
+            });
+          for (var ds in panelCache) {
+            if (panelCache[ds] === panel) { delete panelCache[ds]; }
+          }
+          for (var key in extraCache) {
+            if (extraCache[key] === panel) { delete extraCache[key]; }
+          }
+        }
+        window.__unregisterPanel = unregisterPanel;
         function extraRecord(manifest, key) {
           if (!manifest || !manifest.extras) return null;
           for (var i = 0; i < manifest.extras.length; i++) {
@@ -759,31 +837,14 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
             }).then(function (html) {
               return verifyFragmentHash(html, rec.sha256).then(function (ok) {
                 if (!ok) throw new Error('fragment version mismatch');
-                return html;
+                return { html: html, unverified: ok === 'unverified' };
               });
-            }).then(function (html) {
+            }).then(function (loaded) {
               var dup = document.getElementById('view-' + key);
               if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
-              /* createContextualFragment：插行内 <script> 时脚本随插入执行
-                 （innerHTML 插入的 script 不执行）；breaking.html L170 的
-                 #breaking-empty 脚本即靠此执行，与 ensurePanel 同款。 */
-              var frag;
-              if (document.createRange && document.createRange().createContextualFragment) {
-                frag = document.createRange().createContextualFragment(html);
-              } else {
-                var tmp = document.createElement('div');
-                tmp.innerHTML = html;
-                /* O-552: innerHTML scripts don't run; re-create them so they do. */
-                var dead = tmp.querySelectorAll('script');
-                for (var si = 0; si < dead.length; si++) {
-                  var live = document.createElement('script');
-                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
-                  live.textContent = dead[si].textContent;
-                  dead[si].parentNode.replaceChild(live, dead[si]);
-                }
-                frag = document.createDocumentFragment();
-                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
-              }
+              /* 已验证片段行内 <script> 随插入执行（breaking 空状态
+                 脚本靠此）；未验证降级剥离脚本（R2-O146）。 */
+              var frag = makeFragment(loaded.html, loaded.unverified);
               var panel = frag.querySelector ? frag.querySelector('#view-' + key) : frag.firstElementChild;
               if (!panel) return null;
               panel.hidden = true;
@@ -800,6 +861,7 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
               try {
                 hydrateExtra(panel, key);
               } catch (e) {
+                unregisterPanel(panel); /* R2-O150 */
                 panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
                 if (phParent) {
                   var ph = document.createElement('div');
@@ -906,6 +968,27 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           var tabOrder = ['tab-latest', 'tab-breaking', 'tab-weekly', 'tab-archive', 'tab-collections', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
+          /* R2-O131: roving tabindex, single sync point. aria-selected is set
+             from several places (part-05 setTabs, part-17 view
+             switches, history restore); observing it keeps the
+             selected tab the sole Tab entry and rolls back with
+             any aria-selected rollback. Fallback: first tab. */
+          function syncTabIndex() {
+            var tabs = tablist.querySelectorAll('[role="tab"]');
+            var any = false;
+            for (var i = 0; i < tabs.length; i++) {
+              var sel = tabs[i].getAttribute('aria-selected') === 'true';
+              if (sel) { any = true; }
+              tabs[i].tabIndex = sel ? 0 : -1;
+            }
+            if (!any && tabs.length) { tabs[0].tabIndex = 0; }
+          }
+          syncTabIndex();
+          if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncTabIndex).observe(tablist, {
+              subtree: true, attributes: true, attributeFilter: ['aria-selected']
+            });
+          }
           tablist.addEventListener('keydown', function (e) {
             var cur = document.activeElement;
             if (!cur || cur.getAttribute('role') !== 'tab') { return; }
@@ -1648,14 +1731,31 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
             }
             state.followLink = followLink;
             state.requestSettle = requestSettle;
+            /* R2-O150: release timers + ResizeObserver on rollback /
+               O149 eviction; dispose is idempotent. */
+            state.dispose = function () {
+              if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+              if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+              if (state.ro) { state.ro.disconnect(); state.ro = null; }
+            };
             if (window.ResizeObserver) {
-              new ResizeObserver(function () { requestSettle(); }).observe(scroller);
+              state.ro = new ResizeObserver(function () { requestSettle(); });
+              state.ro.observe(scroller);
             }
             fitEndPadding(scroller, links);
             updateFade(scroller);
             states.push(state);
         }
         window.__bindSecnav = bindSecnav;
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__unbindSecnav = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          states = states.filter(function (st) {
+            if (!panel.contains(st.nav)) { return true; }
+            if (st.dispose) { st.dispose(); }
+            return false;
+          });
+        };
         for (var n = 0; n < navs.length; n++) {
           bindSecnav(navs[n]);
         }
@@ -2776,14 +2876,26 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
               setLoadErrorNotes(); /* R2-O118: version conflict = failure */
               return;
             }
-            collLoaded = true;
-            renderFromCollections(c);
+            renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
+            collLoaded = true; /* only after a clean render */
           }).catch(function () {
             collLoading = false;
+            collLoaded = false; /* R2-O119: never lock out the retry button */
             setLoadErrorNotes();
           });
         }
         function renderFromCollections(c) {
+          /* R2-O119 minimal structure guard (O108/O127 contract): a
+             version-correct but malformed payload must fail into the
+             retry path, not half-render. Types per build output:
+             dates/groups arrays; anime/agent/weeks objects. */
+          if (!c || typeof c !== 'object' || Array.isArray(c) ||
+              !Array.isArray(c.dates) || !Array.isArray(c.groups) ||
+              !c.anime || typeof c.anime !== 'object' || Array.isArray(c.anime) ||
+              !c.agent || typeof c.agent !== 'object' || Array.isArray(c.agent) ||
+              !c.weeks || typeof c.weeks !== 'object' || Array.isArray(c.weeks)) {
+            throw new Error('collections structure invalid');
+          }
           closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
           buildDataFromCollections(c);
@@ -3836,6 +3948,10 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           window.__part17ObservePanel = function (panel) {
             if (panel) { mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); }
           };
+          /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+          window.__part17UnobservePanel = function (panel) {
+            if (panel) { mo.unobserve(panel); }
+          };
         }
 
         /* ---------- archive: 随便看看 ---------- */
@@ -3987,6 +4103,11 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           strips.push(strip);
           strip.addEventListener('scroll', function () { upd(strip); }, { passive: true });
           upd(strip);
+        };
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__unregisterSecnavStrip = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          strips = strips.filter(function (s) { return !panel.contains(s); });
         };
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', init);
@@ -4278,14 +4399,9 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
         var activeSecs = [];
         var pctEl = null;
         var barEl = null;
-
-        function getVisiblePanel() {
-          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-          for (var i = 0; i < panels.length; i++) {
-            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
-          }
-          return null;
-        }
+        var lastRailSig = ''; /* R2-O152 */
+        var prevCur = -1; /* R2-O153 */
+        var prevPct = -1; /* R2-O153 */
 
         function getVisiblePanel() {
           var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
@@ -4465,6 +4581,9 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
         var railViewId = '';
 
         function clearRail() {
+          /* R2-O152: never drop keyboard focus to body when the
+             rail that held it is torn down in the background. */
+          var focusWasInRail = rail.contains(document.activeElement);
           wrap.classList.remove('has-rail');
           rail.classList.remove('mint-rail-short');
           rail.innerHTML = '';
@@ -4474,7 +4593,13 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           barEl = null;
           railData = null;
           railViewId = '';
+          lastRailSig = '';
+          prevCur = -1;
+          prevPct = -1;
           syncTocFab();
+          if (focusWasInRail && typeof window.__focusSection === 'function') {
+            window.__focusSection(document.getElementById('main'));
+          }
         }
 
         function rebuildMintRail() {
@@ -4497,6 +4622,18 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           if (!data || !data.total) { clearRail(); return; }
           rail.classList.remove('mint-rail-short');
           wrap.classList.add('has-rail');
+          /* R2-O152: identical structure keeps the existing DOM,
+             so a background rebuild cannot destroy the focused
+             rail link; only the scroll highlight refreshes. */
+          var sigParts = [id, data.title || ''];
+          data.groups.forEach(function (grp) {
+            sigParts.push('#' + grp.name);
+            grp.items.forEach(function (it) {
+              sigParts.push(it.id + '=' + it.label + ':' + it.level);
+            });
+          });
+          var sig = sigParts.join('|');
+          if (sig === lastRailSig && activeLinks.length) { updateScroll(); return; }
           var isIssue = id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id);
           var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
                     '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
@@ -4520,6 +4657,14 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
             out += '</div>';
           }
           out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
+          /* R2-O152: remember rail focus across the DOM replace;
+             focus outside the rail is never touched. */
+          var focusSec = null;
+          var focusTop = false;
+          if (rail.contains(document.activeElement)) {
+            focusSec = document.activeElement.getAttribute('data-sec');
+            focusTop = !!document.activeElement.getAttribute('data-rail-top');
+          }
           rail.innerHTML = out;
           var topLink = rail.querySelector('[data-rail-top]');
           if (topLink) topLink.addEventListener('click', function (e) {
@@ -4533,6 +4678,20 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           barEl = document.getElementById('mint-rail-fill');
           activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
           activeSecs = activeLinks.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
+          lastRailSig = sig;
+          prevCur = -1;
+          prevPct = -1;
+          if (focusSec || focusTop) {
+            var restore = focusTop ? rail.querySelector('[data-rail-top]') : null;
+            for (var fi = 0; !restore && fi < activeLinks.length; fi++) {
+              if (activeLinks[fi].getAttribute('data-sec') === focusSec) { restore = activeLinks[fi]; }
+            }
+            if (!restore) { restore = activeLinks[0] || null; }
+            if (restore) {
+              try { restore.focus({ preventScroll: true }); }
+              catch (e) { restore.focus(); }
+            }
+          }
           updateScroll();
         }
 
@@ -4610,8 +4769,11 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
           if (!activeSecs.length) return;
           var docH = document.documentElement.scrollHeight - window.innerHeight;
           var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
-          if (pctEl) pctEl.textContent = pct + '%';
-          if (barEl) barEl.style.width = pct + '%';
+          if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */
+            prevPct = pct;
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (barEl) barEl.style.width = pct + '%';
+          }
 
           var cur = 0;
           var offset = 120;
@@ -4621,11 +4783,16 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
             for (var i = 0; i < activeSecs.length; i++) {
               if (!activeSecs[i]) continue;
               var r = activeSecs[i].getBoundingClientRect();
-              if (r.top <= offset) cur = i;
+              /* R2-O153: anchors are in document order; the first
+                 one below the reading line ends the scan. */
+              if (r.top > offset) break;
+              cur = i;
             }
           }
-          for (var j = 0; j < activeLinks.length; j++) {
-            activeLinks[j].classList.toggle('is-active', j === cur);
+          if (cur !== prevCur) { /* R2-O153: toggle only the pair */
+            if (activeLinks[prevCur]) activeLinks[prevCur].classList.remove('is-active');
+            if (activeLinks[cur]) activeLinks[cur].classList.add('is-active');
+            prevCur = cur;
           }
           var activeLink = activeLinks[cur];
           if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
@@ -5280,7 +5447,17 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
            their content after the tab switch; re-run the rail build when
            a panel gains children, debounced. */
         var railChildTimer = null;
-        var moChild = new MutationObserver(function () {
+        var moChild = new MutationObserver(function (recs) {
+          /* R2-O151: hidden-panel churn (hydration, preload) must
+             not rebuild the visible panel's rail; when that panel
+             is shown, mo's hidden-attribute branch rebuilds once. */
+          var visibleChange = false;
+          for (var ri = 0; ri < recs.length; ri++) {
+            var t = recs[ri].target;
+            var owner = t && t.closest ? t.closest('[role="tabpanel"]') : null;
+            if (owner && !owner.hidden) { visibleChange = true; break; }
+          }
+          if (!visibleChange) { return; }
           if (railChildTimer) { clearTimeout(railChildTimer); }
           railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
         });
@@ -5320,6 +5497,20 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
         window.__part21ObservePanel = function (panel) {
           mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
           moChild.observe(panel, { childList: true, subtree: true });
+        };
+        /* R2-O150: idempotent unregister (rollback / O149 eviction),
+           including breaking/tutorial descendants mo watches. */
+        window.__part21UnobservePanel = function (panel) {
+          if (!panel) { return; }
+          mo.unobserve(panel);
+          moChild.unobserve(panel);
+          if (panel.querySelectorAll) {
+            var watched = panel.querySelectorAll('#breaking-detail, .brk-item, .tut-body');
+            for (var wi = 0; wi < watched.length; wi++) { mo.unobserve(watched[wi]); }
+          }
+          if (panel.contains && activeSecs.some(function (sec) {
+            return sec && panel.contains(sec);
+          })) { clearRail(); }
         };
 
         reorderAllIssues();
@@ -5965,8 +6156,10 @@ window.__APP_JS_VERSION__ = "v6-a-06aff37d";
         return res.json();
       })
       .then(function (manifest) {
-        if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
-          handleVersionMismatch('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
+        if (!manifest || typeof manifest.buildVersion !== 'string' || manifest.buildVersion !== pageVersion) {
+          /* R2-O109: a manifest without buildVersion is not verified
+             either (same contract as collections/search-index). */
+          handleVersionMismatch('HTML=' + pageVersion + ' / manifest=' + (manifest && manifest.buildVersion));
           /* 无论正在刷新还是已降级，都不把版本不一致的 manifest
              暴露为已验证索引；最新一期仍可直接阅读。 */
           window.__MANIFEST_PROMISE__ = null;

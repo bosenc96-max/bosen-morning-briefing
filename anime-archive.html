@@ -26,6 +26,15 @@
         window.syncStandaloneTheme = applyTheme;
         applyTheme();
         window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
         window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
       })();
 </script>
@@ -559,6 +568,8 @@
         border-radius: var(--radius); padding: 40px 24px; text-align: center;
       }
       .empty-state p { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; }
+      .load-retry-btn { min-height: 44px; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--line-strong, var(--line)); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+      .load-retry-btn[disabled] { opacity: .55; cursor: default; }
 
       /* ---------- ⑤ Footer & scope note ---------- */
       footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 44px; }
@@ -1590,11 +1601,44 @@
   }, { passive: true });
 
   /* ---------- Bootstrap & Load JSON ---------- */
-  function hydrate(data) {
+  /* R2-O062/O108: full per-element contract check (52 picks, negligible
+     cost) — a structurally broken payload must fail as a structure error,
+     not as a bare TypeError deep in rendering. */
+  function validateArchiveData(data) {
+    function bad(what) { throw new Error('anime-archive data structure invalid: ' + what); }
     if (!data || typeof data !== 'object' || Array.isArray(data) ||
         !Array.isArray(data.eras) || !Array.isArray(data.picks)) {
-      throw new Error('anime-archive.json structure invalid: eras/picks arrays required');
+      bad('eras/picks arrays required');
     }
+    data.eras.forEach(function (era, i) {
+      if (!era || typeof era !== 'object' || Array.isArray(era)) bad('eras[' + i + '] not an object');
+      ['id', 'label', 'lead'].forEach(function (k) {
+        if (typeof era[k] !== 'string') bad('eras[' + i + '].' + k + ' not a string');
+      });
+      ['min', 'max'].forEach(function (k) {
+        if (typeof era[k] !== 'number' || !isFinite(era[k])) bad('eras[' + i + '].' + k + ' not a number');
+      });
+    });
+    data.picks.forEach(function (item, i) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) bad('picks[' + i + '] not an object');
+      ['title', 'orig', 'format', 'studio', 'intro'].forEach(function (k) {
+        if (typeof item[k] !== 'string') bad('picks[' + i + '].' + k + ' not a string');
+      });
+      ['era', 'tier', 'highlight', 'note', 'link'].forEach(function (k) {
+        if (item[k] !== undefined && typeof item[k] !== 'string') bad('picks[' + i + '].' + k + ' not a string');
+      });
+      if (!Array.isArray(item.genres) ||
+          item.genres.some(function (g) { return typeof g !== 'string'; })) {
+        bad('picks[' + i + '].genres not a string array');
+      }
+      ['year', 'month'].forEach(function (k) {
+        if (typeof item[k] !== 'number' || !isFinite(item[k])) bad('picks[' + i + '].' + k + ' not a number');
+      });
+    });
+  }
+
+  function hydrate(data) {
+    validateArchiveData(data);
     state.data = data;
     var eras = state.data.eras || [];
     state.picks = (state.data.picks || []).map(function (item, idx) {
@@ -1613,17 +1657,32 @@
     renderAll();
   }
 
+  /* R2-O138: reader-facing failure copy (no internal file path) with a
+     local retry control; file:// gets the browser-restriction note. */
   function showLoadError(err) {
     var isFile = window.location && window.location.protocol === 'file:';
     var msg = isFile
-      ? '当前通过本地文件（file://）直接打开，浏览器限制读取 data/anime-archive.json。请通过本地静态服务或线上地址访问。'
-      : '追番档案数据加载失败（data/anime-archive.json），请刷新重试。';
+      ? '本地文件直接打开受浏览器安全限制，请通过站内正式地址访问。'
+      : '追番档案数据加载失败，请检查网络后重试。';
     els.filterSummary.textContent = msg;
-    els.coreRoot.innerHTML = '<div class="empty-state" role="alert"><p>' + esc(msg) + '</p></div>';
+    els.coreRoot.innerHTML = '<div class="empty-state" role="alert"><p>' + esc(msg) + '</p>' +
+      (isFile ? '' : '<button type="button" class="load-retry-btn" data-load-retry>重试</button>') +
+      '</div>';
+    var btn = els.coreRoot.querySelector('[data-load-retry]');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        btn.textContent = '加载中…';
+        window.AnimeArchive.reload();
+      });
+    }
     if (err && typeof console !== 'undefined' && console.error) {
       console.error('[anime-archive]', err);
     }
   }
+
+  var reloadInFlight = null;
+  var reloadToken = 0;
 
   window.AnimeArchive = {
     resetFilters: resetFilters,
@@ -1633,14 +1692,35 @@
         renderAll();
       }
     },
+    /* R2-O137: 15s hard timeout (covers body read) + in-flight lock +
+       monotonic token, so a hung request reaches showLoadError and a
+       retry can never be overwritten by a stale response. This page
+       loads no part-05, so the timeout is a local AbortController. */
     reload: function () {
-      return fetch(DATA_URL, { cache: 'no-cache' })
+      if (reloadInFlight) return reloadInFlight;
+      var token = ++reloadToken;
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+      var opts = { cache: 'no-cache' };
+      if (ctrl) opts.signal = ctrl.signal;
+      reloadInFlight = fetch(DATA_URL, opts)
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
         })
-        .then(hydrate)
-        .catch(showLoadError);
+        .then(function (data) {
+          if (token !== reloadToken) return;
+          hydrate(data);
+        })
+        .catch(function (err) {
+          if (token !== reloadToken) return;
+          showLoadError(err);
+        })
+        .then(function () {
+          if (timer) clearTimeout(timer);
+          if (token === reloadToken) reloadInFlight = null;
+        });
+      return reloadInFlight;
     }
   };
 
