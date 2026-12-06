@@ -1,8 +1,9 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-01911617",
-  "generatedAt": "2026-12-06T12:05:09+00:00",
-  "integrityManifestSha256": "299b5f8570b5583e412d3cdc4cdfbec756e815b5c4fb15ef02ef70e681e838ed",
+  "buildVersion": "v6-a-0521b847",
+  "generatedAt": "2026-12-06T12:32:28+00:00",
+  "integrityManifestSha256": "7aca69d38d5786a57db235e2eebf05d5e12ad84e7de698685d8e0d398951ab15",
+  "checkerSha256": "8c715d4afcf2e0c6df36e13722bd23cace035f0d9493539f06a24359f2a889bf",
   "failures": [],
   "warnings": [],
   "stats": {
@@ -10,7 +11,7 @@
     "id_count": 97,
     "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-01911617",
+    "buildVersion": "v6-a-0521b847",
     "rss_items": 37,
     "sitemap_entries": 6,
     "html_pages_checked": 7,
