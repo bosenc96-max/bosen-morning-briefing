@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-e99a47c1",
+  "buildVersion": "v6-a-9ceb11c1",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 36,
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1736,
       "bytes": 175789,
-      "md5": "1b38baa86957ec1f5282a1f69253ae35",
-      "sha256": "8ef5e17524887e1777a8c739b2d4dd82d35a9b5fdfa62968d95b46ea121b3cc8"
+      "md5": "ec4a2ae0da746e57cecd8ccdb44cec2f",
+      "sha256": "9c2ae9831ed91d5bb734650e2946d7010a0cac296089409acb2aeadd0ae9e045"
     },
     {
       "path": "feed.xml",
       "lines": 269,
       "bytes": 31817,
-      "md5": "ef735152ae23c9464041c33a6273dc54",
-      "sha256": "9db31130414688742ba382b58d7acfa3d4eebce79c6bec1ed6bf7d43627933b9"
+      "md5": "9c06c7f8f65e2f19555b344b57a8288a",
+      "sha256": "f8c7ed3b2828f0d6b5276b9af00bbaebe8efca54998c69038dac5fe583b18754"
     },
     {
       "path": "sitemap.xml",
@@ -47,10 +47,10 @@
     },
     {
       "path": "assets/css/flcalc.css",
-      "lines": 65,
-      "bytes": 6727,
-      "md5": "49f9bc253f55398ff4f3986738216209",
-      "sha256": "9dae897e8b6cda4b3688555f5e5499775f2b37c49ba08570084afd2a2f8a6e9f"
+      "lines": 68,
+      "bytes": 7503,
+      "md5": "22f346b1c7360f91805077052708b15f",
+      "sha256": "4e6e7bfb8abf98150492dcf2ce57483d2d0526b8704f6ea2fab0bbc6fda41326"
     },
     {
       "path": "assets/js/parts/part-01.js",
@@ -210,43 +210,43 @@
       "path": "assets/js/app.js",
       "lines": 7044,
       "bytes": 375373,
-      "md5": "68df9450d043079ad1e0cd8fd50716e3",
-      "sha256": "06a8e2df46f9ccfdc24d8fc234fd24bdb50110e9c0acccb6617522aa3d021360"
+      "md5": "5a3464a0fcac722577cb5990397dd15a",
+      "sha256": "46488f3e3b50621e6d7e19f13b82b26fd87a72f5fdde481eb687a02b3693b6a6"
     },
     {
       "path": "assets/js/search.js",
       "lines": 1651,
       "bytes": 85341,
-      "md5": "b59b6de5f766bf2f76c1c95f00133fe3",
-      "sha256": "e4c91df31546367d15078e764fad1343d57e28fb23a76234cf4bbc932b878f9b"
+      "md5": "2c3843250933ba298ceffac540fb2d91",
+      "sha256": "272f759c198aeab22474656edbcc887d3dd53e49d7e1dd222ca3792d1e61f9ce"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2297,
       "bytes": 53192,
-      "md5": "91bdf9c45eedf790f1567b18b370980f",
-      "sha256": "a26c6c0fbc85def0d016fe3bc44fcaf9a6a3bad5d224133a83183f19d977af7f"
+      "md5": "e09b01328fe371d6171d2fd703a76a4d",
+      "sha256": "bd1ce22d70ad7b49bec29bb65a0df2d4254a9612f240d089183c9ccaf3179ba6"
     },
     {
       "path": "data/search-index.json",
       "lines": 9852,
       "bytes": 2106763,
-      "md5": "6dfe75ec3dc37a1bd5985ecbda98c2f7",
-      "sha256": "e46d3cb00515d630ed0f50350d6c498c923432df6401d27440cb1363e12ec348"
+      "md5": "bdffc619cd57be3af261bd7a7aa72230",
+      "sha256": "9b0da43bef265b1d17ce003279cc98943cb2d67d5d7b5cecbfee9db06debd6bd"
     },
     {
       "path": "data/collections.json",
       "lines": 2599,
       "bytes": 95608,
-      "md5": "3726762fb41af2e46b254950863bf80f",
-      "sha256": "b029936982aaee69d74d1c16a51592a69abc0e0f863d08a1b8721cdcea68f4eb"
+      "md5": "37937563a08f245c5cdf6df59cd9f08c",
+      "sha256": "f38114d89bd1a6eea36e0d9a39e0cc65528a98ea162f98c86c8e25263fd8fc54"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 183,
       "bytes": 7487,
-      "md5": "044a5ed9d4c447a9f3ca6604063df846",
-      "sha256": "74e648c633ea80b9380ab7a7892aaed26873d57c62c3001c17d4a57949099631"
+      "md5": "bf1dcafb256dbd6240defb54bf0aa2b9",
+      "sha256": "502b74656f0f45cf060157ee0249431dcb342051c43580a7f54255710106a20c"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -608,9 +608,9 @@
     {
       "path": "manifest.webmanifest",
       "lines": 46,
-      "bytes": 920,
-      "md5": "a6becd3700effb0646bf961d6c5f6917",
-      "sha256": "3a68011d4f572112a499dee24f067658f1ed0012d8c8984a5989d71925018a4d"
+      "bytes": 926,
+      "md5": "4f71e7d92cc5c8e5e086447e785c4bb7",
+      "sha256": "846c8f929945e20977fe7e5f7065967f5ab6abd46db3405a7ca500ec00a1d0bc"
     },
     {
       "path": "favicon-32.png",
