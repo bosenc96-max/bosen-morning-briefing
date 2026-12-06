@@ -26,6 +26,10 @@
             btns[i].dataset.shareBound = '1';
             btns[i].addEventListener('click', function () {
             var btn = this;
+            /* R2-O257: monotonic op sequence (parity with part-08);
+               only the latest click's async callback may flash. */
+            var opSeq = String((Number(btn.dataset.opSeq) || 0) + 1);
+            btn.dataset.opSeq = opSeq;
             var date = btn.getAttribute('data-share-date');
             var title = btn.getAttribute('data-share-title');
             var url = issueUrl(date);
@@ -34,11 +38,13 @@
                .shared is the green success style; failure gets
                .share-failed instead. */
             function flash(label, ok) {
+              if (btn.dataset.opSeq !== opSeq) { return; } /* R2-O257 */
               if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
               btn.textContent = label;
               btn.classList.toggle('shared', !!ok);
               btn.classList.toggle('share-failed', !ok);
               btn.dataset.timer = String(setTimeout(function () {
+                if (btn.dataset.opSeq !== opSeq) { return; } /* R2-O257 */
                 btn.textContent = '\u2197 \u5206\u4eab';
                 btn.classList.remove('shared');
                 btn.classList.remove('share-failed');

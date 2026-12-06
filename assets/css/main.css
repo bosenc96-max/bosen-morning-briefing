@@ -1843,6 +1843,12 @@
         border-radius: 999px; padding: 6px 14px; cursor: pointer; margin-left: auto;
       }
       .arch-random:hover { border-color: var(--mint); background: var(--mint-soft); }
+      .date-jump-open {
+        appearance: none; font: inherit; font-size: 13px; font-weight: 700;
+        border: 1px solid var(--line); background: var(--bg); color: var(--mint);
+        border-radius: 999px; padding: 6px 14px; cursor: pointer;
+      }
+      .date-jump-open:hover { border-color: var(--mint); background: var(--mint-soft); }
 
       /* Newspaper Archive Timeline */
       .arch-month-head {

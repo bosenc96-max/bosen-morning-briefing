@@ -207,8 +207,12 @@
         }
         function setActive(state, link, animate) {
           if (link === state.activeLink) { return false; }
-          for (var k = 0; k < state.links.length; k++) { state.links[k].classList.remove('active'); }
+          for (var k = 0; k < state.links.length; k++) {
+            state.links[k].classList.remove('active');
+            state.links[k].removeAttribute('aria-current'); /* R2-O259 */
+          }
           link.classList.add('active');
+          link.setAttribute('aria-current', 'location'); /* R2-O259 */
           state.activeLink = link;
           placePill(state, link, animate === undefined ? state.placed : animate);
           return true;
@@ -261,6 +265,7 @@
               state.refs = [];
               for (var i = 0; i < links.length; i++) {
                 links[i].classList.remove('active');
+                links[i].removeAttribute('aria-current'); /* R2-O259 */
                 var id = (links[i].getAttribute('href') || '').slice(1);
                 var target = id ? document.getElementById(id) : null;
                 state.targets.push(target);

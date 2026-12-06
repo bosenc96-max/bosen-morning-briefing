@@ -469,6 +469,10 @@
 
         function setPanelOpen(open) { panel.hidden = !open; input.setAttribute('aria-expanded', open ? 'true' : 'false'); }
         function hidePanel() { setPanelOpen(false); panel.innerHTML = ''; }
+        /* R2-O258: unified close hook for other modules (part-11 toc
+           panel) so hiding search always syncs aria-expanded and
+           clears stale results through this state machine. */
+        window.__hideSearchPanel = hidePanel;
 
         /* ---------- in-page highlights ---------- */
         /* The query whose result was last chosen; its occurrences in

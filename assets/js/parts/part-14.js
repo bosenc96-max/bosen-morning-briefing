@@ -2,7 +2,8 @@
          replaces the native <input type="date">, whose placeholder and
          display follow the browser/OS locale (it kept rendering as
          mm/dd/yyyy). Three plain selects — 年 / 月 / 日 — always display
-         in Chinese on every browser. Picking a full date writes it out in
+         in Chinese on every browser. Year/month only update options and text (R2-O261);
+         picking a day (or the 打开这一期 button) writes it out in
          Chinese （如 2026年11月2日） beside the selects, then opens that
          issue through the same .arch-item click the archive list uses;
          a date with no issue shows the existing 这一天没有简报 note. */
@@ -12,6 +13,7 @@
         var dSel = document.getElementById('dj-day');
         var cur = document.getElementById('date-jump-cur');
         var note = document.getElementById('date-jump-note');
+        var openBtn = document.getElementById('dj-open');
         if (!ySel || !mSel || !dSel) { return; }
         function addOpt(sel, val, label) {
           var o = document.createElement('option');
@@ -42,6 +44,13 @@
           var days = (byYear[y] && byYear[y][m]) ? byYear[y][m] : [];
           for (var di = 0; di < days.length; di++) { addOpt(dSel, String(days[di]), days[di] + '日'); }
         }
+        function pad(n) { return ('0' + n).slice(-2); }
+        /* R2-O261/O262: text sync split from navigation. */
+        function updateCur() {
+          if (!cur) { return; }
+          if (!ySel.value || !mSel.value || !dSel.value) { cur.textContent = ''; return; }
+          cur.textContent = Number(ySel.value) + '年' + Number(mSel.value) + '月' + Number(dSel.value) + '日';
+        }
         var latestDs = archDates.length ? archDates[archDates.length - 1] : new Date().toISOString().slice(0,10);
         var lp2 = latestDs.split('-');
         ySel.innerHTML = '';
@@ -51,7 +60,7 @@
         mSel.value = String(Number(lp2[1]));
         fillDays(lp2[0], Number(lp2[1]));
         dSel.value = String(Number(lp2[2]));
-        function pad(n) { return ('0' + n).slice(-2); }
+        updateCur();
         function onPick() {
           if (!ySel.value || !mSel.value || !dSel.value) {
             if (cur) { cur.textContent = ''; }
@@ -59,9 +68,7 @@
             return;
           }
           var ds = ySel.value + '-' + pad(Number(mSel.value)) + '-' + pad(Number(dSel.value));
-          if (cur) {
-            cur.textContent = Number(ySel.value) + '年' + Number(mSel.value) + '月' + Number(dSel.value) + '日';
-          }
+          updateCur();
           var target = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
           if (target) {
             if (note) { note.hidden = true; }
@@ -75,12 +82,15 @@
           if (mSel.options.length) { mSel.value = mSel.options[0].value; }
           fillDays(ySel.value, Number(mSel.value));
           if (dSel.options.length) { dSel.value = dSel.options[0].value; }
-          onPick();
+          if (note) { note.hidden = true; }
+          updateCur();
         });
         mSel.addEventListener('change', function () {
           fillDays(ySel.value, Number(mSel.value));
           if (dSel.options.length) { dSel.value = dSel.options[0].value; }
-          onPick();
+          if (note) { note.hidden = true; }
+          updateCur();
         });
-        dSel.addEventListener('change', onPick);
+        dSel.addEventListener('change', function () { updateCur(); onPick(); });
+        if (openBtn) { openBtn.addEventListener('click', onPick); }
       })();

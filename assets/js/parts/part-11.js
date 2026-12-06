@@ -125,8 +125,18 @@
           closePanel();
           if (!wasHidden) { return; } /* tapping the button again closes it */
           buildPanel(pair.panel, boxOf(pair.wrap));
-          var sp = document.getElementById('site-search-panel');
-          if (sp) { sp.hidden = true; } /* never stack the two panels */
+          /* Never stack the two panels. R2-O258: close search via
+             its own state machine (aria-expanded + stale results);
+             direct hide only as a fallback if the hook is absent,
+             still syncing aria-expanded. */
+          if (typeof window.__hideSearchPanel === 'function') {
+            window.__hideSearchPanel();
+          } else {
+            var sp = document.getElementById('site-search-panel');
+            if (sp) { sp.hidden = true; }
+            var si = document.getElementById('site-search-input');
+            if (si) { si.setAttribute('aria-expanded', 'false'); }
+          }
           pair.panel.hidden = false;
           pair.btn.setAttribute('aria-expanded', 'true');
         }
@@ -170,7 +180,14 @@
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
             var open = anyOpen();
-            if (open) { closePanel(); open.btn.focus(); }
+            if (open) {
+              /* R2-O260 (O224/O245 parity): only return focus to the
+                 toc button when focus was inside the open panel;
+                 otherwise close silently without stealing focus. */
+              var insideWrap = open.wrap.contains(document.activeElement);
+              closePanel();
+              if (insideWrap) { open.btn.focus(); }
+            }
           }
         });
       })();

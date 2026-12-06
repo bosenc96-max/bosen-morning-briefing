@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-f72e11a0";
+window.__SEARCH_JS_VERSION__ = "v6-a-657cc0de";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -470,6 +470,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f72e11a0";
 
         function setPanelOpen(open) { panel.hidden = !open; input.setAttribute('aria-expanded', open ? 'true' : 'false'); }
         function hidePanel() { setPanelOpen(false); panel.innerHTML = ''; }
+        /* R2-O258: unified close hook for other modules (part-11 toc
+           panel) so hiding search always syncs aria-expanded and
+           clears stale results through this state machine. */
+        window.__hideSearchPanel = hidePanel;
 
         /* ---------- in-page highlights ---------- */
         /* The query whose result was last chosen; its occurrences in
@@ -1071,8 +1075,18 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f72e11a0";
           closePanel();
           if (!wasHidden) { return; } /* tapping the button again closes it */
           buildPanel(pair.panel, boxOf(pair.wrap));
-          var sp = document.getElementById('site-search-panel');
-          if (sp) { sp.hidden = true; } /* never stack the two panels */
+          /* Never stack the two panels. R2-O258: close search via
+             its own state machine (aria-expanded + stale results);
+             direct hide only as a fallback if the hook is absent,
+             still syncing aria-expanded. */
+          if (typeof window.__hideSearchPanel === 'function') {
+            window.__hideSearchPanel();
+          } else {
+            var sp = document.getElementById('site-search-panel');
+            if (sp) { sp.hidden = true; }
+            var si = document.getElementById('site-search-input');
+            if (si) { si.setAttribute('aria-expanded', 'false'); }
+          }
           pair.panel.hidden = false;
           pair.btn.setAttribute('aria-expanded', 'true');
         }
@@ -1116,7 +1130,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f72e11a0";
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
             var open = anyOpen();
-            if (open) { closePanel(); open.btn.focus(); }
+            if (open) {
+              /* R2-O260 (O224/O245 parity): only return focus to the
+                 toc button when focus was inside the open panel;
+                 otherwise close silently without stealing focus. */
+              var insideWrap = open.wrap.contains(document.activeElement);
+              closePanel();
+              if (insideWrap) { open.btn.focus(); }
+            }
           }
         });
       })();
@@ -1301,7 +1322,16 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f72e11a0";
         menu.addEventListener('click', function (e) { e.stopPropagation(); });
         document.addEventListener('click', function () { closeMenu(); });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && isOpen()) { closeMenu(); btn.focus(); }
+          if (e.key !== 'Escape' || !isOpen()) { return; }
+          /* R2-O270: focus destination is closeMenu()'s job alone
+             (O134 guard); never force btn.focus() afterwards.
+             preventDefault only when focus was inside the menu or
+             on the trigger, so Escape elsewhere keeps its meaning
+             (same contract as O224/O245/O260). */
+          var insideMenuOrBtn = menu.contains(document.activeElement) ||
+            document.activeElement === btn;
+          if (insideMenuOrBtn) { e.preventDefault(); }
+          closeMenu();
         });
         /* Back near the top the button itself hides — the menu goes
            with it, so it can never float open over the masthead. */

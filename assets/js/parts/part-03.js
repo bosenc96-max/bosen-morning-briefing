@@ -19,6 +19,18 @@
         /* [95+ L2] 单个 nav 的 pin spacer：ensurePanel 水合新加载的期面板时复用；
            update() 遍历 items，含水合后新加入的项。 */
         function pinSecnav(nav) {
+          if (!nav || !nav.parentNode) { return; }
+          /* R2-O275: idempotent — hydration degrade/retry (O231)
+             may call this again for the same nav; reuse the
+             existing record instead of stacking a second spacer
+             (which would double the pinned placeholder height). */
+          for (var k = 0; k < items.length; k++) {
+            if (items[k].nav === nav) {
+              if (items[k].spacer && items[k].spacer.parentNode) { return; }
+              items.splice(k, 1);
+              break;
+            }
+          }
           var spacer = document.createElement('div');
           spacer.className = 'secnav-pin-spacer';
           spacer.setAttribute('aria-hidden', 'true');
@@ -26,13 +38,30 @@
           items.push({ nav: nav, spacer: spacer, pinned: false });
         }
         window.__pinSecnav = pinSecnav;
-        /* R2-O150: idempotent unregister for hydration rollback and
-           future panel eviction (O149) — drop pin items owned by
-           the panel so update() stops traversing detached bars. */
+        /* R2-O150/O276: idempotent unregister for hydration
+           rollback and future panel eviction (O149) — drop pin
+           items owned by the panel AND restore the DOM to its
+           pre-pin state (remove the spacer, clear the pinned
+           class and inline left/width), so a retained/reused
+           panel re-hydrates cleanly with no stale spacer. */
         window.__unpinSecnav = function (panel) {
           if (!panel || !panel.contains) { return; }
           items = items.filter(function (it) {
-            return !panel.contains(it.nav) && !panel.contains(it.spacer);
+            if (!panel.contains(it.nav) && !panel.contains(it.spacer)) {
+              return true;
+            }
+            if (it.spacer && it.spacer.parentNode) {
+              it.spacer.parentNode.removeChild(it.spacer);
+            }
+            if (it.nav && it.nav.classList) {
+              it.nav.classList.remove('pinned');
+            }
+            if (it.nav && it.nav.style) {
+              it.nav.style.left = '';
+              it.nav.style.width = '';
+            }
+            it.pinned = false;
+            return false;
           });
         };
         for (var i = 0; i < navs.length; i++) {
@@ -61,6 +90,13 @@
             if (top <= tabsH + 0.5) {
               if (!it.pinned) {
                 var cs = window.getComputedStyle(it.nav);
+                /* R2-O277 maintenance note: .secnav height/margins
+                   are fixed in CSS (56px + 10/16px), so this
+                   footprint is constant across resize/rotate and
+                   needs no recompute. If .secnav ever becomes
+                   auto-height, recompute on resize from the
+                   pre-pin footprint — pinned-state offsetHeight
+                   alone undercounts (margins are zeroed). */
                 var h = it.nav.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
                 it.spacer.style.height = h + 'px';
                 it.nav.classList.add('pinned');

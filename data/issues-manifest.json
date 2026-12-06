@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-f72e11a0",
+  "buildVersion": "v6-a-657cc0de",
   "deployMode": "split-static",
   "totalIssues": 36,
   "issues": [
@@ -2209,9 +2209,10 @@
         "dj-day",
         "date-jump-cur",
         "date-jump-note",
+        "dj-open",
         "arch-random"
       ],
-      "sha256": "86991ee0d48390b48bd99b0ff7a4d1daa5b6ce6b2557b97c20ebd3db3ba2e844"
+      "sha256": "03b27c19e6fd7cf8a74d0434f738b84ee192c28dfb245cbbc0a2a8368659bb47"
     },
     {
       "moduleId": "collections",

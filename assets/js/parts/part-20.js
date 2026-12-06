@@ -70,7 +70,16 @@
         menu.addEventListener('click', function (e) { e.stopPropagation(); });
         document.addEventListener('click', function () { closeMenu(); });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && isOpen()) { closeMenu(); btn.focus(); }
+          if (e.key !== 'Escape' || !isOpen()) { return; }
+          /* R2-O270: focus destination is closeMenu()'s job alone
+             (O134 guard); never force btn.focus() afterwards.
+             preventDefault only when focus was inside the menu or
+             on the trigger, so Escape elsewhere keeps its meaning
+             (same contract as O224/O245/O260). */
+          var insideMenuOrBtn = menu.contains(document.activeElement) ||
+            document.activeElement === btn;
+          if (insideMenuOrBtn) { e.preventDefault(); }
+          closeMenu();
         });
         /* Back near the top the button itself hides — the menu goes
            with it, so it can never float open over the masthead. */

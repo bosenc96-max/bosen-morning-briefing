@@ -35,13 +35,20 @@
             list.hidden = false;
           }
           function openItem(id) {
-            var found = false;
+            /* [R2-O268] 先验目标存在再改状态：无效 id 零状态变更。 */
+            var target = null;
             for (var i = 0; i < items.length; i++) {
-              var on = items[i].id === id;
-              items[i].hidden = !on;
-              if (on) { found = true; }
+              if (items[i].id === id) { target = items[i]; break; }
             }
-            if (!found) { return; }
+            if (!target) {
+              if (typeof window.__showLoadStatus === 'function') {
+                window.__showLoadStatus('error', '未找到对应号外正文。');
+              }
+              return;
+            }
+            for (var j = 0; j < items.length; j++) {
+              items[j].hidden = items[j] !== target;
+            }
             if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: 号外 detail switch is user navigation */
             rememberScroll();
             list.hidden = true;
@@ -74,8 +81,22 @@
               t = t.parentNode;
             }
           });
+          /* [R2-O269] tab 监听全局只绑一次，回调动态定位当前面板，
+             水合回滚重试不再叠加旧闭包监听器。 */
           var tab = document.getElementById('tab-breaking');
-          if (tab) { tab.addEventListener('click', showList); }
+          if (tab && !tab.dataset.brkTabWired) {
+            tab.dataset.brkTabWired = '1';
+            tab.addEventListener('click', function () {
+              var cur = document.getElementById('view-breaking');
+              if (!cur) { return; }
+              var curList = cur.querySelector('#breaking-list');
+              var curDetail = cur.querySelector('#breaking-detail');
+              if (!curList || !curDetail) { return; }
+              if (typeof window.__userNav === 'function') { window.__userNav(); }
+              curDetail.hidden = true;
+              curList.hidden = false;
+            });
+          }
         }
         window.__wireBreakingPanel = wireBreakingPanel;
         wireBreakingPanel(document.getElementById('view-breaking'));

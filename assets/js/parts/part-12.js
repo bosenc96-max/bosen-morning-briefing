@@ -18,6 +18,16 @@
         var KEYBYNO = ['weather', 'news', 'headlines', 'highlights', 'events',
           'finance', 'sports', 'gossip', 'astro', 'tarot', 'history',
           'wellness', 'meal', 'english', 'quote', 'poem', 'reading', 'ai', 'astronomy', 'campus', 'song', 'anime', 'flashnews'];
+        /* R2-O271 ride-along: 019-032 panels carry a 24th 'agent'
+           section after 'ai'; numeric references from section 19 on
+           were off by one against the 23-entry table. 001-018 keep
+           the 23-entry table (no agent section). Maintenance note:
+           if the column structure changes again (merged columns or
+           tarot returns), update the is18 test below and KEYBYNO18
+           in the same wave. */
+        var KEYBYNO24 = ['weather', 'news', 'headlines', 'highlights', 'events',
+          'finance', 'sports', 'gossip', 'astro', 'tarot', 'history',
+          'wellness', 'meal', 'english', 'quote', 'poem', 'reading', 'ai', 'agent', 'astronomy', 'campus', 'song', 'anime', 'flashnews'];
         var DIG = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9 };
         function cnNum(t) { /* O-674: 二十一..二十九 etc. */
           var i = t.indexOf('十');
@@ -53,7 +63,8 @@
           if (m) {
             var n = cnNum(m[1]);
             var is18 = box && box.querySelector('section.blk[id$="-flashnews"]') && !box.querySelector('section.blk[id$="-tarot"]');
-            var table = is18 ? KEYBYNO18 : KEYBYNO;
+            var hasAgent = box && box.querySelector('section.blk[id$="-agent"], section.blk[id="s-agent"]');
+            var table = is18 ? KEYBYNO18 : (hasAgent ? KEYBYNO24 : KEYBYNO);
             if (n >= 1 && n <= table.length) { return table[n - 1]; }
           }
           return null;
@@ -87,6 +98,11 @@
           if (gotoDate) {
             a.setAttribute('data-goto-date', gotoDate);
             a.addEventListener('click', function (e) {
+              /* R2-O273: only intercept a plain primary-button click;
+                 Ctrl/Cmd/Shift/Alt or non-primary clicks keep the
+                 browser's native new-tab/window behaviour on the
+                 canonical #YYYY-MM-DD href. */
+              if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
               e.preventDefault();
               var item = document.querySelector('.arch-item[data-open-date="' + gotoDate + '"]');
               if (item) { item.click(); }
@@ -122,7 +138,12 @@
               /* O-676/O-677/O-678/O-679: any month, year from this issue, real calendar + archive check. */
               var d1 = issueDate(box);
               var yr = d1 ? Number(d1.slice(0, 4)) : new Date().getFullYear();
-              if (d1 && Number(dm[1]) > Number(d1.slice(5, 7))) { yr -= 1; }
+              /* R2-O272: full month-day comparison; a same-month
+                 future day also belongs to last year. Equal month-day
+                 keeps this year (same-day reference, archive check
+                 remains the backstop). */
+              if (d1 && Number(dm[1]) * 100 + Number(dm[2]) >
+                  Number(d1.slice(5, 7)) * 100 + Number(d1.slice(8, 10))) { yr -= 1; }
               var cand = new Date(yr, Number(dm[1]) - 1, Number(dm[2]));
               var gd2 = yr + '-' + ('0' + dm[1]).slice(-2) + '-' + ('0' + dm[2]).slice(-2);
               if (cand.getMonth() === Number(dm[1]) - 1 && cand.getDate() === Number(dm[2]) &&

@@ -6,6 +6,21 @@
          strip measures 0 wide until it is shown). */
       (function () {
         var strips = [];
+        /* R2-O274: keep each strip's scroll handler so unregister
+           can removeEventListener symmetrically; re-registering the
+           same node must not stack duplicate listeners. */
+        var handlers = (typeof WeakMap === 'function') ? new WeakMap() : null;
+        function bindStrip(s) {
+          if (handlers && handlers.has(s)) { return; }
+          var h = function () { upd(s); };
+          if (handlers) { handlers.set(s, h); }
+          s.addEventListener('scroll', h, { passive: true });
+        }
+        function unbindStrip(s) {
+          if (!handlers) { return; }
+          var h = handlers.get(s);
+          if (h) { s.removeEventListener('scroll', h); handlers.delete(s); }
+        }
         function upd(s) {
           var end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 2;
           s.classList.toggle('at-end', end);
@@ -15,11 +30,7 @@
         }
         function init() {
           strips = Array.prototype.slice.call(document.querySelectorAll('.secnav-scroll'));
-          for (var i = 0; i < strips.length; i++) {
-            (function (s) {
-              s.addEventListener('scroll', function () { upd(s); }, { passive: true });
-            })(strips[i]);
-          }
+          for (var i = 0; i < strips.length; i++) { bindStrip(strips[i]); }
           refresh();
           window.addEventListener('resize', refresh);
           document.addEventListener('click', function () { setTimeout(refresh, 60); });
@@ -27,15 +38,21 @@
         /* [95+ L2] 单条 strip 补注册：ensurePanel 水合新加载的期面板时复用；
            推入 strips、绑 scroll 监听、立即 upd 一次（已注册过的 strip 不重复推）。 */
         window.__registerSecnavStrip = function (strip) {
-          if (!strip || strips.indexOf(strip) !== -1) { return; }
-          strips.push(strip);
-          strip.addEventListener('scroll', function () { upd(strip); }, { passive: true });
+          if (!strip) { return; }
+          if (strips.indexOf(strip) === -1) { strips.push(strip); }
+          bindStrip(strip);
           upd(strip);
         };
-        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        /* R2-O150: idempotent unregister (rollback / O149 eviction).
+           R2-O274: also unbind the scroll listener. */
         window.__unregisterSecnavStrip = function (panel) {
           if (!panel || !panel.contains) { return; }
-          strips = strips.filter(function (s) { return !panel.contains(s); });
+          var kept = [];
+          for (var i = 0; i < strips.length; i++) {
+            if (panel.contains(strips[i])) { unbindStrip(strips[i]); }
+            else { kept.push(strips[i]); }
+          }
+          strips = kept;
         };
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', init);

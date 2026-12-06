@@ -38,7 +38,9 @@
             sub.innerHTML = origSub;
             var map = window.__ISSUE_CUTOFF_LABELS__ || {};
             /* 模板原文与映射一致时保留原文（零填充格式），不一致以映射为准。 */
-            upd.textContent = (map[ds] && origUpd.indexOf(map[ds]) === -1) ? cutoffText(ds) : origUpd;
+            /* [R2-O265] 映射缺失统一降级未标注，不保留未经映射确认的模板原文。 */
+            upd.textContent = !map[ds] ? cutoffText(ds)
+              : (origUpd.indexOf(map[ds]) === -1 ? cutoffText(ds) : origUpd);
             return;
           }
           var p = ds.split('-');
@@ -48,6 +50,9 @@
           sub.innerHTML = '<span>本期：<b class="nw">' + label + '</b></span>';
           upd.textContent = cutoffText(ds);
         }
+        /* [R2-O266] 快照键缓存：期次未变的 hidden 变化（展开折叠/号外
+           切换等）直接跳过刊头重写；观察范围保留子树不变（O014）。 */
+        var lastSyncedKey = '';
         function syncMasthead() {
           var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
           var active = null;
@@ -55,10 +60,13 @@
             if (!panels[i].hidden) { active = panels[i]; break; }
           }
           if (!active) { return; }
-          if (active.id === 'view-latest') { setIssue(LATEST); return; }
           var m = active.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
           /* 非期数视图（合集/号外等）按最新一期，与旧 tab 点击口径一致。 */
-          setIssue(m ? m[1] : LATEST);
+          var ds = (active.id === 'view-latest' || !m) ? LATEST : m[1];
+          var key = active.id + '|' + ds + '|' + (ds === LATEST ? 'latest' : 'archive');
+          if (key === lastSyncedKey && sub.isConnected && upd.isConnected) { return; }
+          lastSyncedKey = key;
+          setIssue(ds);
         }
         window.__syncMastheadDate = syncMasthead;
         if (window.MutationObserver) {

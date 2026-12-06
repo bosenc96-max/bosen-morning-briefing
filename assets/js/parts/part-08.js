@@ -135,7 +135,23 @@
             if (el.id === 'view-latest' || (el.classList && el.classList.contains('issue-panel'))) { return el; }
             el = el.parentNode;
           }
-          return document.getElementById('view-latest');
+          return null; /* R2-O256: no view-latest fallback — a button
+             outside any issue panel has no panel to borrow from. */
+        }
+        /* R2-O256: a panel may only lend its issue number/headline to
+           `date` when it provably belongs to that date: either it is
+           the dated archive panel, or it is view-latest and its own
+           copy/share button carries that exact date. */
+        function panelBelongsToDate(panel, date) {
+          if (!panel) { return false; }
+          if (panel.id === 'view-' + date) { return true; }
+          if (panel.id !== 'view-latest') { return false; }
+          var btns = panel.querySelectorAll('[data-copy-date], [data-share-date]');
+          for (var i = 0; i < btns.length; i++) {
+            if (btns[i].getAttribute('data-copy-date') === date ||
+                btns[i].getAttribute('data-share-date') === date) { return true; }
+          }
+          return false;
         }
         function fmtDateCn(ds) {
           var pp = ds.split('-');
@@ -143,7 +159,12 @@
         }
         function issueShareText(date) {
           var btn = document.querySelector('.copy-link-btn[data-copy-date="' + date + '"], .share-btn[data-share-date="' + date + '"]');
-          var panel = btn ? panelOfIssue(btn) : document.getElementById('view-latest');
+          var candidate = btn ? panelOfIssue(btn)
+            : (document.getElementById('view-' + date) ||
+               document.getElementById('view-latest'));
+          /* R2-O256: unmatched panel -> degrade to date + link only,
+             never mix a historical date with the latest issue. */
+          var panel = panelBelongsToDate(candidate, date) ? candidate : null;
           var no = '';
           var head = '';
           if (panel) {
@@ -168,14 +189,21 @@
             copyBtns[i].dataset.copyBound = '1';
             copyBtns[i].addEventListener('click', function () {
             var btn = this;
+            /* R2-O257: monotonic op sequence; only the latest click's
+               async callback may write feedback (stale completions
+               must not overwrite a newer result). */
+            var opSeq = String((Number(btn.dataset.opSeq) || 0) + 1);
+            btn.dataset.opSeq = opSeq;
             var date = btn.getAttribute('data-copy-date');
             var url = issueUrl(date);
             var text = (window.__issueShareText ? window.__issueShareText(date) : '雨梦 · 朝间读物') + '\n' + url;
             var done = function (ok) {
+              if (btn.dataset.opSeq !== opSeq) { return; } /* R2-O257 */
               if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
               btn.textContent = ok ? '已复制' : '复制失败';
               btn.classList.toggle('copied', ok);
               btn.dataset.timer = String(setTimeout(function () {
+                if (btn.dataset.opSeq !== opSeq) { return; } /* R2-O257 */
                 btn.textContent = '复制链接';
                 btn.classList.remove('copied');
               }, 2000));
