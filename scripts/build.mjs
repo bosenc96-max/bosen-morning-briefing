@@ -9,9 +9,11 @@
  *       改用 data/rss-meta.json 的原 feed 标题；新期用固定格式
  *       “雨梦 · 朝间读物 · YYYY年MM月DD日”。
  *   D8: feed 与原 feed-033.xml 逐字段一致：链接/guid 为 #YYYY-MM-DD
- *       （无 view- 前缀）；pubDate 默认当日 11:00 +0800，那是数据截止
- *       口径、不是实际发布时间（实际为审校后午后），频道 description
- *       明文标注此口径，pending.pubDate 填真实上线时刻时以其为准；
+ *       （无 view- 前缀）；新期 pubDate 取当期 cutoffLabel 数据截止口径
+ *       +0800（R2-O313，不再写死 11:00）、不是实际发布时间（实际为审校
+ *       后午后），频道 description 明文标注此口径，pending.pubDate 填
+ *       真实上线时刻时以其为准；历史补录/事后整理无当日截稿时刻，
+ *       必须填 pending.pubDate，缺失硬失败；
  *       用原文长描述；保留 <lastBuildDate>（更新为构建时刻）；无 atom
  *       命名空间与自链；description 用人工摘要（旧 feed 原文复用），
  *       新期摘要必须由 data/rss-meta.json 的 pending 提供，缺失即报错。
@@ -23,7 +25,8 @@
  *       替换一律用函数式 replacer，避免内容中的 $& 等被误解释。
  *   D13: 搜索索引的 section 切分改用深度感知扫描（跳过注释/script/style，
  *       游离 </section> 只记警告不截断条目）；结果与旧正则在基线上逐项比对。
- *   D14: 完整性清单进入原子流程——全部产物先写临时目录再统一改名入位。
+ *   D14: 完整性清单进入提交流程——全部产物先写临时目录、校验前不直写，
+ *       提交失败回滚（R2-O304：逐文件 rename 非整批原子，不再称原子）。
  * 脚本处理（包六终版拆分方案，2026-12-03）：extract 已切 22 块内联脚本为
  *   assets/js/parts/part-NN.js；本脚本在构建时将其组装为双文件——
  *   命中 site-search-input/site-search-panel 的 part（09/11/13/20）进
@@ -57,6 +60,18 @@ function md5(bufOrStr) {
   return crypto.createHash('md5').update(bufOrStr).digest('hex');
 }
 
+// R2-O306: standalone pages carry a build-stamped
+// update-notice.js?v=<hash> that this build itself re-stamps
+// (see the pendingWrites section below). Hashing the raw page
+// made buildVersion change once more on the next build with no
+// input change. Normalize the stamp before hashing so repeated
+// builds are deterministic; update-notice.js content itself
+// stays in the hash inputs, so real changes still move it.
+function normalizeStandaloneForHash(text) {
+  return text.replace(/update-notice\.js\?v=[a-f0-9]+/g,
+    'update-notice.js?v=STAMP');
+}
+
 // D3：wc -l 口径。
 function countLines(text) {
   if (text === '') return 0;
@@ -67,6 +82,59 @@ function countLines(text) {
 function fail(msg) {
   console.error(`[BUILD ERROR] ${msg}`);
   process.exit(1);
+}
+
+// R2-O305: build mutex. Concurrent builds in one tree shared the
+// fixed .build-tmp and could clear/overwrite each other's outputs
+// (reproduced: 1 of 3 dual-build rounds exited 1). Take an
+// exclusive .build.lock (wx create, {pid, startedAt}); a live
+// holder refuses the second build, a dead holder (crash residue,
+// ESRCH) is taken over once. Released on exit (fail() exits
+// directly) after verifying ownership, so a taken-over lock is
+// never deleted by its previous owner.
+const BUILD_LOCK_PATH = path.join(ROOT, '.build.lock');
+let buildLockHeld = false;
+function releaseBuildLock() {
+  if (!buildLockHeld) return;
+  buildLockHeld = false;
+  try {
+    const cur = JSON.parse(fs.readFileSync(BUILD_LOCK_PATH, 'utf8'));
+    if (cur && cur.pid === process.pid) {
+      fs.rmSync(BUILD_LOCK_PATH, { force: true });
+    }
+  } catch { /* already gone or replaced: nothing to release */ }
+}
+function acquireBuildLock() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fd = fs.openSync(BUILD_LOCK_PATH, 'wx');
+      fs.writeFileSync(fd, JSON.stringify(
+        { pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
+      fs.closeSync(fd);
+      buildLockHeld = true;
+      process.on('exit', releaseBuildLock);
+      return;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let holder = null;
+      try {
+        holder = JSON.parse(fs.readFileSync(BUILD_LOCK_PATH, 'utf8'));
+      } catch { /* unparseable lock: treat as held, never steal */ }
+      const pid = holder && Number.isInteger(holder.pid) ? holder.pid : null;
+      if (pid && pid !== process.pid && attempt === 0) {
+        let alive = false;
+        try { process.kill(pid, 0); alive = true; }
+        catch (ke) { alive = ke.code === 'EPERM'; }
+        if (!alive) {
+          fs.rmSync(BUILD_LOCK_PATH, { force: true });
+          continue; // stale lock taken over: retry wx create once
+        }
+      }
+      fail(`另一构建进程正在运行（.build.lock 持锁 pid=${pid ?? '未知'}`
+        + ` startedAt=${(holder && holder.startedAt) || '未知'}），`
+        + '拒绝并发构建；确认无构建在跑后可手动删除 .build.lock');
+    }
+  }
 }
 
 function stripHtmlToText(html) {
@@ -288,6 +356,10 @@ function pregenParseTtl(raw) {
   const m = t.match(/《([^》]+)》([\s\S]*)$/);
   if (!m) { return { title: t, sub: '' }; }
   const rest = m[2].trim();
+  // R2-O321: a second 《...》 in the rest means a joint
+  // recommendation; keep the full title instead of demoting the
+  // second work into the subtitle.
+  if (/《[^》]+》/.test(rest)) { return { title: t, sub: '' }; }
   let sub = '';
   if (rest.indexOf('——') === 0) { sub = rest.slice(2).trim(); }
   else if (rest) {
@@ -361,12 +433,20 @@ function pregenExtractIssue(html) {
   if (entry.agent) {
     const agentTxt = agentEl ? pregenText(agentEl) : '';
     const agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
-    let agentBest = -1, agentBestTool = '';
-    for (const tool of agentTools) {
-      const atp = agentTxt.indexOf(tool);
-      if (atp !== -1 && (agentBest === -1 || atp < agentBest)) { agentBest = atp; agentBestTool = tool; }
-    }
-    if (agentBestTool) { entry.agent.tool = agentBestTool; }
+    // R2-O322: title hit wins; only fall back to first occurrence
+    // in the body when the lesson title names no known tool, so a
+    // lesson that opens by contrasting another tool is not
+    // silently misfiled. No hit anywhere stays unclassified.
+    const pickTool = (hay) => {
+      let best = -1, bestTool = '';
+      for (const tool of agentTools) {
+        const atp = hay.indexOf(tool);
+        if (atp !== -1 && (best === -1 || atp < best)) { best = atp; bestTool = tool; }
+      }
+      return bestTool;
+    };
+    const agentTool = pickTool(entry.agent.title || '') || pickTool(agentTxt);
+    if (agentTool) { entry.agent.tool = agentTool; }
   }
   entry.astronomy = ttlTextOf(sectionFor('astronomy'), '今日主题：');
   const qsec = sectionFor('quote');
@@ -439,7 +519,11 @@ function pregenAllWindows(dates) {
   const latest = pregenParseDate(dates[dates.length - 1]);
   const dow = (latest.getDay() + 6) % 7;
   const monday = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - dow);
-  for (let back = 0; back < 520; back++) {
+  // R2-O318: bound derived from the actual date span, no fixed
+  // ~10-year ceiling (the weeks-union gate still hard-fails if a
+  // week ever goes missing).
+  const maxBack = Math.ceil((latest - first) / (7 * 86400000)) + 2;
+  for (let back = 0; back < maxBack; back++) {
     const start = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - back * 7);
     const sundayDs = pregenDsOf(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6));
     if (sundayDs < dates[0]) { break; }
@@ -474,27 +558,34 @@ function pregenWeekLabel(span) {
   }
   return a[0] + ' 年 ' + Number(a[1]) + ' 月 ' + Number(a[2]) + ' 日 – ' + b[0] + ' 年 ' + Number(b[1]) + ' 月 ' + Number(b[2]) + ' 日';
 }
-// 关键条目摘编：逐字移植自 part-17.js renderWeek 内的去重取法（每期 quickread 前 2 条，
-// 无 quickread 则取首条头条；去重后最多 5 条）。
+// 关键条目摘编：每期候选池为 quickread 前 2 条（无 quickread 则首条
+// 头条）。R2-O319 日期均衡轮转：先按日期升序逐日取第 1 条，再逐日
+// 取第 2 条，去重（标题删空白精确去重，R2-O320 事件标识挂账）后
+// 最多 5 条，避免周初垄断、周末恒 0。
 function pregenKeyItems(week, data) {
-  const seen = {};
-  const items = [];
-  for (let di = 0; di < week.length && items.length < 5; di++) {
+  const perDay = [];
+  for (let di = 0; di < week.length; di++) {
     const de = data[week[di]];
-    if (!de) { continue; }
     const cands = [];
-    if (de.quickread && de.quickread.length) {
+    if (de && de.quickread && de.quickread.length) {
       for (let qj = 0; qj < de.quickread.length && cands.length < 2; qj++) {
         cands.push({ t: de.quickread[qj].t, href: de.quickread[qj].href, ds: week[di] });
       }
-    } else if (de.headlines && de.headlines.length && de.headlines[0].titles && de.headlines[0].titles.length) {
+    } else if (de && de.headlines && de.headlines.length && de.headlines[0].titles && de.headlines[0].titles.length) {
       cands.push({ t: de.headlines[0].titles[0], href: '', ds: week[di] });
     }
-    for (let ck = 0; ck < cands.length && items.length < 5; ck++) {
-      const key = cands[ck].t.replace(/\s+/g, '');
+    perDay.push(cands);
+  }
+  const seen = {};
+  const items = [];
+  for (let round = 0; round < 2 && items.length < 5; round++) {
+    for (let di = 0; di < perDay.length && items.length < 5; di++) {
+      const cand = perDay[di][round];
+      if (!cand) { continue; }
+      const key = cand.t.replace(/\s+/g, '');
       if (seen[key]) { continue; }
       seen[key] = true;
-      items.push(cands[ck]);
+      items.push(cand);
     }
   }
   return items;
@@ -621,6 +712,34 @@ function rfc2822(dateStr, timeStr) {
   const wd = WEEKDAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
   return `${wd}, ${String(d).padStart(2, '0')} ${MONTHS[mo - 1]} ${y} ${timeStr} +0800`;
 }
+/* R2-O314: one strict pubDate contract for every feed item (stock,
+   pending new issues, extras), checked before sorting. Date.parse
+   alone accepts naive/non-RFC2822 shapes and NaN silently fell back
+   to the original index in the comparator; site_quality enforces
+   the same +0800 contract, so fail here first with the item link. */
+function assertValidRfc2822Plus0800(pubDate, contextLabel) {
+  const m = typeof pubDate === 'string' && pubDate.match(
+    /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) (\d{2}):(\d{2}):(\d{2}) \+0800$/);
+  if (!m) {
+    fail(`feed pubDate 必须是 RFC2822 且偏移恰为 +0800（${contextLabel}）：${pubDate}`);
+  }
+  const [, wd, dd, mon, yyyy, hh, mm, ss] = m;
+  const y = +yyyy, mo = MONTHS.indexOf(mon) + 1, d = +dd;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  const real = dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1
+    && dt.getUTCDate() === d && WEEKDAYS[dt.getUTCDay()] === wd
+    && +hh <= 23 && +mm <= 59 && +ss <= 59;
+  if (!real) {
+    fail(`feed pubDate 不是真实日历日期/时刻（${contextLabel}）：${pubDate}`);
+  }
+  return Date.UTC(y, mo - 1, d, +hh - 8, +mm, +ss);
+}
+/* R2-O312: Beijing calendar date (UTC+8) for a timestamp; the
+   contentModifiedAt future check must use this, not the UTC date,
+   or Beijing 00:00-07:59 builds reject a real same-day edit. */
+function beijingDateStr(nowMs = Date.now()) {
+  return new Date(nowMs + 8 * 3600000).toISOString().slice(0, 10);
+}
 function rfc2822Now() {
   const now = new Date(Date.now() + 8 * 3600000);
   const wd = WEEKDAYS[now.getUTCDay()];
@@ -666,7 +785,10 @@ function replaceSlotLine(template, placeholder, content, label) {
    - 号外 extra：data/extras/breaking.html 的 article.brk-item
      （id 全串 / h3.brk-title / p.brk-time 中文时间或 time[datetime]）；
    - 特刊 special / 教程 tutorial：specials.html 三栏卡片定 id/标题/链接/类型，
-     publishedAt 读目标页的 article:published_time meta 或 time[datetime]。
+     publishedAt 只读目标页的 article:published_time meta（必备）。
+   R2-O308: date-only 绝不补 T00:00:00+08:00 伪造午夜；仅源文件
+   显式标 data-published-precision="date" 的历史条目可走日级精度
+   （publishedAt 保持 YYYY-MM-DD + precision:'date'），其余硬失败。
    publishedAt 解析不出来直接构建失败，拒绝静默默认值（S-09 P2-1）；
    严禁取文件 mtime 或构建时间伪造发布时间。 */
 function deriveUpdatesManifest() {
@@ -688,6 +810,26 @@ function deriveUpdatesManifest() {
     }
     return iso;
   }
+  // R2-O308: resolve a raw published value; date-only needs the
+  // explicit source precision marker, never a fabricated midnight.
+  function resolvePublished(id, raw, precisionMarker) {
+    const v = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      if (precisionMarker !== 'date') {
+        fail(`updates-manifest：${id} 的发布时间只有日期（${v}），拒绝补 T00:00:00+08:00 伪造午夜；请补真实时刻，或在源文件显式标 data-published-precision="date" 走日级精度`);
+      }
+      const [y, mo, d] = v.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, mo - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+        fail(`updates-manifest：${id} 的 publishedAt 不是真实日历日期：${v}`);
+      }
+      return { publishedAt: v, precision: 'date' };
+    }
+    if (precisionMarker) {
+      fail(`updates-manifest：${id} 已有完整发布时间却标了 precision=${precisionMarker}，口径冲突`);
+    }
+    return { publishedAt: checkIso(id, v) };
+  }
   // 号外
   const breaking = readUtf8('data/extras/breaking.html');
   const artRe = /<article class="brk-item" id="(brk-[^"]+)">([\s\S]*?)<\/article>/g;
@@ -699,22 +841,26 @@ function deriveUpdatesManifest() {
     const titleM = body.match(/<h3 class="brk-title">([\s\S]*?)<\/h3>/);
     if (!titleM) fail(`updates-manifest：号外 ${id} 缺 h3.brk-title`);
     const title = stripHtmlToText(titleM[1]).trim();
-    const timeTagM = body.match(/<time datetime="([^"]+)"/);
+    // R2-O309: only the p.brk-time meta line anchors publish time;
+    // a <time> elsewhere in the article body is never publish time.
     const brkTimeM = body.match(/<p class="brk-time">([\s\S]*?)<\/p>/);
-    let publishedAt = null;
-    if (timeTagM) {
-      const v = timeTagM[1].trim();
-      publishedAt = /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T00:00:00+08:00` : v;
-    } else if (brkTimeM) {
-      const t = stripHtmlToText(brkTimeM[1]);
-      const tm = t.match(/(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日 (\d{1,2}):(\d{2})/);
-      if (tm) publishedAt = isoFromParts(+tm[1], +tm[2], +tm[3], +tm[4], +tm[5]);
+    let resolved = null;
+    if (brkTimeM) {
+      const timeTagM = brkTimeM[1].match(/<time\b[^>]*\bdatetime="([^"]+)"[^>]*>/);
+      if (timeTagM) {
+        const precM = timeTagM[0].match(/\bdata-published-precision="([^"]+)"/);
+        resolved = resolvePublished(id, timeTagM[1], precM && precM[1]);
+      } else {
+        const t = stripHtmlToText(brkTimeM[1]);
+        const tm = t.match(/(\d{4}) 年 (\d{1,2}) 月 (\d{1,2}) 日 (\d{1,2}):(\d{2})/);
+        if (tm) resolved = resolvePublished(id, isoFromParts(+tm[1], +tm[2], +tm[3], +tm[4], +tm[5]), null);
+      }
     }
-    if (!publishedAt) fail(`updates-manifest：号外 ${id} 的 brk-time 解析不出发布时间，拒绝静默默认值`);
+    if (!resolved) fail(`updates-manifest：号外 ${id} 的 brk-time 解析不出发布时间，拒绝静默默认值`);
     items.push({
       id, type: 'extra', title,
       url: `${SITE_BASE_URL}#${id}`,
-      publishedAt: checkIso(id, publishedAt), status: 'published',
+      ...resolved, status: 'published',
     });
     extraCount++;
   }
@@ -753,24 +899,32 @@ function deriveUpdatesManifest() {
             !['specials.html', 'buffett.html', 'nvidia.html'].includes(href)) {
           fail(`updates-manifest：特刊页 ${href} 不在白名单内，新增特刊须同步 assets/js/update-notice.js 与 scripts/site_quality.py 两处白名单`);
         }
+        // R2-O311: tutorial href shape, same calibre as
+        // site_quality.py / update-notice.js, checked at build time.
+        if (type === 'tutorial' &&
+            !/^tutorial-[A-Za-z0-9._-]+\.html$/.test(href)) {
+          fail(`updates-manifest：教程页 ${href} 不符合 tutorial-*.html 模式，须与 assets/js/update-notice.js 与 scripts/site_quality.py 两处判据同步`);
+        }
         const titleM = k[2].match(/<h3 class="special-card-title">([\s\S]*?)<\/h3>/);
         if (!titleM) fail(`updates-manifest：specials.html 卡片 ${href} 缺标题`);
         const slug = href.replace(/\.html$/, '').replace(/[^a-z0-9-]/gi, '-');
         const id = slug.startsWith(`${type}-`) ? `${slug}-v1` : `${type}-${slug}-v1`;
         const page = readUtf8(href);
-        const metaM = page.match(/<meta name="article:published_time" content="([^"]+)"/);
-        const timeM = page.match(/<time datetime="([^"]+)"/);
-        const raw = metaM ? metaM[1].trim() : (timeM ? timeM[1].trim() : null);
-        if (!raw) fail(`updates-manifest：${href} 缺 article:published_time meta 或 time[datetime]，拒绝用构建时间伪造`);
-        const publishedAt = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00+08:00` : raw;
+        // R2-O309: article:published_time meta is mandatory; no
+        // whole-page first-<time> fallback (body times mislead).
+        const metaM = page.match(/<meta (?:name|property)="article:published_time" content="([^"]+)"/);
+        if (!metaM) fail(`updates-manifest：${href} 缺 article:published_time meta，拒绝用构建时间或正文 time 伪造发布时间`);
+        const resolved = resolvePublished(id, metaM[1], null);
         items.push({
           id, type, title: stripHtmlToText(titleM[1]).trim(),
           url: `${SITE_BASE_URL}${href}`,
-          publishedAt: checkIso(id, publishedAt), status: 'published',
+          ...resolved, status: 'published',
         });
         cardCount++;
       }
     }
+    // R2-O310: zero cards must fail here, not only downstream.
+    if (!sourceCardCount || !cardCount) fail('updates-manifest：specials.html 特刊/教程卡片为零，拒绝通过');
     if (cardCount !== sourceCardCount) {
       fail(`updates-manifest：specials.html 卡片 ${sourceCardCount} 张只解析出 ${cardCount} 张，拒绝静默漏收`);
     }
@@ -780,7 +934,9 @@ function deriveUpdatesManifest() {
     if (seen.has(it.id)) fail(`updates-manifest：id 重复 ${it.id}`);
     seen.add(it.id);
   }
-  items.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  const sortMs = (it) => Date.parse(it.precision === 'date'
+    ? `${it.publishedAt}T00:00:00+08:00` : it.publishedAt);
+  items.sort((a, b) => sortMs(b) - sortMs(a));
   return items;
 }
 
@@ -845,7 +1001,7 @@ function main() {
       const d = dm && new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3]));
       const real = d && d.getUTCFullYear() === +dm[1]
         && d.getUTCMonth() === +dm[2] - 1 && d.getUTCDate() === +dm[3];
-      if (!real || it.contentModifiedAt > new Date().toISOString().slice(0, 10)) {
+      if (!real || it.contentModifiedAt > beijingDateStr()) {
         fail(`期次 ${it.date} 的 contentModifiedAt 必须是真实存在且不晚于今日的 YYYY-MM-DD 修改日，实得：${it.contentModifiedAt}`);
       }
     }
@@ -1091,12 +1247,16 @@ function main() {
        with the part-09.js copy); unknown/empty types are silently
        skipped downstream, so they invalidate the index here.
        Optional fields stay type-guarded only when present. */
-    var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-                  'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
+    /* R2-O307: null-prototype table + hasOwnProperty, so
+       'constructor'/'toString'/'__proto__' cannot pass the
+       whitelist via Object.prototype inheritance. */
+    var types = Object.assign(Object.create(null),
+      { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
     for (var i = 0; i < idx.entries.length; i++) {
       var e = idx.entries[i];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
-      if (!types[e.type]) { return false; }
+      if (!Object.prototype.hasOwnProperty.call(types, e.type)) { return false; }
       for (var r = 0; r < req.length; r++) {
         if (typeof e[req[r]] !== 'string') { return false; }
       }
@@ -1241,8 +1401,13 @@ function main() {
     'tutorial-antigravity.html', 'anime-archive.html', 'data/anime-archive.json',
     'assets/js/update-notice.js']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
-    .map((rel) => readUtf8(rel));
+    .map((rel) => normalizeStandaloneForHash(readUtf8(rel)));
   const hashInputs = [
+    // R2-O319 adjunct (O029 group): the derivation algorithm
+    // itself changes derived data (collections keyItems/agent
+    // tool) without touching any hashed input; hashing this
+    // script keeps buildVersion (and the ?v= cache key) honest.
+    readUtf8('scripts/build.mjs'),
     templateHtml, themesCss, mainCss, flcalcCss,
     appJsCore, searchJsCore,
     ...issuesData.map((i) => i.html),
@@ -1258,7 +1423,8 @@ function main() {
   const appJs = 'window.__APP_JS_VERSION__ = ' + JSON.stringify(buildVersion) + ';\n' + appJsCore;
   const searchJs = 'window.__SEARCH_JS_VERSION__ = ' + JSON.stringify(buildVersion) + ';\n' + searchJsCore;
   // R2-O028：app.js/search.js 不再校验完成前直写正式产物——先收集到
-  // pendingWrites，与全部 outputs 一起经 .build-tmp 原子提交；后续任一
+  // pendingWrites，与全部 outputs 一起经唯一临时目录提交（校验前不直写＋
+  // 提交失败回滚，R2-O304）；后续任一
   // 校验失败（RSS 摘要、sitemap-meta、cutoffLabel 等）时工作区保持原样，
   // 不进混合状态。standalone 四页版本戳同理（见下）。
   const pendingWrites = [
@@ -1510,7 +1676,8 @@ function main() {
   // update-notice.js 版本参数（与 main.css/app.js 同口径 sha256 前 8 位）：
   // 模板里只写裸路径，构建时盖戳，避免浏览器缓存旧提醒脚本（O-092~094）。
   // 独立页（buffett/nvidia/specials/tutorial）引用处同一戳由本构建统一重盖，
-  // 与 index 同批经 .build-tmp 原子提交（R2-O028），不再校验前直写。
+  // 与 index 同批经唯一临时目录提交（R2-O028/O304：校验前不直写＋
+  // 提交失败回滚），不再校验前直写。
   const updateNoticeHash = sha256(readUtf8('assets/js/update-notice.js')).slice(0, 8);
   const updateNoticeTag = 'src="assets/js/update-notice.js"';
   if (compiledHtml.split(updateNoticeTag).length !== 2) {
@@ -1591,16 +1758,28 @@ function main() {
     if (!pending || !pending.description) {
       fail(`新期 ${it.date} 缺少 feed 摘要：请在 data/rss-meta.json 的 pending["${it.date}"] 中补入 description（人工摘要），构建拒绝用正文截断代替。`);
     }
-    if (pending.pubDate && Number.isNaN(Date.parse(pending.pubDate))) {
-      fail(`新期 ${it.date} 的 pending.pubDate 不可解析：${pending.pubDate}`);
-    }
     const link = `${SITE_BASE_URL}#${it.date}`;
+    // R2-O313: derive from the authoritative cutoffByDate map, never
+    // hardcode 11:00. A time-shaped cutoffLabel is the data-cutoff
+    // convention (not the real publish time; channel description
+    // says so). Historical backfill / after-the-fact issues have no
+    // same-day cutoff, so pending.pubDate must carry the real
+    // go-live moment; fabricating one is a hard failure.
+    const cutoffLabel = cutoffByDate[it.date];
+    let pubDate = pending.pubDate;
+    if (!pubDate) {
+      const cm = typeof cutoffLabel === 'string'
+        && cutoffLabel.match(/^(\d{1,2}):(\d{2})$/);
+      if (!cm) {
+        fail(`新期 ${it.date} 的 cutoffLabel 为「${cutoffLabel}」（无当日截稿时刻），必须在 data/rss-meta.json 的 pending["${it.date}"] 中填入真实上线时刻 pubDate，构建拒绝伪造截稿时刻。`);
+      }
+      pubDate = rfc2822(it.date, `${cm[1].padStart(2, '0')}:${cm[2]}:00`);
+    }
+    assertValidRfc2822Plus0800(pubDate, link);
     const item = {
       title: `雨梦 · 朝间读物 · ${cnDate(it.date)}`,
       link, guid: link, isPermaLink: true,
-      // pending.pubDate 可填真实上线时刻；未填时 11:00 仅为数据截止口径，
-      // 频道 description 已明文标注，不得读作实际发布时间。
-      pubDate: pending.pubDate || rfc2822(it.date, '11:00:00'),
+      pubDate,
       description: pending.description,
     };
     feedItems.set(link, { ...item, raw: makeFeedItem(item) });
@@ -1631,25 +1810,30 @@ function main() {
     const item = { ...ext, raw: makeFeedItem(ext) };
     feedItems.set(ext.link, item);
     // 按 pubDate（实际发布时刻）倒序插入；slug 日期是事件日，不得用作排序键（O-572）。
-    const t = Date.parse(ext.pubDate);
-    if (Number.isNaN(t)) fail(`号外 feed 项 pubDate 不可解析：${ext.link} ${ext.pubDate}`);
+    const t = assertValidRfc2822Plus0800(ext.pubDate, ext.link);
     let pos = feedOrder.length;
     for (let i = 0; i < feedOrder.length; i++) {
       const cur = feedItems.get(feedOrder[i]);
-      if (cur && Date.parse(cur.pubDate) < t) { pos = i; break; }
+      if (cur && assertValidRfc2822Plus0800(cur.pubDate, feedOrder[i]) < t) { pos = i; break; }
     }
     feedOrder.splice(pos, 0, ext.link);
     newExtraCount++;
   }
+  // R2-O314: validate every item (stock included) before sorting;
+  // the comparator only ever sees validated timestamps.
+  const pubMsByLink = new Map(feedOrder.map((l) => [
+    l, assertValidRfc2822Plus0800(feedItems.get(l).pubDate, l)]));
   // 全表按 pubDate 倒序稳定排序（同刻保持原相对序），纠正历史错位（O-617）。
   feedOrder = feedOrder
     .map((l, i) => [l, i])
-    .sort((x, y) => (Date.parse(feedItems.get(y[0]).pubDate) - Date.parse(feedItems.get(x[0]).pubDate)) || (x[1] - y[1]))
+    .sort((x, y) => (pubMsByLink.get(y[0]) - pubMsByLink.get(x[0])) || (x[1] - y[1]))
     .map(([l]) => l);
-  // RSS pubDate 口径标注：各期默认 11:00 是数据截止时刻、不是实际发布时间
-  // （实际发布于审校后的午后）；pending.pubDate 填真实上线时刻的期次除外。
+  // RSS pubDate 口径标注（R2-O313）：各期取当期 cutoffLabel 数据截止
+  // 时刻、不是实际发布时间（实际发布于审校后的午后）；pending.pubDate
+  // 填真实上线时刻的期次除外。2026-11-01 至 11-09 早期归档条目沿用
+  // 初始录入时刻（11-08 已按 17:00 截稿口径更正），不伪造新时刻。
   const channelDescription = rssMeta.channel.description
-    + '各期 pubDate 默认取当日 11:00 数据截止口径，并非实际发布时间，实际发布于审校后的午后。';
+    + '各期 pubDate 取当期数据截止时刻口径，并非实际发布时间，实际发布于审校后的午后；2026-11-01 至 11-09 早期归档条目沿用初始录入时刻。';
   const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(channelDescription)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => makeFeedItem(feedItems.get(l))).join('\n')}\n  </channel>\n</rss>\n`;
 
   // ---- 5b. updates-manifest.json（先派生，sitemap 独立页 lastmod 要用）----
@@ -1697,11 +1881,29 @@ function main() {
       || html.match(/<time datetime="(\d{4}-\d{2}-\d{2})/);
     return m ? m[1] : null;
   };
+  // R2-O316/O317: no fallback to latestIssueDate. A missing real
+  // modified date is a hard failure on every standalone page;
+  // borrowing the newest issue date fabricates an update record.
   const specialsDate = [pageDate('specials.html'), ...updatesItems
     .filter((i) => i.type === 'special' || i.type === 'tutorial')
-    .map((i) => i.publishedAt.slice(0, 10))].filter(Boolean).sort().at(-1) || latestIssueDate;
-  const animeDate = fs.existsSync(path.join(ROOT, 'data/anime-archive.json'))
-    ? (readJson('data/anime-archive.json').updatedAt || latestIssueDate) : latestIssueDate;
+    .map((i) => i.publishedAt.slice(0, 10))].filter(Boolean).sort().at(-1);
+  if (!specialsDate) {
+    fail('sitemap：specials.html 与特刊/教程卡片均解析不出真实日期，拒绝以最新期日期伪造 lastmod');
+  }
+  if (!fs.existsSync(path.join(ROOT, 'data/anime-archive.json'))) {
+    fail('sitemap：缺少 data/anime-archive.json，拒绝以最新期日期伪造 anime-archive.html 的 lastmod');
+  }
+  const animeDate = readJson('data/anime-archive.json').updatedAt;
+  {
+    const dm = typeof animeDate === 'string'
+      && animeDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const d = dm && new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3]));
+    const real = d && d.getUTCFullYear() === +dm[1]
+      && d.getUTCMonth() === +dm[2] - 1 && d.getUTCDate() === +dm[3];
+    if (!real || animeDate > beijingDateStr()) {
+      fail(`sitemap：data/anime-archive.json 的 updatedAt 必须是真实存在且不晚于北京今日的 YYYY-MM-DD 修改日，实得：${animeDate}`);
+    }
+  }
   const standalonePages = [
     ['specials.html', specialsDate, 'weekly', '0.7'],
     ['buffett.html', pageDate('buffett.html'), 'monthly', '0.7'],
@@ -1714,11 +1916,13 @@ function main() {
     if (!lastmod) fail(`sitemap：${rel} 解析不出真实日期（article:modified_time/published_time/time），拒绝伪造 lastmod`);
     const loc = `${SITE_BASE_URL}${rel}`;
     if (haveLoc.has(loc)) {
-      // R2-O023：存量清单已有独立页时也按最新提取 lastmod 覆盖更新，
-      // 与期次条目重算口径一致，防 lastmod 冻结在旧日期。
+      // R2-O023/R2-O315: the freshly extracted pageDate is the sole
+      // authority and overwrites stock verbatim. The old max() merge
+      // only moved forward, so a wrong late date could never be
+      // corrected back. (Home homeLastmod max() is O191, untouched.)
       const idx = smUrls.findIndex((u) => u.loc === loc);
       const u = smUrls[idx];
-      const merged = lastmod > (u.lastmod || '') ? lastmod : u.lastmod;
+      const merged = lastmod;
       smUrls[idx] = { ...u, lastmod: merged, raw: smRaw(loc, merged, u.changefreq || changefreq, u.priority || priority) };
       continue;
     }
@@ -1734,7 +1938,8 @@ function main() {
     items: updatesItems,
   }, null, 2) + '\n';
 
-  // ---- 6. 原子写入（D14：完整性清单同样先进临时目录）----
+  // ---- 6. 提交写入（D14/R2-O304：完整性清单同样先进临时目录；
+  //        校验前不直写＋提交失败回滚，逐文件 rename 非整批原子）----
   const outputs = [
     { rel: 'index.html', content: compiledHtml },
     { rel: 'feed.xml', content: feedXml },
@@ -1744,10 +1949,10 @@ function main() {
     { rel: 'data/collections.json', content: JSON.stringify(collectionsObj, null, 2) + '\n' },
     { rel: 'data/updates-manifest.json', content: updatesManifestJson },
   ];
-  // R2-O028：app.js/search.js 与 standalone 版本戳并入同一原子提交；
+  // R2-O028：app.js/search.js 与 standalone 版本戳并入同一提交；
   // integrity 清单经 contentMap 取新内容记账，与落盘文件一致。
   for (const pw of pendingWrites) {
-    if (outputs.some((o) => o.rel === pw.rel)) fail(`原子提交清单重复：${pw.rel}`);
+    if (outputs.some((o) => o.rel === pw.rel)) fail(`提交清单重复：${pw.rel}`);
     outputs.push(pw);
   }
   const trackedFiles = [
@@ -1772,6 +1977,9 @@ function main() {
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
+    /* R2-O303: the shared tutorial anchor baseline is a gate input;
+       integrity coverage makes silent baseline edits visible. */
+    ...(fs.existsSync(path.join(ROOT, 'tests/fixtures/tutorial-anchor-baseline.json')) ? ['tests/fixtures/tutorial-anchor-baseline.json'] : []),
     ...(fs.existsSync(path.join(ROOT, 'manifest.webmanifest')) ? ['manifest.webmanifest'] : []),
     /* R3-07: 五个站点图标进 integrity 覆盖（此前只有 moments-header.png，
        图标被换/损坏时清单无从发现）。 */
@@ -1830,19 +2038,60 @@ function main() {
   const integrityJson = JSON.stringify(integrityManifest, null, 2) + '\n';
   outputs.push({ rel: 'build-meta/integrity-manifest.json', content: integrityJson });
 
-  const tmpDir = path.join(ROOT, '.build-tmp');
-  fs.rmSync(tmpDir, { recursive: true, force: true });
-  fs.mkdirSync(path.join(tmpDir, 'data'), { recursive: true });
-  fs.mkdirSync(path.join(tmpDir, 'build-meta'), { recursive: true });
-  for (const out of outputs) {
-    const abs = path.join(tmpDir, out.rel);
-    fs.mkdirSync(path.dirname(abs), { recursive: true });
-    fs.writeFileSync(abs, out.content, 'utf8');
+  // R2-O305: per-process unique tmp dir (second line of defence
+  // behind .build.lock). R2-O304: back up every pre-existing
+  // target under .backup/ before committing; on any rename
+  // failure restore committed files in reverse order and delete
+  // newly created ones, then rethrow. Not whole-batch atomic:
+  // a hard kill mid-commit can still leave a mixed tree, which
+  // the pre-push strict gate catches via the integrity manifest.
+  const tmpDir = path.join(ROOT,
+    `.build-tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`);
+  const backupDir = path.join(tmpDir, '.backup');
+  try {
+    fs.mkdirSync(path.join(tmpDir, 'data'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'build-meta'), { recursive: true });
+    for (const out of outputs) {
+      const abs = path.join(tmpDir, out.rel);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, out.content, 'utf8');
+    }
+    const preExisting = new Set();
+    for (const out of outputs) {
+      const dest = path.join(ROOT, out.rel);
+      if (fs.existsSync(dest)) {
+        preExisting.add(out.rel);
+        const bak = path.join(backupDir, out.rel);
+        fs.mkdirSync(path.dirname(bak), { recursive: true });
+        fs.copyFileSync(dest, bak);
+      }
+    }
+    const committed = [];
+    try {
+      for (const out of outputs) {
+        const dest = path.join(ROOT, out.rel);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.renameSync(path.join(tmpDir, out.rel), dest);
+        committed.push(out.rel);
+      }
+    } catch (commitErr) {
+      for (const rel of committed.slice().reverse()) {
+        const dest = path.join(ROOT, rel);
+        try {
+          if (preExisting.has(rel)) {
+            fs.copyFileSync(path.join(backupDir, rel), dest);
+          } else {
+            fs.rmSync(dest, { force: true });
+          }
+        } catch (rbErr) {
+          console.error(`[BUILD ROLLBACK ERROR] ${rel}: ${rbErr.message}`);
+        }
+      }
+      throw commitErr;
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  for (const out of outputs) {
-    fs.renameSync(path.join(tmpDir, out.rel), path.join(ROOT, out.rel));
-  }
-  fs.rmSync(tmpDir, { recursive: true, force: true });
 
   console.log(`[BUILD SUCCESS] 模式=${deployMode} | 版本=${buildVersion}`);
   console.log(`[COUNTS] 期数=${issuesData.length} | 逻辑行数=${logicalLines} | href=${totalLinks} | id=${totalAnchors} | ✦=${totalBylines}`);
@@ -1852,4 +2101,9 @@ function main() {
   console.log(`[INTEGRITY] build-meta/integrity-manifest.json 独立 SHA-256 = ${sha256(integrityJson)}`);
 }
 
-main();
+acquireBuildLock();
+try {
+  main();
+} finally {
+  releaseBuildLock();
+}

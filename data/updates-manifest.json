@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-1f5f9082",
+  "buildVersion": "v6-a-87e7cc1f",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
@@ -167,7 +167,8 @@
       "type": "extra",
       "title": "美国中期选举：民主党赢得国会参众两院控制权",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-11-04-us-midterms",
-      "publishedAt": "2026-11-04T00:00:00+08:00",
+      "publishedAt": "2026-11-04",
+      "precision": "date",
       "status": "published"
     },
     {

@@ -44,24 +44,56 @@
            注意：groupPanel 在水合时调用，面板里的 section 尚未进 .cat-group，
            与首屏解析时状态一致。R2-O283: 水合降级重试（O231）会保留
            面板再调 hydrateIssue，data-hydrated 未置位，故入口自带幂等
-           守卫——已有直属 .cat-group 直接返回，防嵌套分组与重复 id。 */
+           守卫——完整分组直接返回（O283），半分组按 data-cat-name
+           复用补齐（O283-R1），防嵌套分组与重复 id。 */
         function groupPanel(box) {
+            /* R2-O283-R1: completeness, not mere presence, is the
+               idempotence criterion -- a half-grouped panel left by a
+               throw mid-move must be repaired on retry, not mistaken
+               for done. Complete = exactly CATS.length direct groups
+               and no direct (ungrouped) section.blk[id] left. */
+            var existing = {};
+            var directGroups = 0;
+            var loose = [];
             for (var gi = 0; gi < box.children.length; gi++) {
-              if (box.children[gi].classList && box.children[gi].classList.contains('cat-group')) { return; }
+              var child = box.children[gi];
+              if (!child.classList) { continue; }
+              if (child.classList.contains('cat-group')) {
+                directGroups++;
+                var cname = child.getAttribute('data-cat-name');
+                if (cname && !existing[cname]) { existing[cname] = child; }
+              } else if (child.tagName === 'SECTION' && child.classList.contains('blk') && child.id) {
+                loose.push(child);
+              }
             }
+            if (directGroups === CATS.length && !loose.length) { return; }
             var sections = box.querySelectorAll('section.blk[id]');
             if (!sections.length) { return; }
             var byKey = {};
             for (var s = 0; s < sections.length; s++) { byKey[keyOf(sections[s])] = sections[s]; }
             var prefix = prefixOf(sections[0]);
-            var parent = sections[0].parentNode;
-            var marker = sections[0];
+            /* Repair anchor: first loose section, else first section. */
+            var marker = loose.length ? loose[0] : sections[0];
+            var parent = marker.parentNode;
             var groups = [];
             var g, cat, group, head, body, name, range;
-            /* Insert all group shells first (before the first section, in
-               category order), then move the sections into them. */
+            /* Reuse surviving group shells by data-cat-name; insert
+               only the missing shells (before the marker, in category
+               order), then move the sections into them. */
             for (g = 0; g < CATS.length; g++) {
               cat = CATS[g];
+              if (existing[cat.name]) {
+                group = existing[cat.name];
+                body = group.querySelector('.cat-body');
+                if (!body) {
+                  body = document.createElement('div');
+                  body.className = 'cat-body';
+                  body.id = prefix + '-cat-body-' + g;
+                  group.appendChild(body);
+                }
+                groups.push({ group: group, head: null, body: body, cat: cat, reused: true });
+                continue;
+              }
               group = document.createElement('div');
               group.className = 'cat-group';
               group.id = prefix + '-cat-' + g;
@@ -90,7 +122,7 @@
               groups.push({ group: group, head: head, body: body, cat: cat });
             }
             for (g = 0; g < groups.length; g++) {
-              if (groups[g].cat.big) {
+              if (groups[g].cat.big && !groups[g].body.querySelector('.news-bigtitle')) {
                 var bt = document.createElement('div');
                 bt.className = 'news-bigtitle';
                 bt.textContent = groups[g].cat.big;

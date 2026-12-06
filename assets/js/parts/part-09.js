@@ -179,12 +179,16 @@
              the index still counts as valid. Optional fields stay
              type-guarded only when present (moreBtnId may be
              absent on some collections). */
-          var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-                        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
+          /* R2-O307: null-prototype table + hasOwnProperty
+             (kept in sync with the build.mjs SEARCH_HOOK copy),
+             so prototype property names cannot pass as types. */
+          var types = Object.assign(Object.create(null),
+            { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+              'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
-            if (!types[e.type]) { return false; }
+            if (!Object.prototype.hasOwnProperty.call(types, e.type)) { return false; }
             for (var r = 0; r < req.length; r++) {
               if (typeof e[req[r]] !== 'string') { return false; }
             }

@@ -288,6 +288,10 @@ class _TutorialHeadingParser(HTMLParser):
         self.stack = []          # [(tag, id-or-None)]
         self.bodies_seen = set()
         self.headings = []       # [(body_id, tag, id-or-None)]
+        # R2-O303: normalised heading text per id, so the gate can
+        # compare against the shared anchor baseline (id swaps fail).
+        self.heading_texts = {}  # id -> normalised text
+        self._capture = None     # [tag, id-or-None, [text parts]]
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -298,6 +302,7 @@ class _TutorialHeadingParser(HTMLParser):
             for _t, anc_id in reversed(self.stack):
                 if anc_id in self._BODIES:
                     self.headings.append((anc_id, tag, el_id))
+                    self._capture = [tag, el_id, []]
                     break
         if tag not in self._VOID:
             self.stack.append((tag, el_id))
@@ -309,7 +314,17 @@ class _TutorialHeadingParser(HTMLParser):
             self.handle_starttag(tag, attrs)
             self.handle_endtag(tag)
 
+    def handle_data(self, data):
+        if self._capture is not None:
+            self._capture[2].append(data)
+
     def handle_endtag(self, tag):
+        if self._capture is not None and tag == self._capture[0]:
+            _t, el_id, parts = self._capture
+            if el_id:
+                self.heading_texts[el_id] = ' '.join(
+                    ''.join(parts).replace('\ufeff', ' ').split())
+            self._capture = None
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
                 del self.stack[i:]
@@ -344,10 +359,25 @@ def _unsafe_scheme(ref):
     return scheme
 
 
-def _valid_published_at(v):
+def _valid_published_at(v, precision=None):
     """O207: timezone-bearing ISO 8601 (Z or ±HH:MM) naming a real
-    calendar date/time; same calibre as update-notice.js."""
+    calendar date/time; same calibre as update-notice.js.
+    R2-O308: precision='date' allows a real YYYY-MM-DD only (explicit
+    day precision, no fabricated midnight); any other precision
+    value is invalid."""
     if not isinstance(v, str):
+        return False
+    if precision == 'date':
+        m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', v)
+        if not m:
+            return False
+        import datetime as _dt
+        try:
+            _dt.date(*(int(x) for x in m.groups()))
+        except ValueError:
+            return False
+        return True
+    if precision is not None:
         return False
     m = re.fullmatch(
         r'(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})'
@@ -551,7 +581,8 @@ def _schema_errors(name, data):
                     need(_valid_update_url(it.get('type'), it.get('url')),
                          f'items[{i}].url must be a site-base URL '
                          'matching its type')
-                    need(_valid_published_at(it.get('publishedAt')),
+                    need(_valid_published_at(it.get('publishedAt'),
+                                            it.get('precision')),
                          f'items[{i}].publishedAt must be timezone-'
                          'bearing ISO 8601 naming a real date')
             unique([i.get('id') for i in items if isinstance(i, dict)],
@@ -691,7 +722,10 @@ def _x_parse_ttl(raw):
     t=re.sub(r'^今日推荐：','',raw); t=re.sub(r'^今日书目：','',t).strip()
     m=re.search(r'《([^》]+)》([\s\S]*)$',t)
     if not m: return {'title':t,'sub':''}
-    rest=m.group(2).strip(); sub=''
+    rest=m.group(2).strip()
+    # R2-O321 mirror: joint recommendation keeps the full title.
+    if re.search(r'《[^》]+》',rest): return {'title':t,'sub':''}
+    sub=''
     if rest.startswith('——'): sub=rest[2:].strip()
     elif rest:
         sub=re.sub(r'^[·・]\s*','',rest); sub=_x_strip_parens(sub)
@@ -746,10 +780,14 @@ def _x_extract_issue(html):
     e['agent']=ttl_text(agent_el,'今日一课：')
     if e['agent']:
         txt=_x_pregen_text(agent_el) if agent_el else ''
-        best=-1;tool=''
-        for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI']:
-            at=txt.find(t)
-            if at!=-1 and (best==-1 or at<best): best,tool=at,t
+        # R2-O322 mirror: title hit wins, body first-hit fallback.
+        def _pick(hay):
+            best=-1;tool=''
+            for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI']:
+                at=hay.find(t)
+                if at!=-1 and (best==-1 or at<best): best,tool=at,t
+            return tool
+        tool=_pick(e['agent'].get('title') or '') or _pick(txt)
         if tool: e['agent']['tool']=tool
     e['astronomy']=ttl_text(section_for('astronomy'),'今日主题：')
     qsec=section_for('quote')
@@ -794,19 +832,24 @@ def _x_extract_issue(html):
         if items: e['quickread']=items
     return e
 def _x_key_items(week,data):
-    seen=set();items=[]
+    # R2-O319 mirror: date-balanced round-robin (round 0 = each
+    # day's first candidate in date order, round 1 = second),
+    # exact title dedup, max 5.
+    per_day=[]
     for ds in week:
-        if len(items)>=5: break
-        de=data.get(ds)
-        if not de: continue
-        cands=[]
-        if de.get('quickread'):
+        de=data.get(ds); cands=[]
+        if de and de.get('quickread'):
             for q in de['quickread'][:2]: cands.append({'t':q['t'],'href':q['href'],'ds':ds})
-        elif de.get('headlines') and de['headlines'][0].get('titles'):
+        elif de and de.get('headlines') and de['headlines'][0].get('titles'):
             cands.append({'t':de['headlines'][0]['titles'][0],'href':'','ds':ds})
-        for c in cands:
+        per_day.append(cands)
+    seen=set();items=[]
+    for rnd in range(2):
+        if len(items)>=5: break
+        for cands in per_day:
             if len(items)>=5: break
-            k=re.sub(r'\s+','',c['t'])
+            if rnd>=len(cands): continue
+            c=cands[rnd]; k=re.sub(r'\s+','',c['t'])
             if k in seen: continue
             seen.add(k);items.append(c)
     return items
@@ -1364,6 +1407,34 @@ def inspect(root, verify_report=True):
                     fail('tutorial_heading_id',
                          name + ' duplicated tutorial heading ids: '
                          + ', '.join(dup_headings[:8]))
+                # R2-O301/O303: shared anchor baseline (id -> normalised
+                # title). Every baseline id must still exist with the
+                # same title -- deleting, renaming without updating the
+                # baseline, or swapping two ids all hard-fail; new
+                # chapters with fresh unique ids are allowed. The
+                # baseline file itself is part of the review surface.
+                baseline_path = (root / 'tests' / 'fixtures'
+                                 / 'tutorial-anchor-baseline.json')
+                baseline = None
+                try:
+                    baseline = json.loads(
+                        baseline_path.read_text(encoding='utf-8'))
+                except (OSError, UnicodeError, ValueError) as e:
+                    fail('tutorial_heading_id',
+                         name + ' anchor baseline unreadable: ' + str(e))
+                if isinstance(baseline, dict):
+                    drift = [bid for bid, title in baseline.items()
+                             if tp.heading_texts.get(bid) != title]
+                    if drift:
+                        fail('tutorial_heading_id',
+                             name + ' %d baseline anchor(s) missing or '
+                             'retitled (first: %s); update the baseline '
+                             'in the same change if intentional'
+                             % (len(drift), drift[0]))
+                    stats['tutorial_anchor_baseline_checked'] = len(baseline)
+                elif baseline is not None:
+                    fail('tutorial_heading_id',
+                         name + ' anchor baseline is not a JSON object')
                 stats['tutorial_headings_checked'] = len(tp.headings)
     stats['html_pages_checked'] = len(pages)
 

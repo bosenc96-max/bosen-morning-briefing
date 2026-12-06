@@ -99,6 +99,14 @@ class TestSiteQuality(unittest.TestCase):
                 body += (f'<script src="assets/js/update-notice.js'
                          f'?v={NOTICE_STAMP}"></script>')
             (p / name).write_text(page(name, body), encoding='utf-8')
+        # R2-O303 seed: shared anchor baseline matching the seeded
+        # tutorial headings above.
+        (p / 'tests' / 'fixtures').mkdir(parents=True, exist_ok=True)
+        (p / 'tests' / 'fixtures' / 'tutorial-anchor-baseline.json'
+         ).write_text(json.dumps(
+             {f'tut-sec-{ver}-0': 'T' for ver in 'abc'} |
+             {f'tut-sec-{ver}-0-0': 'S' for ver in 'abc'}),
+             encoding='utf-8')
         (p / '404.html').write_text(page(
             '404', '<h1>404</h1><a href="/bosen-morning-briefing/">home</a>'
                    '<a href="/bosen-morning-briefing/#breaking">extras</a>'
@@ -315,6 +323,9 @@ class TestSiteQuality(unittest.TestCase):
             'heading id duplicated': ('<h3 id="tut-sec-b-0-0">',
                                       '<h3 id="tut-sec-a-0-0">'),
             'version body missing': ('<div id="tut-c"', '<div id="tut-x"'),
+            # R2-O303: retitling a baseline heading must fail.
+            'heading retitled': ('<h3 id="tut-sec-a-0-0">S</h3>',
+                                 '<h3 id="tut-sec-a-0-0">Renamed</h3>'),
         }
         for label, (old, new) in cases.items():
             with self.subTest(case=label), TemporaryDirectory() as d:
@@ -326,12 +337,36 @@ class TestSiteQuality(unittest.TestCase):
                 f.write_text(text.replace(old, new, 1), encoding='utf-8')
                 errors, _, _ = inspect(p)
                 self.assertIn('tutorial_heading_id', self.codes(errors), label)
+        # True id swap (no duplicates): a-0 <-> a-0-0 titles exchange.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'tutorial-antigravity.html'
+            text = f.read_text(encoding='utf-8')
+            text = text.replace('<h2 id="tut-sec-a-0">T</h2>',
+                                '<h2 id="tut-sec-a-0-0">T</h2>')
+            text = text.replace('<h3 id="tut-sec-a-0-0">S</h3>',
+                                '<h3 id="tut-sec-a-0">S</h3>')
+            f.write_text(text, encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('tutorial_heading_id', self.codes(errors),
+                          'true id swap')
+        # Baseline file deleted: gate must fail, not skip.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            (p / 'tests' / 'fixtures'
+             / 'tutorial-anchor-baseline.json').unlink()
+            errors, _, _ = inspect(p)
+            self.assertIn('tutorial_heading_id', self.codes(errors),
+                          'baseline missing')
         with TemporaryDirectory() as d:
             p = Path(d)
             self.seed(p)
             errors, _, stats = inspect(p)
             self.assertNotIn('tutorial_heading_id', self.codes(errors))
             self.assertEqual(stats['tutorial_headings_checked'], 6)
+            self.assertEqual(stats['tutorial_anchor_baseline_checked'], 6)
 
     def test_duplicate_ids_fail(self):
         with TemporaryDirectory() as d:
@@ -1159,6 +1194,23 @@ class TestSiteQuality(unittest.TestCase):
                 f.write_text(json.dumps(data), encoding='utf-8')
                 errors, _, _ = inspect(p)
                 self.assertIn('json_schema', self.codes(errors), bad)
+        # R2-O308: explicit day precision passes; mismatches fail.
+        for pub, prec, ok in (('2026-11-04', 'date', True),
+                              ('2026-02-30', 'date', False),
+                              ('2026-11-04T00:00:00+08:00', 'date', False),
+                              ('2026-11-04', 'bogus', False)):
+            with self.subTest(publishedAt=pub, precision=prec), TemporaryDirectory() as d:
+                p = Path(d); self.seed(p)
+                f = p / 'data' / 'updates-manifest.json'
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data['items'][0]['publishedAt'] = pub
+                data['items'][0]['precision'] = prec
+                f.write_text(json.dumps(data), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                if ok:
+                    self.assertNotIn('json_schema', self.codes(errors))
+                else:
+                    self.assertIn('json_schema', self.codes(errors))
 
     # ---- O147: sensitive scan covers json/js/xml/css ----
     def test_sensitive_detail_in_data_and_code_files_fails(self):

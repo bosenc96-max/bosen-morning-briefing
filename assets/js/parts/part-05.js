@@ -121,7 +121,9 @@
                other non-whitelisted elements are unwrapped so text
                stays readable; on-event/style/srcdoc/formaction and
                non-whitelisted URL schemes are stripped. */
-            var ALLOWED = {};
+            /* R2-O307: null-prototype tables, so tags like
+               'constructor' cannot hit Object.prototype. */
+            var ALLOWED = Object.create(null);
             ('div span p a img section article aside header footer nav main ' +
              'figure figcaption table thead tbody tfoot tr td th caption ' +
              'ul ol li dl dt dd h1 h2 h3 h4 h5 h6 blockquote pre code ' +
@@ -129,7 +131,7 @@
              'cite q abbr mark i b u s').split(' ').forEach(function (t) {
               ALLOWED[t] = true;
             });
-            var DROP = {};
+            var DROP = Object.create(null);
             ('script iframe object embed form meta base link style title ' +
              'noscript template frame frameset applet audio video source ' +
              'track canvas svg math input button select textarea label ' +

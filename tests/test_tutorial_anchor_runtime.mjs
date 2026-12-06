@@ -1,4 +1,4 @@
-// R2 batch 65 (O292-O296): tutorial frozen chapter anchors,
+// R2 batch 65+67 (O292-O296, O301-O303, O294-R1): tutorial anchors,
 // aria-label sync, rAF scroll guards, dead-anchor normalisation
 // and modifier-key guard. Static pins plus a real audit of the
 // shipped tutorial headings (ids frozen verbatim from the old
@@ -12,36 +12,37 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tut = fs.readFileSync(path.join(root, 'tutorial-antigravity.html'), 'utf8');
 const part09 = fs.readFileSync(path.join(root, 'assets/js/parts/part-09.js'), 'utf8');
 
-// O292: every h2/h3 inside the three version bodies carries a
-// frozen explicit id, unique page-wide, in the legacy shape.
+// O292/O301-O303: frozen anchors are verified against the shared
+// historical baseline (id -> normalised title), NOT against current
+// position -- inserting a chapter must not force renumbering, and
+// swapping/retitling baseline anchors must fail. New headings with
+// fresh unique ids are allowed (no hard-coded total).
+const baseline = JSON.parse(fs.readFileSync(
+  path.join(root, 'tests/fixtures/tutorial-anchor-baseline.json'), 'utf8'));
 const bounds = ['a', 'b', 'c'].map(v => tut.indexOf(`<div id="tut-${v}"`));
 const sourcesAt = tut.indexOf('<div class="brief-card tut-sources">');
 assert.ok(bounds.every(i => i >= 0) && sourcesAt > bounds[2], 'version bodies present');
-let total = 0;
-const seen = new Set();
+const decode = t => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+const norm = t => decode(t.replace(/<[^>]+>/g, '')).split(/\s+/).filter(Boolean).join(' ');
+const found = new Map();
 ['a', 'b', 'c'].forEach((ver, i) => {
   const seg = tut.slice(bounds[i], i < 2 ? bounds[i + 1] : sourcesAt);
-  const heads = [...seg.matchAll(/<(h2|h3)\b([^>]*)>/g)];
+  const heads = [...seg.matchAll(/<(h2|h3)\b([^>]*)>([\s\S]*?)<\/\1>/g)];
   assert.ok(heads.length > 0, `tut-${ver} has headings`);
-  let hi = -1, sub = 0;
   for (const m of heads) {
     const idm = m[2].match(/\bid="([^"]+)"/);
-    assert.ok(idm, `tut-${ver} ${m[1]} carries an explicit id: ${m[0].slice(0, 60)}`);
-    if (m[1] === 'h2') { hi++; sub = 0; assert.strictEqual(idm[1], `tut-sec-${ver}-${hi}`); }
-    else { assert.strictEqual(idm[1], `tut-sec-${ver}-${hi}-${sub}`); sub++; }
-    assert.ok(!seen.has(idm[1]), 'heading id unique: ' + idm[1]);
-    seen.add(idm[1]);
-    total++;
+    assert.ok(idm && idm[1].trim(), `tut-${ver} ${m[1]} carries an explicit id`);
+    assert.ok(!found.has(idm[1]), 'heading id unique: ' + idm[1]);
+    found.set(idm[1], norm(m[3]));
   }
 });
-// 155 headings live in the three bodies (32 h2 + 123 h3); the page
-// title and 主要来源 h2 sit outside the bodies and never had
-// positional ids.
-assert.strictEqual(total, 155, 'frozen heading count');
-// Spot-check frozen mapping against chapter text (zero link drift).
-assert.ok(tut.includes('<h2 id="tut-sec-a-0" class="tut-version-title">'), 'a version title frozen');
-assert.ok(tut.includes('<h2 id="tut-sec-a-2">第 1 章'), 'a chapter 1 frozen');
-assert.ok(tut.includes('<h3 id="tut-sec-a-2-0">1.1'), 'a 1.1 frozen');
+for (const [id, title] of Object.entries(baseline)) {
+  assert.strictEqual(found.get(id), title,
+    `baseline anchor ${id} present with unchanged title`);
+}
+assert.ok(found.size >= Object.keys(baseline).length,
+  'heading count never drops below baseline (growth allowed)');
 // Runtime fallback retained, and part-09 search index prefers the
 // explicit id so it stays in sync automatically.
 assert.ok(tut.includes('R2-O292: heading ids are frozen explicitly'), 'O292 comment');
@@ -52,9 +53,9 @@ assert.ok(tut.includes('btn.setAttribute("aria-label", open ? "收起子目录" 
   'O293 aria-label sync');
 
 // O294: both rAF scrolls bail out when superseded/hidden.
-assert.ok(tut.includes('if (activePanel !== target || !target.body || target.body.hidden) { return; }'),
+assert.ok(tut.includes('if (seq !== tutNavSeq || activePanel !== target || !target.body || target.body.hidden) { return; }'),
   'O294 showPanel guard');
-assert.ok(tut.includes('if (!targetEl.isConnected || targetEl.closest("[hidden]")) { return; }'),
+assert.ok(tut.includes('if (seq !== tutNavSeq || !targetEl.isConnected || targetEl.closest("[hidden]")) { return; }'),
   'O294 openFromHash guard');
 
 // O295: dead tutorial-shaped anchors normalise to the version entry.

@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
+window.__APP_JS_VERSION__ = "v6-a-87e7cc1f";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -45,24 +45,56 @@ window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
            注意：groupPanel 在水合时调用，面板里的 section 尚未进 .cat-group，
            与首屏解析时状态一致。R2-O283: 水合降级重试（O231）会保留
            面板再调 hydrateIssue，data-hydrated 未置位，故入口自带幂等
-           守卫——已有直属 .cat-group 直接返回，防嵌套分组与重复 id。 */
+           守卫——完整分组直接返回（O283），半分组按 data-cat-name
+           复用补齐（O283-R1），防嵌套分组与重复 id。 */
         function groupPanel(box) {
+            /* R2-O283-R1: completeness, not mere presence, is the
+               idempotence criterion -- a half-grouped panel left by a
+               throw mid-move must be repaired on retry, not mistaken
+               for done. Complete = exactly CATS.length direct groups
+               and no direct (ungrouped) section.blk[id] left. */
+            var existing = {};
+            var directGroups = 0;
+            var loose = [];
             for (var gi = 0; gi < box.children.length; gi++) {
-              if (box.children[gi].classList && box.children[gi].classList.contains('cat-group')) { return; }
+              var child = box.children[gi];
+              if (!child.classList) { continue; }
+              if (child.classList.contains('cat-group')) {
+                directGroups++;
+                var cname = child.getAttribute('data-cat-name');
+                if (cname && !existing[cname]) { existing[cname] = child; }
+              } else if (child.tagName === 'SECTION' && child.classList.contains('blk') && child.id) {
+                loose.push(child);
+              }
             }
+            if (directGroups === CATS.length && !loose.length) { return; }
             var sections = box.querySelectorAll('section.blk[id]');
             if (!sections.length) { return; }
             var byKey = {};
             for (var s = 0; s < sections.length; s++) { byKey[keyOf(sections[s])] = sections[s]; }
             var prefix = prefixOf(sections[0]);
-            var parent = sections[0].parentNode;
-            var marker = sections[0];
+            /* Repair anchor: first loose section, else first section. */
+            var marker = loose.length ? loose[0] : sections[0];
+            var parent = marker.parentNode;
             var groups = [];
             var g, cat, group, head, body, name, range;
-            /* Insert all group shells first (before the first section, in
-               category order), then move the sections into them. */
+            /* Reuse surviving group shells by data-cat-name; insert
+               only the missing shells (before the marker, in category
+               order), then move the sections into them. */
             for (g = 0; g < CATS.length; g++) {
               cat = CATS[g];
+              if (existing[cat.name]) {
+                group = existing[cat.name];
+                body = group.querySelector('.cat-body');
+                if (!body) {
+                  body = document.createElement('div');
+                  body.className = 'cat-body';
+                  body.id = prefix + '-cat-body-' + g;
+                  group.appendChild(body);
+                }
+                groups.push({ group: group, head: null, body: body, cat: cat, reused: true });
+                continue;
+              }
               group = document.createElement('div');
               group.className = 'cat-group';
               group.id = prefix + '-cat-' + g;
@@ -91,7 +123,7 @@ window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
               groups.push({ group: group, head: head, body: body, cat: cat });
             }
             for (g = 0; g < groups.length; g++) {
-              if (groups[g].cat.big) {
+              if (groups[g].cat.big && !groups[g].body.querySelector('.news-bigtitle')) {
                 var bt = document.createElement('div');
                 bt.className = 'news-bigtitle';
                 bt.textContent = groups[g].cat.big;
@@ -488,7 +520,9 @@ window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
                other non-whitelisted elements are unwrapped so text
                stays readable; on-event/style/srcdoc/formaction and
                non-whitelisted URL schemes are stripped. */
-            var ALLOWED = {};
+            /* R2-O307: null-prototype tables, so tags like
+               'constructor' cannot hit Object.prototype. */
+            var ALLOWED = Object.create(null);
             ('div span p a img section article aside header footer nav main ' +
              'figure figcaption table thead tbody tfoot tr td th caption ' +
              'ul ol li dl dt dd h1 h2 h3 h4 h5 h6 blockquote pre code ' +
@@ -496,7 +530,7 @@ window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
              'cite q abbr mark i b u s').split(' ').forEach(function (t) {
               ALLOWED[t] = true;
             });
-            var DROP = {};
+            var DROP = Object.create(null);
             ('script iframe object embed form meta base link style title ' +
              'noscript template frame frameset applet audio video source ' +
              'track canvas svg math input button select textarea label ' +
@@ -6467,7 +6501,13 @@ window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
           var aqi = aqiOf(card);
           if (aqi) { parts.push(aqi); }
           var anchor = condEl;
-          if (parts.length && condEl) {
+          /* R2-O278-R1: a retry after throwing between the face and
+             actions inserts must reuse the existing .wx-face as the
+             anchor (never insert a second summary) yet still add the
+             missing actions below. */
+          var existingFace = card.querySelector('.wx-face');
+          if (existingFace) { anchor = existingFace; }
+          else if (parts.length && condEl) {
             var face = document.createElement('p');
             face.className = 'wx-face';
             face.textContent = parts.join(' · ');
@@ -6548,6 +6588,10 @@ window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
         for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
         markHome(home, document.getElementById('view-latest') || document);
         window.addEventListener('storage', function (e) { /* O-661 */
+          /* R2-O280-R1: sessionStorage.clear() in another tab also
+             fires key===null; only localStorage events may clear the
+             home city. */
+          try { if (e && e.storageArea && e.storageArea !== window.localStorage) { return; } } catch (_) {}
           if (!e || (e.key !== HOME_KEY && e.key !== null)) { return; }
           /* R2-O280: key===null means another tab called
              localStorage.clear() — the home city is gone too;

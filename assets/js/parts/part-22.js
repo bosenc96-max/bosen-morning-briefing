@@ -215,7 +215,13 @@
           var aqi = aqiOf(card);
           if (aqi) { parts.push(aqi); }
           var anchor = condEl;
-          if (parts.length && condEl) {
+          /* R2-O278-R1: a retry after throwing between the face and
+             actions inserts must reuse the existing .wx-face as the
+             anchor (never insert a second summary) yet still add the
+             missing actions below. */
+          var existingFace = card.querySelector('.wx-face');
+          if (existingFace) { anchor = existingFace; }
+          else if (parts.length && condEl) {
             var face = document.createElement('p');
             face.className = 'wx-face';
             face.textContent = parts.join(' · ');
@@ -296,6 +302,10 @@
         for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
         markHome(home, document.getElementById('view-latest') || document);
         window.addEventListener('storage', function (e) { /* O-661 */
+          /* R2-O280-R1: sessionStorage.clear() in another tab also
+             fires key===null; only localStorage events may clear the
+             home city. */
+          try { if (e && e.storageArea && e.storageArea !== window.localStorage) { return; } } catch (_) {}
           if (!e || (e.key !== HOME_KEY && e.key !== null)) { return; }
           /* R2-O280: key===null means another tab called
              localStorage.clear() — the home city is gone too;

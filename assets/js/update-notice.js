@@ -52,8 +52,15 @@
 
   /* ---------- 纯逻辑（可单测） ---------- */
 
+  /* R2-O308: precision:'date' items carry a real YYYY-MM-DD only;
+     day-start is used internally for window math, never presented
+     as a known publish moment. */
+  function publishedMs(item) {
+    return Date.parse(item.precision === 'date'
+      ? item.publishedAt + 'T00:00:00+08:00' : item.publishedAt);
+  }
   function ageMs(item, now) {
-    return now - Date.parse(item.publishedAt);
+    return now - publishedMs(item);
   }
   function inWindow(item, now) {
     var age = ageMs(item, now);
@@ -115,7 +122,7 @@
       }
       if (unread && !dismissed[it.id]) banner.push(it);
     });
-    banner.sort(function (a, b) { return Date.parse(b.publishedAt) - Date.parse(a.publishedAt); });
+    banner.sort(function (a, b) { return publishedMs(b) - publishedMs(a); });
     return {
       banner: banner,
       entryExtra: entryExtra, entrySpecial: entrySpecial,
@@ -150,7 +157,7 @@
   /* 边界时刻（R2-O005）：含发布时间 t 本身，未来条目到点自动激活，
      不必等回前台等偶然事件；另含 NEW 到期与 336h 窗口到期。 */
   function boundaryEdges(item) {
-    var t = Date.parse(item.publishedAt);
+    var t = publishedMs(item);
     return [t, t + NEW_MS, t + WINDOW_MS];
   }
   /* 回前台是否重拉清单（R2-O006）：距上次成功拉取超过节流阈值才拉；
@@ -175,8 +182,16 @@
   /* R2-O207: publishedAt must be timezone-bearing ISO 8601 naming a
      real calendar date/time (Z or ±HH:MM); Date.parse alone accepts
      naive/pure-date/non-ISO strings and rolls Feb 30 into March. */
-  function validPublishedAt(v) {
+  function validPublishedAt(v, precision) {
     if (typeof v !== 'string') return false;
+    if (precision === 'date') {
+      var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+      if (!dm) return false;
+      var dd = new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3]));
+      return dd.getUTCFullYear() === +dm[1] &&
+        dd.getUTCMonth() === +dm[2] - 1 && dd.getUTCDate() === +dm[3];
+    }
+    if (precision !== undefined) return false;
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(v);
     if (!m) return false;
     var y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5], s = +m[6];
@@ -191,7 +206,7 @@
     if (!it || typeof it.id !== 'string' || !it.id ||
         typeof it.title !== 'string' || !it.title ||
         typeof it.url !== 'string' ||
-        !validPublishedAt(it.publishedAt)) return false;
+        !validPublishedAt(it.publishedAt, it.precision)) return false;
     if (it.type !== 'extra' && it.type !== 'special' &&
         it.type !== 'tutorial') return false;
     if (it.url.indexOf(SITE_BASE_URL) !== 0) return false;
@@ -240,7 +255,7 @@
   var api = {
     WINDOW_MS: WINDOW_MS, NEW_MS: NEW_MS, READ_MS: READ_MS,
     REFETCH_MS: REFETCH_MS, STATE_KEY: STATE_KEY,
-    ageMs: ageMs, inWindow: inWindow, isNew: isNew,
+    ageMs: ageMs, publishedMs: publishedMs, inWindow: inWindow, isNew: isNew,
     pruneState: pruneState, classify: classify,
     addListSeen: addListSeen, boundaryEdges: boundaryEdges,
     shouldRefetch: shouldRefetch, rowAriaLabel: rowAriaLabel,

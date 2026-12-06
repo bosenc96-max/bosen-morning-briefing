@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-1f5f9082";
+window.__SEARCH_JS_VERSION__ = "v6-a-87e7cc1f";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -180,12 +180,16 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1f5f9082";
              the index still counts as valid. Optional fields stay
              type-guarded only when present (moreBtnId may be
              absent on some collections). */
-          var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-                        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
+          /* R2-O307: null-prototype table + hasOwnProperty
+             (kept in sync with the build.mjs SEARCH_HOOK copy),
+             so prototype property names cannot pass as types. */
+          var types = Object.assign(Object.create(null),
+            { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+              'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
-            if (!types[e.type]) { return false; }
+            if (!Object.prototype.hasOwnProperty.call(types, e.type)) { return false; }
             for (var r = 0; r < req.length; r++) {
               if (typeof e[req[r]] !== 'string') { return false; }
             }
@@ -1536,12 +1540,16 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1f5f9082";
        with the part-09.js copy); unknown/empty types are silently
        skipped downstream, so they invalidate the index here.
        Optional fields stay type-guarded only when present. */
-    var types = { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-                  'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 };
+    /* R2-O307: null-prototype table + hasOwnProperty, so
+       'constructor'/'toString'/'__proto__' cannot pass the
+       whitelist via Object.prototype inheritance. */
+    var types = Object.assign(Object.create(null),
+      { 'issue': 1, 'issue-section': 1, 'breaking': 1,
+        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
     for (var i = 0; i < idx.entries.length; i++) {
       var e = idx.entries[i];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
-      if (!types[e.type]) { return false; }
+      if (!Object.prototype.hasOwnProperty.call(types, e.type)) { return false; }
       for (var r = 0; r < req.length; r++) {
         if (typeof e[req[r]] !== 'string') { return false; }
       }

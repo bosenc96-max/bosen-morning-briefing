@@ -39,6 +39,13 @@ for (const [label, src] of [['part-09', part09], ['build.mjs SEARCH_HOOK', build
     assert.equal(validSearchIndex({ totalEntries: 0, entries: [] }), false);
     assert.equal(validSearchIndex({ entries: [] }), false);
     assert.equal(validSearchIndex({ totalEntries: 1, entries: [entry('bogus')] }), false);
+    // R2-O307: Object.prototype property names must not pass
+    // the type whitelist via inheritance.
+    for (const t of ['constructor', 'toString', '__proto__',
+                     'hasOwnProperty', 'valueOf']) {
+      assert.equal(validSearchIndex(
+        { totalEntries: 1, entries: [entry(t)] }), false, t);
+    }
     assert.equal(validSearchIndex({ totalEntries: 1, entries: [entry('')] }), false);
     assert.equal(validSearchIndex({ totalEntries: 1, entries: [entry('Issue')] }), false);
     for (const t of ['issue', 'issue-section', 'breaking', 'collection',

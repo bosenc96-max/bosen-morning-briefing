@@ -1,6 +1,8 @@
 # local scratch / push staging (never publish)
 paths-*.txt
 .build-tmp/
+.build-tmp-*/
+.build.lock
 __pycache__/
 *.pyc
 .DS_Store
