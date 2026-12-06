@@ -1,7 +1,8 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-4ed35903",
-  "generatedAt": "2026-12-06T11:33:57+00:00",
+  "buildVersion": "v6-a-01911617",
+  "generatedAt": "2026-12-06T12:05:09+00:00",
+  "integrityManifestSha256": "299b5f8570b5583e412d3cdc4cdfbec756e815b5c4fb15ef02ef70e681e838ed",
   "failures": [],
   "warnings": [],
   "stats": {
@@ -9,7 +10,7 @@
     "id_count": 97,
     "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-4ed35903",
+    "buildVersion": "v6-a-01911617",
     "rss_items": 37,
     "sitemap_entries": 6,
     "html_pages_checked": 7,
@@ -19,8 +20,13 @@
     "missing_resources": 0,
     "invalid_resources": 0,
     "broken_anchors": 0,
+    "external_cdn_assets": 0,
     "json_files": 8,
-    "integrity_files_checked": 129
+    "fragment_hashes_checked": 43,
+    "weeks_checked": 6,
+    "search_entries_cross_checked": 1082,
+    "derived_data_mismatches": 0,
+    "integrity_files_checked": 131
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }
