@@ -21,7 +21,8 @@
 ```sh
 node scripts/build.mjs            # 构建 index/feed/sitemap/索引等产物
 python3 -m unittest discover -s tests   # 站点质量检查器测试
-python3 scripts/site_quality.py --strict   # 静态结构检查（警告也失败；覆盖整页与 data 片段）
+python3 scripts/site_quality.py --write-report --strict  # 生成模式：检查并写入 quality-report.json
+python3 scripts/site_quality.py --verify-report --strict # 验证模式（默认只读）：核对已提交报告与产物一致
 ```
 
 构建产物与源文件须同批提交；推送前逐文件核对线上版本，`index.html` 最后推。
@@ -31,7 +32,7 @@ RSS 口径：各期 `pubDate` 默认取当日 11:00，那是数据截止时刻�
 
 ## 公开仓边界
 
-本仓为公开仓：只放站点源文件、构建产物与面向读者的质量标准文档。账号标识、订阅与会员信息、浏览器环境配置、会话续跑细节等内部资料一律不进本仓，存私有资料；新增文档入仓前先过 `site_quality.py` 敏感词门禁。
+本仓为公开仓：只放站点源文件、构建产物与面向读者的质量标准文档。账号标识、订阅与会员信息、浏览器环境配置、会话续跑细节等内部资料一律不进本仓，存私有资料；新增文档入仓前先过 `site_quality.py` 敏感词门禁（扫描全仓 Markdown 与 HTML 文本面；自动扫描为辅助，仍须人工审核公开边界）。
 
 ## 维护者职责
 

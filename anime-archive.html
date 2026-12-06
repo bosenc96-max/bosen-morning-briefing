@@ -1591,7 +1591,11 @@
 
   /* ---------- Bootstrap & Load JSON ---------- */
   function hydrate(data) {
-    state.data = data || {};
+    if (!data || typeof data !== 'object' || Array.isArray(data) ||
+        !Array.isArray(data.eras) || !Array.isArray(data.picks)) {
+      throw new Error('anime-archive.json structure invalid: eras/picks arrays required');
+    }
+    state.data = data;
     var eras = state.data.eras || [];
     state.picks = (state.data.picks || []).map(function (item, idx) {
       var copy = Object.assign({}, item);

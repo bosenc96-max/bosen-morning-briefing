@@ -626,9 +626,12 @@ def inspect(root, verify_report=True):
         (r'会员[^\n]{0,12}到期|到期[^\n]{0,12}插件|私有插件', 'subscription/plugin detail'),
         (r'task_id|Environment 1|单窗口保活', 'session mechanics'),
     ]
-    for rel in ('README.md', 'briefing-memory/WORKFLOW.md',
-                'briefing-memory/HANDOVER.md', 'briefing-memory/checklist.md'):
-        doc = root / rel
+    scan = []
+    for pat in ('*.md', 'briefing-memory/*.md', 'src/**/*.md',
+                'data/**/*.md', '*.html'):
+        scan.extend(root.glob(pat))
+    for doc in sorted(set(scan)):
+        rel = str(doc.relative_to(root))
         if doc.is_file():
             text = doc.read_text(encoding='utf-8', errors='ignore')
             for pat, label in SENSITIVE:
@@ -657,6 +660,12 @@ def inspect(root, verify_report=True):
             if report.get('buildVersion') != build_version:
                 stale.append(f"buildVersion {report.get('buildVersion')!r} "
                              f"!= index {build_version!r}")
+            if report.get('result') != 'pass':
+                stale.append(f"result {report.get('result')!r} != 'pass'")
+            if report.get('failures'):
+                stale.append('failures non-empty')
+            if report.get('warnings'):
+                stale.append('warnings non-empty')
             if not report.get('generatedAt'):
                 stale.append('generatedAt missing (old-format report)')
             rstats = report.get('stats') if isinstance(report.get('stats'), dict) else {}
@@ -676,9 +685,10 @@ def main():
     ap.add_argument('--root', default='.')
     ap.add_argument('--report', default=None,
                     help='default: <root>/quality-report.json (R2-O061)')
-    ap.add_argument('--write-report', action='store_true',
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--write-report', action='store_true',
                     help='generate mode: write fresh report, do not fail on stale old report (R2-O060)')
-    ap.add_argument('--verify-report', action='store_true',
+    mode.add_argument('--verify-report', action='store_true',
                     help='verify mode (default): read-only check of committed report')
     ap.add_argument('--strict', action='store_true',
                     help='Also fail on warnings (CI runs with --strict; O-940)')
@@ -697,7 +707,7 @@ def main():
         'scope': 'offline structural checks only; not news fact-check or browser QA',
     }
     report_path = Path(args.report) if args.report else root / 'quality-report.json'
-    if not args.verify_report:
+    if args.write_report:
         report_path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(payload, ensure_ascii=False, indent=2))

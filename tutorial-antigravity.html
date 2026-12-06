@@ -1841,8 +1841,14 @@ asyncio.run(main())</code></pre>
         var willShow = p.body.hidden;
         if (willShow) {
           showPanel(p, true);
+          if (p.ver && history.replaceState) {
+            history.replaceState(null, '', '#tut-' + p.ver);
+          }
         } else {
           showPanel(null, false);
+          if (history.replaceState) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
         }
       });
     }

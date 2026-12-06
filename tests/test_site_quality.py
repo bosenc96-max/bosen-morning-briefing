@@ -413,7 +413,7 @@ class TestSiteQuality(unittest.TestCase):
             self.seed(p)
             run = subprocess.run(
                 [sys.executable, str(script), '--root', str(p),
-                 '--report', str(p / 'quality-report.json'), '--strict'],
+                 '--report', str(p / 'quality-report.json'), '--write-report', '--strict'],
                 capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             report = json.loads((p / 'quality-report.json').read_text(encoding='utf-8'))
@@ -424,12 +424,22 @@ class TestSiteQuality(unittest.TestCase):
             (p / 'data' / 'search-index.json').unlink()
             run = subprocess.run(
                 [sys.executable, str(script), '--root', str(p),
-                 '--report', str(p / 'quality-report.json'), '--strict'],
+                 '--report', str(p / 'quality-report.json'), '--write-report', '--strict'],
                 capture_output=True, text=True)
             self.assertNotEqual(run.returncode, 0)
             report = json.loads((p / 'quality-report.json').read_text(encoding='utf-8'))
             self.assertEqual(report['result'], 'fail')
             self.assertIn('missing_required_file', self.codes(report['failures']))
+
+    def test_new_doc_sensitive_gate(self):
+        # R2-O058: a newly added markdown doc must not bypass the gate.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            (p / 'new-internal-note.md').write_text(
+                'contact someone' + '@gmail.com\n', encoding='utf-8')
+            errors, _, _ = inspect(p, verify_report=False)
+            self.assertIn('public_sensitive_detail', self.codes(errors))
 
 
 if __name__ == '__main__':

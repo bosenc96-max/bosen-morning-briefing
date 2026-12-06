@@ -1,10 +1,10 @@
 {
-  "buildVersion": "v6-a-17c3ee6f",
+  "buildVersion": "v6-a-f0c7010d",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 36,
     "totalExtraModules": 7,
-    "logicalContentLines": 26660,
+    "logicalContentLines": 26670,
     "totalHrefLinks": 6398,
     "totalAnchorIds": 1053,
     "totalBylineStamps": 38
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1712,
       "bytes": 173343,
-      "md5": "5c680d803a39064cc50d11bb3bfb2e80",
-      "sha256": "d7c4fa788027baa178217288ed53d0fa6c69d3d332d5212b3e00226d3b5c8e95"
+      "md5": "f6d6e104602aba15d9a5fc6644d06ab4",
+      "sha256": "6ad6a89488543b82d3aa4c4bd582bed7fac15ece0c6694c2e711c07e76999e14"
     },
     {
       "path": "feed.xml",
       "lines": 269,
       "bytes": 31721,
-      "md5": "af49a47149625d43967ac1acaebd08ef",
-      "sha256": "464f5176e79754f7b232bec1f6e27c568de188d25d9812e7c07272515c1209ab"
+      "md5": "600596a709c73d6c328638112718d219",
+      "sha256": "6544b4c251266ede117d7740389affb43e6f54fe4dc8f5cba0e555f8a7e1ccc5"
     },
     {
       "path": "sitemap.xml",
@@ -210,43 +210,43 @@
       "path": "assets/js/app.js",
       "lines": 5719,
       "bytes": 306080,
-      "md5": "1bf7f0546301efea148d107febaf84a3",
-      "sha256": "cbd1dc7417a02f5389cae41e0f1091e3b746e3d99392087fd2476e56597ffcb7"
+      "md5": "3568925b4b9e6ed65d3db3d087da52d7",
+      "sha256": "9b0e84675e98b330458158025c92c06fc243f6119e12561824ef73659f3d3f7a"
     },
     {
       "path": "assets/js/search.js",
       "lines": 1346,
       "bytes": 68105,
-      "md5": "a4b7b3c1e48f9a11d8b40c5bf4a18191",
-      "sha256": "9b42b9c330cf9a52f912e0e34d69bdc4287c9ea402012670ff482ab6742973d3"
+      "md5": "34015b94b2cf53f58787d5b43c322d5c",
+      "sha256": "7601026d394c1b0cfacd3d9ba498510b139d76a70bc431419ab35140eda10b35"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2233,
       "bytes": 48755,
-      "md5": "c57d9ff3396f4bd279d5a85ee7412184",
-      "sha256": "cf52c0336a97820f63fabcab35b55de36aba991338b2b566927bcd82f5711a67"
+      "md5": "82da8c808b48fad4f29a02ac3b78eedc",
+      "sha256": "eebc8e3c2adeacf0d85f1943ac401d72c8f7b66e6352f6bf86a2d23da70d7e8d"
     },
     {
       "path": "data/search-index.json",
       "lines": 9852,
       "bytes": 2100013,
-      "md5": "4e8cf7acb891943f0a9ea8ec15f1520d",
-      "sha256": "fb884087b81c84c9834c085a051234e2fe8769e717642896d07b7f731d8779c9"
+      "md5": "8a4290cdf2ec2af39e949dc7384210ac",
+      "sha256": "11d7cb9f85e8a01b949af39048538bd4de3d68f5c0d230199f60c486a801c5cd"
     },
     {
       "path": "data/collections.json",
       "lines": 2599,
       "bytes": 95046,
-      "md5": "bcade195785704a202bb3036568c9a50",
-      "sha256": "bc985658c92ee295ffe751f44d071d0dd3992d5c36dddf1313ca984616ae3200"
+      "md5": "93aaf9b76791cdc15d142f7cf5fc2a7f",
+      "sha256": "7ac9440d1b59eec09ef62e9c8ef761128505459043c39cf1be6b52f29afb2e6c"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 182,
       "bytes": 7475,
-      "md5": "e351fa029a996e8b7d08f938251c1f8a",
-      "sha256": "d1e6e22f836f37db7b36af55dad7851a9863afc0fbe5c6847a0c72d3b3e48d53"
+      "md5": "b7d96739636e7f51e0a97d7df9a3f3b9",
+      "sha256": "d9034866d1cefb021fb4db2333e598897f0228ce10f26645be047b2984484185"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -565,10 +565,10 @@
     },
     {
       "path": "tutorial-antigravity.html",
-      "lines": 1887,
-      "bytes": 417427,
-      "md5": "f82bfb739b2ce005a67317ed1ba1fa39",
-      "sha256": "8c3ec60f2d4db5a7d50ebddc078c04c0f0632766b351e6491881d1c2bb83a371"
+      "lines": 1893,
+      "bytes": 417692,
+      "md5": "f8ca179406db59e209113af6bd98c282",
+      "sha256": "e1213863f44100c7ccb3c976f12965cf63ff3abe43473e9b0859e4c072f78c86"
     },
     {
       "path": "manifest.webmanifest",
@@ -628,10 +628,10 @@
     },
     {
       "path": "anime-archive.html",
-      "lines": 1647,
-      "bytes": 76217,
-      "md5": "70124065074e746358033f46ee7eedaf",
-      "sha256": "e71d8960cf28a9271660ce6eab924ea8c8c5871ef62ba1af1950f5bb76249280"
+      "lines": 1651,
+      "bytes": 76443,
+      "md5": "3f2968b9c45e23680265de9762be676d",
+      "sha256": "838fdf2f39cb86b51d0891946f28366f35e80956e34cc5d4f8d42af9d7e17926"
     },
     {
       "path": "data/anime-archive.json",
