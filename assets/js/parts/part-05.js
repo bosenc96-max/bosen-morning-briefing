@@ -47,9 +47,27 @@
           var timer = setTimeout(function () { ctrl.abort(); },
                                  timeoutMs || 15000);
           return window.fetch(url, opts).then(function (res) {
-            /* Keep the timer armed until the body is consumed: an
-               abort after completion is a no-op, an abort during a
-               stalled text()/json() is the timeout doing its job. */
+            /* R2-O235: keep the timer armed while the body is being
+               consumed (a stalled text()/json() must still abort),
+               but release it the moment the body settles instead of
+               retaining timer + AbortController for the full 15s.
+               Methods are bound to the original Response (illegal
+               invocation otherwise); a body never read keeps the
+               timer, which is the timeout doing its job. */
+            ['text', 'json', 'arrayBuffer', 'blob'].forEach(function (m) {
+              if (!res || typeof res[m] !== 'function') { return; }
+              var orig = res[m].bind(res);
+              try {
+                res[m] = function () {
+                  var pr;
+                  try { pr = orig.apply(null, arguments); }
+                  catch (e) { clearTimeout(timer); throw e; }
+                  return Promise.resolve(pr).then(
+                    function (v) { clearTimeout(timer); return v; },
+                    function (e) { clearTimeout(timer); throw e; });
+                };
+              } catch (e) { /* read-only method: timer expiry stays a no-op */ }
+            });
             return res;
           }, function (err) { clearTimeout(timer); throw err; });
         }
@@ -87,6 +105,7 @@
             return hex === expected;
           }).catch(function () { return false; }); /* R2-O109: digest error = untrusted */
         }
+        window.__verifyFragmentHash = verifyFragmentHash; /* R2-O242: part-17 fallback shares the contract */
         /* R2-O146: build a fragment from fetched HTML. Verified
            fragments keep the executable path (createContextualFragment,
            or script re-creation where unavailable) so the 036
@@ -170,6 +189,7 @@
           while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
           return frag;
         }
+        window.__makeFragment = makeFragment; /* R2-O242: O146 whitelist strip for part-17 fallback */
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
         var viewLatest = document.getElementById('view-latest');
@@ -198,9 +218,26 @@
         window.rememberScroll = function () {
           if (window.__scrollView) { window.__scrollMemory[window.__scrollView] = window.scrollY; }
         };
+        /* R2-O234: monotonic settle sequence (closure, not per-call):
+           an A->B->A same-frame navigation re-matches the view name,
+           so the view guard alone lets a stale rAF repaint an old
+           position; the captured sequence must still be latest. */
+        var settleSeq = 0;
         window.settleScroll = function (key) {
+          var seq = ++settleSeq;
           window.__scrollView = key;
-          if (window.__skipNextSettleScroll) { window.__skipNextSettleScroll = false; return; }
+          /* R2-O237: consume only a skip bound to the current nav
+             epoch; a stale skip (its switch failed, then the user
+             navigated) is dropped and restore proceeds. Legacy
+             boolean true still skips. */
+          var _skip = window.__skipNextSettleScroll;
+          if (_skip) {
+            window.__skipNextSettleScroll = false;
+            var _skipEpoch = (typeof _skip === 'object') ? _skip.epoch : undefined;
+            if (_skipEpoch === undefined ||
+                typeof window.__getNavEpoch !== 'function' ||
+                _skipEpoch === window.__getNavEpoch()) { return; }
+          }
           /* [95+ fix B10/C19/H53/H54/H57] 恢复本视图上次离开时的滚动位置；
              首次进入（无记忆）仍回顶。rememberScroll 在每次切走前已记下
              旧视图的 scrollY；回退/前进（popstate）与点按走同一路径。
@@ -222,6 +259,7 @@
              非 popstate 的点按路径下浏览器不做恢复，重涂同值，无闪烁。 */
           if (y !== 0) {
             window.requestAnimationFrame(function () {
+              if (seq !== settleSeq) { return; } /* R2-O234: superseded settle */
               if (window.__scrollView !== key) { return; } /* R2-O013: view changed since */
               apply();
             });
@@ -292,6 +330,46 @@
            __showLoadingSoon（200ms 延迟显示）、__hideLoadStatus（带令牌守卫）。 */
         window.__showLoadingSoon = showLoadingSoon;
         window.__hideLoadStatus = hideLoadStatus;
+        /* R2-O231/O232: a panel already in the DOM whose (re)hydration
+           threw or hit coreMissing/extraMissing is returned readable
+           but unhydrated and uncached; surface that instead of
+           silently succeeding. The bar sits at the panel top with an
+           in-place retry that re-runs hydration; success removes it
+           (hydration itself writes the cache). Monolith panels are
+           hydrated at parse time and never carry the attribute, so
+           they are exempt. data-hydrated value is '1' site-wide. */
+        function showHydrateDegraded(panel, retry) {
+          if (!panel || window.__MONOLITH_MODE__) { return; }
+          var bar = null;
+          for (var i = 0; i < panel.children.length; i++) {
+            if (panel.children[i].className === 'hydrate-degraded-bar') {
+              bar = panel.children[i]; break;
+            }
+          }
+          if (panel.getAttribute('data-hydrated')) {
+            if (bar) { bar.remove(); }
+            return;
+          }
+          if (bar) { return; }
+          bar = document.createElement('div');
+          bar.className = 'hydrate-degraded-bar';
+          bar.setAttribute('role', 'status');
+          bar.style.cssText = 'text-align:center;padding:10px 16px;font-size:14px;';
+          var span = document.createElement('span');
+          span.textContent = '正文已就绪，部分交互功能暂未完成初始化。';
+          bar.appendChild(span);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = '重试初始化';
+          btn.style.marginLeft = '12px';
+          btn.addEventListener('click', function () {
+            try { retry(); } catch (e) { /* stay degraded, bar remains */ }
+            if (panel.getAttribute('data-hydrated')) { bar.remove(); }
+          });
+          bar.appendChild(btn);
+          panel.insertBefore(bar, panel.firstChild);
+        }
+        window.__showHydrateDegraded = showHydrateDegraded;
 
         /* ---------- [95+ L2] manifest 共享读取 ---------- */
         /* APP_T04_GUARD 已在 app.js 末尾把首屏校验请求存进 window.__MANIFEST_PROMISE__；
@@ -332,6 +410,8 @@
             return window.__MANIFEST_PROMISE__;
           });
         }
+
+        window.__getIssuesManifest = getManifest; /* R2-O242: part-17 fallback reads the same manifest */
 
         /* ---------- [95+ L2] 按需加载：ensurePanel + hydrateIssue ---------- */
         /* R2-O149 (architecture candidate, no cap yet): panelCache
@@ -442,7 +522,13 @@
               });
             }).then(function (loaded) {
               var dup = document.getElementById('view-' + date);
-              if (dup) return dup;
+              if (dup) {
+                /* R2-O231: dup path also attempts (re)hydration. */
+                if (!window.__MONOLITH_MODE__ && !dup.getAttribute('data-hydrated')) {
+                  try { hydrateIssue(dup); } catch (e) { /* readable, degraded bar on show */ }
+                }
+                return dup;
+              }
               /* 已验证片段行内 <script> 随插入执行（减脂计算器靠此）；
                  未验证降级片段剥离脚本后插入（R2-O146）。 */
               var frag = makeFragment(loaded.html, loaded.unverified);
@@ -521,9 +607,13 @@
           }
           if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();
           if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild();
+          /* R2-O233: birthdays is core for about (visible ages, the
+             static placeholder would otherwise stick forever via the
+             success cache); observe hooks stay enhancement-layer. */
           var extraMissing = key === 'breaking'
             ? typeof window.__wireBreakingPanel !== 'function'
-            : typeof window.__wireAboutGallery !== 'function';
+            : (typeof window.__wireAboutGallery !== 'function' ||
+               typeof window.__wireAboutBirthdays !== 'function');
           if (!extraMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           if (!extraMissing) { extraCache[key] = panel; } /* R2-O111 */
         }
@@ -564,7 +654,13 @@
               });
             }).then(function (loaded) {
               var dup = document.getElementById('view-' + key);
-              if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
+              if (dup && !dup.hasAttribute('data-lazy-src')) {
+                /* R2-O232: dup path also attempts (re)hydration. */
+                if (!window.__MONOLITH_MODE__ && !dup.getAttribute('data-hydrated')) {
+                  try { hydrateExtra(dup, key); } catch (e) { /* readable, degraded bar on show */ }
+                }
+                return dup;
+              }
               /* 已验证片段行内 <script> 随插入执行（breaking 空状态
                  脚本靠此）；未验证降级剥离脚本（R2-O146）。 */
               var frag = makeFragment(loaded.html, loaded.unverified);
@@ -663,6 +759,7 @@
               var known = !!document.querySelector('.arch-item[data-open-date="' + date + '"]') ||
                 !!(m && m.issues && m.issues.some(function (it) { return it.date === date; }));
               if (known) {
+                window.__skipNextSettleScroll = false; /* R2-O237: no settle coming */
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {
                 /* Internal continuation, not fresh user navigation: do not
@@ -676,6 +773,7 @@
             }
             rememberScroll();
             hideAll(); panel.hidden = false; setTabs(false);
+            showHydrateDegraded(panel, function () { hydrateIssue(panel); }); /* R2-O231 */
             settleScroll('view-' + date);
             return panel;
           });

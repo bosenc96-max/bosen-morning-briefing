@@ -139,6 +139,54 @@
           }
           return null;
         }
+        /* R2-O242: the direct-fetch fallback (only reachable when
+           part-05's loader is missing) must honour the same
+           contract as the normal path: build-version query param
+           plus SHA-256 verification against the issues-manifest
+           record. A missing record/hash or a mismatch resolves
+           null (failure note + retry), never an unverified body.
+           Only when the verifier itself is gone (part-05 failed
+           to load) does it degrade to the R2-O146 static-reading
+           strip before parsing, so active content never lands. */
+        function stripActiveContent(root) {
+          var kill = root.querySelectorAll(
+            'script, iframe, object, embed, form, meta, base, link, style, ' +
+            'title, noscript, template, frame, frameset, applet');
+          for (var i = 0; i < kill.length; i++) {
+            if (kill[i].remove) { kill[i].remove(); }
+            else if (kill[i].parentNode) { kill[i].parentNode.removeChild(kill[i]); }
+          }
+          var all = root.querySelectorAll('*');
+          for (var j = 0; j < all.length; j++) {
+            var attrs = all[j].attributes;
+            if (!attrs) { continue; }
+            for (var a = attrs.length - 1; a >= 0; a--) {
+              var name = attrs[a].name.toLowerCase();
+              var val = attrs[a].value.replace(/[\t\r\n]/g, '').trim().toLowerCase();
+              var urlAttr = (name === 'href' || name === 'src' ||
+                             name === 'action' || name === 'poster' ||
+                             name === 'cite' || name === 'background' ||
+                             name === 'data' || name === 'xlink:href');
+              var scheme = /^([a-z][a-z0-9+.-]*):/.exec(val);
+              if (name.indexOf('on') === 0 || name === 'style' ||
+                  name === 'srcdoc' || name === 'formaction' ||
+                  name === 'srcset' ||
+                  (urlAttr && scheme &&
+                   !/^(https?|mailto|tel)$/.test(scheme[1]) &&
+                   !(scheme[1] === 'data' && val.indexOf('data:image/') === 0))) {
+                all[j].removeAttribute(attrs[a].name);
+              }
+            }
+          }
+        }
+        function parseFallbackSection(html, key, unverified) {
+          if (unverified && typeof window.__makeFragment === 'function') {
+            return findDetailNode(window.__makeFragment(html, true), key);
+          }
+          var doc = new window.DOMParser().parseFromString(html, 'text/html');
+          if (unverified) { stripActiveContent(doc); }
+          return findDetailNode(doc, key);
+        }
         function getSectionNode(ds, key) {
           var panel = panelEl(ds);
           if (panel) { return Promise.resolve(findDetailNode(panel, key)); }
@@ -151,14 +199,46 @@
           if (!url || typeof window.DOMParser === 'undefined' || typeof window.fetch !== 'function') {
             return Promise.resolve(null);
           }
+          var ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
+            ? ((url.indexOf('?') === -1 ? '?' : '&') + 'v=' +
+               encodeURIComponent(window.__BUILD_VERSION__)) : '';
           var fetcher = (typeof window.__fetchWithTimeout === 'function')
             ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
-          return fetcher(url).then(function (res) {
+          return fetcher(url + ver).then(function (res) {
             if (!res.ok) { throw new Error('HTTP ' + res.status); }
             return res.text();
           }).then(function (html) {
-            var doc = new window.DOMParser().parseFromString(html, 'text/html');
-            return findDetailNode(doc, key);
+            if (typeof window.__verifyFragmentHash !== 'function') {
+              return parseFallbackSection(html, key, true);
+            }
+            var manifestP;
+            if (typeof window.__getIssuesManifest === 'function') {
+              manifestP = Promise.resolve(window.__getIssuesManifest());
+            } else if (window.__VERIFIED_MANIFEST__) {
+              manifestP = Promise.resolve(window.__VERIFIED_MANIFEST__);
+            } else if (window.__MANIFEST_PROMISE__) {
+              manifestP = Promise.resolve(window.__MANIFEST_PROMISE__);
+            } else {
+              manifestP = Promise.resolve(null);
+            }
+            return manifestP.then(function (manifest) {
+              var rec = null;
+              if (manifest && Array.isArray(manifest.issues)) {
+                for (var i = 0; i < manifest.issues.length; i++) {
+                  if (manifest.issues[i] && manifest.issues[i].date === ds) {
+                    rec = manifest.issues[i]; break;
+                  }
+                }
+              }
+              if (!rec || typeof rec.sha256 !== 'string' || !rec.sha256) {
+                return null; /* no record/hash: reject, never display */
+              }
+              return window.__verifyFragmentHash(html, rec.sha256)
+                .then(function (ok) {
+                  if (!ok) { return null; }
+                  return parseFallbackSection(html, key, ok === 'unverified');
+                });
+            });
           }).catch(function () { return null; });
         }
         function sectionIdFor(ds, key) {
@@ -248,6 +328,91 @@
             setLoadErrorNotes();
           });
         }
+        /* R2-O243: light deep structure validation, run before any
+           DOM mutation. The top-level guard alone let malformed
+           inner rows/spans throw mid-render (fetch path recovered
+           via catch, but only after a transient half-render; the
+           monolith inline call had no catch at all). Every field
+           the renderers dereference is type-checked here; unknown
+           extra fields stay allowed. */
+        function validateCollectionsDeep(c) {
+          function bad() { throw new Error('collections structure invalid'); }
+          function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+          function isDs(v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v); }
+          function optStr(v) { return v === undefined || typeof v === 'string'; }
+          function checkRows(rows) {
+            if (!Array.isArray(rows)) { bad(); }
+            for (var i = 0; i < rows.length; i++) {
+              var r = rows[i];
+              if (!isObj(r) || !isDs(r.ds) || typeof r.title !== 'string' ||
+                  !optStr(r.sub) || !optStr(r.syn) || !optStr(r.tool)) { bad(); }
+            }
+          }
+          var i, j;
+          for (i = 0; i < c.dates.length; i++) {
+            if (!isDs(c.dates[i])) { bad(); }
+          }
+          if (c.latestDate !== undefined && c.latestDate !== null &&
+              !isDs(c.latestDate)) { bad(); }
+          for (i = 0; i < c.groups.length; i++) {
+            if (!isObj(c.groups[i]) || typeof c.groups[i].key !== 'string' ||
+                !c.groups[i].key) { bad(); }
+            checkRows(c.groups[i].rows);
+          }
+          checkRows(c.anime.rows);
+          checkRows(c.agent.rows);
+          if (!Array.isArray(c.weeks.spans)) { bad(); }
+          for (i = 0; i < c.weeks.spans.length; i++) {
+            var span = c.weeks.spans[i];
+            if (!isObj(span) || !Array.isArray(span.days) ||
+                span.days.length === 0) { bad(); }
+            for (j = 0; j < span.days.length; j++) {
+              if (!isDs(span.days[j])) { bad(); }
+            }
+            if (span.keyItems !== undefined) {
+              if (!Array.isArray(span.keyItems)) { bad(); }
+              for (j = 0; j < span.keyItems.length; j++) {
+                var it = span.keyItems[j];
+                if (!isObj(it) || typeof it.t !== 'string' ||
+                    !isDs(it.ds) || !optStr(it.href)) { bad(); }
+              }
+            }
+          }
+          if (c.byDate !== undefined) {
+            if (!isObj(c.byDate)) { bad(); }
+            for (var ds in c.byDate) {
+              var bd = c.byDate[ds];
+              if (!isObj(bd)) { bad(); }
+              if (bd.headlines !== undefined) {
+                if (!Array.isArray(bd.headlines)) { bad(); }
+                for (i = 0; i < bd.headlines.length; i++) {
+                  var h = bd.headlines[i];
+                  if (!isObj(h) || typeof h.cat !== 'string' ||
+                      !Array.isArray(h.titles)) { bad(); }
+                  for (j = 0; j < h.titles.length; j++) {
+                    if (typeof h.titles[j] !== 'string') { bad(); }
+                  }
+                }
+              }
+              if (bd.flashnews !== undefined) {
+                if (!Array.isArray(bd.flashnews)) { bad(); }
+                for (i = 0; i < bd.flashnews.length; i++) {
+                  if (typeof bd.flashnews[i] !== 'string') { bad(); }
+                }
+              }
+              if (bd.quickread !== undefined) {
+                if (!Array.isArray(bd.quickread)) { bad(); }
+                for (i = 0; i < bd.quickread.length; i++) {
+                  var q = bd.quickread[i];
+                  if (!isObj(q) || typeof q.t !== 'string' ||
+                      !optStr(q.href)) { bad(); }
+                }
+              }
+            }
+          }
+          if (c.lunarByDate !== undefined && !isObj(c.lunarByDate)) { bad(); }
+          if (c.files !== undefined && !isObj(c.files)) { bad(); }
+        }
         function renderFromCollections(c) {
           /* R2-O119 minimal structure guard (O108/O127 contract): a
              version-correct but malformed payload must fail into the
@@ -260,6 +425,7 @@
               !c.weeks || typeof c.weeks !== 'object' || Array.isArray(c.weeks)) {
             throw new Error('collections structure invalid');
           }
+          validateCollectionsDeep(c); /* R2-O243: before any DOM change */
           closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
           buildDataFromCollections(c);
@@ -310,6 +476,81 @@
            passing the day div as anchor so the detail lands below
            the whole day block instead of inside its header row. */
         var openCollDetail = null; /* { btn, box } currently open, if any */
+        /* R2-O241: cloning a section for inline expansion must not
+           duplicate ids, but stripping every inner id (the old
+           approach) orphaned any aria-labelledby/describedby/
+           controls, label[for] or href="#..." pointing inside the
+           clone. Remap inner ids under a per-clone prefix and
+           rewrite same-subtree references to match; references to
+           the clone root (whose id is removed) or to elements
+           outside the clone are dropped for aria/for-style
+           bindings (they would bind to the hidden original),
+           while href="#..." to outside targets stays as ordinary
+           navigation. Duplicate source ids get suffixed copies;
+           references resolve to the first. */
+        var collCloneSeq = 0;
+        function remapCloneIds(clone) {
+          collCloneSeq++;
+          var prefix = 'coll-clone-' + collCloneSeq + '-';
+          var els = [];
+          (function walk(el) {
+            els.push(el);
+            var ch = el.children || [];
+            for (var i = 0; i < ch.length; i++) { walk(ch[i]); }
+          })(clone);
+          var rootId = clone.getAttribute('id');
+          clone.removeAttribute('id');
+          var map = {};
+          var counts = {};
+          for (var i = 1; i < els.length; i++) {
+            var oldId = els[i].getAttribute('id');
+            if (!oldId) { continue; }
+            counts[oldId] = (counts[oldId] || 0) + 1;
+            var newId = prefix + oldId +
+              (counts[oldId] > 1 ? '-' + counts[oldId] : '');
+            if (counts[oldId] === 1) { map[oldId] = newId; }
+            els[i].setAttribute('id', newId);
+          }
+          function mapToken(tok) {
+            return Object.prototype.hasOwnProperty.call(map, tok)
+              ? map[tok] : null;
+          }
+          var tokenAttrs = ['aria-labelledby', 'aria-describedby',
+                            'aria-controls', 'aria-owns', 'headers'];
+          var singleAttrs = ['for', 'list'];
+          for (var j = 0; j < els.length; j++) {
+            var el = els[j];
+            for (var t = 0; t < tokenAttrs.length; t++) {
+              var raw = el.getAttribute(tokenAttrs[t]);
+              if (raw === null) { continue; }
+              var kept = [];
+              var toks = raw.split(/\s+/);
+              for (var k = 0; k < toks.length; k++) {
+                if (!toks[k]) { continue; }
+                var mapped = mapToken(toks[k]);
+                if (mapped) { kept.push(mapped); }
+              }
+              if (kept.length) { el.setAttribute(tokenAttrs[t], kept.join(' ')); }
+              else { el.removeAttribute(tokenAttrs[t]); }
+            }
+            for (var u = 0; u < singleAttrs.length; u++) {
+              var single = el.getAttribute(singleAttrs[u]);
+              if (single === null) { continue; }
+              var singleMapped = mapToken(single);
+              if (singleMapped) { el.setAttribute(singleAttrs[u], singleMapped); }
+              else { el.removeAttribute(singleAttrs[u]); }
+            }
+            var href = el.getAttribute('href');
+            if (href && href.charAt(0) === '#' && href.length > 1) {
+              var target = href.slice(1);
+              try { target = decodeURIComponent(target); } catch (e) { /* keep raw */ }
+              var hrefMapped = mapToken(target);
+              if (hrefMapped) { el.setAttribute('href', '#' + hrefMapped); }
+              else if (target === rootId) { el.removeAttribute('href'); }
+              /* outside targets: ordinary navigation, keep as-is */
+            }
+          }
+        }
         /* R2-O115/O116/O117: async detail lifecycle token. Every new
            expansion, collapse, list fold, week switch, view switch
            and re-render bumps detailToken, so a late callback from a
@@ -403,15 +644,13 @@
             var box = document.createElement('div');
             box.className = 'coll-detail';
             var clone = sec.cloneNode(true);
-            clone.removeAttribute('id');
             /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
                AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
                带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
                本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
             var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
             if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
-            var ids = clone.querySelectorAll('[id]');
-            for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
+            remapCloneIds(clone); /* R2-O241: prefix inner ids + rewrite refs */
             box.appendChild(clone);
             var foot = document.createElement('div');
             foot.className = 'coll-detail-foot';
@@ -1030,6 +1269,17 @@
           }
 
           function renderPanel() {
+            /* R2-O244: rebuilding the year/week buttons destroys the
+               focused node; remember an in-panel focus target and
+               restore it to the same year/week button afterwards.
+               Focus outside the panel is never stolen. */
+            var ae = document.activeElement;
+            var focusYear = null;
+            var focusWeek = null;
+            if (ae && panel.contains(ae)) {
+              focusYear = ae.getAttribute('data-year');
+              focusWeek = ae.getAttribute('data-week-idx');
+            }
             if (yearsWrap) {
               while (yearsWrap.firstChild) { yearsWrap.removeChild(yearsWrap.firstChild); }
               for (var yi = 0; yi < yearList.length; yi++) {
@@ -1037,6 +1287,7 @@
                   var yb = document.createElement('button');
                   yb.type = 'button';
                   yb.className = 'wk-year-btn';
+                  yb.setAttribute('data-year', yr); /* R2-O244 */
                   yb.textContent = yr + ' 年';
                   yb.setAttribute('aria-pressed', yr === activeYear ? 'true' : 'false');
                   yb.addEventListener('click', function () {
@@ -1083,6 +1334,7 @@
                   var item = document.createElement('button');
                   item.type = 'button';
                   item.className = 'wk-item';
+                  item.setAttribute('data-week-idx', String(idx)); /* R2-O244 */
                   if (idx === curIdx) { item.setAttribute('aria-current', 'true'); }
                   var lb = document.createElement('span');
                   lb.className = 'wk-item-label';
@@ -1102,6 +1354,21 @@
               }
               sec.appendChild(grid);
               panelBody.appendChild(sec);
+            }
+            if (focusYear !== null || focusWeek !== null) {
+              var restore = null;
+              if (focusYear !== null && yearsWrap) {
+                restore = yearsWrap.querySelector(
+                  'button[data-year="' + focusYear + '"]');
+              } else if (focusWeek !== null) {
+                restore = panelBody.querySelector(
+                  'button[data-week-idx="' + focusWeek + '"]');
+              }
+              if (!restore && yearsWrap) {
+                restore = yearsWrap.querySelector(
+                  'button[data-year="' + activeYear + '"]');
+              }
+              if (restore) { restore.focus(); }
             }
           }
 
@@ -1159,8 +1426,13 @@
           });
           document.addEventListener('keydown', function (ev) {
             if (panelOpen && ev.key === 'Escape') {
+              /* R2-O245 (same contract as R2-O224): only return
+                 focus to the trigger when focus was inside the
+                 panel; a reader who has moved elsewhere just
+                 closes it, focus is never yanked back. */
+              var insidePanel = panel.contains(document.activeElement);
               setPanelOpen(false);
-              triggerBtn.focus();
+              if (insidePanel) { triggerBtn.focus(); }
             }
           });
 
@@ -1252,6 +1524,7 @@
             if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(tok); }
             if (typeof window.__getNavToken === 'function' && tok !== window.__getNavToken()) { return null; }
             if (!panel) {
+              window.__skipNextSettleScroll = false; /* R2-O237: no settle coming */
               if (typeof window.__showLoadStatus === 'function') {
                 window.__showLoadStatus('error', '加载失败：' + label + '无法加载，请重试。', function () { showMine(key, tab); });
               }
@@ -1266,6 +1539,13 @@
             tabArchive.setAttribute('aria-selected', 'false');
             panel.hidden = false;
             tab.setAttribute('aria-selected', 'true');
+            /* R2-O232: same degraded contract as issues. */
+            if (typeof window.__showHydrateDegraded === 'function' &&
+                typeof window.__hydrateExtraPanel === 'function') {
+              window.__showHydrateDegraded(panel, function () {
+                window.__hydrateExtraPanel(panel, key);
+              });
+            }
             settleScroll(panel.id);
             return panel;
           });
@@ -1337,8 +1617,14 @@
         /* ---------- pregen data load (95+ L3) ---------- */
         setLoadingNotes();
         if (window.__COLLECTIONS_DATA__) {
-          /* monolith：数据已内联进页面，同步渲染。 */
-          renderFromCollections(window.__COLLECTIONS_DATA__);
+          /* monolith：数据已内联进页面，同步渲染。R2-O243: a
+             malformed inline payload must land on the friendly
+             error note, not abort the rest of this IIFE. */
+          try {
+            renderFromCollections(window.__COLLECTIONS_DATA__);
+          } catch (e) {
+            setLoadErrorNotes();
+          }
         } else if (window.location.protocol === 'file:') {
           /* file:// 下 fetch 不支持 file: 协议（会报控制台错误），与
              manifest / search-index 的守护一致：不发请求，直接显示提示。 */

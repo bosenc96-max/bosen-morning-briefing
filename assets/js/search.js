@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-0521b847";
+window.__SEARCH_JS_VERSION__ = "v6-a-f72e11a0";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -90,8 +90,25 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0521b847";
             : function (u) {
                 if (typeof AbortController !== 'function') { return window.fetch(u); }
                 var ctrl = new AbortController();
-                setTimeout(function () { ctrl.abort(); }, 15000);
-                return window.fetch(u, { signal: ctrl.signal });
+                var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+                /* R2-O235: same body-settle timer release as part-05. */
+                return window.fetch(u, { signal: ctrl.signal }).then(function (res) {
+                  ['text', 'json', 'arrayBuffer', 'blob'].forEach(function (m) {
+                    if (!res || typeof res[m] !== 'function') { return; }
+                    var orig = res[m].bind(res);
+                    try {
+                      res[m] = function () {
+                        var pr;
+                        try { pr = orig.apply(null, arguments); }
+                        catch (e) { clearTimeout(timer); throw e; }
+                        return Promise.resolve(pr).then(
+                          function (v) { clearTimeout(timer); return v; },
+                          function (e) { clearTimeout(timer); throw e; });
+                      };
+                    } catch (e) { /* read-only: expiry stays a no-op */ }
+                  });
+                  return res;
+                }, function (err) { clearTimeout(timer); throw err; });
               };
           fetchTut('./tutorial-antigravity.html')
             .then(function (res) {
@@ -1522,8 +1539,25 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0521b847";
           if (typeof AbortController !== 'function') { return window.fetch(u, o); }
           var ctrl = new AbortController();
           var opts = { cache: o.cache, signal: ctrl.signal };
-          setTimeout(function () { ctrl.abort(); }, 15000);
-          return window.fetch(u, opts);
+          var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+          /* R2-O235: same body-settle timer release as part-05. */
+          return window.fetch(u, opts).then(function (res) {
+            ['text', 'json', 'arrayBuffer', 'blob'].forEach(function (m) {
+              if (!res || typeof res[m] !== 'function') { return; }
+              var orig = res[m].bind(res);
+              try {
+                res[m] = function () {
+                  var pr;
+                  try { pr = orig.apply(null, arguments); }
+                  catch (e) { clearTimeout(timer); throw e; }
+                  return Promise.resolve(pr).then(
+                    function (v) { clearTimeout(timer); return v; },
+                    function (e) { clearTimeout(timer); throw e; });
+                };
+              } catch (e) { /* read-only: expiry stays a no-op */ }
+            });
+            return res;
+          }, function (err) { clearTimeout(timer); throw err; });
         };
     searchIndexPromise = fetchIdx('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
       .then(function (res) {

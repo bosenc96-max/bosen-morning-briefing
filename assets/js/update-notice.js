@@ -303,13 +303,17 @@
       if (items.length) merged = pruneState(merged, items, Date.now());
     }
     memoryState = merged;
-    if (!storageOk) return;
-    try {
-      window.localStorage.setItem(STATE_KEY, JSON.stringify(merged));
-    } catch (e) {
-      /* QuotaExceededError 等异常：降级为内存状态，不阻断阅读 */
-      storageOk = false;
+    if (storageOk) {
+      try {
+        window.localStorage.setItem(STATE_KEY, JSON.stringify(merged));
+      } catch (e) {
+        /* QuotaExceededError 等异常：降级为内存状态，不阻断阅读 */
+        storageOk = false;
+      }
     }
+    /* R2-O249：返回合并结果，调用方回灌 state 后再 classify，
+       消除他标签页刚写入的记录在本轮渲染仍显旧提醒的回闪。 */
+    return merged;
   }
 
   /* ---------- 样式（注入一次；三张独立页与首页共用，无共享样式表） ---------- */
@@ -548,7 +552,7 @@
       e.preventDefault();
       if (state.dismissed.indexOf(item.id) === -1) state.dismissed.push(item.id);
       state = pruneState(state, items, Date.now());
-      saveState(state);
+      state = saveState(state);
       refresh();
     });
     inner.appendChild(tag);
@@ -607,7 +611,7 @@
     if (state.visited.length !== loaded.visited.length
       || state.dismissed.length !== loaded.dismissed.length
       || state.listSeen.length !== loaded.listSeen.length) {
-      saveState(state); /* 到期清理同步写回存储（S-04） */
+      state = saveState(state); /* 到期清理同步写回存储（S-04） */
     }
     current = classify(items, state, Date.now());
     render();
@@ -624,6 +628,34 @@
     if (timer.handle) { window.clearInterval(timer.handle); timer.handle = null; }
     timer.id = null;
     timer.acc = 0;
+    timer.last = 0;
+  }
+  /* R2-O246：计时对象正文是否仍在实际展示。首页号外（extra）须
+     hash 仍指向该篇且详情容器可见；独立页（special/tutorial）
+     timer.id 非 DOM id，页面可见即正文可见，不误用 getElementById。 */
+  function timerTargetVisible() {
+    if (!isHome) return true;
+    var hash = (window.location.hash || '').replace(/^#/, '');
+    if (hash !== timer.id) return false;
+    var detail = document.getElementById(timer.id);
+    return !!(detail && detail.offsetParent !== null && !detail.closest('[hidden]'));
+  }
+  function finishRead() {
+    var doneId = timer.id;
+    stopTimer();
+    if (state.visited.indexOf(doneId) === -1) state.visited.push(doneId);
+    state = pruneState(state, items, Date.now());
+    state = saveState(state);
+    refresh();
+  }
+  /* 结算已累计的前台区间（进后台/pagehide 共用）；满 3 秒落盘，
+     未满暂停并清基点，恢复时由 visible/pageshow 重设，冻结/后台
+     时长永不计入（R2-O250）。 */
+  function settleTimer() {
+    if (!timer.id || !timer.last) return;
+    timer.acc += nowMs() - timer.last;
+    timer.last = 0;
+    if (timer.acc >= READ_MS) finishRead();
   }
   function startTimer(id) {
     if (!id || timer.id === id) return;
@@ -634,30 +666,35 @@
     timer.last = nowMs();
     timer.handle = window.setInterval(function () {
       var now = nowMs();
+      if (!timer.last) { timer.last = now; return; } /* pagehide 暂停中 */
       if (document.visibilityState === 'visible') {
+        /* R2-O246：每 250ms 复查正文仍展示，返回列表等无
+           hashchange 的隐藏路径不再继续累计。 */
+        if (!timerTargetVisible()) { stopTimer(); return; }
         timer.acc += now - timer.last; /* 前台真实区间全额结算（S-02） */
-        if (timer.acc >= READ_MS) {
-          var doneId = timer.id;
-          stopTimer();
-          if (state.visited.indexOf(doneId) === -1) state.visited.push(doneId);
-          state = pruneState(state, items, Date.now());
-          saveState(state);
-          refresh();
-          return;
-        }
+        if (timer.acc >= READ_MS) { finishRead(); return; }
       }
       timer.last = now;
     }, 250);
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
-      /* 进后台先结算已累计的前台时间，再暂停（S-02） */
-      if (timer.id) { timer.acc += nowMs() - timer.last; }
+      settleTimer(); /* 进后台先结算已累计的前台时间，再暂停（S-02） */
     } else if (document.visibilityState === 'visible') {
-      timer.last = nowMs(); /* 恢复前台重设计时基点，后台时长不计 */
+      if (timer.id) timer.last = nowMs(); /* 恢复前台重设计时基点，后台时长不计 */
       refresh(); /* S-04：恢复前台重算窗口分类 */
       maybeRefetchManifest(); /* R2-O006：超节流阈值才重拉清单 */
     }
+  });
+  /* R2-O250：BFCache 生命周期。pagehide 先按 hidden 结算（满 3 秒
+     落盘、未满清基点）；pageshow persisted 恢复时重置基点，严禁
+     把冻结时长计入阅读，并刷新分类与节流重拉清单。 */
+  window.addEventListener('pagehide', function () { settleTimer(); });
+  window.addEventListener('pageshow', function (ev) {
+    if (!ev.persisted && !(timer.id && !timer.last)) return;
+    if (timer.id) timer.last = nowMs();
+    refresh();
+    maybeRefetchManifest();
   });
 
   /* 进列表只记 listSeen（R2-O004 裁决 A）：入口红点消，未读点/横幅
@@ -668,7 +705,7 @@
     var result = addListSeen(state, items, types, Date.now(), eligibleIds);
     if (result.changed) {
       state = pruneState(result.state, items, Date.now());
-      saveState(state);
+      state = saveState(state);
       refresh();
     }
   }
@@ -747,10 +784,15 @@
     dataPromise
       .then(function (data) {
         if (!data || !Array.isArray(data.items)) return;
-        items = data.items.filter(validUpdateItem); /* R2-O145 */
+        var validItems = data.items.filter(validUpdateItem); /* R2-O145 */
+        /* R2-O248：过滤后为零一律按异常清单处理（构建契约下合法
+           清单恒非空）——保留旧 items、不更新成功时间、不进
+           5 分钟节流；部分合法时静默丢弃非法条目不变。 */
+        if (!validItems.length) return;
+        items = validItems;
         lastManifestSuccessAt = Date.now();
         state = pruneState(loadState(), items, Date.now());
-        saveState(state);
+        state = saveState(state);
         current = classify(items, state, Date.now());
         render();
         scheduleBoundaryRefresh();
@@ -795,8 +837,13 @@
       }
       if (t.getAttribute && t.getAttribute('href') === '#breaking') armPendingListEntry(); /* 横幅「还有 N 篇号外」入口 */
       var openId = t.getAttribute && t.getAttribute('data-brk-open');
+      if (t.classList && t.classList.contains('brk-back')) {
+        stopTimer(); /* R2-O246：点返回立即停表，不等可见性复查 */
+      }
       if (openId) {
         consumePendingListEntry(); /* R2-O120: detail direct, not list entry */
+        /* R2-O247：切换目标先停旧表，异步等待期旧篇不继续累计 */
+        if (timer.id && timer.id !== openId) stopTimer();
         var token = ++pendingOpenToken;
         var tries = 0;
         (function waitVisible() {

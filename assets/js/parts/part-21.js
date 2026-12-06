@@ -1006,19 +1006,34 @@
            （前进仍可逐级回到单篇）还是 replaceState（不新增记录）。 */
         var brkPrevIsList = false;
         window.__brkCanHistoryBack = function () { return brkPrevIsList; };
+        /* R2-O240: a failed history write (file://, sandboxed iframe,
+           opaque origin) must not be recorded as committed, or later
+           syncs skip the correction forever. State commits only after
+           the write succeeds; failures cool down 2s so the mutation
+           observer cannot storm retries. */
+        var lastHistoryErrAt = 0;
+        function historyWriteCooling() {
+          return !!lastHistoryErrAt && (Date.now() - lastHistoryErrAt < 2000);
+        }
         /* [95+ P3-patch F1/F2] 把当前历史记录的 hash 换掉，不新增记录：供站内
            返回按钮（单篇 → 列表）与未知 slug 归一化（→ #breaking）共用。
            同步改 lastRecordedHash，使随后 mo 触发的 scheduleHistorySync 因
            nextHash === lastRecordedHash 直接返回，不再补推一条。 */
         window.__replaceHistoryHash = function (hash) {
-          lastRecordedHash = hash;
           /* R2-O112: replaced entry keeps its own return-source fields;
-             leaving a #brk- entry for the list clears brkFromList. */
+             leaving a #brk- entry for the list clears brkFromList.
+             R2-O240: explicit replaces always attempt (return button /
+             normalisation are user-visible, low-frequency); only the
+             state commit waits for success. */
           var st = { viewHash: hash };
           if (hash.indexOf('#brk-') === 0) { st.brkFromList = !!brkPrevIsList; }
-          else { brkPrevIsList = false; }
           if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
-          try { window.history.replaceState(st, '', hash); } catch (e) {}
+          try {
+            window.history.replaceState(st, '', hash);
+            lastRecordedHash = hash;
+            if (hash.indexOf('#brk-') !== 0) { brkPrevIsList = false; }
+            lastHistoryErrAt = 0;
+          } catch (e) { lastHistoryErrAt = Date.now(); }
         };
 
         function scheduleHistorySync() {
@@ -1029,19 +1044,28 @@
             if (suppressHistory) return;
             var nextHash = getCurrentCanonicalHash();
             if (nextHash === lastRecordedHash) return;
+            if (historyWriteCooling()) return; /* R2-O240: no MO storm */
             var prevHash = lastRecordedHash;
-            lastRecordedHash = nextHash;
-            if (window.location.hash !== nextHash) {
-              /* R2-O112/O114: bind return sources to this history entry,
-                 not to globals a later visit can overwrite. */
-              var st = { viewHash: nextHash };
-              if (nextHash.indexOf('#brk-') === 0) {
-                brkPrevIsList = (prevHash === '#breaking');
-                st.brkFromList = brkPrevIsList;
-              }
-              if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
-              try { window.history.pushState(st, '', nextHash); } catch (e) {}
+            if (window.location.hash === nextHash) {
+              lastRecordedHash = nextHash; /* already there: nothing to write */
+              return;
             }
+            /* R2-O112/O114: bind return sources to this history entry,
+               not to globals a later visit can overwrite. */
+            var st = { viewHash: nextHash };
+            var nextBrkPrevIsList = brkPrevIsList;
+            if (nextHash.indexOf('#brk-') === 0) {
+              nextBrkPrevIsList = (prevHash === '#breaking');
+              st.brkFromList = nextBrkPrevIsList;
+            }
+            if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
+            try {
+              window.history.pushState(st, '', nextHash);
+              /* R2-O240: commit only after the write succeeds. */
+              lastRecordedHash = nextHash;
+              brkPrevIsList = nextBrkPrevIsList;
+              lastHistoryErrAt = 0;
+            } catch (e) { lastHistoryErrAt = Date.now(); }
           }, 0);
         }
 
@@ -1127,7 +1151,22 @@
           function routeToSection(targetEl) {
             var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
             if (ownerPanel && ownerPanel.hidden) {
-              window.__skipNextSettleScroll = true;
+              /* R2-O237: bind the skip to the current nav epoch. Route-
+                 driven switches are __userNav-exempt, so the epoch is
+                 unchanged when their settleScroll consumes it; any real
+                 user navigation bumps the epoch and the stale skip can
+                 no longer eat that switch's scroll restore. */
+              var skipFlag = {
+                active: true,
+                epoch: (typeof window.__getNavEpoch === 'function')
+                  ? window.__getNavEpoch() : undefined
+              };
+              window.__skipNextSettleScroll = skipFlag;
+              var clearSkip = function () {
+                if (window.__skipNextSettleScroll === skipFlag) {
+                  window.__skipNextSettleScroll = false;
+                }
+              };
               var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
               if (dm) {
                 if (typeof window.__showIssue === 'function') {
@@ -1138,13 +1177,13 @@
                        (panel visible); on failure the load-status bar
                        already explains, scrolling a hidden panel is
                        the old O-564 inconsistency. */
-                    if (!panel || ownerPanel.hidden) { finish(); return; }
+                    if (!panel || ownerPanel.hidden) { clearSkip(); finish(); return; } /* R2-O237 */
                     scrollToEl(targetEl);
                     finish();
                   });
                   return;
                 }
-                if (!openDate(dm[1])) { finish(); return; }
+                if (!openDate(dm[1])) { clearSkip(); finish(); return; } /* R2-O237 */
               } else if (ownerPanel.id === 'view-latest') {
                 var tl3 = document.getElementById('tab-latest');
                 if (tl3) drive(function () { tl3.click(); });
@@ -1159,11 +1198,22 @@
             /* 确定性一次重绘：切换完成后＋一帧后各涂一次，替代固定 80/40ms 延时。 */
             window.requestAnimationFrame(function () {
               if (isStale()) return;
-              if (ownerPanel && ownerPanel.hidden) { finish(); return; }
+              if (ownerPanel && ownerPanel.hidden) {
+                /* R2-O237: cold-load extra panels may still be loading;
+                   only clear when no async switch is in flight to
+                   consume the skip later (breaking/about settle on
+                   arrival). Other owners settle synchronously above,
+                   so a still-hidden panel means the switch failed. */
+                var opId = ownerPanel.id;
+                if (opId !== 'view-breaking' && opId !== 'view-about' &&
+                    !/^view-\d{4}-\d{2}-\d{2}$/.test(opId)) { clearSkip(); }
+                finish(); return;
+              }
               scrollToEl(targetEl);
               finish();
             });
           }
+          var skipBeforeRoute = window.__skipNextSettleScroll;
           try {
             if (!id || id === 'latest') {
               showLatest();
@@ -1210,6 +1260,12 @@
                       finish(); return;
                     }
                     showLatest();
+                    /* R2-O236: normalise the invalid date out of the
+                       address bar (unknown-slug precedent), or finish()
+                       records #latest and no later sync ever fixes it. */
+                    if (typeof window.__replaceHistoryHash === 'function') {
+                      window.__replaceHistoryHash('#latest');
+                    }
                     if (typeof window.__showLoadStatus === 'function') {
                       window.__showLoadStatus('error', '未找到 ' + id + ' 的简报，已回到最新一期。'); /* O-565 */
                     }
@@ -1217,9 +1273,31 @@
                   }
                   openDate(id);
                   finish();
-                }).catch(function () { if (!isStale()) { showLatest(); finish(); } });
+                }).catch(function () {
+                  if (isStale()) return;
+                  /* R2-O236: known date load failure keeps its hash for
+                     refresh/retry (mirrors the panel-null branch);
+                     unknown date falls back to latest + normalise. */
+                  if (document.querySelector('.arch-item[data-open-date="' + id + '"]')) {
+                    if (typeof window.__showLoadStatus === 'function') {
+                      window.__showLoadStatus('error', '加载失败：' + id + ' 的简报无法加载，请重试。', id);
+                    }
+                    finish(); return;
+                  }
+                  showLatest();
+                  if (typeof window.__replaceHistoryHash === 'function') {
+                    window.__replaceHistoryHash('#latest');
+                  }
+                  if (typeof window.__showLoadStatus === 'function') {
+                    window.__showLoadStatus('error', '未找到 ' + id + ' 的简报，已回到最新一期。'); /* O-565 */
+                  }
+                  finish();
+                });
               } else if (!openDate(id)) {
                 showLatest();
+                if (typeof window.__replaceHistoryHash === 'function') {
+                  window.__replaceHistoryHash('#latest'); /* R2-O236 */
+                }
                 finish();
               } else {
                 finish();
@@ -1300,6 +1378,11 @@
               }
             }
           } catch (e) {
+            /* R2-O237: clear only a skip this route set before throwing;
+               an older pending skip is epoch-guarded at consumption. */
+            if (window.__skipNextSettleScroll !== skipBeforeRoute) {
+              window.__skipNextSettleScroll = false;
+            }
             finish();
           }
         }

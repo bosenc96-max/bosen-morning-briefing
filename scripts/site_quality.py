@@ -120,6 +120,18 @@ R2 batch 45 (O200-O203) hardening:
   url() must not be external, and shipped JS must not reference
   external URLs or known CDN hosts (own site origin excepted).
   Ordinary <a> content links are not static assets and stay exempt.
+
+R2 batch 56 (O251-O255) hardening:
+- O251: RSS root version must be exactly "2.0" (hard fail).
+- O252 (with O107): item pubDate and channel lastBuildDate must
+  parse as RFC 2822 with utcoffset exactly +08:00.
+- O253: feed channel/item/permalink-guid URLs and sitemap locs
+  must belong to SITE_BASE_URL with the shipped route shapes
+  (feed #YYYY-MM-DD / #brk-<slug>; sitemap home + 5 standalone).
+- O254 (with O191): sitemap homepage loc == SITE_BASE_URL must
+  exist exactly once; its lastmod keeps the O191 contract.
+- O255: sitemap root must be {sitemap ns}urlset and entries are
+  its direct ns:url children only.
 """
 import argparse
 from collections import Counter
@@ -150,6 +162,20 @@ DERIVED_JSON = ('collections.json', 'issues-manifest.json',
 SITE_BASE_PATH = '/bosen-morning-briefing/'
 # Deployed site base (O145): updates-manifest urls are built from it.
 SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
+# R2-O253: shipped feed/sitemap route shapes. Feed items are hash
+# routes on the homepage; sitemap lists the homepage plus the five
+# standalone pages (O143 scheme A). Anything else -- foreign
+# domain, same-domain unknown page, hash sitemap entry -- fails.
+FEED_ITEM_ROUTE_RE = re.compile(
+    r'#(?:\d{4}-\d{2}-\d{2}|brk-[A-Za-z0-9][A-Za-z0-9._-]*)$')
+SITEMAP_ALLOWED_LOCS = frozenset(
+    {SITE_BASE_URL} | {SITE_BASE_URL + name for name in STANDALONE})
+
+
+def _is_feed_item_url(url):
+    return isinstance(url, str) and url.startswith(SITE_BASE_URL) \
+        and FEED_ITEM_ROUTE_RE.fullmatch(url[len(SITE_BASE_URL):]) \
+        is not None
 ALLOWED_URL_SCHEMES = {'https', 'http', 'mailto', 'tel'}
 SCHEME_RE = re.compile(r'^([A-Za-z][A-Za-z0-9+.-]*):')
 # JS-router hash classifiers (O026/O106): the prefix only identifies
@@ -975,14 +1001,41 @@ def inspect(root, verify_report=True):
             channel = rss_root.find('channel')
             if rss_root.tag != 'rss':
                 fail('rss_structure', 'Feed root element is not <rss>')
-            elif not rss_root.get('version'):
-                warn('rss_no_version', 'RSS version attribute missing')
+            elif rss_root.get('version') != '2.0':
+                # R2-O251: shipped contract is RSS 2.0 exactly;
+                # a missing or foreign version hard-fails.
+                fail('rss_structure',
+                     'RSS version must be "2.0", got '
+                     + repr(rss_root.get('version')))
             if channel is None:
                 fail('rss_structure', 'RSS channel missing')
             else:
                 for field in ('title', 'link', 'description'):
                     if not (channel.findtext(field) or '').strip():
                         warn('rss_channel_fields', 'RSS channel missing ' + field)
+                # R2-O253: channel link is the homepage itself.
+                channel_link = (channel.findtext('link') or '').strip()
+                if channel_link and channel_link != SITE_BASE_URL:
+                    fail('rss_bad_link',
+                         'RSS channel link must be the site homepage: '
+                         + channel_link[:100])
+                # R2-O252: lastBuildDate under the same RFC 2822
+                # +0800 contract as item pubDates.
+                from email.utils import parsedate_to_datetime as _pdt
+                lbd = (channel.findtext('lastBuildDate') or '').strip()
+                if not lbd:
+                    fail('rss_bad_lastbuilddate',
+                         'RSS channel lastBuildDate missing')
+                else:
+                    try:
+                        lbd_dt = _pdt(lbd)
+                    except (TypeError, ValueError, OverflowError):
+                        lbd_dt = None
+                    if lbd_dt is None or lbd_dt.tzinfo is None \
+                            or lbd_dt.utcoffset() != timedelta(hours=8):
+                        fail('rss_bad_lastbuilddate',
+                             'lastBuildDate must be RFC 2822 +0800: '
+                             + lbd[:60])
                 items = channel.findall('item')
                 stats['rss_items'] = len(items)
                 if not items:
@@ -999,12 +1052,32 @@ def inspect(root, verify_report=True):
                         fail('rss_missing_fields', 'An RSS item lacks title or link')
                     if link:
                         links.append(link)
-                        u = urlsplit(link)
-                        if u.scheme not in ('http', 'https') or not u.netloc:
-                            fail('rss_bad_link', 'RSS item link is not a valid URL: ' + link[:100])
-                    guid = (item.findtext('guid') or '').strip()
+                        if not _is_feed_item_url(link):
+                            fail('rss_bad_link',
+                                 'RSS item link must be a site hash '
+                                 'route (#YYYY-MM-DD or #brk-<slug>): '
+                                 + link[:100])
+                    guid_el = item.find('guid')
+                    guid = (guid_el.text or '').strip() \
+                        if guid_el is not None else ''
                     if guid:
                         guids.append(guid)
+                        # R2-O253: permalink guids (isPermaLink true
+                        # or absent, the RSS default) are URLs and
+                        # must follow the same route shape; opaque
+                        # isPermaLink="false" guids stay exempt.
+                        permalink = guid_el.get('isPermaLink')
+                        if permalink is not None and permalink.lower() \
+                                not in ('true', 'false'):
+                            fail('rss_bad_guid',
+                                 'guid isPermaLink must be true/false: '
+                                 + permalink[:40])
+                        elif (permalink is None
+                              or permalink.lower() == 'true') \
+                                and not _is_feed_item_url(guid):
+                            fail('rss_bad_guid',
+                                 'Permalink guid must be a site hash '
+                                 'route: ' + guid[:100])
                     # O107: pubDate is mandatory, parseable and
                     # timezone-aware (+0800 contract); a naive date
                     # (-0000 parses naive) fails structurally instead
@@ -1023,6 +1096,12 @@ def inspect(root, verify_report=True):
                                 fail('rss_naive_pubdate',
                                      'pubDate has no timezone offset '
                                      '(want +0800): ' + pub[:60])
+                            elif dt.utcoffset() != timedelta(hours=8):
+                                # R2-O252: +0800 contract is exact,
+                                # not merely timezone-aware.
+                                fail('rss_pubdate_offset',
+                                     'pubDate offset must be +0800: '
+                                     + pub[:60])
                             else:
                                 pubdates.append(dt.astimezone(timezone.utc))
                 if len(links) != len(set(links)):
@@ -1044,8 +1123,15 @@ def inspect(root, verify_report=True):
         try:
             tree = ET.parse(sitemap)
             ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+            # R2-O255: root must be {ns}urlset; entries are its
+            # direct ns:url children, never a deep search that a
+            # renamed wrapper root could smuggle through.
+            if tree.getroot().tag != ns + 'urlset':
+                fail('sitemap_structure',
+                     'Sitemap root element is not {ns}urlset: '
+                     + str(tree.getroot().tag)[:80])
             entries = []
-            for url_el in tree.findall('.//' + ns + 'url'):
+            for url_el in tree.getroot().findall(ns + 'url'):
                 loc = (url_el.findtext(ns + 'loc') or '').strip()
                 lastmod = (url_el.findtext(ns + 'lastmod') or '').strip()
                 entries.append((loc, lastmod))
@@ -1058,8 +1144,10 @@ def inspect(root, verify_report=True):
             issue_dates = []
             for loc, lastmod in entries:
                 u = urlsplit(loc)
-                if u.scheme not in ('http', 'https') or not u.netloc:
-                    fail('sitemap_bad_url', 'Invalid sitemap URL: ' + loc[:100])
+                if loc not in SITEMAP_ALLOWED_LOCS:
+                    fail('sitemap_bad_url',
+                         'Sitemap loc must be the homepage or a '
+                         'standalone page on this site: ' + loc[:100])
                 # lastmod legality: present, strict YYYY-MM-DD, real
                 # calendar date, not earlier than the issue date the
                 # loc points at.
@@ -1123,21 +1211,26 @@ def inspect(root, verify_report=True):
                     home_expected = max(recorded)
             if home_expected is None and issue_dates:
                 home_expected = max(issue_dates)
+            # R2-O254: homepage entry must exist (exactly once;
+            # duplicates already fail sitemap_duplicate_loc) and
+            # is identified by exact SITE_BASE_URL match only, so
+            # a foreign domain with the same path cannot pose.
+            home_entries = [(loc, lm) for loc, lm in entries
+                            if loc == SITE_BASE_URL]
+            if not home_entries:
+                fail('sitemap_missing_home',
+                     'Sitemap has no homepage entry ' + SITE_BASE_URL)
             if home_expected is not None:
-                for loc, lastmod in entries:
-                    u = urlsplit(loc)
-                    if u.fragment:
-                        continue
-                    if u.path.rstrip('/').endswith('bosen-morning-briefing') or u.path in ('', '/'):
-                        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', lastmod or ''):
-                            try:
-                                if date.fromisoformat(lastmod) != home_expected:
-                                    fail('sitemap_home_lastmod_stale',
-                                         f'Homepage lastmod {lastmod} != '
-                                         f'max(latest issue, contentModifiedAt) '
-                                         f'{home_expected.isoformat()}')
-                            except ValueError:
-                                pass
+                for loc, lastmod in home_entries:
+                    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', lastmod or ''):
+                        try:
+                            if date.fromisoformat(lastmod) != home_expected:
+                                fail('sitemap_home_lastmod_stale',
+                                     f'Homepage lastmod {lastmod} != '
+                                     f'max(latest issue, contentModifiedAt) '
+                                     f'{home_expected.isoformat()}')
+                        except ValueError:
+                            pass
             for name in STANDALONE:
                 if (root / name).is_file() and not any(loc.endswith('/' + name) for loc in locs):
                     warn('sitemap_missing_standalone', name + ' not in sitemap.xml')

@@ -13,7 +13,8 @@ from site_quality import inspect
 VERSION = 'v6-a-test0001'
 NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' */\n"
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
-RSS = '''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>https://example.org/</link><description>D</description><item><title>Day</title><link>https://example.org/#2026-12-06</link><guid>g1</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
+SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
+RSS = f'''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>{SITE}</link><description>D</description><lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate><item><title>Day</title><link>{SITE}#2026-12-06</link><guid isPermaLink="true">{SITE}#2026-12-06</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
 
 
 def sitemap(entries):
@@ -25,11 +26,10 @@ def sitemap(entries):
             + urls + '</urlset>')
 
 
-BASE = 'https://example.org/bosen-morning-briefing'
+BASE = SITE.rstrip('/')  # R2-O253: seed uses the real site base
 SITEMAP_ENTRIES = [
+    # R2-O253: home + 5 standalone only (no hash entries).
     (BASE + '/', '2026-12-06'),
-    (BASE + '/#2026-12-05', '2026-12-05'),
-    (BASE + '/#2026-12-06', '2026-12-06'),
     (BASE + '/specials.html', '2026-12-04'),
     (BASE + '/buffett.html', '2026-12-02'),
     (BASE + '/nvidia.html', '2026-11-12'),
@@ -534,8 +534,8 @@ class TestSiteQuality(unittest.TestCase):
         with TemporaryDirectory() as d:
             p = Path(d)
             self.seed(p)
-            entries = [(loc, '2026-12-01' if loc.endswith('#2026-12-06') else lm)
-                       for loc, lm in SITEMAP_ENTRIES]
+            entries = SITEMAP_ENTRIES + [(BASE + '/#2026-12-06',
+                                           '2026-12-01')]
             with_entries(entries)(p)
             errors, _, _ = inspect(p)
             self.assertIn('sitemap_lastmod_before_issue', self.codes(errors))
@@ -1218,6 +1218,110 @@ class TestSiteQuality(unittest.TestCase):
         doc = json.loads(im.read_text(encoding='utf-8'))
         doc['files'] = [f for f in doc['files'] if f['path'] != rel]
         im.write_text(json.dumps(doc), encoding='utf-8')
+
+    def test_o251_o255_feed_sitemap_contracts(self):
+        # R2 batch 56: version/offset/attribution/route/home/root.
+        feed_cases = {
+            'version 999': (RSS.replace('version="2.0"', 'version="999"'),
+                            'rss_structure'),
+            'version missing': (RSS.replace(' version="2.0"', ''),
+                                'rss_structure'),
+            'pubdate +0000': (RSS.replace(
+                '11:00:00 +0800', '03:00:00 +0000'),
+                'rss_pubdate_offset'),
+            'lastBuildDate +0000': (RSS.replace(
+                '21:00:00 +0800', '13:00:00 +0000'),
+                'rss_bad_lastbuilddate'),
+            'lastBuildDate missing': (RSS.replace(
+                '<lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800'
+                '</lastBuildDate>', ''),
+                'rss_bad_lastbuilddate'),
+            'channel foreign': (RSS.replace(
+                f'<link>{SITE}</link>',
+                '<link>https://example.com/</link>'),
+                'rss_bad_link'),
+            'item foreign': (RSS.replace(
+                f'<link>{SITE}#2026-12-06</link>',
+                '<link>https://example.com/#2026-12-06</link>'),
+                'rss_bad_link'),
+            'item unknown route': (RSS.replace(
+                f'<link>{SITE}#2026-12-06</link>',
+                f'<link>{SITE}#about</link>'),
+                'rss_bad_link'),
+            'guid foreign': (RSS.replace(
+                f'<guid isPermaLink="true">{SITE}#2026-12-06</guid>',
+                '<guid isPermaLink="true">https://example.com/x</guid>'),
+                'rss_bad_guid'),
+            'guid default permalink foreign': (RSS.replace(
+                f'<guid isPermaLink="true">{SITE}#2026-12-06</guid>',
+                '<guid>https://example.com/x</guid>'),
+                'rss_bad_guid'),
+        }
+        for label, (feed, code) in feed_cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                (p / 'feed.xml').write_text(feed, encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn(code, self.codes(errors), label)
+        # Opaque guid and brk route stay legal.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            feed = RSS.replace(
+                f'<guid isPermaLink="true">{SITE}#2026-12-06</guid>',
+                '<guid isPermaLink="false">opaque-1</guid>').replace(
+                f'<link>{SITE}#2026-12-06</link>',
+                f'<link>{SITE}#brk-2026-12-06-extra</link>')
+            (p / 'feed.xml').write_text(feed, encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertNotIn('rss_bad_guid', self.codes(errors))
+            self.assertNotIn('rss_bad_link', self.codes(errors))
+        sm_cases = {
+            'foreign loc': ([(loc.replace(BASE, 'https://example.com/x')
+                              if loc.endswith('/buffett.html') else loc, lm)
+                             for loc, lm in SITEMAP_ENTRIES],
+                            'sitemap_bad_url'),
+            'hash loc': (SITEMAP_ENTRIES
+                         + [(BASE + '/#2026-12-06', '2026-12-06')],
+                         'sitemap_bad_url'),
+            'unknown page loc': (SITEMAP_ENTRIES
+                                 + [(BASE + '/unknown.html', '2026-12-06')],
+                                 'sitemap_bad_url'),
+            'home missing': ([e for e in SITEMAP_ENTRIES
+                              if e[0] != BASE + '/'],
+                             'sitemap_missing_home'),
+            'home foreign pose': (
+                [('https://example.com/bosen-morning-briefing/',
+                  '2026-12-06')]
+                + [e for e in SITEMAP_ENTRIES if e[0] != BASE + '/'],
+                'sitemap_missing_home'),
+        }
+        for label, (entries, code) in sm_cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                (p / 'sitemap.xml').write_text(
+                    sitemap(entries), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn(code, self.codes(errors), label)
+        # Root renamed / nested wrapper: structure hard-fails.
+        for label, text in {
+                'root renamed': sitemap(SITEMAP_ENTRIES).replace(
+                    'urlset', 'noturlset'),
+                'nested urls': sitemap(SITEMAP_ENTRIES).replace(
+                    '><url>', '><wrap><url>', 1).replace(
+                    '</url></urlset>', '</url></wrap></urlset>'),
+        }.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                (p / 'sitemap.xml').write_text(text, encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn(
+                    'sitemap_structure' if label == 'root renamed'
+                    else 'sitemap_missing_home',
+                    self.codes(errors), label)
 
     def test_o212_delete_file_and_record_fails(self):
         for rel in ('data/rss-extras-meta.json',

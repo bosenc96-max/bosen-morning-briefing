@@ -89,8 +89,25 @@
             : function (u) {
                 if (typeof AbortController !== 'function') { return window.fetch(u); }
                 var ctrl = new AbortController();
-                setTimeout(function () { ctrl.abort(); }, 15000);
-                return window.fetch(u, { signal: ctrl.signal });
+                var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+                /* R2-O235: same body-settle timer release as part-05. */
+                return window.fetch(u, { signal: ctrl.signal }).then(function (res) {
+                  ['text', 'json', 'arrayBuffer', 'blob'].forEach(function (m) {
+                    if (!res || typeof res[m] !== 'function') { return; }
+                    var orig = res[m].bind(res);
+                    try {
+                      res[m] = function () {
+                        var pr;
+                        try { pr = orig.apply(null, arguments); }
+                        catch (e) { clearTimeout(timer); throw e; }
+                        return Promise.resolve(pr).then(
+                          function (v) { clearTimeout(timer); return v; },
+                          function (e) { clearTimeout(timer); throw e; });
+                      };
+                    } catch (e) { /* read-only: expiry stays a no-op */ }
+                  });
+                  return res;
+                }, function (err) { clearTimeout(timer); throw err; });
               };
           fetchTut('./tutorial-antigravity.html')
             .then(function (res) {
