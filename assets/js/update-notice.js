@@ -45,6 +45,10 @@
   var REFETCH_MS = 5 * 60 * 1000; /* 回前台重拉清单节流：5 分钟（R2-O006） */
   var STATE_KEY = 'bosen_update_notice_state_v1';
   var TYPE_LABEL = { extra: '号外', special: '特刊', tutorial: '教程' };
+  /* R2-O145: 清单条目只接受本站部署地址，type 与路径形态对应
+     （extra -> /#brk- 片段，special/tutorial -> 站内 .html 页）；
+     与 site_quality.py 门禁同口径，畸形条目运行态静默丢弃。 */
+  var SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/';
 
   /* ---------- 纯逻辑（可单测） ---------- */
 
@@ -168,6 +172,49 @@
     return (baseLabel || '') + suffix;
   }
 
+  function validUpdateItem(it) {
+    if (!it || typeof it.id !== 'string' || !it.id ||
+        typeof it.title !== 'string' || !it.title ||
+        typeof it.url !== 'string' ||
+        typeof it.publishedAt !== 'string' ||
+        Number.isNaN(Date.parse(it.publishedAt))) return false;
+    if (it.type !== 'extra' && it.type !== 'special' &&
+        it.type !== 'tutorial') return false;
+    if (it.url.indexOf(SITE_BASE_URL) !== 0) return false;
+    var rest = it.url.slice(SITE_BASE_URL.length);
+    if (it.type === 'extra') {
+      return rest.indexOf('#brk-') === 0 && rest.length > 5;
+    }
+    if (!/^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\.html(#[^\s]*)?$/.test(rest)) {
+      return false;
+    }
+    return rest.split('#')[0].split('/').indexOf('..') === -1;
+  }
+  /* R2-O148（重开 O124）：独立页兜底拉取的 15s 计时器必须覆盖
+     响应体读取——响应头到达不清计时器，res.json() 悬挂时 abort
+     生效，计时器在 json 完成/失败后的 finally 才清，与主站
+     __fetchWithTimeout 同口径。env 仅供单测注入。 */
+  function fetchManifestJson(fetchImpl, url, opts, timeoutMs, env) {
+    env = env || {};
+    var AC = env.AbortController ||
+      (typeof AbortController !== 'undefined' ? AbortController : null);
+    var setT = env.setTimeout || setTimeout;
+    var clearT = env.clearTimeout || clearTimeout;
+    var oo = {}; for (var k in opts) oo[k] = opts[k];
+    var timer = null;
+    if (AC) {
+      var ctrl = new AC();
+      oo.signal = ctrl.signal;
+      timer = setT(function () { ctrl.abort(); }, timeoutMs || 15000);
+    }
+    function done() { if (timer !== null) clearT(timer); }
+    return fetchImpl(url, oo).then(function (res) {
+      if (!res.ok) throw new Error('manifest ' + res.status);
+      return res.json();
+    }).then(function (data) { done(); return data; },
+            function (err) { done(); throw err; });
+  }
+
   var api = {
     WINDOW_MS: WINDOW_MS, NEW_MS: NEW_MS, READ_MS: READ_MS,
     REFETCH_MS: REFETCH_MS, STATE_KEY: STATE_KEY,
@@ -175,6 +222,8 @@
     pruneState: pruneState, classify: classify,
     addListSeen: addListSeen, boundaryEdges: boundaryEdges,
     shouldRefetch: shouldRefetch, rowAriaLabel: rowAriaLabel,
+    validUpdateItem: validUpdateItem, fetchManifestJson: fetchManifestJson,
+    SITE_BASE_URL: SITE_BASE_URL,
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -284,9 +333,11 @@
      重拉新发现条目（不在当前列表 DOM 里）入口红点保留到主动
      重新进列表或刷新页面为止。null = 尚未成功启动拉取。 */
   var listBaselineIds = null;
-  /* R2-O120：主动进号外列表意图标记。点击号外入口时置位（5s
-     自动失效防残留），待面板真实插入且列表可见后消费并全量
-     markListSeen；被动同步不置位、走基线集防吞红点。 */
+  /* R2-O120：主动进号外列表意图标记。点击号外入口时置位，待面板
+     真实插入且列表可见后消费并全量 markListSeen；被动同步不置位、
+     走基线集防吞红点。生命周期绑定（消费/切往其他视图/详情直达
+     时清除）＋20s 兜底——须长于片段 15s 网络超时，慢网 6–14s
+     冷加载返回时意图不能先过期（原 5s 固定失效的残留）。 */
   var pendingListEntry = false;
   var pendingListTimer = null;
   function armPendingListEntry() {
@@ -294,7 +345,7 @@
     if (pendingListTimer) window.clearTimeout(pendingListTimer);
     pendingListTimer = window.setTimeout(function () {
       pendingListEntry = false; pendingListTimer = null;
-    }, 5000);
+    }, 20000);
   }
   function consumePendingListEntry() {
     pendingListEntry = false;
@@ -649,23 +700,20 @@
     if (isRefetch) opts.cache = 'no-cache'; /* 重拉绕过托管层短缓存 */
     /* R2-O124（并 O110）：清单拉取 15s 超时，悬挂不再阻断重拉；
        独立页无 part-05 时本地 AbortController 兜底。 */
-    var fetchFn = (typeof window.__fetchWithTimeout === 'function')
-      ? function (u, o) { return window.__fetchWithTimeout(u, o, 15000); }
-      : function (u, o) {
-          if (typeof AbortController === 'undefined') return fetch(u, o);
-          var ctrl = new AbortController();
-          var timer = window.setTimeout(function () { ctrl.abort(); }, 15000);
-          var oo = {}; for (var k in o) oo[k] = o[k]; oo.signal = ctrl.signal;
-          return fetch(u, oo).then(function (r) { window.clearTimeout(timer); return r; },
-            function (e) { window.clearTimeout(timer); throw e; });
-        };
-    fetchFn('data/updates-manifest.json', opts)
-      .then(function (res) { if (!res.ok) throw new Error('manifest ' + res.status); return res.json(); })
+    /* R2-O148: 两条路径计时器都覆盖到 res.json() 完成，悬挂的
+       响应体会被 abort，manifestInFlight 随 finally 复位。 */
+    var dataPromise = (typeof window.__fetchWithTimeout === 'function')
+      ? window.__fetchWithTimeout('data/updates-manifest.json', opts, 15000)
+          .then(function (res) {
+            if (!res.ok) throw new Error('manifest ' + res.status);
+            return res.json();
+          })
+      : fetchManifestJson(fetch, 'data/updates-manifest.json', opts, 15000,
+          { setTimeout: window.setTimeout, clearTimeout: window.clearTimeout });
+    dataPromise
       .then(function (data) {
         if (!data || !Array.isArray(data.items)) return;
-        items = data.items.filter(function (it) {
-          return it && it.id && it.type && it.title && it.url && it.publishedAt && !Number.isNaN(Date.parse(it.publishedAt));
-        });
+        items = data.items.filter(validUpdateItem); /* R2-O145 */
         lastManifestSuccessAt = Date.now();
         state = pruneState(loadState(), items, Date.now());
         saveState(state);
@@ -686,8 +734,16 @@
   }
   function boot() { loadManifest(false); }
 
-  window.addEventListener('hashchange', function () { pendingOpenToken++; refresh(); syncReadingTarget(); });
-  window.addEventListener('popstate', function () { pendingOpenToken++; refresh(); syncReadingTarget(); });
+  function onHistoryNav() {
+    pendingOpenToken++;
+    /* R2-O120: navigating to any view other than the breaking list
+       (or a detail, which sync clears) ends the list-entry intent. */
+    var h = (window.location.hash || '').replace(/^#/, '');
+    if (h !== 'breaking' && h.indexOf('brk-') !== 0) consumePendingListEntry();
+    refresh(); syncReadingTarget();
+  }
+  window.addEventListener('hashchange', onHistoryNav);
+  window.addEventListener('popstate', onHistoryNav);
   window.addEventListener('storage', function (e) {
     if (e.key === STATE_KEY || e.key === null) refresh();
   });
@@ -697,6 +753,7 @@
     while (t && t !== document) {
       if (t.classList && t.classList.contains('tab-btn')) {
         if (t.id === 'tab-breaking') armPendingListEntry(); /* R2-O120 */
+        else consumePendingListEntry(); /* R2-O120: switched away, intent dies */
         pendingOpenToken++;
         stopTimer();
         window.setTimeout(function () { syncReadingTarget(); renderBanner(); }, 0);
@@ -705,6 +762,7 @@
       if (t.getAttribute && t.getAttribute('href') === '#breaking') armPendingListEntry(); /* 横幅「还有 N 篇号外」入口 */
       var openId = t.getAttribute && t.getAttribute('data-brk-open');
       if (openId) {
+        consumePendingListEntry(); /* R2-O120: detail direct, not list entry */
         var token = ++pendingOpenToken;
         var tries = 0;
         (function waitVisible() {

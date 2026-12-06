@@ -55,18 +55,27 @@
         }
         window.__fetchWithTimeout = fetchWithTimeout;
         /* R2-O109: verify a fetched fragment against the sha256 in
-           its same-build issues-manifest record. Missing record hash
-           (old manifest) or no SubtleCrypto (file://, old engine)
-           skips the check instead of bricking navigation; a real
-           mismatch resolves false and the caller treats it as a
-           load failure (no caching, retry offered). */
+           its same-build issues-manifest record. A missing/malformed
+           record hash rejects (same contract as O118/O127: a formal
+           build always carries one, so absence means a broken or
+           stale manifest); only a missing SubtleCrypto/TextEncoder
+           (file://, old engine) degrades, resolving 'unverified':
+           the caller then inserts the fragment with every <script>
+           and inline event handler stripped (R2-O146 scheme B), so
+           unverified code never executes while the text stays
+           readable offline. A mismatch or digest error resolves
+           false and the caller treats it as a load failure (no
+           caching, retry offered). Note the trust boundary: hash
+           and fragment are same-origin, so this guards against
+           build drift / version mismatch, not a compromised repo
+           or server (both could be altered together). */
         function verifyFragmentHash(html, expected) {
-          if (!expected || typeof expected !== 'string') {
-            return Promise.resolve(true);
+          if (typeof expected !== 'string' || !/^[0-9a-f]{64}$/.test(expected)) {
+            return Promise.resolve(false);
           }
           if (!window.crypto || !window.crypto.subtle ||
               typeof TextEncoder !== 'function') {
-            return Promise.resolve(true);
+            return Promise.resolve('unverified'); /* R2-O146 */
           }
           return window.crypto.subtle.digest(
             'SHA-256', new TextEncoder().encode(html)
@@ -76,7 +85,54 @@
               hex += ('0' + bytes[i].toString(16)).slice(-2);
             }
             return hex === expected;
-          }).catch(function () { return true; });
+          }).catch(function () { return false; }); /* R2-O109: digest error = untrusted */
+        }
+        /* R2-O146: build a fragment from fetched HTML. Verified
+           fragments keep the executable path (createContextualFragment,
+           or script re-creation where unavailable) so the 036
+           calculator / breaking empty-state script run. Unverified
+           fragments (no SubtleCrypto degrade) are parsed inertly and
+           stripped of <script>, on* handlers and executable-scheme
+           href/src/action before insertion. */
+        function makeFragment(html, unverified) {
+          if (unverified) {
+            var holder = document.createElement('div');
+            holder.innerHTML = html; /* scripts inserted this way never run */
+            var scripts = holder.querySelectorAll('script');
+            for (var i = 0; i < scripts.length; i++) scripts[i].remove();
+            var all = holder.querySelectorAll('*');
+            for (var j = 0; j < all.length; j++) {
+              var attrs = all[j].attributes;
+              for (var a = attrs.length - 1; a >= 0; a--) {
+                var name = attrs[a].name.toLowerCase();
+                var val = attrs[a].value.replace(/[\t\r\n]/g, '').trim().toLowerCase();
+                if (name.indexOf('on') === 0 ||
+                    ((name === 'href' || name === 'src' || name === 'action') &&
+                     /^(javascript|vbscript|data:text\/html)/.test(val))) {
+                  all[j].removeAttribute(attrs[a].name);
+                }
+              }
+            }
+            var fragU = document.createDocumentFragment();
+            while (holder.firstChild) fragU.appendChild(holder.firstChild);
+            return fragU;
+          }
+          if (document.createRange && document.createRange().createContextualFragment) {
+            return document.createRange().createContextualFragment(html);
+          }
+          var tmp = document.createElement('div');
+          tmp.innerHTML = html;
+          /* O-552: innerHTML scripts don't run; re-create them so they do. */
+          var dead = tmp.querySelectorAll('script');
+          for (var si = 0; si < dead.length; si++) {
+            var live = document.createElement('script');
+            for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
+            live.textContent = dead[si].textContent;
+            dead[si].parentNode.replaceChild(live, dead[si]);
+          }
+          var frag = document.createDocumentFragment();
+          while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
+          return frag;
         }
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
@@ -228,7 +284,7 @@
             window.__MANIFEST_PROMISE__ = fetchWithTimeout('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'}, 15000)
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) {
-                if (m && v && m.buildVersion && m.buildVersion !== v) {
+                if (!m || typeof m.buildVersion !== 'string' || !v || m.buildVersion !== v) { /* R2-O109: missing version rejects, never verified */
                   window.__MANIFEST_PROMISE__ = null;
                   window.__MANIFEST_DEGRADED__ = true;
                   return null;
@@ -242,6 +298,11 @@
         }
 
         /* ---------- [95+ L2] 按需加载：ensurePanel + hydrateIssue ---------- */
+        /* R2-O149 (architecture candidate, no cap yet): panelCache
+           grows with every issue read. Revisit with an LRU cap when
+           published issues reach 100 or continuous reading shows a
+           >50ms main-thread long task; eviction must reuse the
+           R2-O150 unregisterPanel contract below. */
         var panelCache = {};
         var panelInflight = {};
         function panelRecord(manifest, date) {
@@ -341,31 +402,14 @@
             }).then(function (html) {
               return verifyFragmentHash(html, rec.sha256).then(function (ok) {
                 if (!ok) throw new Error('fragment version mismatch');
-                return html;
+                return { html: html, unverified: ok === 'unverified' };
               });
-            }).then(function (html) {
+            }).then(function (loaded) {
               var dup = document.getElementById('view-' + date);
               if (dup) return dup;
-              /* createContextualFragment：插行内 <script> 时脚本随插入执行
-                 （innerHTML 插入的 script 不执行）；034 期的减脂计算器脚本
-                 即属此类，035 起 034 变归档期后仍靠它工作。 */
-              var frag;
-              if (document.createRange && document.createRange().createContextualFragment) {
-                frag = document.createRange().createContextualFragment(html);
-              } else {
-                var tmp = document.createElement('div');
-                tmp.innerHTML = html;
-                /* O-552: innerHTML scripts don't run; re-create them so they do. */
-                var dead = tmp.querySelectorAll('script');
-                for (var si = 0; si < dead.length; si++) {
-                  var live = document.createElement('script');
-                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
-                  live.textContent = dead[si].textContent;
-                  dead[si].parentNode.replaceChild(live, dead[si]);
-                }
-                frag = document.createDocumentFragment();
-                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
-              }
+              /* 已验证片段行内 <script> 随插入执行（减脂计算器靠此）；
+                 未验证降级片段剥离脚本后插入（R2-O146）。 */
+              var frag = makeFragment(loaded.html, loaded.unverified);
               var panel = frag.querySelector ? frag.querySelector('#view-' + date) : frag.firstElementChild;
               if (!panel) return null;
               panel.hidden = true;
@@ -373,6 +417,7 @@
               try {
                 hydrateIssue(panel);
               } catch (e) {
+                unregisterPanel(panel); /* R2-O150 */
                 panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
                 throw e;
               }
@@ -393,6 +438,30 @@
            不做 data-lazy-src 兜底（设计 §8 待定项 5，默认口径）。 */
         var extraCache = {};
         var extraInflight = {};
+        /* R2-O150: single unregister contract for hydration
+           rollback and future O149 eviction — every long-lived
+           registry/observer a panel joined during hydration is
+           released before the node leaves the DOM. Each hook is
+           idempotent and isolated so one failure cannot mask the
+           original hydration error or skip the rest. */
+        function unregisterPanel(panel) {
+          if (!panel) { return; }
+          ['__unregisterTocWrap', '__unpinSecnav', '__unbindSecnav',
+           '__unregisterSecnavStrip', '__part13UnobservePanel',
+           '__part21UnobservePanel', '__part17UnobservePanel']
+            .forEach(function (k) {
+              if (typeof window[k] === 'function') {
+                try { window[k](panel); } catch (e) { /* keep releasing */ }
+              }
+            });
+          for (var ds in panelCache) {
+            if (panelCache[ds] === panel) { delete panelCache[ds]; }
+          }
+          for (var key in extraCache) {
+            if (extraCache[key] === panel) { delete extraCache[key]; }
+          }
+        }
+        window.__unregisterPanel = unregisterPanel;
         function extraRecord(manifest, key) {
           if (!manifest || !manifest.extras) return null;
           for (var i = 0; i < manifest.extras.length; i++) {
@@ -455,31 +524,14 @@
             }).then(function (html) {
               return verifyFragmentHash(html, rec.sha256).then(function (ok) {
                 if (!ok) throw new Error('fragment version mismatch');
-                return html;
+                return { html: html, unverified: ok === 'unverified' };
               });
-            }).then(function (html) {
+            }).then(function (loaded) {
               var dup = document.getElementById('view-' + key);
               if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
-              /* createContextualFragment：插行内 <script> 时脚本随插入执行
-                 （innerHTML 插入的 script 不执行）；breaking.html L170 的
-                 #breaking-empty 脚本即靠此执行，与 ensurePanel 同款。 */
-              var frag;
-              if (document.createRange && document.createRange().createContextualFragment) {
-                frag = document.createRange().createContextualFragment(html);
-              } else {
-                var tmp = document.createElement('div');
-                tmp.innerHTML = html;
-                /* O-552: innerHTML scripts don't run; re-create them so they do. */
-                var dead = tmp.querySelectorAll('script');
-                for (var si = 0; si < dead.length; si++) {
-                  var live = document.createElement('script');
-                  for (var ai = 0; ai < dead[si].attributes.length; ai++) { live.setAttribute(dead[si].attributes[ai].name, dead[si].attributes[ai].value); }
-                  live.textContent = dead[si].textContent;
-                  dead[si].parentNode.replaceChild(live, dead[si]);
-                }
-                frag = document.createDocumentFragment();
-                while (tmp.firstChild) { frag.appendChild(tmp.firstChild); }
-              }
+              /* 已验证片段行内 <script> 随插入执行（breaking 空状态
+                 脚本靠此）；未验证降级剥离脚本（R2-O146）。 */
+              var frag = makeFragment(loaded.html, loaded.unverified);
               var panel = frag.querySelector ? frag.querySelector('#view-' + key) : frag.firstElementChild;
               if (!panel) return null;
               panel.hidden = true;
@@ -496,6 +548,7 @@
               try {
                 hydrateExtra(panel, key);
               } catch (e) {
+                unregisterPanel(panel); /* R2-O150 */
                 panel.remove(); /* 水合失败：撤掉半成品面板，下次重试从干净状态重来 */
                 if (phParent) {
                   var ph = document.createElement('div');
@@ -602,6 +655,27 @@
           var tabOrder = ['tab-latest', 'tab-breaking', 'tab-weekly', 'tab-archive', 'tab-collections', 'tab-anime', 'tab-agent', 'tab-about'];
           var tablist = document.querySelector('.tabs-scroll[role="tablist"]');
           if (!tablist) { return; }
+          /* R2-O131: roving tabindex, single sync point. aria-selected is set
+             from several places (part-05 setTabs, part-17 view
+             switches, history restore); observing it keeps the
+             selected tab the sole Tab entry and rolls back with
+             any aria-selected rollback. Fallback: first tab. */
+          function syncTabIndex() {
+            var tabs = tablist.querySelectorAll('[role="tab"]');
+            var any = false;
+            for (var i = 0; i < tabs.length; i++) {
+              var sel = tabs[i].getAttribute('aria-selected') === 'true';
+              if (sel) { any = true; }
+              tabs[i].tabIndex = sel ? 0 : -1;
+            }
+            if (!any && tabs.length) { tabs[0].tabIndex = 0; }
+          }
+          syncTabIndex();
+          if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncTabIndex).observe(tablist, {
+              subtree: true, attributes: true, attributeFilter: ['aria-selected']
+            });
+          }
           tablist.addEventListener('keydown', function (e) {
             var cur = document.activeElement;
             if (!cur || cur.getAttribute('role') !== 'tab') { return; }

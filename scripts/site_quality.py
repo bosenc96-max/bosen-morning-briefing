@@ -55,6 +55,18 @@ R2 batch 27 residuals:
   structured schema failure, never an uncaught TypeError.
 - O109: issues-manifest issue/extra records carry the fragment
   sha256 the loader verifies at runtime; schema requires it.
+
+R2 batch 35 (O144/O145/O147) hardening:
+- O144: resource refs get a URL-safety check separate from the
+  existence check: scheme normalised (strip, tab/CR/LF removed,
+  lowercased) against an allowlist (https/http/mailto/tel, fragment,
+  site-relative, data:image/*); anything else fails as
+  unsafe_url_scheme. target=_blank without rel=noopener also fails.
+- O145: updates-manifest items must point at the deployed site base
+  with a type/path correspondence (extra -> /#brk- fragment,
+  special/tutorial -> site .html page).
+- O147: the public sensitive-detail scan covers all shipped text
+  source suffixes, not only md/html, with this file itself excluded.
 """
 import argparse
 from collections import Counter
@@ -83,6 +95,10 @@ DERIVED_JSON = ('collections.json', 'issues-manifest.json',
 # GitHub Pages project path: 404.html references assets absolutely under
 # it; strip the prefix to resolve against the site root (O026/O027).
 SITE_BASE_PATH = '/bosen-morning-briefing/'
+# Deployed site base (O145): updates-manifest urls are built from it.
+SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
+ALLOWED_URL_SCHEMES = {'https', 'http', 'mailto', 'tel'}
+SCHEME_RE = re.compile(r'^([A-Za-z][A-Za-z0-9+.-]*):')
 # JS-router hash classifiers (O026/O106): the prefix only identifies
 # the route type; validity is decided against the real target sets
 # built in inspect(), never by format alone.
@@ -103,6 +119,7 @@ class SiteParser(HTMLParser):
         self.masthead = False
         self.resources = []
         self.dup_attrs = []
+        self.blank_no_noopener = []
 
     def handle_starttag(self, tag, attrs):
         names = [k for k, _ in attrs]
@@ -128,6 +145,11 @@ class SiteParser(HTMLParser):
             self.ids.append(attrs['id'])
         if tag == 'a' and 'href' in attrs:
             self.anchors.append(attrs['href'])
+            # O144: target=_blank must carry rel=noopener.
+            if (attrs.get('target') or '').strip().lower() == '_blank':
+                rel = (attrs.get('rel') or '').lower().split()
+                if 'noopener' not in rel:
+                    self.blank_no_noopener.append(attrs['href'])
 
     def handle_endtag(self, tag):
         if tag == 'title':
@@ -136,6 +158,49 @@ class SiteParser(HTMLParser):
     def handle_data(self, data):
         if self.in_title:
             self.titles.append(data)
+
+
+def _normalise_ref(ref):
+    """O144: browsers strip tab/CR/LF inside URLs and treat schemes
+    case-insensitively, so the gate must normalise the same way
+    before judging (JaVaScRiPt: / java\tscript: must not slip by)."""
+    return re.sub(r'[\t\r\n]', '', ref.strip())
+
+
+def _unsafe_scheme(ref):
+    """Return the offending scheme if ref is not on the allowlist
+    (https/http/mailto/tel, # fragment, site-relative path,
+    data:image/*), else None. Protocol-relative //host is not
+    site-relative and is rejected."""
+    norm = _normalise_ref(ref)
+    if not norm or norm.startswith('#'):
+        return None
+    if norm.startswith('//'):
+        return 'protocol-relative'
+    m = SCHEME_RE.match(norm)
+    if not m:
+        return None  # site-relative path
+    scheme = m.group(1).lower()
+    if scheme in ALLOWED_URL_SCHEMES:
+        return None
+    if scheme == 'data' and norm.lower().startswith('data:image/'):
+        return None
+    return scheme
+
+
+def _valid_update_url(type_, url):
+    """O145: updates-manifest item url/type correspondence, same
+    calibre as the runtime filter in update-notice.js."""
+    if type_ not in ('extra', 'special', 'tutorial'):
+        return False
+    if not isinstance(url, str) or not url.startswith(SITE_BASE_URL):
+        return False
+    rest = url[len(SITE_BASE_URL):]
+    if type_ == 'extra':
+        return rest.startswith('#brk-') and len(rest) > len('#brk-')
+    return bool(re.fullmatch(
+        r'[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\.html(?:#[^\s]*)?', rest)) \
+        and '..' not in rest.split('#')[0].split('/')
 
 
 def _resolve(root, page_name, target):
@@ -298,8 +363,13 @@ def _schema_errors(name, data):
         need(isinstance(items, list), 'items must be a list')
         if isinstance(items, list):
             for i, it in enumerate(items):
-                str_fields(it, ('id', 'type', 'title', 'url', 'publishedAt',
-                                'status'), f'items[{i}]')
+                if str_fields(it, ('id', 'type', 'title', 'url',
+                                   'publishedAt', 'status'), f'items[{i}]'):
+                    # O145: url must stay on the deployed site base
+                    # and match its type's path shape.
+                    need(_valid_update_url(it.get('type'), it.get('url')),
+                         f'items[{i}].url must be a site-base URL '
+                         'matching its type')
             unique([i.get('id') for i in items if isinstance(i, dict)],
                    'items[].id')
     elif name == 'rss-meta.json':
@@ -734,14 +804,28 @@ def inspect(root, verify_report=True):
     missing_res = []
     invalid_res = []
     broken_anchors = []
+    unsafe_refs = []
+    blank_no_noopener = []
     for name, pg, kind in pages:
         own_ids = set(pg.ids)
+        blank_no_noopener.extend(name + ' -> ' + h
+                                 for h in pg.blank_no_noopener)
         for ref in pg.resources:
             ref = ref.strip()
-            if not ref or ref.startswith(('#', 'data:', 'mailto:', 'tel:', 'javascript:')):
+            if not ref:
                 continue
-            parts = urlsplit(ref)
-            if parts.scheme in ('http', 'https'):
+            # O144: URL safety is judged separately from existence;
+            # an executable scheme is never a "missing resource".
+            bad_scheme = _unsafe_scheme(ref)
+            if bad_scheme:
+                unsafe_refs.append(f'{name} -> {bad_scheme}:...')
+                continue
+            norm = _normalise_ref(ref)
+            if norm.startswith('#'):
+                continue
+            parts = urlsplit(norm)
+            if parts.scheme.lower() in ALLOWED_URL_SCHEMES \
+                    or norm.lower().startswith('data:image/'):
                 continue
             target = unquote(parts.path)
             if not target:
@@ -811,6 +895,18 @@ def inspect(root, verify_report=True):
         fail('broken_anchors',
              f'{len(broken_anchors)} anchor links point to absent fragment IDs; examples: '
              + ', '.join(sorted(set(broken_anchors))[:10]))
+    if unsafe_refs:
+        fail('unsafe_url_scheme',
+             f'{len(unsafe_refs)} resource refs use a scheme outside '
+             'the allowlist; examples: '
+             + ', '.join(sorted(set(unsafe_refs))[:10]))
+    if blank_no_noopener:
+        fail('missing_noopener',
+             f'{len(blank_no_noopener)} target=_blank links lack '
+             'rel=noopener; examples: '
+             + ', '.join(sorted(set(blank_no_noopener))[:10]))
+    stats['unsafe_url_scheme'] = len(unsafe_refs)
+    stats['missing_noopener'] = len(blank_no_noopener)
     stats['missing_resources'] = len(missing_res)
     stats['invalid_resources'] = len(invalid_res)
     stats['broken_anchors'] = len(broken_anchors)
@@ -1011,10 +1107,17 @@ def inspect(root, verify_report=True):
         (r'会员[^\n]{0,12}到期|到期[^\n]{0,12}插件|私有插件', 'subscription/plugin detail'),
         (r'task_id|Environment 1|单窗口保活', 'session mechanics'),
     ]
+    # O147: derived JSON/JS/XML/CSS and code files ship publicly too;
+    # scan every shipped text suffix. Only this gate script itself is
+    # excluded (its pattern literals would self-match).
     scan = []
-    for pat in ('**/*.md', '**/*.html'):
+    for pat in ('**/*.md', '**/*.html', '**/*.json', '**/*.js',
+                '**/*.mjs', '**/*.xml', '**/*.css', '**/*.yml',
+                '**/*.yaml', '**/*.txt', '**/*.webmanifest', '**/*.py'):
         scan.extend(p for p in root.glob(pat)
-                    if '.git' not in p.parts and 'node_modules' not in p.parts)
+                    if '.git' not in p.parts
+                    and 'node_modules' not in p.parts
+                    and str(p.relative_to(root)) != 'scripts/site_quality.py')
     for doc in sorted(set(scan)):
         rel = str(doc.relative_to(root))
         if doc.is_file():

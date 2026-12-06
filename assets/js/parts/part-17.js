@@ -240,14 +240,26 @@
               setLoadErrorNotes(); /* R2-O118: version conflict = failure */
               return;
             }
-            collLoaded = true;
-            renderFromCollections(c);
+            renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
+            collLoaded = true; /* only after a clean render */
           }).catch(function () {
             collLoading = false;
+            collLoaded = false; /* R2-O119: never lock out the retry button */
             setLoadErrorNotes();
           });
         }
         function renderFromCollections(c) {
+          /* R2-O119 minimal structure guard (O108/O127 contract): a
+             version-correct but malformed payload must fail into the
+             retry path, not half-render. Types per build output:
+             dates/groups arrays; anime/agent/weeks objects. */
+          if (!c || typeof c !== 'object' || Array.isArray(c) ||
+              !Array.isArray(c.dates) || !Array.isArray(c.groups) ||
+              !c.anime || typeof c.anime !== 'object' || Array.isArray(c.anime) ||
+              !c.agent || typeof c.agent !== 'object' || Array.isArray(c.agent) ||
+              !c.weeks || typeof c.weeks !== 'object' || Array.isArray(c.weeks)) {
+            throw new Error('collections structure invalid');
+          }
           closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
           buildDataFromCollections(c);
@@ -1299,6 +1311,10 @@
              否则切到它时本视图关不掉（预研 §5.3(o)）。 */
           window.__part17ObservePanel = function (panel) {
             if (panel) { mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); }
+          };
+          /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+          window.__part17UnobservePanel = function (panel) {
+            if (panel) { mo.unobserve(panel); }
           };
         }
 

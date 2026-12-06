@@ -92,9 +92,18 @@
         function jumpTo(sec) {
           if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           closePanel();
+          /* R2-O132: snapshot the nav epoch after our own __userNav;
+             if the reader switches view inside the 40ms window (or
+             the section left the DOM / got hidden), abandon instead
+             of dragging focus into a hidden panel (openIssue parity). */
+          var startEpoch = (typeof window.__getNavEpoch === 'function')
+            ? window.__getNavEpoch() : undefined;
           /* Nothing is collapsed, so the section's position is already
              final; a short delay lets the panel close first. */
           window.setTimeout(function () {
+            if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
+                window.__getNavEpoch() !== startEpoch) { return; }
+            if (!sec.isConnected || (sec.closest && sec.closest('[hidden]'))) { return; }
             sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
             if (typeof window.__focusSection === 'function') { window.__focusSection(sec); } /* R2-O040 */
           }, 40);
@@ -142,6 +151,15 @@
           pair.btn.addEventListener('click', function () { openPanel(pair); });
         }
         window.__registerTocWrap = registerTocWrap;
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__unregisterTocWrap = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          pairs = pairs.filter(function (pair) {
+            if (!panel.contains(pair.wrap)) { return true; }
+            if (pair.wrap.dataset) { delete pair.wrap.dataset.tocBound; }
+            return false;
+          });
+        };
         for (var w = 0; w < wraps.length; w++) {
           registerTocWrap(wraps[w]);
         }

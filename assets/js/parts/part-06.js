@@ -617,14 +617,31 @@
             }
             state.followLink = followLink;
             state.requestSettle = requestSettle;
+            /* R2-O150: release timers + ResizeObserver on rollback /
+               O149 eviction; dispose is idempotent. */
+            state.dispose = function () {
+              if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+              if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+              if (state.ro) { state.ro.disconnect(); state.ro = null; }
+            };
             if (window.ResizeObserver) {
-              new ResizeObserver(function () { requestSettle(); }).observe(scroller);
+              state.ro = new ResizeObserver(function () { requestSettle(); });
+              state.ro.observe(scroller);
             }
             fitEndPadding(scroller, links);
             updateFade(scroller);
             states.push(state);
         }
         window.__bindSecnav = bindSecnav;
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__unbindSecnav = function (panel) {
+          if (!panel || !panel.contains) { return; }
+          states = states.filter(function (st) {
+            if (!panel.contains(st.nav)) { return true; }
+            if (st.dispose) { st.dispose(); }
+            return false;
+          });
+        };
         for (var n = 0; n < navs.length; n++) {
           bindSecnav(navs[n]);
         }

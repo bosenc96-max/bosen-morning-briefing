@@ -75,6 +75,10 @@
             fmo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
           }
         };
+        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        window.__part13UnobservePanel = function (panel) {
+          if (panel && typeof fmo !== 'undefined' && fmo) { fmo.unobserve(panel); }
+        };
         syncFooter();
       })();
       /* Footer quick links (batch 1, 2026-12-01, D45): search focuses

@@ -8,9 +8,26 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/bosen-morning-briefing/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/bosen-morning-briefing/apple-touch-icon.png">
 <title>页面未找到｜雨梦 · 朝间读物</title>
+<script>
+/* R2-O045: same theme decision as the main site — saved 'briefing-theme'
+   wins, otherwise follow the system. Runs before first paint. */
+(function(){var saved=null;try{saved=localStorage.getItem('briefing-theme');}catch(e){}
+var dark=saved?saved==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.classList.add(dark?'dark':'light');
+function apply(){var s=null;try{s=localStorage.getItem('briefing-theme');}catch(e){}
+var d=s?s==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.classList.toggle('dark',!!d);document.documentElement.classList.toggle('light',!d);}
+window.addEventListener('pageshow',apply);
+window.addEventListener('storage',function(e){if(!e||e.key===null||e.key==='briefing-theme')apply();});
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');
+if(mq.addEventListener)mq.addEventListener('change',apply);
+else if(mq.addListener)mq.addListener(apply);}})();
+</script>
 <style>
 :root{--bg:#f6f4ee;--ink:#1c1e21;--ink-2:#484b52;--accent:#a63223}
 @media(prefers-color-scheme:dark){:root{--bg:#131417;--ink:#eae6de;--ink-2:#b5b8c0;--accent:#df6c55}}
+html.light{--bg:#f6f4ee;--ink:#1c1e21;--ink-2:#484b52;--accent:#a63223}
+html.dark{--bg:#131417;--ink:#eae6de;--ink-2:#b5b8c0;--accent:#df6c55}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;display:grid;place-items:center;min-height:100vh}
 main{text-align:center;padding:24px;max-width:480px}
 h1{font-size:64px;margin:0;font-weight:600}

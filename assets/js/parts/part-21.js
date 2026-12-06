@@ -283,14 +283,9 @@
         var activeSecs = [];
         var pctEl = null;
         var barEl = null;
-
-        function getVisiblePanel() {
-          var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-          for (var i = 0; i < panels.length; i++) {
-            if (!panels[i].hidden && panels[i].offsetParent !== null) return panels[i];
-          }
-          return null;
-        }
+        var lastRailSig = ''; /* R2-O152 */
+        var prevCur = -1; /* R2-O153 */
+        var prevPct = -1; /* R2-O153 */
 
         function getVisiblePanel() {
           var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
@@ -470,6 +465,9 @@
         var railViewId = '';
 
         function clearRail() {
+          /* R2-O152: never drop keyboard focus to body when the
+             rail that held it is torn down in the background. */
+          var focusWasInRail = rail.contains(document.activeElement);
           wrap.classList.remove('has-rail');
           rail.classList.remove('mint-rail-short');
           rail.innerHTML = '';
@@ -479,7 +477,13 @@
           barEl = null;
           railData = null;
           railViewId = '';
+          lastRailSig = '';
+          prevCur = -1;
+          prevPct = -1;
           syncTocFab();
+          if (focusWasInRail && typeof window.__focusSection === 'function') {
+            window.__focusSection(document.getElementById('main'));
+          }
         }
 
         function rebuildMintRail() {
@@ -502,6 +506,18 @@
           if (!data || !data.total) { clearRail(); return; }
           rail.classList.remove('mint-rail-short');
           wrap.classList.add('has-rail');
+          /* R2-O152: identical structure keeps the existing DOM,
+             so a background rebuild cannot destroy the focused
+             rail link; only the scroll highlight refreshes. */
+          var sigParts = [id, data.title || ''];
+          data.groups.forEach(function (grp) {
+            sigParts.push('#' + grp.name);
+            grp.items.forEach(function (it) {
+              sigParts.push(it.id + '=' + it.label + ':' + it.level);
+            });
+          });
+          var sig = sigParts.join('|');
+          if (sig === lastRailSig && activeLinks.length) { updateScroll(); return; }
           var isIssue = id === 'view-latest' || /^view-\d{4}-\d{2}-\d{2}$/.test(id);
           var out = '<div class="mint-rail-head"><span>INDEX · 目录</span><span class="mint-rail-pct" id="mint-rail-pct">0%</span></div>' +
                     '<div class="mint-rail-bar"><i id="mint-rail-fill"></i></div>';
@@ -525,6 +541,14 @@
             out += '</div>';
           }
           out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
+          /* R2-O152: remember rail focus across the DOM replace;
+             focus outside the rail is never touched. */
+          var focusSec = null;
+          var focusTop = false;
+          if (rail.contains(document.activeElement)) {
+            focusSec = document.activeElement.getAttribute('data-sec');
+            focusTop = !!document.activeElement.getAttribute('data-rail-top');
+          }
           rail.innerHTML = out;
           var topLink = rail.querySelector('[data-rail-top]');
           if (topLink) topLink.addEventListener('click', function (e) {
@@ -538,6 +562,20 @@
           barEl = document.getElementById('mint-rail-fill');
           activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
           activeSecs = activeLinks.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
+          lastRailSig = sig;
+          prevCur = -1;
+          prevPct = -1;
+          if (focusSec || focusTop) {
+            var restore = focusTop ? rail.querySelector('[data-rail-top]') : null;
+            for (var fi = 0; !restore && fi < activeLinks.length; fi++) {
+              if (activeLinks[fi].getAttribute('data-sec') === focusSec) { restore = activeLinks[fi]; }
+            }
+            if (!restore) { restore = activeLinks[0] || null; }
+            if (restore) {
+              try { restore.focus({ preventScroll: true }); }
+              catch (e) { restore.focus(); }
+            }
+          }
           updateScroll();
         }
 
@@ -615,8 +653,11 @@
           if (!activeSecs.length) return;
           var docH = document.documentElement.scrollHeight - window.innerHeight;
           var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
-          if (pctEl) pctEl.textContent = pct + '%';
-          if (barEl) barEl.style.width = pct + '%';
+          if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */
+            prevPct = pct;
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (barEl) barEl.style.width = pct + '%';
+          }
 
           var cur = 0;
           var offset = 120;
@@ -626,11 +667,16 @@
             for (var i = 0; i < activeSecs.length; i++) {
               if (!activeSecs[i]) continue;
               var r = activeSecs[i].getBoundingClientRect();
-              if (r.top <= offset) cur = i;
+              /* R2-O153: anchors are in document order; the first
+                 one below the reading line ends the scan. */
+              if (r.top > offset) break;
+              cur = i;
             }
           }
-          for (var j = 0; j < activeLinks.length; j++) {
-            activeLinks[j].classList.toggle('is-active', j === cur);
+          if (cur !== prevCur) { /* R2-O153: toggle only the pair */
+            if (activeLinks[prevCur]) activeLinks[prevCur].classList.remove('is-active');
+            if (activeLinks[cur]) activeLinks[cur].classList.add('is-active');
+            prevCur = cur;
           }
           var activeLink = activeLinks[cur];
           if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
@@ -1285,7 +1331,17 @@
            their content after the tab switch; re-run the rail build when
            a panel gains children, debounced. */
         var railChildTimer = null;
-        var moChild = new MutationObserver(function () {
+        var moChild = new MutationObserver(function (recs) {
+          /* R2-O151: hidden-panel churn (hydration, preload) must
+             not rebuild the visible panel's rail; when that panel
+             is shown, mo's hidden-attribute branch rebuilds once. */
+          var visibleChange = false;
+          for (var ri = 0; ri < recs.length; ri++) {
+            var t = recs[ri].target;
+            var owner = t && t.closest ? t.closest('[role="tabpanel"]') : null;
+            if (owner && !owner.hidden) { visibleChange = true; break; }
+          }
+          if (!visibleChange) { return; }
           if (railChildTimer) { clearTimeout(railChildTimer); }
           railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
         });
@@ -1325,6 +1381,20 @@
         window.__part21ObservePanel = function (panel) {
           mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
           moChild.observe(panel, { childList: true, subtree: true });
+        };
+        /* R2-O150: idempotent unregister (rollback / O149 eviction),
+           including breaking/tutorial descendants mo watches. */
+        window.__part21UnobservePanel = function (panel) {
+          if (!panel) { return; }
+          mo.unobserve(panel);
+          moChild.unobserve(panel);
+          if (panel.querySelectorAll) {
+            var watched = panel.querySelectorAll('#breaking-detail, .brk-item, .tut-body');
+            for (var wi = 0; wi < watched.length; wi++) { mo.unobserve(watched[wi]); }
+          }
+          if (panel.contains && activeSecs.some(function (sec) {
+            return sec && panel.contains(sec);
+          })) { clearRail(); }
         };
 
         reorderAllIssues();

@@ -43,11 +43,25 @@
         }
         function closeMenu() {
           if (menu.hidden) { return; }
+          /* R2-O134: if keyboard focus sits inside the menu, hiding
+             it would drop focus to body. Return it to the trigger
+             while the trigger is visible; near the top the trigger
+             hides too, so land on #main instead. Focus outside the
+             menu (mouse dismissal) is never touched. Item actions
+             that move focus themselves run after this and win. */
+          var hadFocus = menu.contains(document.activeElement);
           menu.hidden = true;
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-label', '打开快捷功能菜单');
           btn.title = '快捷功能';
           setBtnIcon(ICON_UP);
+          if (hadFocus) {
+            if (btn.classList.contains('visible') && btn.offsetParent !== null) {
+              btn.focus();
+            } else if (typeof window.__focusSection === 'function') {
+              window.__focusSection(document.getElementById('main'));
+            }
+          }
         }
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -98,7 +112,19 @@
             if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
+              /* R2-O133: the 420ms re-focus must not steal focus back
+                 (or re-pop the soft keyboard) after the reader moved
+                 on: require same nav epoch, input still visible, and
+                 focus still on the input or body (not deliberately
+                 moved elsewhere). */
+              var startEpoch = (typeof window.__getNavEpoch === 'function')
+                ? window.__getNavEpoch() : undefined;
               window.setTimeout(function () {
+                if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
+                    window.__getNavEpoch() !== startEpoch) { return; }
+                if (input.closest && input.closest('[hidden]')) { return; }
+                var ae = document.activeElement;
+                if (ae !== input && ae !== document.body) { return; }
                 input.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'center', inline: 'nearest' }); /* R2-O044 */
                 input.focus();
               }, 420);
