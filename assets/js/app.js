@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-64352ecc";
+window.__APP_JS_VERSION__ = "v6-a-db9c71c9";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
