@@ -105,7 +105,7 @@ function releaseBuildLock() {
   } catch { /* already gone or replaced: nothing to release */ }
 }
 function acquireBuildLock() {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     try {
       const fd = fs.openSync(BUILD_LOCK_PATH, 'wx');
       fs.writeFileSync(fd, JSON.stringify(
@@ -121,13 +121,38 @@ function acquireBuildLock() {
         holder = JSON.parse(fs.readFileSync(BUILD_LOCK_PATH, 'utf8'));
       } catch { /* unparseable lock: treat as held, never steal */ }
       const pid = holder && Number.isInteger(holder.pid) ? holder.pid : null;
-      if (pid && pid !== process.pid && attempt === 0) {
+      if (pid && pid !== process.pid) {
         let alive = false;
         try { process.kill(pid, 0); alive = true; }
         catch (ke) { alive = ke.code === 'EPERM'; }
         if (!alive) {
-          fs.rmSync(BUILD_LOCK_PATH, { force: true });
-          continue; // stale lock taken over: retry wx create once
+          // R2-O305-R1: reclaim by atomic rename, never rmSync the
+          // lock path -- a second reclaimer acting on the same stale
+          // read could otherwise delete the first reclaimer's fresh
+          // lock and both would hold it. Only one rename wins; the
+          // loser gets ENOENT and re-walks the wx/read loop. If the
+          // renamed file is not the stale lock we read (someone's
+          // fresh lock), link it back without overwriting.
+          const trashPath = BUILD_LOCK_PATH + '.reclaim-' + process.pid
+            + '-' + crypto.randomBytes(4).toString('hex');
+          try {
+            fs.renameSync(BUILD_LOCK_PATH, trashPath);
+          } catch (re) {
+            if (re.code === 'ENOENT') continue;
+            throw re;
+          }
+          let grabbed = null;
+          try { grabbed = JSON.parse(fs.readFileSync(trashPath, 'utf8')); }
+          catch { /* unparseable: treat as not the stale lock */ }
+          if (!grabbed || grabbed.pid !== pid
+              || grabbed.startedAt !== holder.startedAt) {
+            try { fs.linkSync(trashPath, BUILD_LOCK_PATH); }
+            catch { /* lock path re-occupied meanwhile; drop trash */ }
+            fs.rmSync(trashPath, { force: true });
+            continue;
+          }
+          fs.rmSync(trashPath, { force: true });
+          continue; // stale lock reclaimed: retry wx create
         }
       }
       fail(`另一构建进程正在运行（.build.lock 持锁 pid=${pid ?? '未知'}`
@@ -137,17 +162,75 @@ function acquireBuildLock() {
   }
 }
 
+// R2-O326/O327: single-pass entity decoding (option a, common named
+// table + decimal/hex numeric references; unknown named entities stay
+// literal, as in a browser). One regex scan with a lookup callback,
+// so a decoded '&' is never re-decoded in the same pass ('&amp;lt;'
+// stays the literal text '&lt;'). nbsp maps to a plain space, keeping
+// the historical whitespace-folding contract. The Python gate mirror
+// (_x_entities in scripts/site_quality.py) carries the identical
+// table; tests/test_batch73_runtime.mjs pins both sides.
+const HTML_ENTITY_TABLE = Object.freeze(Object.assign(Object.create(null), {
+  nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'',
+  middot: '·', bull: '•', hellip: '…', mdash: '—', ndash: '–', lsquo: '‘',
+  rsquo: '’', sbquo: '‚', ldquo: '“', rdquo: '”', bdquo: '„', laquo: '«',
+  raquo: '»', larr: '←', uarr: '↑', rarr: '→', darr: '↓', harr: '↔',
+  crarr: '↵', copy: '©', reg: '®', trade: '™', deg: '°', plusmn: '±',
+  times: '×', divide: '÷', minus: '−', infin: '∞', approx: '≈', ne: '≠',
+  le: '≤', ge: '≥', equiv: '≡', prop: '∝', part: '∂', int: '∫',
+  sum: '∑', prod: '∏', radic: '√', alpha: 'α', beta: 'β', gamma: 'γ',
+  delta: 'δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', iota: 'ι',
+  kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π',
+  rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ', phi: 'φ', chi: 'χ',
+  psi: 'ψ', omega: 'ω', Alpha: 'Α', Beta: 'Β', Gamma: 'Γ', Delta: 'Δ',
+  Theta: 'Θ', Lambda: 'Λ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Omega: 'Ω',
+  sect: '§', para: '¶', permil: '‰', prime: '′', Prime: '″', oline: '‾',
+  frasl: '⁄', euro: '€', pound: '£', yen: '¥', cent: '¢', curren: '¤',
+  iexcl: '¡', iquest: '¿', szlig: 'ß', agrave: 'à', aacute: 'á', acirc: 'â',
+  atilde: 'ã', auml: 'ä', aring: 'å', aelig: 'æ', ccedil: 'ç', egrave: 'è',
+  eacute: 'é', ecirc: 'ê', euml: 'ë', igrave: 'ì', iacute: 'í', icirc: 'î',
+  iuml: 'ï', ntilde: 'ñ', ograve: 'ò', oacute: 'ó', ocirc: 'ô', otilde: 'õ',
+  ouml: 'ö', oslash: 'ø', ugrave: 'ù', uacute: 'ú', ucirc: 'û', uuml: 'ü',
+  yacute: 'ý', yuml: 'ÿ', Agrave: 'À', Aacute: 'Á', Acirc: 'Â', Atilde: 'Ã',
+  Auml: 'Ä', Aring: 'Å', AElig: 'Æ', Ccedil: 'Ç', Egrave: 'È', Eacute: 'É',
+  Ecirc: 'Ê', Euml: 'Ë', Igrave: 'Ì', Iacute: 'Í', Icirc: 'Î', Iuml: 'Ï',
+  Ntilde: 'Ñ', Ograve: 'Ò', Oacute: 'Ó', Ocirc: 'Ô', Otilde: 'Õ', Ouml: 'Ö',
+  Oslash: 'Ø', Ugrave: 'Ù', Uacute: 'Ú', Ucirc: 'Û', Uuml: 'Ü', Yacute: 'Ý',
+  check: '✓', cross: '✗', starf: '★', hearts: '♥', spades: '♠', clubs: '♣',
+  diams: '♦',
+}));
+// HTML spec numeric-reference remap for C1 controls 0x80-0x9F.
+const HTML_C1_REMAP = Object.freeze([
+  '€', '', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '', 'Ž', '', '', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '', 'ž', 'Ÿ'
+]);
+function htmlCodePoint(cp) {
+  if (!cp || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return '\uFFFD';
+  if (cp >= 0x80 && cp <= 0x9F) return HTML_C1_REMAP[cp - 0x80];
+  return String.fromCodePoint(cp);
+}
+function decodeHtmlEntities(s) {
+  return s.replace(/&(#(?:x|X)[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g,
+    (whole, body) => {
+      if (body[0] === '#') {
+        const hex = body[1] === 'x' || body[1] === 'X';
+        return htmlCodePoint(parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10));
+      }
+      return Object.prototype.hasOwnProperty.call(HTML_ENTITY_TABLE, body)
+        ? HTML_ENTITY_TABLE[body] : whole;
+    });
+}
+// R2-O328: an id attribute is the bare name 'id', never the tail of
+// data-id / xml:id; both quote styles count. Groups: 1=double, 2=single.
+const ID_ATTR_RE_SOURCE = String.raw`(?<![-\w:])id\s*=\s*(?:"([^"]+)"|'([^']+)')`;
+function matchIdAttr(tok) {
+  const m = tok.match(new RegExp(ID_ATTR_RE_SOURCE));
+  return m ? (m[1] !== undefined ? m[1] : m[2]) : null;
+}
 function stripHtmlToText(html) {
-  return html
+  return decodeHtmlEntities(html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -156,10 +239,10 @@ function extractIds(html) {
   const ids = [];
   const seen = new Set();
   const duplicates = [];
-  const regex = /\bid="([^"]+)"/g;
+  const regex = new RegExp(ID_ATTR_RE_SOURCE, 'g');
   let m;
   while ((m = regex.exec(html)) !== null) {
-    const id = m[1];
+    const id = m[1] !== undefined ? m[1] : m[2];
     if (seen.has(id)) duplicates.push(id);
     else { seen.add(id); ids.push(id); }
   }
@@ -188,15 +271,14 @@ function scanSections(html) {
     if (tok === '</section>') {
       if (stack.length > 0) {
         const open = stack.pop();
-        sections.push({ id: open.id, html: html.slice(open.contentStart, m.index) });
+        sections.push({ id: open.id, depth: open.depth, html: html.slice(open.contentStart, m.index) });
       } else {
         strays.push(m.index);
       }
       continue;
     }
     // <section ...>
-    const idM = tok.match(/\bid="([^"]+)"/);
-    stack.push({ id: idM ? idM[1] : null, contentStart: m.index + tok.length });
+    stack.push({ id: matchIdAttr(tok), depth: stack.length, contentStart: m.index + tok.length });
   }
   const unclosed = stack.map((s) => s.id);
   return { sections, strays, unclosed };
@@ -220,27 +302,36 @@ function scanSections(html) {
 // 而本文件既有的 stripHtmlToText 会把每个标签换成一个空格（搜索索引用，
 // 不动它）；预生成必须用下述 pregenText 才能与运行时逐字一致。
 function pregenText(html) {
-  return html
+  return decodeHtmlEntities(html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/<[^>]+>/g, ''))
     .replace(/\s+/g, ' ')
     .trim();
 }
 // =====================================================================
 // 平衡标签扫描：从 start（开标签之后）起数同名标签嵌套深度，返回 inner HTML；未闭合返回 null。
 function pregenBalancedInner(html, start, tag) {
-  const re = new RegExp('<' + tag + '\\b[^>]*>|</' + tag + '\\s*>', 'gi');
+  // R2-O329: skip comment / script / style tokens whole (same token
+  // rule as scanSections) so a pseudo close/open tag inside them
+  // cannot truncate or inflate the depth count. When the target tag
+  // itself is script/style, its own tokens must still be counted.
+  const lower = tag.toLowerCase();
+  const skip = ['<!--[\\s\\S]*?-->']
+    .concat(lower === 'script' ? [] : ['<script\\b[^>]*>[\\s\\S]*?</script\\s*>'])
+    .concat(lower === 'style' ? [] : ['<style\\b[^>]*>[\\s\\S]*?</style\\s*>'])
+    .join('|');
+  const re = new RegExp(skip + '|<' + tag + '\\b[^>]*>|</' + tag + '\\s*>', 'gi');
   re.lastIndex = start;
   let depth = 1;
   let m;
   while ((m = re.exec(html)) !== null) {
+    const tok = m[0].toLowerCase();
+    if (tok.startsWith('<!--') || tok.startsWith('<script')
+        || (tok.startsWith('<style') && lower !== 'style')) {
+      if (lower === 'script' && tok.startsWith('<script')) depth++;
+      continue;
+    }
     if (m[0].startsWith('</')) {
       depth--;
       if (depth === 0) return html.slice(start, m.index);
@@ -328,9 +419,8 @@ function pregenSections(html) {
       }
       continue;
     }
-    const idM = tok.match(/\bid="([^"]+)"/);
     const clsM = tok.match(/\bclass="([^"]*)"/);
-    stack.push({ id: idM ? idM[1] : null, cls: clsM ? clsM[1] : '', contentStart: m.index + tok.length });
+    stack.push({ id: matchIdAttr(tok), cls: clsM ? clsM[1] : '', contentStart: m.index + tok.length });
   }
   return sections;
 }
@@ -437,6 +527,10 @@ function pregenExtractIssue(html) {
     // in the body when the lesson title names no known tool, so a
     // lesson that opens by contrasting another tool is not
     // silently misfiled. No hit anywhere stays unclassified.
+    // R2-O322-R1: fallback retained (about 8 of 18 lessons rely on
+    // it); residual contrast-lesson risk accepted in writing, an
+    // explicit data-tool contract is deferred until the first real
+    // misclassification or a sixth Agent tool appears.
     const pickTool = (hay) => {
       let best = -1, bestTool = '';
       for (const tool of agentTools) {
@@ -561,7 +655,9 @@ function pregenWeekLabel(span) {
 // 关键条目摘编：每期候选池为 quickread 前 2 条（无 quickread 则首条
 // 头条）。R2-O319 日期均衡轮转：先按日期升序逐日取第 1 条，再逐日
 // 取第 2 条，去重（标题删空白精确去重，R2-O320 事件标识挂账）后
-// 最多 5 条，避免周初垄断、周末恒 0。
+// 最多 5 条，优先覆盖当周前 5 个有刊日（完整周为周一至周五），
+// 单日不垄断（R2-O319-R1 工作日优先明文契约；主编重要度权重
+// 字段与 R2-O320 事件标识一并挂账，待 Bosen 提出新契约时立项）。
 function pregenKeyItems(week, data) {
   const perDay = [];
   for (let di = 0; di < week.length; di++) {
@@ -938,6 +1034,16 @@ function deriveUpdatesManifest() {
     ? `${it.publishedAt}T00:00:00+08:00` : it.publishedAt);
   items.sort((a, b) => sortMs(b) - sortMs(a));
   return items;
+}
+
+// R2-O333: Beijing calendar date of an authoritative publishedAt.
+// Date-precision items keep their explicit date; offset-bearing
+// instants convert to UTC+8 (never the slug/event date).
+function publishedBeijingDate(item) {
+  if (item.precision === 'date') return item.publishedAt;
+  const d = new Date(Date.parse(item.publishedAt) + 8 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
 function main() {
@@ -1467,12 +1573,25 @@ function main() {
   if (collectionsObj.agent.total !== collectionsObj.agent.rows.length) fail('预生成合集：Agent 计数与行数不一致');
   console.log(`[PREGEN] collections.json：归档 ${collectionsObj.totalDates} 期（含最新 ${collectionsObj.latestDate}）| 5 组各 ${collectionsObj.groups.map((g) => g.total).join('/')} 条 | 一漫 ${collectionsObj.anime.total} | Agent ${collectionsObj.agent.total} | 周 ${collectionsObj.weeks.total} 个`);
 
+  // R2-O333: derive updates manifest before the search index so
+  // breaking entries use authoritative publishedAt (Beijing date),
+  // not the slug event date. Sitemap below reuses the same items.
+  const updatesItems = deriveUpdatesManifest();
+  const brkPublishedById = new Map(updatesItems
+    .filter((i) => i.type === 'extra')
+    .map((i) => [i.id, publishedBeijingDate(i)]));
+
   // ---- 2. search-index.json（D13：深度感知 section 切分）----
   const searchEntries = [];
   let totalStrays = 0;
   // 每期 section 键（[95+ L2] issues-manifest.json 的 keys 字段：section id 末段，
   // 与 part-01 的 keyOf 同一规则，供 ensurePanel 跳转/归档定位用）。
   const keysByDate = {};
+  // R2-O331 (maintenance hang): sectionKey and the two runtime
+  // keyOf copies take the last hyphen segment. A future hyphenated
+  // column slug (e.g. local-news) would collide; when one is added,
+  // refactor all three plus CATS/SHORT to strip the date prefix in
+  // the same wave (recheck the numeric defence keys too).
   const sectionKey = (id) => {
     const i = id.lastIndexOf('-');
     return i >= 0 ? id.slice(i + 1) : id;
@@ -1482,6 +1601,17 @@ function main() {
     totalStrays += strays.length;
     if (unclosed.length > 0) {
       throw new Error(`[BUILD ERROR] ${item.file} 有未闭合 <section>：${unclosed.join(', ')}`);
+    }
+    // R2-O330 (plan a): a top-level section without a non-empty id
+    // is invisible to search, keys and grouping; fail at build time
+    // naming the issue and heading instead of silently dropping it.
+    // Nested id-less sections stay legal (text rides the parent).
+    for (const sec of sections) {
+      if (sec.depth === 0 && !(sec.id && sec.id.trim())) {
+        const h = sec.html.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i);
+        fail(`搜索索引：${item.file}（${item.date}）有顶层 <section> 缺非空 id`
+          + `（标题：${h ? stripHtmlToText(h[1]) : '无标题'}），拒绝静默漏收`);
+      }
     }
     const keys = [];
     for (const sec of sections) {
@@ -1499,7 +1629,7 @@ function main() {
       continue;
     }
     for (const sec of sections) {
-      if (!sec.id) continue; // 无 id 的 section 不单独建条目，其文本已含于所属条目
+      if (!sec.id) continue; // 嵌套无 id section 不单独建条目，文本含于父条目（顶层无 id 已硬失败，O330）
       const hMatch = sec.html.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i);
       const secTitle = hMatch ? stripHtmlToText(hMatch[1]) : issueTitle(item);
       searchEntries.push({
@@ -1546,22 +1676,24 @@ function main() {
   for (const row of collectionsObj.agent.rows) {
     searchEntries.push({
       type: 'agent', ds: row.ds, date: 'Agent 课札', anchorId: `coll-agent-${row.ds}`,
-      title: row.title, text: collText(row.title, row.sub, row.ds),
+      // R2-O332: tool name must be searchable on the Agent entry.
+      title: row.title, text: collText(row.title, row.sub, row.ds, row.tool),
     });
   }
   const breakingExtra = extrasData.find((e) => e.key === 'breaking');
   if (breakingExtra) {
-    const artRe = /<article\b[^>]*\bclass="[^"]*\bbrk-item(?![-\w])[^"]*"[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/article>/gi;
+    const artRe = new RegExp('<article\\b[^>]*\\bclass="[^"]*\\bbrk-item(?![-\\w])[^"]*"[^>]*'
+      + ID_ATTR_RE_SOURCE + '[^>]*>([\\s\\S]*?)</article>', 'gi');
     let bm;
     while ((bm = artRe.exec(breakingExtra.html)) !== null) {
-      const brkId = bm[1];
-      const dm = brkId.match(/(\d{4})-(\d{2})-(\d{2})/);
-      const ds = dm ? `${dm[1]}-${dm[2]}-${dm[3]}` : '';
-      const hMatch = bm[2].match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i);
+      const brkId = bm[1] !== undefined ? bm[1] : bm[2];
+      const ds = brkPublishedById.get(brkId);
+      if (!ds) fail(`搜索索引：号外 ${brkId} 在 updates-manifest 无权威发布时间，拒绝用 slug 事件日冒充发布日`);
+      const hMatch = bm[3].match(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i);
       const brkTitle = hMatch ? stripHtmlToText(hMatch[1]) : brkId;
       searchEntries.push({
-        type: 'breaking', ds, date: ds ? `号外 · ${ds.slice(5)}` : '号外', anchorId: brkId,
-        title: brkTitle, text: stripHtmlToText(bm[2]),
+        type: 'breaking', ds, date: `号外 · ${ds.slice(5)}`, anchorId: brkId,
+        title: brkTitle, text: stripHtmlToText(bm[3]),
       });
     }
   }
@@ -1836,8 +1968,7 @@ function main() {
     + '各期 pubDate 取当期数据截止时刻口径，并非实际发布时间，实际发布于审校后的午后；2026-11-01 至 11-09 早期归档条目沿用初始录入时刻。';
   const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(channelDescription)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => makeFeedItem(feedItems.get(l))).join('\n')}\n  </channel>\n</rss>\n`;
 
-  // ---- 5b. updates-manifest.json（先派生，sitemap 独立页 lastmod 要用）----
-  const updatesItems = deriveUpdatesManifest();
+  // ---- 5b. updates-manifest.json 已在搜索段前派生（R2-O333）----
 
   // ---- 5. sitemap.xml（首页 lastmod 见 R2-O191；含五个独立页）----
   if (!fs.existsSync(path.join(ROOT, 'data/sitemap-meta.json'))) {
@@ -2023,7 +2154,7 @@ function main() {
     const txt = readUtf8(rel);
     logicalLines += countLines(txt);
     totalLinks += (txt.match(/\bhref=/g) || []).length;
-    totalAnchors += (txt.match(/\bid="/g) || []).length;
+    totalAnchors += (txt.match(new RegExp(ID_ATTR_RE_SOURCE, 'g')) || []).length;
     totalBylines += (txt.match(/✦/g) || []).length;
   }
   const integrityManifest = {
@@ -2075,6 +2206,7 @@ function main() {
         committed.push(out.rel);
       }
     } catch (commitErr) {
+      const rollbackFailures = [];
       for (const rel of committed.slice().reverse()) {
         const dest = path.join(ROOT, rel);
         try {
@@ -2084,7 +2216,25 @@ function main() {
             fs.rmSync(dest, { force: true });
           }
         } catch (rbErr) {
+          rollbackFailures.push(rel);
           console.error(`[BUILD ROLLBACK ERROR] ${rel}: ${rbErr.message}`);
+        }
+      }
+      if (rollbackFailures.length) {
+        // R2-O304-R1: never delete the last recovery copy. Move the
+        // backup out of tmpDir (the finally below removes tmpDir)
+        // to a unique preserved directory for manual recovery.
+        const preserved = path.join(ROOT,
+          `.build-backup-${process.pid}-${crypto.randomBytes(4).toString('hex')}`);
+        try {
+          fs.renameSync(backupDir, preserved);
+          console.error('[BUILD ROLLBACK INCOMPLETE] 受影响文件: '
+            + rollbackFailures.join(', ')
+            + `；备份已保留在 ${preserved}，人工核查恢复后手动清理`);
+        } catch (keepErr) {
+          console.error('[BUILD ROLLBACK INCOMPLETE] 受影响文件: '
+            + rollbackFailures.join(', ')
+            + `；备份保留失败 (${keepErr.message})，原备份在 ${backupDir}`);
         }
       }
       throw commitErr;

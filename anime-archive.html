@@ -386,6 +386,13 @@
       }
       .search-input::placeholder { color: var(--ink-3); }
       .search-input:focus { border-color: var(--mint); background: var(--surface); outline: none; }
+      /* R2-O338: :focus outline:none beats the global :focus-visible
+         fallback; restore keyboard outline at equal specificity and
+         keep it visible under forced-colors. */
+      .search-input:focus-visible, .filter-select:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+      @media (forced-colors: active) {
+        .search-input:focus-visible, .filter-select:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+      }
       .search-clear {
         position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
         appearance: none; border: none; background: transparent; color: var(--ink-3);

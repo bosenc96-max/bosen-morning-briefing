@@ -359,12 +359,17 @@ def _unsafe_scheme(ref):
     return scheme
 
 
-def _valid_published_at(v, precision=None):
+_MISSING = object()
+
+
+def _valid_published_at(v, precision=_MISSING):
     """O207: timezone-bearing ISO 8601 (Z or ±HH:MM) naming a real
     calendar date/time; same calibre as update-notice.js.
     R2-O308: precision='date' allows a real YYYY-MM-DD only (explicit
     day precision, no fabricated midnight); any other precision
-    value is invalid."""
+    value is invalid. R2-O325: an explicit JSON null precision is
+    invalid too -- only a missing field (the _MISSING sentinel)
+    means full-timestamp precision, matching the JS runtime."""
     if not isinstance(v, str):
         return False
     if precision == 'date':
@@ -377,16 +382,21 @@ def _valid_published_at(v, precision=None):
         except ValueError:
             return False
         return True
-    if precision is not None:
+    if precision is not _MISSING:
         return False
     m = re.fullmatch(
         r'(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})'
-        r'(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})', v)
+        r'(?:\.\d{1,3})?(?:Z|[+-](\d{2}):(\d{2}))', v)
     if not m:
+        return False
+    # R2-O324: offset range, same calibre as JS Date.parse /
+    # update-notice.js (hour 00-23, minute 00-59).
+    if m.group(7) is not None and (int(m.group(7)) > 23
+                                   or int(m.group(8)) > 59):
         return False
     import datetime as _dt
     try:
-        _dt.datetime(*(int(x) for x in m.groups()))
+        _dt.datetime(*(int(x) for x in m.groups()[:6]))
     except ValueError:
         return False
     return True
@@ -581,8 +591,9 @@ def _schema_errors(name, data):
                     need(_valid_update_url(it.get('type'), it.get('url')),
                          f'items[{i}].url must be a site-base URL '
                          'matching its type')
-                    need(_valid_published_at(it.get('publishedAt'),
-                                            it.get('precision')),
+                    need(_valid_published_at(
+                        it.get('publishedAt'),
+                        it.get('precision', _MISSING)),
                          f'items[{i}].publishedAt must be timezone-'
                          'bearing ISO 8601 naming a real date')
             unique([i.get('id') for i in items if isinstance(i, dict)],
@@ -631,9 +642,95 @@ def _schema_errors(name, data):
 # issue fragments with exactly the builder's rules. Verified against
 # the live tree: 5 groups + anime + agent + keyItems + byDate and
 # all 822 issue-section title/text pairs reproduce byte-for-byte.
+# R2-O326/O327 mirror: identical table + single-pass scan as
+# decodeHtmlEntities in scripts/build.mjs (unknown named entities
+# stay literal; decoded '&' is never re-decoded in the same pass).
+_X_ENTITY_TABLE = {
+    'nbsp': ' ', 'amp': '&', 'lt': '<', 'gt': '>', 'quot': '"', 'apos': "'",
+    'middot': '·', 'bull': '•', 'hellip': '…', 'mdash': '—', 'ndash': '–', 'lsquo': '‘',
+    'rsquo': '’', 'sbquo': '‚', 'ldquo': '“', 'rdquo': '”', 'bdquo': '„', 'laquo': '«',
+    'raquo': '»', 'larr': '←', 'uarr': '↑', 'rarr': '→', 'darr': '↓', 'harr': '↔',
+    'crarr': '↵', 'copy': '©', 'reg': '®', 'trade': '™', 'deg': '°', 'plusmn': '±',
+    'times': '×', 'divide': '÷', 'minus': '−', 'infin': '∞', 'approx': '≈', 'ne': '≠',
+    'le': '≤', 'ge': '≥', 'equiv': '≡', 'prop': '∝', 'part': '∂', 'int': '∫',
+    'sum': '∑', 'prod': '∏', 'radic': '√', 'alpha': 'α', 'beta': 'β', 'gamma': 'γ',
+    'delta': 'δ', 'epsilon': 'ε', 'zeta': 'ζ', 'eta': 'η', 'theta': 'θ', 'iota': 'ι',
+    'kappa': 'κ', 'lambda': 'λ', 'mu': 'μ', 'nu': 'ν', 'xi': 'ξ', 'pi': 'π',
+    'rho': 'ρ', 'sigma': 'σ', 'tau': 'τ', 'upsilon': 'υ', 'phi': 'φ', 'chi': 'χ',
+    'psi': 'ψ', 'omega': 'ω', 'Alpha': 'Α', 'Beta': 'Β', 'Gamma': 'Γ', 'Delta': 'Δ',
+    'Theta': 'Θ', 'Lambda': 'Λ', 'Pi': 'Π', 'Sigma': 'Σ', 'Phi': 'Φ', 'Omega': 'Ω',
+    'sect': '§', 'para': '¶', 'permil': '‰', 'prime': '′', 'Prime': '″', 'oline': '‾',
+    'frasl': '⁄', 'euro': '€', 'pound': '£', 'yen': '¥', 'cent': '¢', 'curren': '¤',
+    'iexcl': '¡', 'iquest': '¿', 'szlig': 'ß', 'agrave': 'à', 'aacute': 'á', 'acirc': 'â',
+    'atilde': 'ã', 'auml': 'ä', 'aring': 'å', 'aelig': 'æ', 'ccedil': 'ç', 'egrave': 'è',
+    'eacute': 'é', 'ecirc': 'ê', 'euml': 'ë', 'igrave': 'ì', 'iacute': 'í', 'icirc': 'î',
+    'iuml': 'ï', 'ntilde': 'ñ', 'ograve': 'ò', 'oacute': 'ó', 'ocirc': 'ô', 'otilde': 'õ',
+    'ouml': 'ö', 'oslash': 'ø', 'ugrave': 'ù', 'uacute': 'ú', 'ucirc': 'û', 'uuml': 'ü',
+    'yacute': 'ý', 'yuml': 'ÿ', 'Agrave': 'À', 'Aacute': 'Á', 'Acirc': 'Â', 'Atilde': 'Ã',
+    'Auml': 'Ä', 'Aring': 'Å', 'AElig': 'Æ', 'Ccedil': 'Ç', 'Egrave': 'È', 'Eacute': 'É',
+    'Ecirc': 'Ê', 'Euml': 'Ë', 'Igrave': 'Ì', 'Iacute': 'Í', 'Icirc': 'Î', 'Iuml': 'Ï',
+    'Ntilde': 'Ñ', 'Ograve': 'Ò', 'Oacute': 'Ó', 'Ocirc': 'Ô', 'Otilde': 'Õ', 'Ouml': 'Ö',
+    'Oslash': 'Ø', 'Ugrave': 'Ù', 'Uacute': 'Ú', 'Ucirc': 'Û', 'Uuml': 'Ü', 'Yacute': 'Ý',
+    'check': '✓', 'cross': '✗', 'starf': '★', 'hearts': '♥', 'spades': '♠', 'clubs': '♣',
+    'diams': '♦',
+}
+_X_C1_REMAP = ('€', '\x81', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\x8d', 'Ž', '\x8f', '\x90', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\x9d', 'ž', 'Ÿ')
+def _x_codepoint(cp):
+    if not cp or cp > 0x10FFFF or 0xD800 <= cp <= 0xDFFF:
+        return '\ufffd'
+    if 0x80 <= cp <= 0x9F:
+        return _X_C1_REMAP[cp - 0x80]
+    return chr(cp)
+def _x_entity_sub(m):
+    body = m.group(1)
+    if body[0] == '#':
+        hex_ = body[1] in 'xX'
+        return _x_codepoint(int(body[2:] if hex_ else body[1:],
+                                16 if hex_ else 10))
+    return _X_ENTITY_TABLE.get(body, m.group(0))
 def _x_entities(s):
-    return (s.replace('&nbsp;',' ').replace('&amp;','&').replace('&lt;','<')
-             .replace('&gt;','>').replace('&quot;','"').replace('&#39;',"'"))
+    return re.sub(r'&(#(?:x|X)[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);',
+                  _x_entity_sub, s)
+# R2-O328 mirror: bare id attribute only (never data-id / xml:id),
+# both quote styles. Groups: 1=double-quoted, 2=single-quoted.
+_ID_ATTR_RE = r'''(?<![-\w:])id\s*=\s*(?:"([^"]+)"|'([^']+)')'''
+def _id_attr(tok):
+    m = re.search(_ID_ATTR_RE, tok)
+    return (m.group(1) if m.group(1) is not None else m.group(2)) if m else None
+def _id_attrs(text):
+    return [a or b for a, b in re.findall(_ID_ATTR_RE, text)]
+def _x_top_sections(html):
+    # R2-O330 mirror: (top-level section count, those with a
+    # non-empty id). Nested id-less sections are legal.
+    total=with_id=depth=0
+    token=re.compile(r'<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?</script>'
+                     r'|<style\b[^>]*>[\s\S]*?</style>'
+                     r'|<section\b[^>]*>|</section>',re.I)
+    for m in token.finditer(html):
+        tok=m.group(0); low=tok.lower()
+        if low.startswith('<!--') or low.startswith('<script') \
+                or low.startswith('<style'):
+            continue
+        if low=='</section>':
+            depth=max(0,depth-1); continue
+        if depth==0:
+            total+=1
+            sid=_id_attr(tok)
+            if sid and sid.strip(): with_id+=1
+        depth+=1
+    return total,with_id
+def _published_beijing_date(item):
+    # R2-O333 mirror of build.mjs publishedBeijingDate.
+    pub=item.get('publishedAt')
+    if not _is_str(pub): return None
+    if item.get('precision')=='date':
+        return pub if re.fullmatch(r'\d{4}-\d{2}-\d{2}',pub) else None
+    try:
+        dt=datetime.fromisoformat(pub)
+    except ValueError:
+        return None
+    if dt.tzinfo is None: return None
+    return dt.astimezone(timezone(timedelta(hours=8))).date().isoformat()
 def _x_pregen_text(html):
     html=re.sub(r'<script[\s\S]*?</script>','',html,flags=re.I)
     html=re.sub(r'<style[\s\S]*?</style>','',html,flags=re.I)
@@ -645,9 +742,19 @@ def _x_strip_text(html):
     html=re.sub(r'<[^>]+>',' ',html)
     return re.sub(r'\s+',' ',_x_entities(html)).strip()
 def _x_balanced(html,start,tag):
-    re_=re.compile(r'<'+tag+r'\b[^>]*>|</'+tag+r'\s*>',re.I)
+    # R2-O329 mirror: skip comment/script/style tokens whole so
+    # pseudo tags inside them cannot move the depth count.
+    lower=tag.lower()
+    skip=[r'<!--[\s\S]*?-->']
+    if lower!='script': skip.append(r'<script\b[^>]*>[\s\S]*?</script\s*>')
+    if lower!='style': skip.append(r'<style\b[^>]*>[\s\S]*?</style\s*>')
+    re_=re.compile('|'.join(skip)+r'|<'+tag+r'\b[^>]*>|</'+tag+r'\s*>',re.I)
     depth=1
     for m in re_.finditer(html,start):
+        tok=m.group(0).lower()
+        if tok.startswith('<!--') or tok.startswith('<script') or (tok.startswith('<style') and lower!='style'):
+            if lower=='script' and tok.startswith('<script'): depth+=1
+            continue
         if m.group(0).startswith('</'):
             depth-=1
             if depth==0: return html[start:m.start()]
@@ -704,8 +811,8 @@ def _x_sections(html,blk_only=False):
                 if o['id'] and (not blk_only or 'blk' in o['cls'].split()):
                     out.append({'id':o['id'],'html':html[o['start']:m.start()]})
             continue
-        idm=re.search(r'\bid="([^"]+)"',tok); clsm=re.search(r'\bclass="([^"]*)"',tok)
-        stack.append({'id':idm.group(1) if idm else None,'cls':clsm.group(1) if clsm else '','start':m.end()})
+        clsm=re.search(r'\bclass="([^"]*)"',tok)
+        stack.append({'id':_id_attr(tok),'cls':clsm.group(1) if clsm else '','start':m.end()})
     return out
 def _x_strip_parens(s):
     if not s: return s
@@ -781,6 +888,8 @@ def _x_extract_issue(html):
     if e['agent']:
         txt=_x_pregen_text(agent_el) if agent_el else ''
         # R2-O322 mirror: title hit wins, body first-hit fallback.
+        # R2-O322-R1: fallback retained; data-tool contract deferred
+        # until first real misclassification or a sixth tool.
         def _pick(hay):
             best=-1;tool=''
             for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI']:
@@ -834,7 +943,9 @@ def _x_extract_issue(html):
 def _x_key_items(week,data):
     # R2-O319 mirror: date-balanced round-robin (round 0 = each
     # day's first candidate in date order, round 1 = second),
-    # exact title dedup, max 5.
+    # exact title dedup, max 5. R2-O319-R1 weekday-first contract:
+    # a full week covers Mon-Fri first; importance weights are
+    # deferred with the O320 event-id contract.
     per_day=[]
     for ds in week:
         de=data.get(ds); cands=[]
@@ -1022,11 +1133,11 @@ def inspect(root, verify_report=True):
                 text = f.read_text(encoding='utf-8-sig')
             except (OSError, UnicodeError):
                 continue
-            fragment_ids.update(re.findall(r'\bid="([^"]+)"', text))
-            fragment_ids.update(re.findall(r"\bid='([^']+)'", text))
+            fragment_ids.update(_id_attrs(text))
             if sub == 'data/extras':
-                brk_ids.update(re.findall(
-                    r'<article[^>]*\bid="([^"]+)"', text))
+                brk_ids.update(
+                    a or b for a, b in re.findall(
+                        r'<article[^>]*' + _ID_ATTR_RE, text))
 
     def is_dynamic_route(frag):
         # Prefix classifies, the real set decides (O106). Bare slugs
@@ -2031,7 +2142,11 @@ def inspect(root, verify_report=True):
                         'anchorId': anchor, 'title': row.get('title'),
                         'text': ' '.join(x for x in (
                             row.get('title'), row.get('sub') or '',
-                            _cn_date(row['ds']), row.get('syn') or '') if x)}
+                            _cn_date(row['ds']),
+                            # R2-O332: agent text carries tool,
+                            # anime text carries syn.
+                            (row.get('tool') if kind == 'agent'
+                             else row.get('syn')) or '') if x)}
         # Real section ids per issue fragment (O194 completeness).
         section_owner = {}
         for it in issues_x:
@@ -2042,8 +2157,15 @@ def inspect(root, verify_report=True):
             if not target.is_file():
                 continue
             text = target.read_text(encoding='utf-8-sig', errors='replace')
-            for sid in re.findall(r'<section\b[^>]*\bid="([^"]+)"', text):
-                section_owner[sid] = it
+            # R2-O330 mirror: top-level sections must all carry id.
+            top_total, top_with_id = _x_top_sections(text)
+            if top_total != top_with_id:
+                x_problems.append(
+                    f"{rel}: {top_total - top_with_id} top-level "
+                    'section(s) without non-empty id')
+            for a, b in re.findall(
+                    r'<section\b[^>]*' + _ID_ATTR_RE, text):
+                section_owner[a or b] = it
         # Breaking articles from the breaking extra fragment.
         brk_articles = {}
         for ex in extras_x:
@@ -2055,16 +2177,25 @@ def inspect(root, verify_report=True):
                     encoding='utf-8-sig', errors='replace')
                 for m in re.finditer(
                         r'<article\b[^>]*\bclass="[^"]*\bbrk-item(?![-\w])'
-                        r'[^"]*"[^>]*\bid="([^"]+)"[^>]*>(.*?)</article>',
+                        r'[^"]*"[^>]*' + _ID_ATTR_RE + r'[^>]*>(.*?)</article>',
                         text, re.S):
-                    hm = re.search(r'<h[23][^>]*>(.*?)</h[23]>', m.group(2), re.S)
-                    title = re.sub(r'<[^>]+>', ' ', hm.group(1)) if hm else m.group(1)
+                    brk_id = m.group(1) if m.group(1) is not None else m.group(2)
+                    hm = re.search(r'<h[23][^>]*>(.*?)</h[23]>', m.group(3), re.S)
+                    title = re.sub(r'<[^>]+>', ' ', hm.group(1)) if hm else brk_id
                     title = re.sub(r'\s+', ' ', title).strip()
                     # Builder strips entities the same way for titles.
-                    title = (title.replace('&nbsp;', ' ').replace('&amp;', '&')
-                             .replace('&lt;', '<').replace('&gt;', '>')
-                             .replace('&quot;', '"').replace('&#39;', "'"))
-                    brk_articles[m.group(1)] = title
+                    title = _x_entities(title)
+                    brk_articles[brk_id] = title
+        # R2-O333: authoritative published Beijing date per extra,
+        # from updates-manifest (never the slug event date).
+        brk_published = {}
+        um_x = parsed_core.get('updates-manifest.json')
+        if isinstance(um_x, dict) and isinstance(um_x.get('items'), list):
+            for it in um_x['items']:
+                if isinstance(it, dict) and it.get('type') == 'extra' \
+                        and _is_str(it.get('id')):
+                    ds = _published_beijing_date(it)
+                    if ds: brk_published[it['id']] = ds
         extra_by_module = {e['moduleId']: e for e in extras_x
                            if _is_str(e.get('moduleId'))}
         seen_coll = set()
@@ -2146,10 +2277,13 @@ def inspect(root, verify_report=True):
                     x_problems.append(
                         f'search {anchor}: no such breaking article')
                 else:
-                    dm = re.search(r'(\d{4})-(\d{2})-(\d{2})', anchor or '')
-                    ds = dm.group(0) if dm else ''
-                    if e.get('ds') != ds \
-                            or e.get('date') != (f'号外 · {ds[5:]}' if ds else '号外') \
+                    ds = brk_published.get(anchor)
+                    if ds is None:
+                        x_problems.append(
+                            f'search {anchor}: no authoritative '
+                            'publishedAt in updates-manifest')
+                    elif e.get('ds') != ds \
+                            or e.get('date') != f'号外 · {ds[5:]}' \
                             or e.get('title') != brk_articles[anchor]:
                         x_problems.append(
                             f'search {anchor}: breaking ds/date/title mismatch')

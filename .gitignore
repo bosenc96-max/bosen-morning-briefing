@@ -3,6 +3,7 @@ paths-*.txt
 .build-tmp/
 .build-tmp-*/
 .build.lock
+.build-backup-*/
 __pycache__/
 *.pyc
 .DS_Store

@@ -646,3 +646,33 @@
         ensureBirthdayRefresh();
         wireAboutBirthdays(document.getElementById('view-about'));
       })();
+
+      /* R2-O339 print expand start */
+      /* Full-briefing print: content-type <details> that ship closed
+         (planet table, section notes, weather detail) are opened for
+         printing and restored afterwards. Quickread (duplicates the
+         body) and the calculator (interactive) are hidden by the
+         print CSS instead, never opened here. Only details this hook
+         opened are closed again, so a reader's own open state and a
+         repeated beforeprint both survive. */
+      (function () {
+        var openedForPrint = [];
+        function expandForPrint() {
+          var list = document.querySelectorAll(
+            'details.planet-details, details.sec-note-details, details.wx-more');
+          for (var i = 0; i < list.length; i++) {
+            if (!list[i].open) { list[i].open = true; openedForPrint.push(list[i]); }
+          }
+        }
+        function restoreAfterPrint() {
+          for (var i = 0; i < openedForPrint.length; i++) {
+            openedForPrint[i].open = false;
+          }
+          openedForPrint = [];
+        }
+        window.addEventListener('beforeprint', expandForPrint);
+        window.addEventListener('afterprint', restoreAfterPrint);
+        window.__printExpandDetails = expandForPrint;
+        window.__printRestoreDetails = restoreAfterPrint;
+      })();
+      /* R2-O339 print expand end */

@@ -53,20 +53,43 @@
   /* ---------- 纯逻辑（可单测） ---------- */
 
   /* R2-O308: precision:'date' items carry a real YYYY-MM-DD only;
-     day-start is used internally for window math, never presented
-     as a known publish moment. */
+     day-start is used internally for ordering, never presented as
+     a known publish moment. R2-O323: window/NEW for day-precision
+     items use Beijing natural-day difference (publish day = day 0,
+     NEW covers 7 natural days, window 14), switching at Beijing
+     midnight -- never ending up to 24h early on a fabricated
+     midnight. Full-timestamp items keep exact millisecond ages. */
   function publishedMs(item) {
     return Date.parse(item.precision === 'date'
       ? item.publishedAt + 'T00:00:00+08:00' : item.publishedAt);
   }
+  function beijingDayDiff(item, now) {
+    var p = String(item.publishedAt).split('-');
+    var pubDay = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    var bj = new Date(now + 8 * HOUR);
+    var today = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(),
+      bj.getUTCDate());
+    return Math.round((today - pubDay) / (24 * HOUR));
+  }
   function ageMs(item, now) {
+    if (item.precision === 'date') {
+      return beijingDayDiff(item, now) * 24 * HOUR;
+    }
     return now - publishedMs(item);
   }
   function inWindow(item, now) {
+    if (item.precision === 'date') {
+      var d = beijingDayDiff(item, now);
+      return d >= 0 && d < 14;
+    }
     var age = ageMs(item, now);
     return age >= 0 && age < WINDOW_MS;
   }
   function isNew(item, now) {
+    if (item.precision === 'date') {
+      var d = beijingDayDiff(item, now);
+      return d >= 0 && d < 7;
+    }
     var age = ageMs(item, now);
     return age >= 0 && age < NEW_MS;
   }
@@ -155,7 +178,9 @@
     };
   }
   /* 边界时刻（R2-O005）：含发布时间 t 本身，未来条目到点自动激活，
-     不必等回前台等偶然事件；另含 NEW 到期与 336h 窗口到期。 */
+     不必等回前台等偶然事件；另含 NEW 到期与 336h 窗口到期。
+     R2-O323：日级精度条目的 t 为北京日始，三边恰为发布日/第 7 日/
+     第 14 日的北京午夜，与自然日口径一致。 */
   function boundaryEdges(item) {
     var t = publishedMs(item);
     return [t, t + NEW_MS, t + WINDOW_MS];
@@ -192,8 +217,11 @@
         dd.getUTCMonth() === +dm[2] - 1 && dd.getUTCDate() === +dm[3];
     }
     if (precision !== undefined) return false;
-    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(v);
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,3})?(Z|([+-])(\d{2}):(\d{2}))$/.exec(v);
     if (!m) return false;
+    /* R2-O324: offset range explicit, same calibre as the Python
+       gate (hour 00-23, minute 00-59). */
+    if (m[8] && (+m[9] > 23 || +m[10] > 59)) return false;
     var y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5], s = +m[6];
     var dt = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
     if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 ||
@@ -255,7 +283,8 @@
   var api = {
     WINDOW_MS: WINDOW_MS, NEW_MS: NEW_MS, READ_MS: READ_MS,
     REFETCH_MS: REFETCH_MS, STATE_KEY: STATE_KEY,
-    ageMs: ageMs, publishedMs: publishedMs, inWindow: inWindow, isNew: isNew,
+    ageMs: ageMs, publishedMs: publishedMs, beijingDayDiff: beijingDayDiff,
+    inWindow: inWindow, isNew: isNew,
     pruneState: pruneState, classify: classify,
     addListSeen: addListSeen, boundaryEdges: boundaryEdges,
     shouldRefetch: shouldRefetch, rowAriaLabel: rowAriaLabel,

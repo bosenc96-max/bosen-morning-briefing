@@ -8,7 +8,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from site_quality import inspect
+from site_quality import (inspect, _x_entities, _id_attrs, _x_balanced,
+                          _x_top_sections, _published_beijing_date)
 
 VERSION = 'v6-a-test0001'
 NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' */\n"
@@ -170,7 +171,8 @@ class TestSiteQuality(unittest.TestCase):
                     {'type': 'extra', 'moduleId': 'breaking',
                      'viewId': 'view-breaking', 'anchorId': 'view-breaking',
                      'title': 'breaking', 'text': 'extras', 'date': ''},
-                    {'type': 'breaking', 'ds': '', 'date': '号外',
+                    {'type': 'breaking', 'ds': '2026-12-06',
+                     'date': '号外 · 12-06',
                      'anchorId': 'brk-some-extra',
                      'title': 'brk-some-extra', 'text': 'extra body'},
                     {'type': 'collection', 'group': 'reading',
@@ -208,7 +210,7 @@ class TestSiteQuality(unittest.TestCase):
                                   'ds': '2026-12-06'}]}]}},
             'updates-manifest.json': {
                 'buildVersion': VERSION,
-                'items': [{'id': 'extra-1', 'type': 'extra', 'title': 'Extra',
+                'items': [{'id': 'brk-some-extra', 'type': 'extra', 'title': 'Extra',
                            'url': 'https://bosenc96-max.github.io/bosen-morning-briefing/#brk-some-extra',
                            'publishedAt': '2026-12-06T11:00:00+08:00',
                            'status': 'published'}]},
@@ -1185,7 +1187,11 @@ class TestSiteQuality(unittest.TestCase):
             errors, _, _ = inspect(p)
             self.assertIn('special_whitelist_mismatch', self.codes(errors))
         for bad in ('2026-12-06T11:00:00', '2026-12-06', 'Dec 6 2026',
-                    '2026-02-30T11:00:00+08:00'):
+                    '2026-02-30T11:00:00+08:00',
+                    # R2-O324: offset range, same as JS runtime.
+                    '2026-12-06T11:00:00+99:99',
+                    '2026-12-06T11:00:00+24:00',
+                    '2026-12-06T11:00:00+08:60'):
             with self.subTest(publishedAt=bad), TemporaryDirectory() as d:
                 p = Path(d); self.seed(p)
                 f = p / 'data' / 'updates-manifest.json'
@@ -1198,7 +1204,10 @@ class TestSiteQuality(unittest.TestCase):
         for pub, prec, ok in (('2026-11-04', 'date', True),
                               ('2026-02-30', 'date', False),
                               ('2026-11-04T00:00:00+08:00', 'date', False),
-                              ('2026-11-04', 'bogus', False)):
+                              ('2026-11-04', 'bogus', False),
+                              # R2-O325: explicit null is invalid.
+                              ('2026-12-06T11:00:00+08:00', None, False),
+                              ('2026-11-04', None, False)):
             with self.subTest(publishedAt=pub, precision=prec), TemporaryDirectory() as d:
                 p = Path(d); self.seed(p)
                 f = p / 'data' / 'updates-manifest.json'
@@ -1612,6 +1621,68 @@ class TestPanelLifecycleContract(unittest.TestCase):
         self.assertIn('if (pct !== prevPct)', self.parts['21'])
         # Duplicate getVisiblePanel definition stays deleted.
         self.assertEqual(self.parts['21'].count('function getVisiblePanel()'), 1)
+
+
+class TestBatch73Mirrors(unittest.TestCase):
+    """R2-O326..O329 Python gate mirrors of the builder helpers."""
+
+    def test_o326_o327_entities_single_pass(self):
+        self.assertEqual(
+            _x_entities('&apos; &#65; &#x41; &middot; &hellip;'),
+            "' A A \u00b7 \u2026")
+        self.assertEqual(_x_entities('&nosuchentity;'), '&nosuchentity;')
+        self.assertEqual(_x_entities('&#0; &#xD800; &#128;'),
+                         '\ufffd \ufffd \u20ac')
+        self.assertEqual(_x_entities('&amp;lt;'), '&lt;')
+        self.assertEqual(_x_entities('&amp;amp;'), '&amp;')
+
+    def test_o328_id_attrs(self):
+        html = ('<div data-id="example" id="real"></div>'
+                "<span id='single'></span><p xml:id=\"ns\"></p>")
+        self.assertEqual(_id_attrs(html), ['real', 'single'])
+
+    def test_o329_balanced_skips_pseudo_tags(self):
+        for inner in ('a<!-- </div> -->b', 'a<!-- <div> -->b',
+                      'a<script>var s = "</div>";</script>b',
+                      'a<style>.x{content:"</div>"}</style>b',
+                      'a<div>inner</div>b'):
+            html = '<div>' + inner + '</div>tail'
+            self.assertEqual(_x_balanced(html, 5, 'div'), inner)
+        self.assertIsNone(_x_balanced('<div>a', 5, 'div'))
+
+
+class TestBatch74Mirrors(unittest.TestCase):
+    """R2-O330/O332/O333 Python gate mirrors."""
+
+    def test_o330_top_sections(self):
+        html = ('<section id="d1206-a"><section><p>x</p></section></section>'
+                '<section><h2>no id</h2></section>'
+                '<!-- <section> -->'
+                '<section id="  "></section>')
+        self.assertEqual(_x_top_sections(html), (3, 1))
+        self.assertEqual(
+            _x_top_sections('<section id="a"></section>'), (1, 1))
+
+    def test_o333_published_beijing_date(self):
+        self.assertEqual(_published_beijing_date(
+            {'publishedAt': '2026-12-02T11:08:00+08:00'}), '2026-12-02')
+        # Cross-midnight conversion to Beijing, not slug date.
+        self.assertEqual(_published_beijing_date(
+            {'publishedAt': '2026-12-01T20:30:00+00:00'}), '2026-12-02')
+        self.assertEqual(_published_beijing_date(
+            {'publishedAt': '2026-11-04', 'precision': 'date'}),
+            '2026-11-04')
+        self.assertIsNone(_published_beijing_date(
+            {'publishedAt': '2026-12-02T11:08:00'}))
+        self.assertIsNone(_published_beijing_date({}))
+
+    def test_o332_o333_gate_source_mirrors(self):
+        gate = (Path(__file__).resolve().parents[1]
+                / 'scripts' / 'site_quality.py').read_text(
+                    encoding='utf-8')
+        self.assertIn("row.get('tool') if kind == 'agent'", gate)
+        self.assertIn('brk_published.get(anchor)', gate)
+        self.assertNotIn("dm = re.search(r'(\\d{4})-(\\d{2})-(\\d{2})', anchor", gate)
 
 
 if __name__ == '__main__':

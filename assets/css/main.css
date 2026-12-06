@@ -4405,6 +4405,18 @@ a, button, input, select, summary, [role="button"] { touch-action: manipulation;
 .fab-item:focus-visible, #back-to-top:focus-visible,
 .issue-nav-btn:focus-visible, .search-cancel:focus-visible, .search-more-btn:focus-visible,
 .mast-colophon > summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+/* R2-O338: the search input's :focus rule (specificity 0,3,1) sets
+   outline:none and beats the global :focus-visible fallback, so in
+   forced-colors mode (box-shadow dropped, border remapped) keyboard
+   focus would be invisible. Same-specificity :focus-visible restores
+   the outline for keyboard users only; mouse focus is unchanged. */
+.site-search input[type="search"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+@media (forced-colors: active) {
+  :focus-visible,
+  .site-search input[type="search"]:focus-visible {
+    outline: 2px solid Highlight; outline-offset: 2px;
+  }
+}
 
 /* --- 平板 861–1140px 顶栏过渡态：收紧间隙与内边距，让 8 个标签单行放下 ---
    基线实测：900px 下标签折成 2 行、.tabs 高 101px（--tabs-h 仍是 59px，顶栏与
@@ -4440,7 +4452,34 @@ a, button, input, select, summary, [role="button"] { touch-action: manipulation;
   .site-search, .site-search-panel, .toc-panel, .special-dropdown,
   .issue-tools, .issue-nav, .theme-toggle,
   .wx-toggle, .wx-home, .wx-all-toggle,
-  .mast-colophon, .skip-link, #stale-banner, #search-banner { display: none !important; }
+  .mast-colophon, .skip-link, #stale-banner, #search-banner,
+  details.quickread, details.flcalc-details, #flcalc-details, .fl-swap,
+  .planet-toggle { display: none !important; }
+  /* R2-O340: force the light palette for print. Parallel selectors
+     (:root, html.dark, html.light) match html.dark's specificity
+     (0,1,1) and this block sits at end of file, so manual dark mode
+     cannot leak pale-on-white variables (measured 1.24:1) or dark
+     background blocks onto paper. */
+  :root, html.dark, html.light {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f2f0e9;
+    --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+    --line: #d8d2c4; --line-strong: #b9b2a2;
+    --accent: #a63223; --accent-soft: #f7eae7;
+    --mint: #2c6b5b; --mint-soft: #e7f2ef;
+    --gold: #946d14; --gold-soft: #f5edd7;
+    --blue: #224f77; --blue-soft: #e9eff5;
+    --green: #2c693f; --up: #a63223; --down: #2c693f;
+    --shadow: none; --shadow-hover: none;
+  }
+  /* R2-O339: full-briefing print -- collapsed weather cards print
+     their detail (dl/tip/source), not just the face summary. The
+     closed details.wx-more itself is opened by the beforeprint
+     hook in part-22.js; this restores the CSS-collapsed children. */
+  .wx.wx-collapsed dl, .wx.wx-collapsed .tip,
+  .wx.wx-collapsed .wx-src, .wx.wx-collapsed .wx-more {
+    display: block !important;
+  }
   .wrap, .wrap.has-rail {
     display: block; max-width: none; padding: 0 10mm; /* 打印留白：无 max-width 时内容会贴边 */
   }
@@ -4454,8 +4493,12 @@ a, button, input, select, summary, [role="button"] { touch-action: manipulation;
     background: #fff !important; color: #000 !important;
     box-shadow: none !important; border-color: #999 !important;
   }
-  section.blk, .wx, .fin, .astro, .lead-in, .quote-card, .poem-card,
-  .event-card, .timeline-card, .flash-card, .brk-item {
+  /* R2-O341: whole sections and long extra items exceed one page,
+     so break-inside:avoid only forces blank gaps; let them flow.
+     Short cards and figures keep avoid. */
+  section.blk, .brk-item { break-inside: auto; page-break-inside: auto; }
+  .wx, .fin, .astro, .lead-in, .quote-card, .poem-card,
+  .event-card, .timeline-card, .flash-card, figure {
     break-inside: avoid; page-break-inside: avoid;
   }
   .blk-head, .issue-head { break-after: avoid; page-break-after: avoid; }

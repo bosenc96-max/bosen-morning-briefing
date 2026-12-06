@@ -4,6 +4,12 @@
 #flcalc label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
 #flcalc input[type=number], #flcalc select { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); }
 #flcalc input[type=number]:focus, #flcalc select:focus { outline: none; border-color: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
+/* R2-O338: same-specificity :focus-visible + forced-colors outline,
+   mirroring main.css search input (shadow vanishes in forced-colors). */
+#flcalc input[type=number]:focus-visible, #flcalc select:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+@media (forced-colors: active) {
+  #flcalc input[type=number]:focus-visible, #flcalc select:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
 #flcalc .fl-sexrow { display: flex; gap: 16px; padding: 9px 0; font-size: 15px; color: var(--ink); }
 #flcalc .fl-sexrow input[type=radio] { accent-color: var(--mint); }
 #flcalc .fl-hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
