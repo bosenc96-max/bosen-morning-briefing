@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-657cc0de";
+window.__APP_JS_VERSION__ = "v6-a-1f5f9082";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -43,9 +43,13 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
 
         /* [95+ L2] 单面板分组：ensurePanel 水合新加载的期面板时复用同一逻辑。
            注意：groupPanel 在水合时调用，面板里的 section 尚未进 .cat-group，
-           与首屏解析时状态一致；已分组的面板不再重复调用（hydrateIssue 有
-           data-hydrated 守卫，见 part-05）。 */
+           与首屏解析时状态一致。R2-O283: 水合降级重试（O231）会保留
+           面板再调 hydrateIssue，data-hydrated 未置位，故入口自带幂等
+           守卫——已有直属 .cat-group 直接返回，防嵌套分组与重复 id。 */
         function groupPanel(box) {
+            for (var gi = 0; gi < box.children.length; gi++) {
+              if (box.children[gi].classList && box.children[gi].classList.contains('cat-group')) { return; }
+            }
             var sections = box.querySelectorAll('section.blk[id]');
             if (!sections.length) { return; }
             var byKey = {};
@@ -121,6 +125,20 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
         /* [95+ L2] 单个 nav 包装：ensurePanel 水合新加载的期面板时复用同一逻辑。
            注意：水合时 nav 里的链接尚未被 part-06 绑定，顺序与首屏解析一致。 */
         function wrapSecnav(nav) {
+          /* R2-O284: 水合降级重试幂等——完整结构直接复用；半残件先
+             还原链接、清残件再干净重建，不做半套复用。 */
+          var oldScroll = nav.querySelector('.secnav-scroll');
+          var oldWrap = nav.querySelector('.toc-wrap');
+          if (oldScroll && oldWrap && oldWrap.querySelector('.toc-btn') && oldWrap.querySelector('.toc-panel')) { return; }
+          if (oldScroll || oldWrap || nav.querySelector('.secnav-tools')) {
+            if (oldScroll) {
+              var kept = oldScroll.querySelectorAll('a');
+              for (var kj = 0; kj < kept.length; kj++) { nav.insertBefore(kept[kj], oldScroll); }
+              oldScroll.remove();
+            }
+            var stale = nav.querySelectorAll('.toc-wrap, .secnav-tools');
+            for (var sj = 0; sj < stale.length; sj++) { stale[sj].remove(); }
+          }
           var scroller = document.createElement('div');
           scroller.className = 'secnav-scroll';
           var links = nav.querySelectorAll('a');
@@ -4465,20 +4483,26 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
               if (!recs[i].target.hidden) { hideMine(); return; }
             }
           });
+          /* R2-O285: MutationObserver 无 unobserve——被观察集 +
+             disconnect 后对剩余目标重新 observe。 */
+          var moTargets = new Set();
+          function moWatch(panel) {
+            if (!panel) { return; }
+            moTargets.add(panel);
+            mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+          }
           var watched = [viewLatest, viewArchive];
           var _ap = allPanels();
           for (var p = 0; p < _ap.length; p++) { watched.push(_ap[p]); }
-          for (var wv = 0; wv < watched.length; wv++) {
-            if (watched[wv]) { mo.observe(watched[wv], { attributes: true, attributeFilter: ['hidden'] }); }
-          }
-          /* [95+ L3] 按需加载的面板由加载器（L1）在插入后调此钩子补注册，
-             否则切到它时本视图关不掉（预研 §5.3(o)）。 */
-          window.__part17ObservePanel = function (panel) {
-            if (panel) { mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); }
-          };
-          /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+          for (var wv = 0; wv < watched.length; wv++) { moWatch(watched[wv]); }
+          window.__part17ObservePanel = moWatch;
           window.__part17UnobservePanel = function (panel) {
-            if (panel) { mo.unobserve(panel); }
+            if (!panel || !moTargets.has(panel)) { return; }
+            moTargets.delete(panel);
+            mo.disconnect();
+            moTargets.forEach(function (t) {
+              mo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+            });
           };
         }
 
@@ -6116,20 +6140,26 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
           if (railChildTimer) { clearTimeout(railChildTimer); }
           railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
         });
+        /* R2-O285: MutationObserver 无 unobserve——mo/moChild 各维护
+           被观察集，注销时删目标后 disconnect 再重新 observe 剩余。 */
+        var moTargets = new Set();
+        var moChildTargets = new Set();
+        function moWatch(t) {
+          if (!t) { return; }
+          moTargets.add(t);
+          mo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+        }
+        function moChildWatch(t) {
+          if (!t) { return; }
+          moChildTargets.add(t);
+          moChild.observe(t, { childList: true, subtree: true });
+        }
         var railPanels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-        for (var ci = 0; ci < railPanels.length; ci++) {
-          moChild.observe(railPanels[ci], { childList: true, subtree: true });
-        }
+        for (var ci = 0; ci < railPanels.length; ci++) { moChildWatch(railPanels[ci]); }
         var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-        for (var i = 0; i < panels.length; i++) {
-          mo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
-        }
-        /* Tutorial A/B/C version bodies toggle hidden on switch; the rail
-           must rebuild then too (the panel itself does not change). */
+        for (var i = 0; i < panels.length; i++) { moWatch(panels[i]); }
         var tutBodies = document.querySelectorAll('.tut-body');
-        for (var ti = 0; ti < tutBodies.length; ti++) {
-          mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
-        }
+        for (var ti = 0; ti < tutBodies.length; ti++) { moWatch(tutBodies[ti]); }
         /* [95+ P3-I1] 号外观察补注册：首屏解析时调一次（与旧内联块同款）；
            hydrateExtra('breaking') 在懒加载面板就位后复用同一函数。
            mo 管 #breaking-detail 与各 .brk-item 的 hidden 变化（rail 重建＋
@@ -6138,11 +6168,9 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
           if (!panel || !panel.querySelector) { return; }
           var brkDetail = panel.querySelector('#breaking-detail');
           if (brkDetail) {
-            mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+            moWatch(brkDetail);
             var brkArticles = brkDetail.querySelectorAll('.brk-item');
-            for (var b = 0; b < brkArticles.length; b++) {
-              mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
-            }
+            for (var b = 0; b < brkArticles.length; b++) { moWatch(brkArticles[b]); }
           }
         };
         window.__part21ObserveBreaking(document);
@@ -6150,18 +6178,29 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
            mo 管 hidden 变化（rail 重建＋spy 同步＋history 同步），
            moChild 管面板内子节点变化（合集等 JS 生成内容，防抖重建 rail）。 */
         window.__part21ObservePanel = function (panel) {
-          mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
-          moChild.observe(panel, { childList: true, subtree: true });
+          moWatch(panel);
+          moChildWatch(panel);
         };
-        /* R2-O150: idempotent unregister (rollback / O149 eviction),
-           including breaking/tutorial descendants mo watches. */
         window.__part21UnobservePanel = function (panel) {
           if (!panel) { return; }
-          mo.unobserve(panel);
-          moChild.unobserve(panel);
+          var changed = moTargets.delete(panel);
           if (panel.querySelectorAll) {
             var watched = panel.querySelectorAll('#breaking-detail, .brk-item, .tut-body');
-            for (var wi = 0; wi < watched.length; wi++) { mo.unobserve(watched[wi]); }
+            for (var wi = 0; wi < watched.length; wi++) {
+              if (moTargets.delete(watched[wi])) { changed = true; }
+            }
+          }
+          if (changed) {
+            mo.disconnect();
+            moTargets.forEach(function (t) {
+              mo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+            });
+          }
+          if (moChildTargets.delete(panel)) {
+            moChild.disconnect();
+            moChildTargets.forEach(function (t) {
+              moChild.observe(t, { childList: true, subtree: true });
+            });
           }
           if (panel.contains && activeSecs.some(function (sec) {
             return sec && panel.contains(sec);
@@ -6360,7 +6399,11 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
             pos.push(when + qual + '有降水');
           });
           if (pos.length) { return pos.filter(function (v, i) { return pos.indexOf(v) === i; }).join('，'); }
-          if (neg || /无降水/.test(cond)) { return '无降水'; }
+          /* R2-O279: only the clause-level negation counts. A bare
+             /无降水/ scan of the whole text would turn unknown clauses
+             （是否无降水尚未知） into a definite 无降水 conclusion;
+             legitimate 无降水 clauses already set neg above. */
+          if (neg) { return '无降水'; }
           return null;
         }
         function setCard(card, open) {
@@ -6408,9 +6451,14 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
           }
         }
         /* [95+ L2] 单张天气卡水合：ensurePanel 水合新加载的期面板时复用同一逻辑
-           （插 .wx-face、绑展开/常驻按钮；重复调用会在同一卡上重复插 face，
-           故 hydrateWeatherPanel 只对新面板调用一次，data-hydrated 守卫兜底）。 */
+           （插 .wx-face、绑展开/常驻按钮）。
+           R2-O278: node-level idempotence — hydrate retry after a
+           later step threw (or coreMissing) re-runs this on cards
+           already wired; a second .wx-face/.wx-actions pair would
+           never be updated by setCard/markHome (they query the
+           first match), so bail out when actions already exist. */
         function wxCard(card) {
+          if (card.querySelector('.wx-actions')) { return; }
           var condEl = card.querySelector('.wx-cond');
           var cond = condEl ? condEl.textContent : '';
           var parts = [];
@@ -6475,6 +6523,8 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
         var cards = document.querySelectorAll('.wx-grid > .wx');
         for (var i = 0; i < cards.length; i++) { wxCard(cards[i]); }
         function wxAllToggle(sec) {
+          /* R2-O278: same retry idempotence at section level. */
+          if (sec.querySelector('.wx-all-toggle')) { return; }
           var head = sec.querySelector('.blk-head');
           if (!head) { return; }
           var allBtn = document.createElement('button');
@@ -6498,7 +6548,12 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
         for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
         markHome(home, document.getElementById('view-latest') || document);
         window.addEventListener('storage', function (e) { /* O-661 */
-          if (e && e.key === HOME_KEY) { home = e.newValue; markHome(home, document); }
+          if (!e || (e.key !== HOME_KEY && e.key !== null)) { return; }
+          /* R2-O280: key===null means another tab called
+             localStorage.clear() — the home city is gone too;
+             reset directly instead of re-reading storage. */
+          home = (e.key === null) ? null : e.newValue;
+          markHome(home, document);
         });
         if (window.matchMedia) { /* O-666 */
           var mqWide = window.matchMedia('(min-width: 861px)');
@@ -6756,21 +6811,30 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
       /* ---------- About birthdays auto age & today badge ---------- */
       (function () {
         function calcBirthdayStatus(birthStr, refDate) {
-          var parts = String(birthStr || '').split('-');
-          if (parts.length !== 3) return null;
-          var by = parseInt(parts[0], 10);
-          var bm = parseInt(parts[1], 10);
-          var bd = parseInt(parts[2], 10);
-          if (!by || !bm || !bd) return null;
+          /* R2-O281: strict shape + real calendar date + no future
+             births. Anything else returns null so the 计算中…
+             placeholder stays instead of a fabricated age. */
+          var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthStr || ''));
+          if (!m) return null;
+          var by = parseInt(m[1], 10);
+          var bm = parseInt(m[2], 10);
+          var bd = parseInt(m[3], 10);
+          if (bm < 1 || bm > 12 || bd < 1) return null;
+          var leap = (by % 4 === 0 && by % 100 !== 0) || by % 400 === 0;
+          var daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30,
+                             31, 31, 30, 31, 30, 31][bm - 1];
+          if (bd > daysInMonth) return null;
           var now = (refDate && typeof refDate.getFullYear === 'function') ? refDate : new Date();
           var ny = now.getFullYear();
           var nm = now.getMonth() + 1;
           var nd = now.getDate();
+          if (by > ny || (by === ny && (bm > nm || (bm === nm && bd > nd)))) {
+            return null; /* future birth date is invalid, not 0 岁 */
+          }
           var age = ny - by;
           if (nm < bm || (nm === bm && nd < bd)) {
             age -= 1;
           }
-          if (age < 0) age = 0;
           var isToday = (nm === bm && nd === bd);
           var label = age < 1 ? '0 岁 · 未满 1 岁' : (age + ' 岁');
           return { age: age, isToday: isToday, label: label };
@@ -6791,8 +6855,37 @@ window.__APP_JS_VERSION__ = "v6-a-657cc0de";
             card.classList.toggle('is-today', st.isToday);
           }
         }
+        /* R2-O282: age / 今天 badge follow the visitor's local date
+           (per the About copy), so a page left open across local
+           midnight — or restored from BFCache days later — must
+           recompute instead of freezing at init time. Same trio as
+           part-16's banner refresh; registration is idempotent and
+           the panel is located fresh each time (it may not be
+           hydrated yet, in which case this round is skipped). */
+        function refreshAboutBirthdays() {
+          wireAboutBirthdays(document.getElementById('view-about'));
+        }
+        var bdayRefreshWired = false;
+        function ensureBirthdayRefresh() {
+          if (bdayRefreshWired) { return; }
+          bdayRefreshWired = true;
+          window.setInterval(refreshAboutBirthdays, 60000);
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+              refreshAboutBirthdays();
+            }
+          });
+          window.addEventListener('pageshow', function (ev) {
+            if (ev && ev.persisted) { refreshAboutBirthdays(); }
+          });
+        }
         window.__calcBirthdayStatus = calcBirthdayStatus;
-        window.__wireAboutBirthdays = wireAboutBirthdays;
+        window.__wireAboutBirthdays = function (panel, refDate) {
+          ensureBirthdayRefresh();
+          wireAboutBirthdays(panel, refDate);
+        };
+        window.__refreshAboutBirthdays = refreshAboutBirthdays;
+        ensureBirthdayRefresh();
         wireAboutBirthdays(document.getElementById('view-about'));
       })();
 

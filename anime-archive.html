@@ -66,7 +66,13 @@
           else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
         }
         window.addEventListener('storage', function (e) {
-          if (e.key === 'briefing-theme') {
+          /* R2-O288: clear() (key===null) is an external reset like
+             removeItem: drop the in-memory manual choice too. */
+          if (!e || e.key === null) {
+            memManualTheme = null;
+            memStorageSnapshot = null;
+            applyTheme();
+          } else if (e.key === 'briefing-theme') {
             memManualTheme = (e.newValue === 'dark' || e.newValue === 'light') ? e.newValue : null;
             memStorageSnapshot = memManualTheme;
             applyTheme();
@@ -966,7 +972,7 @@
   syncThemeButton();
   window.addEventListener('pageshow', syncThemeButton);
   window.addEventListener('storage', function (e) {
-    if (e.key === 'briefing-theme') syncThemeButton();
+    if (!e || e.key === null || e.key === 'briefing-theme') syncThemeButton(); /* R2-O288 */
   });
   if (els.themeBtn) {
     els.themeBtn.addEventListener('click', function () {
@@ -1627,12 +1633,14 @@
       els.tocBtn.setAttribute('aria-expanded', 'false');
     }
   });
-  /* R2-O219: Escape closes the mobile directory and returns focus. */
+  /* R2-O219/O289: Escape closes the mobile directory; focus returns
+     only when it was inside drawer/toggle (O224 contract). */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !els.tocDrawer.hidden) {
+      var inside = els.tocDrawer.contains(document.activeElement) || document.activeElement === els.tocBtn;
       els.tocDrawer.hidden = true;
       els.tocBtn.setAttribute('aria-expanded', 'false');
-      els.tocBtn.focus();
+      if (inside) { e.preventDefault(); els.tocBtn.focus(); }
     }
   });
   els.topBtn.addEventListener('click', function () {

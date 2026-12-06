@@ -1428,20 +1428,26 @@
           if (railChildTimer) { clearTimeout(railChildTimer); }
           railChildTimer = setTimeout(function () { railChildTimer = null; rebuildMintRail(); }, 120);
         });
+        /* R2-O285: MutationObserver 无 unobserve——mo/moChild 各维护
+           被观察集，注销时删目标后 disconnect 再重新 observe 剩余。 */
+        var moTargets = new Set();
+        var moChildTargets = new Set();
+        function moWatch(t) {
+          if (!t) { return; }
+          moTargets.add(t);
+          mo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+        }
+        function moChildWatch(t) {
+          if (!t) { return; }
+          moChildTargets.add(t);
+          moChild.observe(t, { childList: true, subtree: true });
+        }
         var railPanels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-        for (var ci = 0; ci < railPanels.length; ci++) {
-          moChild.observe(railPanels[ci], { childList: true, subtree: true });
-        }
+        for (var ci = 0; ci < railPanels.length; ci++) { moChildWatch(railPanels[ci]); }
         var panels = wrap.querySelectorAll(':scope > [role="tabpanel"]');
-        for (var i = 0; i < panels.length; i++) {
-          mo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
-        }
-        /* Tutorial A/B/C version bodies toggle hidden on switch; the rail
-           must rebuild then too (the panel itself does not change). */
+        for (var i = 0; i < panels.length; i++) { moWatch(panels[i]); }
         var tutBodies = document.querySelectorAll('.tut-body');
-        for (var ti = 0; ti < tutBodies.length; ti++) {
-          mo.observe(tutBodies[ti], { attributes: true, attributeFilter: ['hidden'] });
-        }
+        for (var ti = 0; ti < tutBodies.length; ti++) { moWatch(tutBodies[ti]); }
         /* [95+ P3-I1] 号外观察补注册：首屏解析时调一次（与旧内联块同款）；
            hydrateExtra('breaking') 在懒加载面板就位后复用同一函数。
            mo 管 #breaking-detail 与各 .brk-item 的 hidden 变化（rail 重建＋
@@ -1450,11 +1456,9 @@
           if (!panel || !panel.querySelector) { return; }
           var brkDetail = panel.querySelector('#breaking-detail');
           if (brkDetail) {
-            mo.observe(brkDetail, { attributes: true, attributeFilter: ['hidden'] });
+            moWatch(brkDetail);
             var brkArticles = brkDetail.querySelectorAll('.brk-item');
-            for (var b = 0; b < brkArticles.length; b++) {
-              mo.observe(brkArticles[b], { attributes: true, attributeFilter: ['hidden'] });
-            }
+            for (var b = 0; b < brkArticles.length; b++) { moWatch(brkArticles[b]); }
           }
         };
         window.__part21ObserveBreaking(document);
@@ -1462,18 +1466,29 @@
            mo 管 hidden 变化（rail 重建＋spy 同步＋history 同步），
            moChild 管面板内子节点变化（合集等 JS 生成内容，防抖重建 rail）。 */
         window.__part21ObservePanel = function (panel) {
-          mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
-          moChild.observe(panel, { childList: true, subtree: true });
+          moWatch(panel);
+          moChildWatch(panel);
         };
-        /* R2-O150: idempotent unregister (rollback / O149 eviction),
-           including breaking/tutorial descendants mo watches. */
         window.__part21UnobservePanel = function (panel) {
           if (!panel) { return; }
-          mo.unobserve(panel);
-          moChild.unobserve(panel);
+          var changed = moTargets.delete(panel);
           if (panel.querySelectorAll) {
             var watched = panel.querySelectorAll('#breaking-detail, .brk-item, .tut-body');
-            for (var wi = 0; wi < watched.length; wi++) { mo.unobserve(watched[wi]); }
+            for (var wi = 0; wi < watched.length; wi++) {
+              if (moTargets.delete(watched[wi])) { changed = true; }
+            }
+          }
+          if (changed) {
+            mo.disconnect();
+            moTargets.forEach(function (t) {
+              mo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+            });
+          }
+          if (moChildTargets.delete(panel)) {
+            moChild.disconnect();
+            moChildTargets.forEach(function (t) {
+              moChild.observe(t, { childList: true, subtree: true });
+            });
           }
           if (panel.contains && activeSecs.some(function (sec) {
             return sec && panel.contains(sec);

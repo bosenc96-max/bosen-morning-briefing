@@ -9,6 +9,20 @@
         /* [95+ L2] 单个 nav 包装：ensurePanel 水合新加载的期面板时复用同一逻辑。
            注意：水合时 nav 里的链接尚未被 part-06 绑定，顺序与首屏解析一致。 */
         function wrapSecnav(nav) {
+          /* R2-O284: 水合降级重试幂等——完整结构直接复用；半残件先
+             还原链接、清残件再干净重建，不做半套复用。 */
+          var oldScroll = nav.querySelector('.secnav-scroll');
+          var oldWrap = nav.querySelector('.toc-wrap');
+          if (oldScroll && oldWrap && oldWrap.querySelector('.toc-btn') && oldWrap.querySelector('.toc-panel')) { return; }
+          if (oldScroll || oldWrap || nav.querySelector('.secnav-tools')) {
+            if (oldScroll) {
+              var kept = oldScroll.querySelectorAll('a');
+              for (var kj = 0; kj < kept.length; kj++) { nav.insertBefore(kept[kj], oldScroll); }
+              oldScroll.remove();
+            }
+            var stale = nav.querySelectorAll('.toc-wrap, .secnav-tools');
+            for (var sj = 0; sj < stale.length; sj++) { stale[sj].remove(); }
+          }
           var scroller = document.createElement('div');
           scroller.className = 'secnav-scroll';
           var links = nav.querySelectorAll('a');

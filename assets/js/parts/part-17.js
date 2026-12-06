@@ -1581,20 +1581,26 @@
               if (!recs[i].target.hidden) { hideMine(); return; }
             }
           });
+          /* R2-O285: MutationObserver 无 unobserve——被观察集 +
+             disconnect 后对剩余目标重新 observe。 */
+          var moTargets = new Set();
+          function moWatch(panel) {
+            if (!panel) { return; }
+            moTargets.add(panel);
+            mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+          }
           var watched = [viewLatest, viewArchive];
           var _ap = allPanels();
           for (var p = 0; p < _ap.length; p++) { watched.push(_ap[p]); }
-          for (var wv = 0; wv < watched.length; wv++) {
-            if (watched[wv]) { mo.observe(watched[wv], { attributes: true, attributeFilter: ['hidden'] }); }
-          }
-          /* [95+ L3] 按需加载的面板由加载器（L1）在插入后调此钩子补注册，
-             否则切到它时本视图关不掉（预研 §5.3(o)）。 */
-          window.__part17ObservePanel = function (panel) {
-            if (panel) { mo.observe(panel, { attributes: true, attributeFilter: ['hidden'] }); }
-          };
-          /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+          for (var wv = 0; wv < watched.length; wv++) { moWatch(watched[wv]); }
+          window.__part17ObservePanel = moWatch;
           window.__part17UnobservePanel = function (panel) {
-            if (panel) { mo.unobserve(panel); }
+            if (!panel || !moTargets.has(panel)) { return; }
+            moTargets.delete(panel);
+            mo.disconnect();
+            moTargets.forEach(function (t) {
+              mo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+            });
           };
         }
 

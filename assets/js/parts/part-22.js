@@ -147,7 +147,11 @@
             pos.push(when + qual + '有降水');
           });
           if (pos.length) { return pos.filter(function (v, i) { return pos.indexOf(v) === i; }).join('，'); }
-          if (neg || /无降水/.test(cond)) { return '无降水'; }
+          /* R2-O279: only the clause-level negation counts. A bare
+             /无降水/ scan of the whole text would turn unknown clauses
+             （是否无降水尚未知） into a definite 无降水 conclusion;
+             legitimate 无降水 clauses already set neg above. */
+          if (neg) { return '无降水'; }
           return null;
         }
         function setCard(card, open) {
@@ -195,9 +199,14 @@
           }
         }
         /* [95+ L2] 单张天气卡水合：ensurePanel 水合新加载的期面板时复用同一逻辑
-           （插 .wx-face、绑展开/常驻按钮；重复调用会在同一卡上重复插 face，
-           故 hydrateWeatherPanel 只对新面板调用一次，data-hydrated 守卫兜底）。 */
+           （插 .wx-face、绑展开/常驻按钮）。
+           R2-O278: node-level idempotence — hydrate retry after a
+           later step threw (or coreMissing) re-runs this on cards
+           already wired; a second .wx-face/.wx-actions pair would
+           never be updated by setCard/markHome (they query the
+           first match), so bail out when actions already exist. */
         function wxCard(card) {
+          if (card.querySelector('.wx-actions')) { return; }
           var condEl = card.querySelector('.wx-cond');
           var cond = condEl ? condEl.textContent : '';
           var parts = [];
@@ -262,6 +271,8 @@
         var cards = document.querySelectorAll('.wx-grid > .wx');
         for (var i = 0; i < cards.length; i++) { wxCard(cards[i]); }
         function wxAllToggle(sec) {
+          /* R2-O278: same retry idempotence at section level. */
+          if (sec.querySelector('.wx-all-toggle')) { return; }
           var head = sec.querySelector('.blk-head');
           if (!head) { return; }
           var allBtn = document.createElement('button');
@@ -285,7 +296,12 @@
         for (var j = 0; j < sections.length; j++) { wxAllToggle(sections[j]); }
         markHome(home, document.getElementById('view-latest') || document);
         window.addEventListener('storage', function (e) { /* O-661 */
-          if (e && e.key === HOME_KEY) { home = e.newValue; markHome(home, document); }
+          if (!e || (e.key !== HOME_KEY && e.key !== null)) { return; }
+          /* R2-O280: key===null means another tab called
+             localStorage.clear() — the home city is gone too;
+             reset directly instead of re-reading storage. */
+          home = (e.key === null) ? null : e.newValue;
+          markHome(home, document);
         });
         if (window.matchMedia) { /* O-666 */
           var mqWide = window.matchMedia('(min-width: 861px)');
@@ -543,21 +559,30 @@
       /* ---------- About birthdays auto age & today badge ---------- */
       (function () {
         function calcBirthdayStatus(birthStr, refDate) {
-          var parts = String(birthStr || '').split('-');
-          if (parts.length !== 3) return null;
-          var by = parseInt(parts[0], 10);
-          var bm = parseInt(parts[1], 10);
-          var bd = parseInt(parts[2], 10);
-          if (!by || !bm || !bd) return null;
+          /* R2-O281: strict shape + real calendar date + no future
+             births. Anything else returns null so the 计算中…
+             placeholder stays instead of a fabricated age. */
+          var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthStr || ''));
+          if (!m) return null;
+          var by = parseInt(m[1], 10);
+          var bm = parseInt(m[2], 10);
+          var bd = parseInt(m[3], 10);
+          if (bm < 1 || bm > 12 || bd < 1) return null;
+          var leap = (by % 4 === 0 && by % 100 !== 0) || by % 400 === 0;
+          var daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30,
+                             31, 31, 30, 31, 30, 31][bm - 1];
+          if (bd > daysInMonth) return null;
           var now = (refDate && typeof refDate.getFullYear === 'function') ? refDate : new Date();
           var ny = now.getFullYear();
           var nm = now.getMonth() + 1;
           var nd = now.getDate();
+          if (by > ny || (by === ny && (bm > nm || (bm === nm && bd > nd)))) {
+            return null; /* future birth date is invalid, not 0 岁 */
+          }
           var age = ny - by;
           if (nm < bm || (nm === bm && nd < bd)) {
             age -= 1;
           }
-          if (age < 0) age = 0;
           var isToday = (nm === bm && nd === bd);
           var label = age < 1 ? '0 岁 · 未满 1 岁' : (age + ' 岁');
           return { age: age, isToday: isToday, label: label };
@@ -578,7 +603,36 @@
             card.classList.toggle('is-today', st.isToday);
           }
         }
+        /* R2-O282: age / 今天 badge follow the visitor's local date
+           (per the About copy), so a page left open across local
+           midnight — or restored from BFCache days later — must
+           recompute instead of freezing at init time. Same trio as
+           part-16's banner refresh; registration is idempotent and
+           the panel is located fresh each time (it may not be
+           hydrated yet, in which case this round is skipped). */
+        function refreshAboutBirthdays() {
+          wireAboutBirthdays(document.getElementById('view-about'));
+        }
+        var bdayRefreshWired = false;
+        function ensureBirthdayRefresh() {
+          if (bdayRefreshWired) { return; }
+          bdayRefreshWired = true;
+          window.setInterval(refreshAboutBirthdays, 60000);
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+              refreshAboutBirthdays();
+            }
+          });
+          window.addEventListener('pageshow', function (ev) {
+            if (ev && ev.persisted) { refreshAboutBirthdays(); }
+          });
+        }
         window.__calcBirthdayStatus = calcBirthdayStatus;
-        window.__wireAboutBirthdays = wireAboutBirthdays;
+        window.__wireAboutBirthdays = function (panel, refDate) {
+          ensureBirthdayRefresh();
+          wireAboutBirthdays(panel, refDate);
+        };
+        window.__refreshAboutBirthdays = refreshAboutBirthdays;
+        ensureBirthdayRefresh();
         wireAboutBirthdays(document.getElementById('view-about'));
       })();

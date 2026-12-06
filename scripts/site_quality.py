@@ -132,6 +132,15 @@ R2 batch 56 (O251-O255) hardening:
   exist exactly once; its lastmod keeps the O191 contract.
 - O255: sitemap root must be {sitemap ns}urlset and entries are
   its direct ns:url children only.
+
+R2 batch 65 (O292) hardening:
+- O292: tutorial chapter anchors are frozen explicit ids in the
+  HTML (tut-sec-<ver>-...), never positional runtime ids, so
+  inserting a chapter cannot silently retarget old links. Every
+  h2/h3 inside the three version bodies (#tut-a/#tut-b/#tut-c)
+  must carry a non-empty, page-unique explicit id; a missing body,
+  a heading without an id, or a duplicated heading id hard-fails
+  as tutorial_heading_id.
 """
 import argparse
 from collections import Counter
@@ -258,6 +267,53 @@ class SiteParser(HTMLParser):
     def handle_data(self, data):
         if self.in_title:
             self.titles.append(data)
+
+
+class _TutorialHeadingParser(HTMLParser):
+    """R2-O292: collect h2/h3 ids inside #tut-a/#tut-b/#tut-c.
+
+    Ancestor tracking is stack-based and tolerant of the tutorial's
+    unclosed <p>/<li> markup: an end tag pops back to its matching
+    start tag, so a body <div> only leaves the stack at its own
+    close. Void elements never enter the stack.
+    """
+
+    _VOID = frozenset(('area', 'base', 'br', 'col', 'embed', 'hr',
+                       'img', 'input', 'link', 'meta', 'param',
+                       'source', 'track', 'wbr'))
+    _BODIES = frozenset(('tut-a', 'tut-b', 'tut-c'))
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []          # [(tag, id-or-None)]
+        self.bodies_seen = set()
+        self.headings = []       # [(body_id, tag, id-or-None)]
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        el_id = attrs.get('id')
+        if el_id in self._BODIES:
+            self.bodies_seen.add(el_id)
+        if tag in ('h2', 'h3'):
+            for _t, anc_id in reversed(self.stack):
+                if anc_id in self._BODIES:
+                    self.headings.append((anc_id, tag, el_id))
+                    break
+        if tag not in self._VOID:
+            self.stack.append((tag, el_id))
+
+    def handle_startendtag(self, tag, attrs):
+        # Self-closing headings cannot hold text, but an id-less one
+        # inside a body is still a contract breach worth recording.
+        if tag in ('h2', 'h3'):
+            self.handle_starttag(tag, attrs)
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
 
 
 def _normalise_ref(ref):
@@ -1275,6 +1331,40 @@ def inspect(root, verify_report=True):
         if sp.dup_attrs:
             fail('duplicate_attributes',
                  name + ' repeated attributes: ' + ', '.join(sorted(set(sp.dup_attrs))[:8]))
+        if name == 'tutorial-antigravity.html':
+            # R2-O292: frozen chapter anchors -- every h2/h3 in the
+            # three version bodies needs a non-empty explicit id,
+            # unique across the page, or old links silently retarget
+            # when a chapter is inserted.
+            tp = _TutorialHeadingParser()
+            try:
+                tp.feed(text)
+            except ValueError as e:
+                fail('html_read_error', name + ': ' + str(e))
+            else:
+                for body_id in ('tut-a', 'tut-b', 'tut-c'):
+                    if body_id not in tp.bodies_seen:
+                        fail('tutorial_heading_id',
+                             name + ' missing version body #' + body_id)
+                    elif not any(b == body_id for b, _t, _i in tp.headings):
+                        fail('tutorial_heading_id',
+                             name + ' #' + body_id + ' has no h2/h3 headings')
+                missing = [(b, t) for b, t, i in tp.headings
+                           if not (i and i.strip())]
+                if missing:
+                    fail('tutorial_heading_id',
+                         name + ' %d tutorial heading(s) lack an explicit '
+                         'id (first: #%s %s); positional runtime ids '
+                         'drift when chapters are inserted'
+                         % (len(missing), missing[0][0], missing[0][1]))
+                heading_ids = [i for _b, _t, i in tp.headings if i]
+                dup_headings = [x for x, n in Counter(heading_ids).items()
+                                if n > 1]
+                if dup_headings:
+                    fail('tutorial_heading_id',
+                         name + ' duplicated tutorial heading ids: '
+                         + ', '.join(dup_headings[:8]))
+                stats['tutorial_headings_checked'] = len(tp.headings)
     stats['html_pages_checked'] = len(pages)
 
     # O-939: cover the split-architecture fragments too, not just whole

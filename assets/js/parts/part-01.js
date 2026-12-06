@@ -42,9 +42,13 @@
 
         /* [95+ L2] 单面板分组：ensurePanel 水合新加载的期面板时复用同一逻辑。
            注意：groupPanel 在水合时调用，面板里的 section 尚未进 .cat-group，
-           与首屏解析时状态一致；已分组的面板不再重复调用（hydrateIssue 有
-           data-hydrated 守卫，见 part-05）。 */
+           与首屏解析时状态一致。R2-O283: 水合降级重试（O231）会保留
+           面板再调 hydrateIssue，data-hydrated 未置位，故入口自带幂等
+           守卫——已有直属 .cat-group 直接返回，防嵌套分组与重复 id。 */
         function groupPanel(box) {
+            for (var gi = 0; gi < box.children.length; gi++) {
+              if (box.children[gi].classList && box.children[gi].classList.contains('cat-group')) { return; }
+            }
             var sections = box.querySelectorAll('section.blk[id]');
             if (!sections.length) { return; }
             var byKey = {};

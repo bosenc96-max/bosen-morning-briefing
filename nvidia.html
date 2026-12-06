@@ -41,7 +41,8 @@
           if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
           else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
         }
-        window.addEventListener('storage', function (e) { if (e.key === 'briefing-theme') { applyTheme(); } });
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
       })();
     </script>
 <title>黄仁勋辞职又复职：英伟达二十三天风暴全记录｜雨梦 · 朝间读物 特刊</title>
@@ -552,6 +553,17 @@
       if (!drawer.hidden && !drawer.contains(ev.target) && ev.target !== tocBtn) {
         drawer.hidden = true;
         tocBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    /* R2-O289/O290: Escape closes the directory; focus returns to the
+       toggle only when it was inside drawer/toggle (O224 contract),
+       otherwise close silently without stealing focus. */
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !drawer.hidden) {
+        var inside = drawer.contains(document.activeElement) || document.activeElement === tocBtn;
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+        if (inside) { ev.preventDefault(); tocBtn.focus(); }
       }
     });
   }

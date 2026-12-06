@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-657cc0de";
+window.__SEARCH_JS_VERSION__ = "v6-a-1f5f9082";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1163,12 +1163,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-657cc0de";
           var map = window.__ISSUE_CUTOFF_LABELS__ || {};
           var label = map[ds];
           if (!label) { return '，数据截至时刻未标注。'; }
-          if (/^\d{1,2}:\d{2}$/.test(label)) {
+          if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(label)) { /* R2-O286: 与刊头 part-16 同口径 */
             return '，天气与榜单数据截至当日 <span id="footer-cutoff">' + label + '</span> 前后。';
           }
           if (label === '历史补录') { return '，本期为历史补录（事后整理），无当日截稿时刻。'; }
           if (label === '事后整理') { return '，本期为事后整理版，无当日截稿时刻。'; }
-          return '，本期为' + label + '，无当日截稿时刻。';
+          /* R2-O287: 未知标签转义后拼 innerHTML（深度防御）。 */
+          var esc = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+          return '，本期为' + esc + '，无当日截稿时刻。';
         }
         function fmt(ds) {
           var p = ds.split('-');
@@ -1206,22 +1208,28 @@ window.__SEARCH_JS_VERSION__ = "v6-a-657cc0de";
           }
         }
         window.syncFooterDate = syncFooter;
-        if (window.MutationObserver) {
-          var fmo = new MutationObserver(syncFooter);
-          var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
-          for (var i = 0; i < panels.length; i++) {
-            fmo.observe(panels[i], { attributes: true, attributeFilter: ['hidden'] });
-          }
+        /* R2-O285: MutationObserver 无 unobserve——维护被观察集，
+           注销时删目标后 disconnect 再对剩余目标重新 observe。 */
+        var fmoTargets = new Set();
+        var fmo = null;
+        function fmoWatch(panel) {
+          if (!fmo || !panel) { return; }
+          fmoTargets.add(panel);
+          fmo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
         }
-        /* [95+ L2] fmo 补注册：ensurePanel 水合新加载的期面板时复用，页脚日期跟随新面板。 */
-        window.__part13ObservePanel = function (panel) {
-          if (window.MutationObserver && typeof fmo !== 'undefined' && fmo) {
-            fmo.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
-          }
-        };
-        /* R2-O150: idempotent unregister (rollback / O149 eviction). */
+        if (window.MutationObserver) {
+          fmo = new MutationObserver(syncFooter);
+          var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
+          for (var i = 0; i < panels.length; i++) { fmoWatch(panels[i]); }
+        }
+        window.__part13ObservePanel = fmoWatch;
         window.__part13UnobservePanel = function (panel) {
-          if (panel && typeof fmo !== 'undefined' && fmo) { fmo.unobserve(panel); }
+          if (!panel || !fmo || !fmoTargets.has(panel)) { return; }
+          fmoTargets.delete(panel);
+          fmo.disconnect();
+          fmoTargets.forEach(function (t) {
+            fmo.observe(t, { attributes: true, attributeFilter: ['hidden'] });
+          });
         };
         syncFooter();
       })();

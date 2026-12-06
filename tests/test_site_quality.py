@@ -85,6 +85,13 @@ class TestSiteQuality(unittest.TestCase):
                          '<section class="special-col" aria-labelledby="cat-events">'
                          '<span class="special-col-count">共 1 篇</span>'
                          '<a class="special-card" href="nvidia.html">n</a></section>')
+            if name == 'tutorial-antigravity.html':
+                # R2-O292 seed: three version bodies whose h2/h3 all
+                # carry frozen explicit ids.
+                for ver in 'abc':
+                    body += (f'<div id="tut-{ver}" class="tut-body" hidden>'
+                             f'<h2 id="tut-sec-{ver}-0">T</h2>'
+                             f'<h3 id="tut-sec-{ver}-0-0">S</h3></div>')
             if name == 'anime-archive.html':
                 body += '<a href="index.html#anime">back</a>'  # dynamic route
             else:
@@ -297,6 +304,34 @@ class TestSiteQuality(unittest.TestCase):
             errors, warnings, _ = inspect(p)
             self.assertEqual(errors, [])
             self.assertEqual(warnings, [])
+
+    def test_o292_tutorial_heading_ids(self):
+        # R2-O292: missing/duplicate explicit heading ids and a
+        # missing version body all hard-fail as tutorial_heading_id;
+        # the seeded frozen ids pass.
+        cases = {
+            'heading id removed': ('<h3 id="tut-sec-a-0-0">', '<h3>'),
+            'heading id blank': ('<h3 id="tut-sec-a-0-0">', '<h3 id=" ">'),
+            'heading id duplicated': ('<h3 id="tut-sec-b-0-0">',
+                                      '<h3 id="tut-sec-a-0-0">'),
+            'version body missing': ('<div id="tut-c"', '<div id="tut-x"'),
+        }
+        for label, (old, new) in cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / 'tutorial-antigravity.html'
+                text = f.read_text(encoding='utf-8')
+                self.assertIn(old, text, label)
+                f.write_text(text.replace(old, new, 1), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('tutorial_heading_id', self.codes(errors), label)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            errors, _, stats = inspect(p)
+            self.assertNotIn('tutorial_heading_id', self.codes(errors))
+            self.assertEqual(stats['tutorial_headings_checked'], 6)
 
     def test_duplicate_ids_fail(self):
         with TemporaryDirectory() as d:
