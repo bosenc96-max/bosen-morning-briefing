@@ -627,9 +627,9 @@ def inspect(root, verify_report=True):
         (r'task_id|Environment 1|单窗口保活', 'session mechanics'),
     ]
     scan = []
-    for pat in ('*.md', 'briefing-memory/*.md', 'src/**/*.md',
-                'data/**/*.md', '*.html'):
-        scan.extend(root.glob(pat))
+    for pat in ('**/*.md', '**/*.html'):
+        scan.extend(p for p in root.glob(pat)
+                    if '.git' not in p.parts and 'node_modules' not in p.parts)
     for doc in sorted(set(scan)):
         rel = str(doc.relative_to(root))
         if doc.is_file():
@@ -655,17 +655,20 @@ def inspect(root, verify_report=True):
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             fail('invalid_quality_report', 'quality-report.json: ' + str(e))
             report = None
-        if isinstance(report, dict):
+        if not isinstance(report, dict):
+            fail('invalid_quality_report',
+                 'quality-report.json top level must be an object')
+        else:
             stale = []
             if report.get('buildVersion') != build_version:
                 stale.append(f"buildVersion {report.get('buildVersion')!r} "
                              f"!= index {build_version!r}")
             if report.get('result') != 'pass':
                 stale.append(f"result {report.get('result')!r} != 'pass'")
-            if report.get('failures'):
-                stale.append('failures non-empty')
-            if report.get('warnings'):
-                stale.append('warnings non-empty')
+            if report.get('failures') != []:
+                stale.append('failures must be present and empty list')
+            if report.get('warnings') != []:
+                stale.append('warnings must be present and empty list')
             if not report.get('generatedAt'):
                 stale.append('generatedAt missing (old-format report)')
             rstats = report.get('stats') if isinstance(report.get('stats'), dict) else {}

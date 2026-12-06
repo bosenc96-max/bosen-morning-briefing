@@ -1,7 +1,7 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-f0c7010d",
-  "generatedAt": "2026-12-06T07:32:10+00:00",
+  "buildVersion": "v6-a-2cba1b7a",
+  "generatedAt": "2026-12-06T07:47:28+00:00",
   "failures": [],
   "warnings": [],
   "stats": {
@@ -9,7 +9,7 @@
     "id_count": 96,
     "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-f0c7010d",
+    "buildVersion": "v6-a-2cba1b7a",
     "rss_items": 37,
     "sitemap_entries": 42,
     "html_pages_checked": 7,

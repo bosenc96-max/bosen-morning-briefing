@@ -37,7 +37,7 @@ RSS 口径：各期 `pubDate` 默认取当日 11:00，那是数据截止时刻�
 ## 维护者职责
 
 - **改源不改产物**：只改模板、part 脚本、CSS、片段与独立页等源文件；`index.html`、`assets/js/app.js`、`search.js`、feed/sitemap 与各派生 JSON 一律由 `node scripts/build.mjs` 生成，不手改。改了源文件必须重新构建，产物与源文件同批提交。
-- **发布前核验**：构建后跑单元测试与 `site_quality.py --strict`；推送前逐文件核对线上版本与内容计数（期数、号外数、RSS/sitemap 条数），确认底本为最新，`index.html` 最后推；推送后验线上文件与本地一致，不只看构建成功。
+- **发布前核验**：构建后跑单元测试与两阶段门禁（先 `site_quality.py --write-report --strict` 生成、再 `--verify-report --strict` 验证）；推送前逐文件核对线上版本与内容计数（期数、号外数、RSS/sitemap 条数），确认底本为最新，`index.html` 最后推；推送后验线上文件与本地一致，不只看构建成功。
 - **新期发布**：新期片段进 `data/issues/`，在 `data/rss-meta.json` 的 pending 中补人工摘要（缺失构建会报错，不许用正文截断代替）；计算器等只保留一份的模块随最新期迁移，旧期不留副本，避免 id 重复。
 - **内容与隐私**：简报内容按检查表与审稿流程走，维护者不绕过审稿直接发布；公开版个人信息按检查表 5-4 完整口径执行（含已批准例外），署名只用公开名。
 - **图标与清单**：更换任一站点图标或 `manifest.webmanifest` 后必须重新构建，让 `build-meta/integrity-manifest.json` 的哈希覆盖到新文件；integrity 清单本身勿手改。
