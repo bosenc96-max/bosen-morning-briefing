@@ -1596,11 +1596,11 @@ asyncio.run(main())</code></pre>
   </div>
   <p class="colophon">雨梦 · 朝间读物 · 精选特刊 · Antigravity 教程<br>核验基准 · 2026-11-28</p>
 </footer>
-<div class="page-toc-drawer" id="page-toc-drawer" role="navigation" aria-label="本页目录" hidden></div>
 <div class="page-fab">
   <button type="button" class="fab-btn" id="page-toc-btn" aria-expanded="false" aria-controls="page-toc-drawer">☰ 目录</button>
   <button type="button" class="fab-btn" id="page-top-btn" aria-label="回到顶部" hidden>↑ 顶部</button>
 </div>
+<div class="page-toc-drawer" id="page-toc-drawer" role="navigation" aria-label="本页目录" hidden></div>
 <script>
 (function () {
   var panels = [
@@ -1667,6 +1667,7 @@ asyncio.run(main())</code></pre>
   var activePanel = null;
   var railLinks = [];
   var railTargets = [];
+  var tocLinks = []; /* R2-O336/O337: rail + drawer */
 
   function esc(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1774,6 +1775,10 @@ asyncio.run(main())</code></pre>
     }
 
     railLinks = rail ? Array.prototype.slice.call(rail.querySelectorAll("a.rail-link[data-target]")) : [];
+    tocLinks = [];
+    [rail, drawer].forEach(function (box) {
+      if (box) { tocLinks = tocLinks.concat(Array.prototype.slice.call(box.querySelectorAll("a.rail-link[data-target]"))); }
+    });
     railTargets = railLinks.map(function (a) { return document.getElementById(a.getAttribute("data-target")); });
     updateScrollState();
   }
@@ -1810,14 +1815,18 @@ asyncio.run(main())</code></pre>
     if (pctEl) { pctEl.textContent = pct + "%"; }
     if (fillEl) { fillEl.style.width = pct + "%"; }
     if (topBtn) { topBtn.hidden = window.scrollY < 240; }
-    if (railLinks.length) {
+    if (tocLinks.length && railTargets.length) {
       var activeIdx = 0;
       for (var i = 0; i < railTargets.length; i++) {
         var el = railTargets[i];
         if (el && el.getBoundingClientRect().top <= 120) { activeIdx = i; }
       }
-      for (var j = 0; j < railLinks.length; j++) {
-        railLinks[j].classList.toggle("is-active", j === activeIdx);
+      var activeId = railTargets[activeIdx] ? railTargets[activeIdx].id : null;
+      for (var j = 0; j < tocLinks.length; j++) {
+        var on = activeId !== null && tocLinks[j].getAttribute("data-target") === activeId;
+        tocLinks[j].classList.toggle("is-active", on);
+        if (on) { tocLinks[j].setAttribute("aria-current", "location"); }
+        else { tocLinks[j].removeAttribute("aria-current"); }
       }
     }
   }
@@ -1828,6 +1837,14 @@ asyncio.run(main())</code></pre>
       var open = drawer.hidden;
       drawer.hidden = !open;
       tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      /* R2-O336: opening the drawer brings the current chapter
+         into view (nearest, no focus steal; reduced-motion auto). */
+      if (open) {
+        var cur = drawer.querySelector("a.rail-link.is-active");
+        if (cur && cur.scrollIntoView) {
+          cur.scrollIntoView({ block: "nearest", behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+        }
+      }
     });
     document.addEventListener("click", function (ev) {
       if (!drawer.hidden && !drawer.contains(ev.target) && ev.target !== tocBtn) {
@@ -1852,6 +1869,11 @@ asyncio.run(main())</code></pre>
       window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
     });
   }
+  /* R2-O335 (maintenance hang): progress recalculates on
+     init/scroll/resize only. If this page gains images, web
+     fonts (@font-face) or collapsible height-changing blocks
+     (<details>), add ResizeObserver or load/fonts.ready
+     recalculation in the same wave. */
   window.addEventListener("scroll", updateScrollState, { passive: true });
   window.addEventListener("resize", updateScrollState);
 
@@ -1954,6 +1976,6 @@ asyncio.run(main())</code></pre>
   window.addEventListener("hashchange", openFromHash);
 })();
 </script>
-    <script src="assets/js/update-notice.js?v=452dd789" defer></script>
+    <script src="assets/js/update-notice.js?v=11cfcbcd" defer></script>
   </body>
 </html>

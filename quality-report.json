@@ -1,9 +1,9 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-87e7cc1f",
-  "generatedAt": "2026-12-06T14:47:26+00:00",
-  "integrityManifestSha256": "3865d745310bb86f560983ddd3efa80a7a518be82a3f665925c03a9724ddbb5d",
-  "checkerSha256": "654c3171526923a43fe7f2ae05aaa0df12a6692eef53d62d074fdba85f5772ff",
+  "buildVersion": "v6-a-e99a47c1",
+  "generatedAt": "2026-12-06T15:50:48+00:00",
+  "integrityManifestSha256": "513ed7f52f4494ea34c8803bbf3cebfe5fe85587fa3e0ba02d8fc9e3a1941365",
+  "checkerSha256": "f8b1cd5d3090fd6f6a4de78e9232397292b3db0e9a1d6c9d8f9457e4ab0f58db",
   "failures": [],
   "warnings": [],
   "stats": {
@@ -11,7 +11,7 @@
     "id_count": 98,
     "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-87e7cc1f",
+    "buildVersion": "v6-a-e99a47c1",
     "rss_items": 37,
     "sitemap_entries": 6,
     "tutorial_anchor_baseline_checked": 155,
