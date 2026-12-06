@@ -315,6 +315,7 @@
             if (typeof window.__part21ObserveBreaking === 'function') window.__part21ObserveBreaking(panel);
           } else if (key === 'about') {
             if (typeof window.__wireAboutGallery === 'function') window.__wireAboutGallery(panel);
+            if (typeof window.__wireAboutBirthdays === 'function') window.__wireAboutBirthdays(panel);
             if (typeof window.__part21ObservePanel === 'function') window.__part21ObservePanel(panel);
           }
           if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy();

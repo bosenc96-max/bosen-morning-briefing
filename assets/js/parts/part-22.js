@@ -440,3 +440,45 @@
         window.__wireAboutGallery = wireAboutGallery;
         wireAboutGallery(document.getElementById('view-about'));
       })();
+      /* ---------- About birthdays auto age & today badge ---------- */
+      (function () {
+        function calcBirthdayStatus(birthStr, refDate) {
+          var parts = String(birthStr || '').split('-');
+          if (parts.length !== 3) return null;
+          var by = parseInt(parts[0], 10);
+          var bm = parseInt(parts[1], 10);
+          var bd = parseInt(parts[2], 10);
+          if (!by || !bm || !bd) return null;
+          var now = (refDate && typeof refDate.getFullYear === 'function') ? refDate : new Date();
+          var ny = now.getFullYear();
+          var nm = now.getMonth() + 1;
+          var nd = now.getDate();
+          var age = ny - by;
+          if (nm < bm || (nm === bm && nd < bd)) {
+            age -= 1;
+          }
+          if (age < 0) age = 0;
+          var isToday = (nm === bm && nd === bd);
+          var label = age < 1 ? '0 岁 · 未满 1 岁' : (age + ' 岁');
+          return { age: age, isToday: isToday, label: label };
+        }
+        function wireAboutBirthdays(panel, refDate) {
+          var viewAbout = panel || document.getElementById('view-about');
+          if (!viewAbout) return;
+          var cards = viewAbout.querySelectorAll('.bday-card[data-birth]');
+          if (!cards || !cards.length) return;
+          for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            var st = calcBirthdayStatus(card.getAttribute('data-birth'), refDate);
+            if (!st) continue;
+            var ageEl = card.querySelector('[data-bday-age]');
+            if (ageEl) ageEl.textContent = st.label;
+            var todayEl = card.querySelector('.bday-today');
+            if (todayEl) todayEl.hidden = !st.isToday;
+            card.classList.toggle('is-today', st.isToday);
+          }
+        }
+        window.__calcBirthdayStatus = calcBirthdayStatus;
+        window.__wireAboutBirthdays = wireAboutBirthdays;
+        wireAboutBirthdays(document.getElementById('view-about'));
+      })();
