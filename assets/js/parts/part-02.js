@@ -19,7 +19,7 @@
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'toc-btn';
-          btn.setAttribute('aria-haspopup', 'true');
+          /* O039: disclosure panel, no menu semantics */
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-label', '打开本期目录');
           btn.innerHTML = ICON;

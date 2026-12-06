@@ -6,12 +6,26 @@
  * 规则（Bosen 已批准裁决）：
  * - 首页横幅 / 导航红点 / 列表未读标识：发布时间后 [0, 336h) 半开区间；
  * - NEW 标签：[0, 168h) 半开区间，仅按发布时间；
+ * - 进列表只消入口红点（listSeen，R2-O004 裁决 A，2026-12-06）：
+ *   进入号外列表 / specials.html 只记 listSeen，不记 visited；列表
+ *   单篇未读点与首页横幅仍按 visited，逐篇正文前台停留累计 >= 3 秒
+ *   才记 visited 并消该篇未读点/横幅。入口红点计数 = 有效期内既未
+ *   进过列表（listSeen）又未读满 3 秒（visited）的条目；
  * - 关闭横幅（dismissed）不等同于已读（visited）：关掉横幅后红点与
- *   列表未读仍保留；正文前台停留累计 >= 3 秒才记 visited；
+ *   列表未读仍保留；
  * - 多篇并行时首页只展最新 1 篇横幅，附「查看其他新更新」入口；
+ * - 回前台时距上次成功拉取清单超过 5 分钟则节流重拉（R2-O006），
+ *   不做定时轮询；重拉先刷新 items 并 pruneState，再判 listSeen，
+ *   且只标记「基线集」内的条目（启动/主动进列表时在有效窗口内的
+ *   条目，重拉永不更新基线）——重拉新发现的条目不在当前列表 DOM
+ *   里，绝不因「人正停在列表页」被顺带吞掉入口红点，第二次重拉
+ *   亦然；主动重新进列表才标记并更新基线；
  * - 状态存 localStorage 单键 bosen_update_notice_state_v1
- *   {visited:[], dismissed:[]}；50 条为软性管理阈值——有效期内记录
- *   全部保留绝不裁剪，只清理已满 336h 的过期记录；
+ *   {visited:[], dismissed:[], listSeen:[]}（旧状态缺 listSeen 时
+ *   按空集兼容；存量已被旧逻辑误写进 visited 的条目无法与真读满
+ *   3 秒区分、不可逆，只能靠新条目恢复语义）；50 条为软性管理
+ *   阈值——有效期内记录全部保留绝不裁剪，只清理已满 336h 的
+ *   过期记录；
  * - localStorage 不可用（无痕等）时退化为本页内存状态；清单加载失败
  *   静默降级，不展示错误横幅、不阻断页面。
  * 状态仅在同一设备、同一常规浏览器、同一域名下有效。
@@ -23,6 +37,7 @@
   var WINDOW_MS = 336 * HOUR; /* 横幅 / 红点 / 未读：14 天 */
   var NEW_MS = 168 * HOUR;    /* NEW 标签：7 天 */
   var READ_MS = 3000;         /* 前台停留满 3 秒记 visited */
+  var REFETCH_MS = 5 * 60 * 1000; /* 回前台重拉清单节流：5 分钟（R2-O006） */
   var STATE_KEY = 'bosen_update_notice_state_v1';
   var TYPE_LABEL = { extra: '号外', special: '特刊', tutorial: '教程' };
 
@@ -39,8 +54,14 @@
     var age = ageMs(item, now);
     return age >= 0 && age < NEW_MS;
   }
+  /* 状态字段统一取法：旧状态（R2-O004 前）没有 listSeen，按空集兼容，
+     纯逻辑各入口都走这里，调用方传旧形状也不会崩。 */
+  function stateList(state, key) {
+    return (state && Array.isArray(state[key])) ? state[key] : [];
+  }
   /* 清理：只移除清单中已满 336h 的过期记录；有效期内记录全部保留
-     （49/50/51 条乃至更多都不裁剪）；清单外的 id 无法证明过期，保留。 */
+     （49/50/51 条乃至更多都不裁剪）；清单外的 id 无法证明过期，保留。
+     listSeen 与 visited/dismissed 同口径清理（R2-O004）。 */
   function pruneState(state, items, now) {
     var byId = {};
     items.forEach(function (it) { byId[it.id] = it; });
@@ -50,38 +71,105 @@
       return ageMs(it, now) < WINDOW_MS;
     }
     return {
-      visited: state.visited.filter(keep),
-      dismissed: state.dismissed.filter(keep),
+      visited: stateList(state, 'visited').filter(keep),
+      dismissed: stateList(state, 'dismissed').filter(keep),
+      listSeen: stateList(state, 'listSeen').filter(keep),
     };
   }
+  /* 分类（R2-O004 裁决 A 拆状态）：
+     - marks.unread（列表单篇未读点）与 banner（首页横幅）只看 visited：
+       进过列表不消，逐篇读满 3 秒才消；
+     - 入口红点计数（entryExtra/entrySpecial）看 listSeen 且未 visited：
+       进列表即消入口红点，直接读满 3 秒（没进过列表）同样消。
+     unreadExtra/unreadSpecial 保留为入口计数的兼容别名（渲染层在用），
+     语义已是「入口待查看数」，不再是「未读数」。 */
   function classify(items, state, now) {
     var visited = {};
     var dismissed = {};
-    state.visited.forEach(function (id) { visited[id] = true; });
-    state.dismissed.forEach(function (id) { dismissed[id] = true; });
+    var listSeen = {};
+    stateList(state, 'visited').forEach(function (id) { visited[id] = true; });
+    stateList(state, 'dismissed').forEach(function (id) { dismissed[id] = true; });
+    stateList(state, 'listSeen').forEach(function (id) { listSeen[id] = true; });
     var banner = [];
-    var unreadExtra = 0;
-    var unreadSpecial = 0; /* special + tutorial 共用精选特刊入口 */
+    var entryExtra = 0;
+    var entrySpecial = 0; /* special + tutorial 共用精选特刊入口 */
     var marks = {};
     items.forEach(function (it) {
       if (it.status !== 'published') return;
       var fresh = isNew(it, now);
-      var unread = inWindow(it, now) && !visited[it.id];
+      var inWin = inWindow(it, now);
+      var unread = inWin && !visited[it.id];
       marks[it.id] = { isNew: fresh, unread: unread };
-      if (unread) {
-        if (it.type === 'extra') unreadExtra++;
-        else unreadSpecial++;
-        if (!dismissed[it.id]) banner.push(it);
+      if (inWin && !listSeen[it.id] && !visited[it.id]) {
+        if (it.type === 'extra') entryExtra++;
+        else entrySpecial++;
       }
+      if (unread && !dismissed[it.id]) banner.push(it);
     });
     banner.sort(function (a, b) { return Date.parse(b.publishedAt) - Date.parse(a.publishedAt); });
-    return { banner: banner, unreadExtra: unreadExtra, unreadSpecial: unreadSpecial, marks: marks };
+    return {
+      banner: banner,
+      entryExtra: entryExtra, entrySpecial: entrySpecial,
+      unreadExtra: entryExtra, unreadSpecial: entrySpecial,
+      marks: marks,
+    };
+  }
+  /* 进列表记 listSeen（纯逻辑，R2-O004）：只写 listSeen，绝不碰
+     visited/dismissed。eligibleIds 为可选白名单（对象 id->true）：
+     回前台重拉后只标记基线集内的条目，新发现条目不在当前列表
+     DOM 里，不得顺带标记、吞掉入口红点（R2-O006 微调）。
+     返回 {state: 新状态对象, changed: 是否有新增}，不改入参。 */
+  function addListSeen(state, items, types, now, eligibleIds) {
+    var listSeen = stateList(state, 'listSeen').slice();
+    var changed = false;
+    items.forEach(function (it) {
+      if (it.status !== 'published') return;
+      if (types.indexOf(it.type) === -1) return;
+      if (!inWindow(it, now)) return;
+      if (eligibleIds && !eligibleIds[it.id]) return;
+      if (listSeen.indexOf(it.id) === -1) { listSeen.push(it.id); changed = true; }
+    });
+    return {
+      state: {
+        visited: stateList(state, 'visited').slice(),
+        dismissed: stateList(state, 'dismissed').slice(),
+        listSeen: listSeen,
+      },
+      changed: changed,
+    };
+  }
+  /* 边界时刻（R2-O005）：含发布时间 t 本身，未来条目到点自动激活，
+     不必等回前台等偶然事件；另含 NEW 到期与 336h 窗口到期。 */
+  function boundaryEdges(item) {
+    var t = Date.parse(item.publishedAt);
+    return [t, t + NEW_MS, t + WINDOW_MS];
+  }
+  /* 回前台是否重拉清单（R2-O006）：距上次成功拉取超过节流阈值才拉；
+     从未成功过（lastSuccessAt 为 0/空）视为可拉；在途请求不重复发。 */
+  function shouldRefetch(lastSuccessAt, now, inFlight) {
+    if (inFlight) return false;
+    if (!lastSuccessAt) return true;
+    return now - lastSuccessAt > REFETCH_MS;
+  }
+  /* 列表行/卡片可访问名（R2-O007，大森改方案）：不插 sr-only span
+     （免污染站内搜索 DOM 索引），改动态维护交互元素的 aria-label：
+     未读时在缓存的 base label 后缀「（未读）」，NEW 亦保留后缀
+     （aria-label 会覆盖子文本，NEW 标签文字否则读不到）；都无则
+     返回 base 本身，调用方据此恢复原 aria-label 或移除。 */
+  function rowAriaLabel(baseLabel, mark) {
+    var suffix = '';
+    if (mark && mark.unread) suffix += '（未读）';
+    if (mark && mark.isNew) suffix += '（NEW）';
+    return (baseLabel || '') + suffix;
   }
 
   var api = {
-    WINDOW_MS: WINDOW_MS, NEW_MS: NEW_MS, READ_MS: READ_MS, STATE_KEY: STATE_KEY,
+    WINDOW_MS: WINDOW_MS, NEW_MS: NEW_MS, READ_MS: READ_MS,
+    REFETCH_MS: REFETCH_MS, STATE_KEY: STATE_KEY,
     ageMs: ageMs, inWindow: inWindow, isNew: isNew,
     pruneState: pruneState, classify: classify,
+    addListSeen: addListSeen, boundaryEdges: boundaryEdges,
+    shouldRefetch: shouldRefetch, rowAriaLabel: rowAriaLabel,
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -99,18 +187,24 @@
     } catch (e) { return false; }
   })();
 
+  function emptyState() { return { visited: [], dismissed: [], listSeen: [] }; }
   function loadState() {
-    if (!storageOk) return memoryState || { visited: [], dismissed: [] };
+    if (!storageOk) return memoryState || emptyState();
     try {
       var raw = window.localStorage.getItem(STATE_KEY);
-      if (!raw) return { visited: [], dismissed: [] };
+      if (!raw) return emptyState();
       var parsed = JSON.parse(raw);
+      function strings(v) {
+        return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+      }
       return {
-        visited: Array.isArray(parsed.visited) ? parsed.visited.filter(function (x) { return typeof x === 'string'; }) : [],
-        dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed.filter(function (x) { return typeof x === 'string'; }) : [],
+        visited: strings(parsed.visited),
+        dismissed: strings(parsed.dismissed),
+        /* 旧状态无 listSeen 字段：补空集兼容（R2-O004） */
+        listSeen: strings(parsed.listSeen),
       };
     } catch (e) {
-      return memoryState || { visited: [], dismissed: [] };
+      return memoryState || emptyState();
     }
   }
   function saveState(state) {
@@ -161,6 +255,13 @@
   var items = [];
   var state = loadState();
   var current = null; /* classify 结果 */
+  var lastManifestSuccessAt = 0; /* 上次成功拉取清单时刻（R2-O006 节流基点） */
+  var manifestInFlight = false;
+  /* listSeen 基线集（R2-O006 防吞）：启动/主动进列表时在有效窗口内
+     的条目 id 集；回前台重拉只标记基线内条目且永不更新基线，
+     重拉新发现条目（不在当前列表 DOM 里）入口红点保留到主动
+     重新进列表或刷新页面为止。null = 尚未成功启动拉取。 */
+  var listBaselineIds = null;
 
   function itemById(id) {
     for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
@@ -211,14 +312,30 @@
     }
   }
 
-  function markRow(el, mark) {
+  /* el = 标题元素（挂 NEW 标签/未读点），labelEl = 交互元素本身
+     （号外行 button / 特刊卡与下拉条目 a），aria-label 维护在它身上。
+     R2-O007（大森改方案）：不插 sr-only span，改动态维护 aria-label，
+     base label 首次计算后缓存 data-base-label——必须在注入 NEW/未读点
+     之前取，且之后永不重算，否则后缀会层层叠加、NEW 字样混进 base。
+     原本就有 aria-label 的元素，base 取原值、恢复时写回原值；原本
+     没有的，base 取规范化 textContent，恢复时移除 aria-label 还原
+     自然可访问名（data-update-had-label 区分两种情形）。 */
+  function markRow(el, mark, labelEl) {
     if (!el || !mark) return;
+    var host = labelEl || el;
+    if (!host.getAttribute('data-base-label')) {
+      var origLabel = host.getAttribute('aria-label');
+      host.setAttribute('data-update-had-label', origLabel ? '1' : '0');
+      host.setAttribute('data-base-label',
+        origLabel || (host.textContent || '').replace(/\s+/g, ' ').trim());
+    }
     var tag = el.querySelector('.update-new-tag');
     var dot = el.querySelector('.update-unread-dot');
     if (mark.isNew && !tag) {
       tag = document.createElement('span');
       tag.className = 'update-new-tag';
       tag.textContent = 'NEW';
+      tag.setAttribute('aria-hidden', 'true'); /* NEW 已进 aria-label 后缀，避免重复读 */
       el.appendChild(tag);
     } else if (!mark.isNew && tag) tag.remove();
     if (mark.unread && !dot) {
@@ -227,6 +344,15 @@
       dot.setAttribute('aria-hidden', 'true');
       el.appendChild(dot);
     } else if (!mark.unread && dot) dot.remove();
+    var base = host.getAttribute('data-base-label');
+    var label = rowAriaLabel(base, mark);
+    if (label !== base) {
+      if (host.getAttribute('aria-label') !== label) host.setAttribute('aria-label', label);
+    } else if (host.getAttribute('data-update-had-label') === '1') {
+      if (host.getAttribute('aria-label') !== base) host.setAttribute('aria-label', base);
+    } else if (host.hasAttribute('aria-label')) {
+      host.removeAttribute('aria-label');
+    }
   }
 
   function homeLatestActive() {
@@ -311,20 +437,20 @@
       /* 号外列表行（面板懒加载，行出现后由 MutationObserver 再触发） */
       var rows = document.querySelectorAll('[data-brk-open]');
       rows.forEach(function (row) {
-        markRow(row.querySelector('.coll-title') || row, current.marks[row.getAttribute('data-brk-open')]);
+        markRow(row.querySelector('.coll-title') || row, current.marks[row.getAttribute('data-brk-open')], row);
       });
       /* 精选特刊下拉条目 */
       var drops = document.querySelectorAll('.special-item[href]');
       drops.forEach(function (a) {
         var it = itemByHref(a.getAttribute('href'));
-        if (it) markRow(a.querySelector('.special-item-title') || a, current.marks[it.id]);
+        if (it) markRow(a.querySelector('.special-item-title') || a, current.marks[it.id], a);
       });
     }
     if (isSpecials) {
       var cards = document.querySelectorAll('.special-card[href]');
       cards.forEach(function (a) {
         var it = itemByHref(a.getAttribute('href'));
-        if (it) markRow(a.querySelector('.special-card-title') || a, current.marks[it.id]);
+        if (it) markRow(a.querySelector('.special-card-title') || a, current.marks[it.id], a);
       });
     }
   }
@@ -335,8 +461,8 @@
     var now = Date.now();
     var next = Infinity;
     items.forEach(function (it) {
-      var t = Date.parse(it.publishedAt);
-      [t + NEW_MS, t + WINDOW_MS].forEach(function (edge) {
+      /* 含 t 本身（R2-O005）：未来条目到点自动激活 */
+      boundaryEdges(it).forEach(function (edge) {
         if (edge > now && edge < next) next = edge;
       });
     });
@@ -348,7 +474,8 @@
     var loaded = loadState();
     state = pruneState(loaded, items, Date.now());
     if (state.visited.length !== loaded.visited.length
-      || state.dismissed.length !== loaded.dismissed.length) {
+      || state.dismissed.length !== loaded.dismissed.length
+      || state.listSeen.length !== loaded.listSeen.length) {
       saveState(state); /* 到期清理同步写回存储（S-04） */
     }
     current = classify(items, state, Date.now());
@@ -398,23 +525,35 @@
     } else if (document.visibilityState === 'visible') {
       timer.last = nowMs(); /* 恢复前台重设计时基点，后台时长不计 */
       refresh(); /* S-04：恢复前台重算窗口分类 */
+      maybeRefetchManifest(); /* R2-O006：超节流阈值才重拉清单 */
     }
   });
 
-  function markListSeen(types) {
-    var changed = false;
-    items.forEach(function (it) {
-      if (types.indexOf(it.type) !== -1 && inWindow(it, Date.now()) && state.visited.indexOf(it.id) === -1) {
-        state.visited.push(it.id); changed = true;
-      }
-    });
-    if (changed) { state = pruneState(state, items, Date.now()); saveState(state); refresh(); }
+  /* 进列表只记 listSeen（R2-O004 裁决 A）：入口红点消，未读点/横幅
+     不动。eligibleIds 仅回前台重拉后传入（基线集），防吞新条目
+     红点（见 addListSeen 注释）；正常进列表不传，标记全部有效期
+     内条目。 */
+  function markListSeen(types, eligibleIds) {
+    var result = addListSeen(state, items, types, Date.now(), eligibleIds);
+    if (result.changed) {
+      state = pruneState(result.state, items, Date.now());
+      saveState(state);
+      refresh();
+    }
   }
-  function syncReadingTarget() {
-    if (isSpecials) markListSeen(['special', 'tutorial']);
+  function syncReadingTarget(eligibleIds) {
+    if (!eligibleIds) {
+      /* 启动/主动导航（点标签、hash/popstate）：
+         以当前有效窗口内条目为新基线；重拉/被动同步传入基线集时
+         不更新，否则第二次重拉就会把新条目吞掉。 */
+      listBaselineIds = {};
+      var baseNow = Date.now();
+      items.forEach(function (it) { if (inWindow(it, baseNow)) listBaselineIds[it.id] = true; });
+    }
+    if (isSpecials) markListSeen(['special', 'tutorial'], eligibleIds);
     if (isHome) {
       var tabB = document.getElementById('tab-breaking');
-      if (tabB && tabB.getAttribute('aria-selected') === 'true') markListSeen(['extra']);
+      if (tabB && tabB.getAttribute('aria-selected') === 'true') markListSeen(['extra'], eligibleIds);
       var hash = (window.location.hash || '').replace(/^#/, '');
       var detail = hash ? document.getElementById(hash) : null;
       if (hash.indexOf('brk-') === 0 && itemById(hash) && detail && detail.offsetParent !== null) startTimer(hash);
@@ -438,24 +577,45 @@
 
   /* ---------- 启动 ---------- */
 
-  function boot() {
-    var manifestUrl = 'data/updates-manifest.json';
-    fetch(manifestUrl, { credentials: 'same-origin' })
+  /* 拉取清单（boot 与回前台重拉共用，R2-O006）。
+     重拉成功后先刷新 items + pruneState 并渲染，再以基线集判
+     listSeen（大森微调）：新发现条目不在当前列表 DOM 里，若按
+     「人正停在列表页」全量标记，入口红点会被吞掉、读者无从知晓；
+     基线集不随重拉更新，第二次重拉同样吞不掉。
+     失败静默保留旧清单与旧状态，不展示错误横幅、不阻断页面。 */
+  function loadManifest(isRefetch) {
+    if (manifestInFlight) return;
+    manifestInFlight = true;
+    var eligibleIds = isRefetch ? (listBaselineIds || {}) : null;
+    var opts = { credentials: 'same-origin' };
+    if (isRefetch) opts.cache = 'no-cache'; /* 重拉绕过托管层短缓存 */
+    fetch('data/updates-manifest.json', opts)
       .then(function (res) { if (!res.ok) throw new Error('manifest ' + res.status); return res.json(); })
       .then(function (data) {
+        manifestInFlight = false;
         if (!data || !Array.isArray(data.items)) return;
         items = data.items.filter(function (it) {
           return it && it.id && it.type && it.title && it.url && it.publishedAt && !Number.isNaN(Date.parse(it.publishedAt));
         });
+        lastManifestSuccessAt = Date.now();
         state = pruneState(loadState(), items, Date.now());
         saveState(state);
         current = classify(items, state, Date.now());
         render();
         scheduleBoundaryRefresh();
-        syncReadingTarget();
+        syncReadingTarget(eligibleIds);
       })
-      .catch(function () { /* 静默降级：不展示错误横幅、不阻断核心页面 */ });
+      .catch(function () {
+        manifestInFlight = false;
+        /* 静默降级：保留旧清单，不展示错误横幅、不阻断核心页面 */
+      });
   }
+  function maybeRefetchManifest() {
+    if (shouldRefetch(lastManifestSuccessAt, Date.now(), manifestInFlight)) {
+      loadManifest(true);
+    }
+  }
+  function boot() { loadManifest(false); }
 
   window.addEventListener('hashchange', function () { pendingOpenToken++; refresh(); syncReadingTarget(); });
   window.addEventListener('popstate', function () { pendingOpenToken++; refresh(); syncReadingTarget(); });
@@ -481,7 +641,7 @@
           var detail = document.getElementById(openId);
           if (detail && detail.offsetParent !== null) { startTimer(openId); return; }
           if (++tries < 20) { window.setTimeout(waitVisible, 250); return; } /* 慢加载等正文显示 */
-          syncReadingTarget();
+          syncReadingTarget(listBaselineIds || {}); /* 非主动进列表，不更新基线防吞红点 */
         })();
         break;
       }
@@ -498,7 +658,8 @@
         });
       });
       if (!relevant || moTimer) return;
-      moTimer = window.setTimeout(function () { moTimer = null; render(); syncReadingTarget(); }, 300);
+      /* 懒加载行出现属被动同步：传基线集，不更新基线防吞重拉新条目红点 */
+      moTimer = window.setTimeout(function () { moTimer = null; render(); syncReadingTarget(listBaselineIds || {}); }, 300);
     });
     var breakingPanel = document.getElementById('view-breaking');
     if (breakingPanel) mo.observe(breakingPanel, { childList: true, subtree: true });

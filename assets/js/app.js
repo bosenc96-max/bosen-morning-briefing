@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-a72e7133";
+window.__APP_JS_VERSION__ = "v6-a-4721256e";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -131,7 +131,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'toc-btn';
-          btn.setAttribute('aria-haspopup', 'true');
+          /* O039: disclosure panel, no menu semantics */
           btn.setAttribute('aria-expanded', 'false');
           btn.setAttribute('aria-label', '打开本期目录');
           btn.innerHTML = ICON;
@@ -303,6 +303,28 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
       })();
 
       (function () {
+        /* R2-O044/O008 shared helpers (app.js loads before search.js, so
+           search parts can use these at interaction time; callers still
+           guard with typeof / ternary fallbacks). */
+        window.__scrollBehavior = window.__scrollBehavior || function () {
+          return (window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
+        };
+        /* R2-O008: a user-initiated navigation cancels any in-flight
+           deep-link route; route-synthesised clicks set __routeDriving
+           (part-21) and are exempt so the router cannot kill itself. */
+        window.__userNav = window.__userNav || function () {
+          if (!window.__routeDriving && typeof window.__invalidateRoute === 'function') {
+            window.__invalidateRoute();
+          }
+        };
+        /* R2-O040: move keyboard/reader focus to a jump target without
+           disturbing the (possibly smooth) scroll. */
+        window.__focusSection = window.__focusSection || function (el) {
+          if (!el) { return; }
+          if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); }
+          try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        };
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
         var viewLatest = document.getElementById('view-latest');
@@ -354,7 +376,10 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
              会把刚恢复的位置顶回 0；下一帧再涂一次，确保我方恢复胜出。
              非 popstate 的点按路径下浏览器不做恢复，重涂同值，无闪烁。 */
           if (y !== 0) {
-            window.requestAnimationFrame(function () { apply(); });
+            window.requestAnimationFrame(function () {
+              if (window.__scrollView !== key) { return; } /* R2-O013: view changed since */
+              apply();
+            });
           }
         };
 
@@ -527,6 +552,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
             .some(function (k) { return typeof window[k] !== 'function'; });
           if (!coreMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           if (ds) { panelCache[ds] = panel; }
+          applyBackLabels(); /* R2-O011: newly planted back button inherits origin label */
         }
         /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
            view-YYYY-MM-DD 互斥（最新日期永远走 view-latest，不取期文件）。
@@ -725,6 +751,8 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
         /* [95+ P3-I1] 读当前令牌，供 part-17 extras 异步切换完成时判 stale。 */
         window.__getNavToken = function () { return navToken; };
         function showLatest(fromOrigin) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          hideLoadStatus(); /* R2-O010: abandon any stale loading/error bar */
           navToken++;
           if (!fromOrigin) {
             issueOrigin = 'archive';
@@ -735,6 +763,8 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           settleScroll('view-latest');
         }
         function showArchive() {
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          hideLoadStatus(); /* R2-O010 */
           navToken++;
           rememberScroll();
           hideAll(); viewArchive.hidden = false; setTabs(false);
@@ -743,6 +773,8 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
         /* [95+ L2] 异步化：先 await ensurePanel 再改 hidden；返回 Promise<面板|null>。
            同一日期只加载一份（ensurePanel 内去重）；view-latest 与 view-YYYY-MM-DD 互斥。 */
         function showIssue(date) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          hideLoadStatus(); /* R2-O010: clear old bar before (re)loading */
           navToken++;
           var tok = navToken;
           if (date === latestDate) { showLatest(issueOrigin !== 'archive'); return Promise.resolve(viewLatest); }
@@ -766,7 +798,11 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               if (known) {
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {
-                showArchive();
+                /* Internal continuation, not fresh user navigation: do not
+                   invalidate a route that started after this load (R2-O008). */
+                var _prevDriving = window.__routeDriving;
+                window.__routeDriving = true;
+                try { showArchive(); } finally { window.__routeDriving = _prevDriving; }
                 showLoadStatus('error', '未找到 ' + date + ' 的简报，已回到往期藏卷。'); /* O-565 */
               }
               return null;
@@ -1148,6 +1184,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
                   state.targets.push(target);
                   state.refs.push(resolveRef(target));
                   link.addEventListener('click', function () {
+                    if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: in-page jump supersedes pending deep link */
                     state.clickedAt = Date.now();
                     setActive(state, link);
                     centerLink(scroller, link);
@@ -1383,7 +1420,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               scroller._progTarget = best;
               scroller._progAt = Date.now();
               scroller._userDriven = false;
-              scroller.scrollTo({ left: best, behavior: 'smooth' });
+              scroller.scrollTo({ left: best, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
             }
             scroller.addEventListener('scroll', function () {
               updateFade(scroller);
@@ -1515,9 +1552,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               scroller._progTarget = target;
               scroller._progAt = Date.now();
               scroller._userDriven = false;
-              var reduce = window.matchMedia &&
-                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-              scroller.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+              scroller.scrollTo({ left: target, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
             }
             state.followLink = followLink;
             state.requestSettle = requestSettle;
@@ -1705,6 +1740,15 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           themeBtns[t].addEventListener('click', toggleSiteTheme);
         }
         window.addEventListener('pageshow', syncSiteTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (syncSiteTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { syncSiteTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
         window.addEventListener('storage', function (e) {
           if (!e || e.key === null || e.key === 'briefing-theme') {
             syncSiteTheme();
@@ -1837,27 +1881,10 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
         window.__wireCopyButtons = wireCopyButtons;
         wireCopyButtons(document);
 
-        /* ---------- archive date quick-jump ---------- */
-        var dateInput = document.getElementById('date-jump-input');
-        var dateNote = document.getElementById('date-jump-note');
-        if (dateInput) {
-          var today = new Date();
-          var ty = today.getFullYear();
-          var tm = ('0' + (today.getMonth() + 1)).slice(-2);
-          var td = ('0' + today.getDate()).slice(-2);
-          dateInput.max = ty + '-' + tm + '-' + td;
-          dateInput.addEventListener('change', function () {
-            var v = dateInput.value;
-            if (!v) { if (dateNote) { dateNote.hidden = true; } return; }
-            var target = document.querySelector('.arch-item[data-open-date="' + v + '"]');
-            if (target) {
-              if (dateNote) { dateNote.hidden = true; }
-              target.click(); /* same mechanism as tapping the archive entry */
-            } else if (dateNote) {
-              dateNote.hidden = false;
-            }
-          });
-        }
+        /* Archive date quick-jump lives in part-14 (year/month/day
+           selects derived from actual issues). The old native
+           native date-input block was dead code and is removed
+           (R2-O046); no such element exists in the page. */
 
         /* ---------- deep links & history routing ---------- */
         /* Handled by the unified router in #mint-arch-shell (supports
@@ -1897,17 +1924,22 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
             var title = btn.getAttribute('data-share-title');
             var url = issueUrl(date);
             var text = window.__issueShareText ? window.__issueShareText(date) : title;
-            function flash(label) {
+            /* R2-O020: failure must not enter the success state —
+               .shared is the green success style; failure gets
+               .share-failed instead. */
+            function flash(label, ok) {
               if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
               btn.textContent = label;
-              btn.classList.add('shared');
+              btn.classList.toggle('shared', !!ok);
+              btn.classList.toggle('share-failed', !ok);
               btn.dataset.timer = String(setTimeout(function () {
                 btn.textContent = '\u2197 \u5206\u4eab';
                 btn.classList.remove('shared');
+                btn.classList.remove('share-failed');
               }, 2000));
             }
             function copyFallback() {
-              var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25'); };
+              var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25', ok); };
               var full = text + '\n' + url;
               if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(full).then(function () { done(true); },
@@ -1916,7 +1948,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
             }
             if (navigator.share) {
               navigator.share({ title: title, text: text, url: url }).then(
-                function () { flash('\u5df2\u5206\u4eab'); },
+                function () { flash('\u5df2\u5206\u4eab', true); },
                 function (err) {
                   if (err && err.name === 'AbortError') { return; }
                   copyFallback();
@@ -2297,15 +2329,18 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
       })();
 
       /* Masthead follows the open issue 2026-11-09c (additive): the
-         masthead date line and the tabs-row "数据截至" line name the
-         issue currently open — the same behaviour the footer already
-         has — instead of always naming the latest issue. Follows the
-         same clicks the view switcher uses (archive entries, prev/next
-         buttons, the 最新简报 tab, search results, #YYYY-MM-DD deep
-         links). The lunar day for each issue is read from that issue's
-         archive-list title line, which is already on the page; nothing is
-         invented here. Returning to the latest issue restores the
-         original masthead line verbatim. */
+         masthead date line and the tabs-row cutoff line name the issue
+         currently open — the same behaviour the footer already has —
+         instead of always naming the latest issue. Returning to the
+         latest issue restores the original masthead line verbatim.
+         [R2-O014] 页眉按实际可见面板同步（学 part-13 页脚 MutationObserver
+         范式），删点击/深链乐观更新：往期加载失败或未知日期回归档时正文
+         停在原期，页眉也停在原期，不再与正文/页脚三处矛盾。观察 main
+         子树 hidden 变化，新水合面板插入后 unhide 同样被观察到。
+         [R2-O015] 截稿文案读构建内联映射 __ISSUE_CUTOFF_LABELS__（权威源
+         extract-manifest 每期 cutoffLabel），删三段式日期硬编码——旧版把
+         11 月 1-7、9 日补档期误标 08:10；补档型不写时刻，映射缺失不显示
+         时刻（构建已强校验齐全，运行时只作防御）。 */
       (function () {
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
@@ -2315,11 +2350,25 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
+        function cutoffText(ds) {
+          var map = window.__ISSUE_CUTOFF_LABELS__ || {};
+          var label = map[ds];
+          var p = ds.split('-');
+          if (!label) { return '本期数据截至时刻未标注'; }
+          if (/^\d{1,2}:\d{2}$/.test(label)) {
+            return '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + label + ' 前后';
+          }
+          if (label === '历史补录') { return '本期为历史补录（事后整理），无当日截稿时刻'; }
+          if (label === '事后整理') { return '本期为事后整理版，无当日截稿时刻'; }
+          return '本期为' + label + '，无当日截稿时刻';
+        }
         function setIssue(ds) {
           if (!ds) { return; }
           if (ds === LATEST) {
             sub.innerHTML = origSub;
-            upd.textContent = origUpd;
+            var map = window.__ISSUE_CUTOFF_LABELS__ || {};
+            /* 模板原文与映射一致时保留原文（零填充格式），不一致以映射为准。 */
+            upd.textContent = (map[ds] && origUpd.indexOf(map[ds]) === -1) ? cutoffText(ds) : origUpd;
             return;
           }
           var p = ds.split('-');
@@ -2327,21 +2376,29 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           if (isNaN(dt.getTime())) { return; }
           var label = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[dt.getDay()] + '）';
           sub.innerHTML = '<span>本期：<b class="nw">' + label + '</b></span>';
-          upd.textContent = '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + (ds >= '2026-11-11' ? '11:00' : ds === '2026-11-08' ? '17:00' : '08:10') + ' 前后';
+          upd.textContent = cutoffText(ds);
         }
-        document.addEventListener('click', function (e) {
-          var t = e.target;
-          if (!t.closest) { return; }
-          var item = t.closest('[data-open-date]') || t.closest('[data-nav-date]');
-          if (item) {
-            setIssue(item.getAttribute('data-open-date') || item.getAttribute('data-nav-date'));
-            return;
+        function syncMasthead() {
+          var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
+          var active = null;
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden) { active = panels[i]; break; }
           }
-          if (t.closest('#tab-latest')) { setIssue(LATEST); }
-          else if (t.closest('.tab-btn')) { setIssue(LATEST); }
-        });
-        var m = window.location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);
-        if (m) { setIssue(m[1]); }
+          if (!active) { return; }
+          if (active.id === 'view-latest') { setIssue(LATEST); return; }
+          var m = active.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+          /* 非期数视图（合集/号外等）按最新一期，与旧 tab 点击口径一致。 */
+          setIssue(m ? m[1] : LATEST);
+        }
+        window.__syncMastheadDate = syncMasthead;
+        if (window.MutationObserver) {
+          var mmo = new MutationObserver(syncMasthead);
+          var main = document.querySelector('main.wrap') || document.querySelector('main');
+          if (main) {
+            mmo.observe(main, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+          }
+        }
+        syncMasthead();
       })();
       /* Stale-issue banner (batch 1, 2026-12-01, D1): when the newest
          issue on the page is older than today (Beijing), say so above
@@ -2600,7 +2657,10 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           function doScroll() {
             if (!secId) { return; }
             var el = document.getElementById(secId);
-            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            if (el) {
+              el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+              if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
+            }
           }
           /* [95+ L3] 面板按需加载后，滚动须等面板就位；加载器未挂时沿用旧 480ms。 */
           if (typeof window.__ensureIssuePanel === 'function') {
@@ -2629,6 +2689,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           openCollDetail = null;
         }
         function toggleCollDetail(btn, ds, key, origin, anchor) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: reader's latest action wins over pending deep link */
           if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
           closeCollDetail();
           /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
@@ -3452,6 +3513,8 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
              ensureExtra 取面板，成功才 hideMine＋显示，失败停在原视图＋状态条
              （设计 §2.4/§4）；其余 5 个常驻视图仍走同步分支。 */
           if (view === 'breaking' || view === 'about') { return showExtraMine(view, tab); }
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
+          if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010 */
           /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           rememberScroll();
@@ -3470,6 +3533,8 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
            规则，文案见设计 §4）；成功才切视图，失败留原视图＋失败条＋重试按钮
            （重试重新跑 ensureExtra，不是 showIssue）。 */
         function showExtraMine(key, tab) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
+          if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010: clear old bar first */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           var tok = (typeof window.__getNavToken === 'function') ? window.__getNavToken() : undefined;
           rememberScroll();
@@ -3610,6 +3675,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           view.dataset.brkBound = '1';
           var items = detail.querySelectorAll('.brk-item');
           function showList() {
+            if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 (route tab click is __routeDriving-exempt) */
             detail.hidden = true;
             list.hidden = false;
           }
@@ -3621,6 +3687,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               if (on) { found = true; }
             }
             if (!found) { return; }
+            if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: 号外 detail switch is user navigation */
             rememberScroll();
             list.hidden = true;
             detail.hidden = false;
@@ -4227,7 +4294,13 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
           rail.innerHTML = out;
           var topLink = rail.querySelector('[data-rail-top]');
-          if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          if (topLink) topLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
+            if (typeof window.__focusSection === 'function') {
+              window.__focusSection(document.getElementById('main')); /* R2-O040 */
+            }
+          });
           pctEl = document.getElementById('mint-rail-pct');
           barEl = document.getElementById('mint-rail-fill');
           activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
@@ -4274,13 +4347,19 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
           p.innerHTML = out;
           p.hidden = false;
           var links = p.querySelectorAll('[data-toc-sec]');
+          /* R2-O043: opening from the FAB lands focus in the panel. */
+          if (links.length) { links[0].focus(); }
           for (var i = 0; i < links.length; i++) {
             links[i].addEventListener('click', function (e) {
               e.preventDefault();
               var t = document.getElementById(this.getAttribute('data-toc-sec'));
               p.hidden = true;
+              if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
               if (t) {
-                window.setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+                window.setTimeout(function () {
+                  t.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+                  if (typeof window.__focusSection === 'function') { window.__focusSection(t); } /* R2-O040 */
+                }, 40);
               }
             });
           }
@@ -4289,6 +4368,14 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
         document.addEventListener('click', function (e) {
           var p = document.getElementById('rail-toc-panel');
           if (p && !p.hidden && !p.contains(e.target)) { p.hidden = true; }
+        });
+        document.addEventListener('keydown', function (e) {
+          var p = document.getElementById('rail-toc-panel');
+          if (e.key === 'Escape' && p && !p.hidden) {
+            p.hidden = true;
+            var fab = document.getElementById('back-to-top');
+            if (fab) { fab.focus(); } /* R2-O043 */
+          }
         });
 
         function updateScroll() {
@@ -4583,7 +4670,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               tabsScroll.scrollLeft = target;
               updateEnd();
             } else {
-              try { tabsScroll.scrollTo({ left: target, behavior: 'smooth' }); }
+              try { tabsScroll.scrollTo({ left: target, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); } /* R2-O044 */
               catch (e) { tabsScroll.scrollLeft = target; }
               updateEnd();
               setTimeout(updateEnd, 280);
@@ -4671,6 +4758,22 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
            只由最新一次导航在 finish() 里清除（旧的 60ms 固定窗口太短，异步加载必超时）。
            固定延时补涂（80/40ms）改成切换完成后的确定性一次＋requestAnimationFrame 后一次。 */
         var routeToken = 0;
+        /* R2-O008: user navigation (via window.__userNav in the nav
+           funnels) cancels an in-flight deep-link route and releases
+           history suppression so the user's own switch is recorded.
+           pushTimer is left alone: a pending sync firing after this
+           records the user's current view, which is what we want. */
+        window.__invalidateRoute = function () {
+          routeToken++;
+          suppressHistory = false;
+        };
+        /* Route-synthesised clicks run under __routeDriving so the nav
+           funnels do not invalidate the route driving them. */
+        function drive(fn) {
+          var prev = window.__routeDriving;
+          window.__routeDriving = true;
+          try { return fn(); } finally { window.__routeDriving = prev; }
+        }
         function applyRouteHash(rawHash, isInitial) {
           var token = ++routeToken;
           var h = (rawHash || '').trim();
@@ -4686,12 +4789,12 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
             var vp = getVisiblePanel();
             if (!vp || vp.id !== 'view-latest') {
               var tl = document.getElementById('tab-latest');
-              if (tl) tl.click();
+              if (tl) drive(function () { tl.click(); });
             }
           }
           function openDate(ds) {
             var archBtn = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
-            if (archBtn) { archBtn.click(); return true; }
+            if (archBtn) { drive(function () { archBtn.click(); }); return true; }
             return false;
           }
           function scrollToEl(el) {
@@ -4704,9 +4807,16 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
              unavailable=归档条目存在但暂时加载失败，必须保留原锚点供重试；
              loaded=该期面板已加载，再由调用方确认 section 是否存在。 */
           function ensureOwnerPanel(secId) {
-            var m = secId.match(/^d(\d{2})(\d{2})-/);
-            if (!m) return Promise.resolve({ status: 'missing' });
-            var item = document.querySelector('.arch-item[data-open-date$="-' + m[1] + '-' + m[2] + '"]');
+            /* R2-O009 dual-format: new dYYYYMMDD- anchors match the exact
+               date; legacy dMMDD- anchors always mean the 2026 issue, so
+               they can never collide with a future year's same MMDD. */
+            var dsExact = null;
+            var mNew = secId.match(/^d(\d{4})(\d{2})(\d{2})-/);
+            var mOld = mNew ? null : secId.match(/^d(\d{2})(\d{2})-/);
+            if (mNew) { dsExact = mNew[1] + '-' + mNew[2] + '-' + mNew[3]; }
+            else if (mOld) { dsExact = '2026-' + mOld[1] + '-' + mOld[2]; }
+            else return Promise.resolve({ status: 'missing' });
+            var item = document.querySelector('.arch-item[data-open-date="' + dsExact + '"]');
             if (!item) return Promise.resolve({ status: 'missing' });
             var ds = item.getAttribute('data-open-date');
             if (typeof window.__ensureIssuePanel !== 'function') {
@@ -4723,8 +4833,14 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
               if (dm) {
                 if (typeof window.__showIssue === 'function') {
-                  Promise.resolve(window.__showIssue(dm[1])).then(function () {
+                  var showP = drive(function () { return window.__showIssue(dm[1]); });
+                  Promise.resolve(showP).then(function (panel) {
                     if (isStale()) return;
+                    /* Only scroll when the switch actually landed
+                       (panel visible); on failure the load-status bar
+                       already explains, scrolling a hidden panel is
+                       the old O-564 inconsistency. */
+                    if (!panel || ownerPanel.hidden) { finish(); return; }
                     scrollToEl(targetEl);
                     finish();
                   });
@@ -4733,18 +4849,19 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
                 if (!openDate(dm[1])) { finish(); return; }
               } else if (ownerPanel.id === 'view-latest') {
                 var tl3 = document.getElementById('tab-latest');
-                if (tl3) tl3.click();
+                if (tl3) drive(function () { tl3.click(); });
               } else {
                 var pSlug = ownerPanel.id.replace(/^view-/, '');
                 if (TAB_HASH_MAP[pSlug]) {
                   var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
-                  if (tb2) tb2.click();
+                  if (tb2) drive(function () { tb2.click(); });
                 }
               }
             }
             /* 确定性一次重绘：切换完成后＋一帧后各涂一次，替代固定 80/40ms 延时。 */
             window.requestAnimationFrame(function () {
               if (isStale()) return;
+              if (ownerPanel && ownerPanel.hidden) { finish(); return; }
               scrollToEl(targetEl);
               finish();
             });
@@ -4758,7 +4875,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
               return;
             } else if (TAB_HASH_MAP[id]) {
               var tb = document.getElementById(TAB_HASH_MAP[id]);
-              if (tb) tb.click();
+              if (tb) drive(function () { tb.click(); });
               /* [95+ P3-I2] finish() 须等切换完成：I1 的 showMine 先 await 同一个
                  ensureExtra 请求才取消隐藏面板；路由这里 await 同一 in-flight
                  Promise（本回调注册在 showMine 的 await 续后），故 finish() 时
@@ -4809,7 +4926,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
                  篇时 state.viewHash 与路由 id 一致，才保留站内点行时记下的标志位。 */
               if (!window.history.state || window.history.state.viewHash !== '#' + id) { brkPrevIsList = false; }
               var tBrk = document.getElementById('tab-breaking');
-              if (tBrk) tBrk.click();
+              if (tBrk) drive(function () { tBrk.click(); });
               if (typeof window.__ensureExtraPanel === 'function') {
                 /* [95+ P3-I2] 点行须等号外面板加载完成：与 tab 点击的 showMine
                    await 的是同一个 in-flight ensureExtra 请求；本回调注册在后，
@@ -4827,7 +4944,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
                     finish(); return;
                   }
                   var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
-                  if (brkRow) brkRow.click();
+                  if (brkRow) drive(function () { brkRow.click(); });
                   else if (typeof window.__replaceHistoryHash === 'function') {
                     /* [95+ P3-patch F2] 未知 slug：行不存在时停在列表（行为不变），
                        但把 hash 归一化为 #breaking；用替换不新增记录，避免再多
@@ -4841,7 +4958,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
                 }).catch(function () { if (!isStale()) finish(); });
               } else {
                 var brkRow0 = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
-                if (brkRow0) brkRow0.click();
+                if (brkRow0) drive(function () { brkRow0.click(); });
                 finish();
               }
             } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {
@@ -5007,14 +5124,69 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
                 return !/昨日|昨天|前日|上周|历史/.test(c);
               }).join('；');
               if (/AQI[^。；，]{0,6}未查到|未查到[^。；，]{0,6}AQI/.test(txt)) { return null; }
+              /* R2-O017: keep the evaluation standard the text states
+                 （美标/中标/国标） on the face — a bare number silently
+                 invites cross-standard comparison; never infer a standard
+                 the text does not state. A second value under a different
+                 stated standard is kept as an 附注 instead of being
+                 dropped (dual-口径 cards). */
+              var STD = '(美标|中标|国标)';
               var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\.\d+)?(?:\s*[\u2013\u2014\-~\uff5e至]\s*\d+(?:\.\d+)?)?)/);
-              if (!m) { m = txt.match(/约\s*(\d+(?:\.\d+)?)\s*美标\s*AQI/); if (m) { m = [m[0], '约 ', m[1]]; } }
-              if (!m) { m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/); if (m) { return validAqi(m[1]) ? 'AQI 峰值 ' + m[1] : null; } }
-              if (!m) { m = txt.match(/美标\s*AQI\s*报\s*(\d+(?:\.\d+)?)/); if (m) { m = [m[0], '', m[1]]; } }
+              var label = 'AQI', std = null, approx = '', value = null, end = -1;
+              if (m) {
+                approx = m[1] ? '约 ' : ''; value = m[2]; end = m.index + m[0].length;
+                var before = txt.slice(Math.max(0, m.index - 8), m.index);
+                var bm = before.match(new RegExp(STD + '\\s*$'));
+                if (bm) { std = bm[1]; }
+                if (!std) {
+                  /* standard stated in the parenthetical right after the
+                     value: "AQI 157（美标 aqicn…）",
+                     "AQI 72（weather.com 实况，美标，…）",
+                     "AQI 约 162（CAMS…按美标换算）". A standard word that
+                     introduces a second value inside the parenthetical
+                     （美标 AQI 约 72 on dual cards) belongs to that value,
+                     not this one, and must not relabel the first. */
+                  var pm2 = txt.slice(end).match(/^\s*[（(]([^）)]*)/);
+                  if (pm2) {
+                    var sm = pm2[1].match(new RegExp(STD +
+                      '(?!\\s*AQI\\s*(?:报\\s*)?(?:约\\s*)?\\d)'));
+                    if (sm) { std = sm[1]; }
+                  }
+                }
+              }
+              if (!m) {
+                m = txt.match(new RegExp('约\\s*(\\d+(?:\\.\\d+)?)\\s*' + STD + '\\s*AQI'));
+                if (m) { approx = '约 '; value = m[1]; std = m[2]; end = m.index + m[0].length; }
+              }
+              if (!m) {
+                m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/);
+                if (m) { label = 'AQI 峰值'; value = m[1]; end = m.index + m[0].length; }
+              }
+              if (!m) {
+                m = txt.match(new RegExp(STD + '\\s*AQI\\s*报\\s*(\\d+(?:\\.\\d+)?)'));
+                if (m) { std = m[1]; value = m[2]; end = m.index + m[0].length; }
+              }
               if (!m) { return null; }
-              var nums = m[2].match(/\d+(?:\.\d+)?/g) || [];
+              var nums = value.match(/\d+(?:\.\d+)?/g) || [];
               for (var k = 0; k < nums.length; k++) { if (!validAqi(nums[k])) { return null; } } /* O-652 */
-              return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); /* O-651/O-653 keep decimal/range */
+              var face = (std ? std + ' ' : '') + label + ' ' + approx +
+                value.replace(/\s+/g, ''); /* O-651/O-653 keep decimal/range */
+              /* Dual-口径附注： first later value stated under a different
+                 standard than the face value's (or any stated standard
+                 when the face value states none). Same-standard second
+                 sources keep the existing first-value-only behaviour. */
+              var rest = txt.slice(end);
+              var alt = rest.match(new RegExp(STD + '\\s*AQI\\s*(?:报\\s*)?(约\\s*)?(\\d+(?:\\.\\d+)?)')) ||
+                        rest.match(new RegExp(STD + '\\s*(约\\s*)(\\d+(?:\\.\\d+)?)')) ||
+                        rest.match(new RegExp('约\\s*(\\d+(?:\\.\\d+)?)\\s*' + STD + '\\s*AQI'));
+              if (alt) {
+                var aStd = alt[1], aApprox = alt[2] ? '约 ' : '', aVal = alt[3];
+                if (/^\d/.test(alt[1])) { aStd = alt[2]; aApprox = '约 '; aVal = alt[1]; }
+                if (aStd !== std && validAqi(aVal)) {
+                  face += '（另' + aStd + ' AQI ' + aApprox + aVal + '）';
+                }
+              }
+              return face;
             }
           }
           return null;
@@ -5026,7 +5198,7 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
              never merge into one range); each entry validated as a whole —
              an out-of-range endpoint or a reversed interval (80–20%) rejects
              that entry instead of silently keeping the valid-looking end. */
-          var byLabel = {}, labelOrder = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
+          var byLabel = {}, approxByLabel = {}, labelOrder = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
           var sawProb = false;
           while ((pm = pre.exec(cond)) !== null) {
             sawProb = true;
@@ -5035,12 +5207,17 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
             if (!(lo >= 0 && lo <= 100 && hi >= 0 && hi <= 100 && lo <= hi)) { continue; }
             if (!byLabel[pm[1]]) { byLabel[pm[1]] = []; labelOrder.push(pm[1]); }
             byLabel[pm[1]].push(lo, hi);
+            /* R2-O018: keep 约 — an approximate probability must not
+               harden into an exact figure on the face. Any contributing
+               entry stated with 约 marks the merged range. */
+            if (pm[2]) { approxByLabel[pm[1]] = true; }
           }
           if (labelOrder.length) {
             return labelOrder.map(function (label) {
               var ps = byLabel[label];
               var mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
-              return label + ' ' + (mn === mx ? mn : mn + '–' + mx) + '%';
+              return label + (approxByLabel[label] ? '约 ' : ' ') +
+                (mn === mx ? mn : mn + '–' + mx) + '%';
             }).join('，');
           }
           if (sawProb) { return null; } /* every probability entry was illegal */
@@ -5055,7 +5232,11 @@ window.__APP_JS_VERSION__ = "v6-a-a72e7133";
             /* R3-05: 未查到/不详 is unknown, not precipitation and not
                "no precipitation" — the clause contributes nothing. */
             if (/未查到|未查|不详|未知/.test(c)) { return; }
-            if (/无|不会|没有|未见|不下|无明显/.test(c)) { neg = true; return; }
+            /* R2-O019: negation counts only when it directly binds a
+               precipitation word （无降水/无明显降雪/不会出现小雨）.
+               A bare 无/不会 elsewhere in the clause （无大风但有小雨、
+               小雨不会持续太久） must not flip the clause to 无降水. */
+            if (/(无|没有|未见|不下|不会有|不会出现|不会下|基本无|无明显|无持续|没有明显)\s*(明显|持续)?\s*(降水|降雪|小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|大雪|中雪|小雪)/.test(c)) { neg = true; return; }
             var when = /夜间|夜里|晚上|今晚/.test(c) ? '夜间' : (/白天|上午|下午|午后/.test(c) ? '白天' : '');
             /* R3-05: keep both qualifiers — 附近可能有阵雨 stays 附近可能. */
             var qual = (/附近|局地|局部|周边/.test(c) ? '附近' : '') +

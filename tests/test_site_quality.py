@@ -1,42 +1,436 @@
-import sys
+import hashlib
+import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from site_quality import inspect
 
-RSS='''<?xml version="1.0"?><rss version="2.0"><channel><item><title>Day</title><link>https://example.org/#day</link></item></channel></rss>'''
-SITEMAP='''<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://example.org/</loc></url></urlset>'''
+VERSION = 'v6-a-test0001'
+NOTICE_JS = '/* update notice */\n'
+NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
+RSS = '''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>https://example.org/</link><description>D</description><item><title>Day</title><link>https://example.org/#2026-12-06</link><guid>g1</guid></item></channel></rss>'''
+
+
+def sitemap(entries):
+    urls = ''.join(
+        f'<url><loc>{loc}</loc>' + (f'<lastmod>{lm}</lastmod>' if lm else '') + '</url>'
+        for loc, lm in entries)
+    return ('<?xml version="1.0"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + urls + '</urlset>')
+
+
+BASE = 'https://example.org/bosen-morning-briefing'
+SITEMAP_ENTRIES = [
+    (BASE + '/', '2026-12-06'),
+    (BASE + '/#2026-12-05', '2026-12-05'),
+    (BASE + '/#2026-12-06', '2026-12-06'),
+    (BASE + '/specials.html', '2026-12-04'),
+    (BASE + '/buffett.html', '2026-12-02'),
+    (BASE + '/nvidia.html', '2026-11-12'),
+    (BASE + '/tutorial-antigravity.html', '2026-12-04'),
+    (BASE + '/anime-archive.html', '2026-12-05'),
+]
+STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
+              'tutorial-antigravity.html', 'anime-archive.html']
+REQUIRED_FILES = (['data/issues-manifest.json', 'data/search-index.json',
+                   'data/collections.json', 'data/updates-manifest.json',
+                   'data/rss-meta.json', 'data/sitemap-meta.json']
+                  + STANDALONE + ['404.html'])
+
+
+def page(title, body='', head=''):
+    return (f'<html lang="zh"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width">'
+            f'<title>{title}</title>{head}</head><body>{body}</body></html>')
+
+
 class TestSiteQuality(unittest.TestCase):
-    def seed(self,path,html):
-        (path/'index.html').write_text(html,encoding='utf-8')
-        (path/'feed.xml').write_text(RSS,encoding='utf-8')
-        (path/'sitemap.xml').write_text(SITEMAP,encoding='utf-8')
-        (path/'robots.txt').write_text('User-agent: *\nAllow: /',encoding='utf-8')
+    def seed(self, p):
+        """A complete, self-consistent miniature site (constructed
+        sample: version/anchor/report checks must pass on it as-is)."""
+        index = page(
+            'Test',
+            '<h1>Test</h1><a href="#ok">go</a><section id="ok"></section>'
+            '<section id="view-latest"></section><section id="view-anime"></section>'
+            '<section id="view-breaking"></section>'
+            '<a href="specials.html#list">specials</a>'
+            f'<script src="assets/js/app.js"></script>'
+            f'<script src="assets/js/search.js"></script>'
+            f'<script src="assets/js/update-notice.js?v={NOTICE_STAMP}"></script>',
+            head=f'<meta name="build-version" content="{VERSION}" />'
+                 '<link rel="stylesheet" href="assets/css/main.css">')
+        (p / 'index.html').write_text(index, encoding='utf-8')
+        for name in STANDALONE:
+            body = '<h1>x</h1><a href="#sec">s</a><section id="sec"></section>'
+            if name == 'specials.html':
+                body += '<div id="list"></div>'
+            if name == 'anime-archive.html':
+                body += '<a href="index.html#anime">back</a>'  # dynamic route
+            (p / name).write_text(page(name, body), encoding='utf-8')
+        (p / '404.html').write_text(page(
+            '404', '<h1>404</h1><a href="/bosen-morning-briefing/">home</a>'
+                   '<a href="/bosen-morning-briefing/#breaking">extras</a>'
+                   '<img src="/bosen-morning-briefing/favicon-32.png">'),
+            encoding='utf-8')
+        (p / 'favicon-32.png').write_bytes(b'\x89PNG\r\n')
+        (p / 'feed.xml').write_text(RSS, encoding='utf-8')
+        (p / 'sitemap.xml').write_text(sitemap(SITEMAP_ENTRIES), encoding='utf-8')
+        (p / 'robots.txt').write_text('User-agent: *\nAllow: /', encoding='utf-8')
+        (p / 'assets' / 'js').mkdir(parents=True)
+        (p / 'assets' / 'css').mkdir(parents=True)
+        (p / 'assets' / 'js' / 'app.js').write_text(
+            f'window.__APP_JS_VERSION__ = "{VERSION}";\n', encoding='utf-8')
+        (p / 'assets' / 'js' / 'search.js').write_text(
+            f'window.__SEARCH_JS_VERSION__ = "{VERSION}";\n', encoding='utf-8')
+        (p / 'assets' / 'js' / 'update-notice.js').write_text(NOTICE_JS, encoding='utf-8')
+        (p / 'assets' / 'css' / 'main.css').write_text('body{}\n', encoding='utf-8')
+        (p / 'data').mkdir()
+        data = {
+            'issues-manifest.json': {'buildVersion': VERSION, 'issues': []},
+            'search-index.json': {'buildVersion': VERSION, 'entries': []},
+            'collections.json': {'buildVersion': VERSION},
+            'updates-manifest.json': {'buildVersion': VERSION, 'items': []},
+            'rss-meta.json': {'channel': {}, 'order': [], 'items': {}},
+            'sitemap-meta.json': {'urls': []},
+        }
+        for name, payload in data.items():
+            (p / 'data' / name).write_text(json.dumps(payload), encoding='utf-8')
+        (p / 'build-meta').mkdir()
+        (p / 'build-meta' / 'integrity-manifest.json').write_text(
+            json.dumps({'buildVersion': VERSION, 'files': []}), encoding='utf-8')
+        self.refresh_report(p)
+
+    def refresh_report(self, p):
+        """Write a fresh quality-report.json describing the current
+        sample, the way a site_quality.py run would (O021)."""
+        _, _, stats = inspect(p)
+        (p / 'quality-report.json').write_text(json.dumps({
+            'result': 'pass', 'buildVersion': stats.get('buildVersion'),
+            'generatedAt': '2026-12-06T00:00:00+00:00',
+            'failures': [], 'warnings': [], 'stats': stats}), encoding='utf-8')
+
+    def codes(self, errors):
+        return [x['code'] for x in errors]
+
     def test_valid_structure(self):
         with TemporaryDirectory() as d:
-            p=Path(d);self.seed(p,'<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title></head><body><a href="#ok">go</a><section id="ok"></section></body></html>')
-            errors,warnings,_=inspect(p)
-            self.assertFalse(errors);self.assertFalse(any(x['code']=='missing_internal_fragments' for x in warnings))
+            p = Path(d)
+            self.seed(p)
+            errors, warnings, _ = inspect(p)
+            self.assertEqual(errors, [])
+            self.assertEqual(warnings, [])
+
     def test_duplicate_ids_fail(self):
         with TemporaryDirectory() as d:
-            p=Path(d);self.seed(p,'<html><title>X</title><div id="x"></div><div id="x"></div></html>')
-            errors,_,_=inspect(p)
-            self.assertTrue(any(x['code']=='duplicate_ids' for x in errors))
+            p = Path(d)
+            self.seed(p)
+            (p / 'specials.html').write_text(
+                page('S', '<div id="x"></div><div id="x"></div>'), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('duplicate_ids', self.codes(errors))
+
     def test_issue_fragment_duplicate_id_and_missing_resource_fail(self):
         # O-939: data/issues + data/extras fragments are checked, with
         # resource refs resolved against the site root.
         with TemporaryDirectory() as d:
-            p=Path(d);self.seed(p,'<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title></head><body></body></html>')
-            (p/'data'/'issues').mkdir(parents=True)
-            (p/'data'/'issues'/'001.html').write_text('<section id="x"></section><section id="x"></section><img src="images/gone.png">',encoding='utf-8')
-            errors,_,stats=inspect(p)
-            self.assertEqual(stats['fragment_files_checked'],1)
-            self.assertTrue(any(x['code']=='duplicate_ids' for x in errors))
-            self.assertTrue(any(x['code']=='missing_resources' for x in errors))
+            p = Path(d)
+            self.seed(p)
+            (p / 'data' / 'issues').mkdir()
+            (p / 'data' / 'issues' / '001.html').write_text(
+                '<section id="x"></section><section id="x"></section>'
+                '<img src="images/gone.png">', encoding='utf-8')
+            errors, _, stats = inspect(p)
+            self.assertEqual(stats['fragment_files_checked'], 1)
+            self.assertIn('duplicate_ids', self.codes(errors))
+            self.assertIn('missing_resources', self.codes(errors))
+
     def test_unresolved_fragment_warns(self):
         with TemporaryDirectory() as d:
-            p=Path(d);self.seed(p,'<html><title>X</title><a href="#absent">go</a></html>')
-            _,warnings,_=inspect(p)
-            self.assertTrue(any(x['code']=='missing_internal_fragments' for x in warnings))
-if __name__=='__main__': unittest.main()
+            p = Path(d)
+            self.seed(p)
+            text = (p / 'index.html').read_text(encoding='utf-8')
+            (p / 'index.html').write_text(
+                text.replace('</body>', '<a href="#absent">go</a></body>'),
+                encoding='utf-8')
+            _, warnings, _ = inspect(p)
+            self.assertIn('missing_internal_fragments',
+                          [x['code'] for x in warnings])
+
+    # ---- O024: required-file set existence ----
+    def test_each_required_file_removal_fails(self):
+        for rel in REQUIRED_FILES:
+            with self.subTest(rel=rel), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                (p / rel).unlink()
+                errors, _, _ = inspect(p)
+                self.assertIn('missing_required_file', self.codes(errors),
+                              f'removing {rel} must fail')
+
+    # ---- O025: buildVersion cross-check ----
+    def test_version_mismatch_each_source_fails(self):
+        def break_json(rel):
+            def mutate(p):
+                f = p / rel
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data['buildVersion'] = 'v6-a-00000000'
+                f.write_text(json.dumps(data), encoding='utf-8')
+            return mutate
+
+        def break_js(rel, var):
+            def mutate(p):
+                (p / rel).write_text(
+                    f'window.{var} = "v6-a-00000000";\n', encoding='utf-8')
+            return mutate
+
+        cases = {
+            'app.js': break_js('assets/js/app.js', '__APP_JS_VERSION__'),
+            'search.js': break_js('assets/js/search.js', '__SEARCH_JS_VERSION__'),
+            'collections': break_json('data/collections.json'),
+            'issues-manifest': break_json('data/issues-manifest.json'),
+            'search-index': break_json('data/search-index.json'),
+            'updates-manifest': break_json('data/updates-manifest.json'),
+            'integrity': break_json('build-meta/integrity-manifest.json'),
+        }
+        for label, mutate in cases.items():
+            with self.subTest(source=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                mutate(p)
+                errors, _, _ = inspect(p)
+                self.assertIn('version_mismatch', self.codes(errors),
+                              f'wrong buildVersion in {label} must fail')
+
+    def test_missing_index_build_version_meta_fails(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            text = (p / 'index.html').read_text(encoding='utf-8')
+            (p / 'index.html').write_text(
+                text.replace(f'<meta name="build-version" content="{VERSION}" />', ''),
+                encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('missing_build_version', self.codes(errors))
+
+    def test_update_notice_stamp_recomputed(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            # Source changed after stamping: stamp no longer matches hash.
+            (p / 'assets' / 'js' / 'update-notice.js').write_text(
+                NOTICE_JS + '// changed\n', encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('update_notice_stamp_mismatch', self.codes(errors))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            # Wrong stamp on a standalone page also fails.
+            text = (p / 'buffett.html').read_text(encoding='utf-8')
+            (p / 'buffett.html').write_text(text.replace(
+                '</body>',
+                '<script src="assets/js/update-notice.js?v=deadbeef"></script></body>'),
+                encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('update_notice_stamp_mismatch', self.codes(errors))
+
+    # ---- O026: standalone/fragment/cross-page anchors ----
+    def test_broken_anchors_fail(self):
+        cases = {}
+
+        def standalone(p):
+            text = (p / 'tutorial-antigravity.html').read_text(encoding='utf-8')
+            (p / 'tutorial-antigravity.html').write_text(text.replace(
+                '</body>', '<a href="#no-such-anchor">x</a></body>'), encoding='utf-8')
+        cases['standalone pure anchor'] = standalone
+
+        def fragment(p):
+            (p / 'data' / 'issues').mkdir(exist_ok=True)
+            (p / 'data' / 'issues' / '001.html').write_text(
+                '<section id="d1206-weather"></section>'
+                '<a href="#no-such-anchor">x</a>', encoding='utf-8')
+        cases['fragment pure anchor'] = fragment
+
+        def cross_page(p):
+            text = (p / 'index.html').read_text(encoding='utf-8')
+            (p / 'index.html').write_text(text.replace(
+                '</body>', '<a href="specials.html#no-such-anchor">x</a></body>'),
+                encoding='utf-8')
+        cases['cross-page anchor'] = cross_page
+
+        def cross_index_static(p):
+            text = (p / 'buffett.html').read_text(encoding='utf-8')
+            (p / 'buffett.html').write_text(text.replace(
+                '</body>', '<a href="index.html#no-such-anchor">x</a></body>'),
+                encoding='utf-8')
+        cases['cross-page index static anchor'] = cross_index_static
+
+        for label, mutate in cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                mutate(p)
+                errors, _, _ = inspect(p)
+                self.assertIn('broken_anchors', self.codes(errors),
+                              f'{label} must fail')
+
+    def test_dynamic_routes_and_fragment_index_ids_pass(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            (p / 'data' / 'issues').mkdir()
+            (p / 'data' / 'issues' / '001.html').write_text(
+                '<section id="d1206-weather"></section>'
+                '<a href="#2026-12-05">issue</a>'
+                '<a href="#brk-some-extra">extra</a>'
+                '<a href="#d1206-weather">section</a>'
+                '<a href="#view-latest">view</a>'
+                '<a href="#ok">index id</a>', encoding='utf-8')
+            text = (p / 'nvidia.html').read_text(encoding='utf-8')
+            (p / 'nvidia.html').write_text(text.replace(
+                '</body>',
+                '<a href="index.html#2026-12-06">issue</a>'
+                '<a href="index.html#anime">anime</a></body>'), encoding='utf-8')
+            self.refresh_report(p)
+            errors, warnings, _ = inspect(p)
+            self.assertEqual(errors, [])
+            self.assertEqual(warnings, [])
+
+    # ---- O027: resource validity ----
+    def test_invalid_resources_fail(self):
+        def zero_byte(p):
+            (p / 'assets' / 'js' / 'app.js').write_bytes(b'')
+        def zero_css(p):
+            (p / 'assets' / 'css' / 'main.css').write_bytes(b'')
+        def directory_as_image(p):
+            text = (p / 'index.html').read_text(encoding='utf-8')
+            (p / 'index.html').write_text(text.replace(
+                '</body>', '<img src="images"></body>'), encoding='utf-8')
+            (p / 'images').mkdir()
+        for label, mutate in {'zero-byte app.js': zero_byte,
+                              'zero-byte main.css': zero_css,
+                              'directory as image': directory_as_image}.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                mutate(p)
+                errors, _, _ = inspect(p)
+                self.assertIn('invalid_resources', self.codes(errors),
+                              f'{label} must fail')
+
+    # ---- Sitemap lastmod legality ----
+    def test_sitemap_lastmod_legality(self):
+        def with_entries(entries):
+            def mutate(p):
+                (p / 'sitemap.xml').write_text(sitemap(entries), encoding='utf-8')
+            return mutate
+
+        bad = {
+            'not a date': [(BASE + '/', 'not-a-date')],
+            'impossible date': [(BASE + '/', '2026-13-40')],
+            'slash format': [(BASE + '/', '2026/12/06')],
+            'datetime suffix': [(BASE + '/', '2026-12-06T00:00:00+08:00')],
+        }
+        for label, entries in bad.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                with_entries(entries + SITEMAP_ENTRIES[1:])(p)
+                errors, _, _ = inspect(p)
+                self.assertIn('sitemap_bad_lastmod', self.codes(errors), label)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            entries = [(loc, None if loc.endswith('/buffett.html') else lm)
+                       for loc, lm in SITEMAP_ENTRIES]
+            with_entries(entries)(p)
+            errors, _, _ = inspect(p)
+            self.assertIn('sitemap_missing_lastmod', self.codes(errors))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            entries = [(loc, '2026-12-01' if loc.endswith('#2026-12-06') else lm)
+                       for loc, lm in SITEMAP_ENTRIES]
+            with_entries(entries)(p)
+            errors, _, _ = inspect(p)
+            self.assertIn('sitemap_lastmod_before_issue', self.codes(errors))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            entries = [(loc, '2026-12-01' if loc == BASE + '/' else lm)
+                       for loc, lm in SITEMAP_ENTRIES]
+            with_entries(entries)(p)
+            errors, _, _ = inspect(p)
+            self.assertIn('sitemap_home_lastmod_stale', self.codes(errors))
+        with TemporaryDirectory() as d:
+            # Future lastmod warns only (UTC CI vs Beijing issue date).
+            p = Path(d)
+            self.seed(p)
+            entries = [(loc, '2999-01-01' if loc.endswith('/buffett.html') else lm)
+                       for loc, lm in SITEMAP_ENTRIES]
+            with_entries(entries)(p)
+            errors, warnings, _ = inspect(p)
+            self.assertNotIn('sitemap_bad_lastmod', self.codes(errors))
+            self.assertIn('sitemap_future_lastmod',
+                          [x['code'] for x in warnings])
+
+    # ---- O021: quality report freshness ----
+    def test_stale_quality_report_fails(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            report = json.loads((p / 'quality-report.json').read_text(encoding='utf-8'))
+            report['stats']['html_size_bytes'] += 1
+            (p / 'quality-report.json').write_text(json.dumps(report), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('stale_quality_report', self.codes(errors))
+        with TemporaryDirectory() as d:
+            # Old-format report: no buildVersion/generatedAt.
+            p = Path(d)
+            self.seed(p)
+            _, _, stats = inspect(p)
+            (p / 'quality-report.json').write_text(json.dumps(
+                {'result': 'pass', 'failures': [], 'warnings': [],
+                 'stats': stats}), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('stale_quality_report', self.codes(errors))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            (p / 'quality-report.json').unlink()
+            errors, _, _ = inspect(p)
+            self.assertIn('missing_quality_report', self.codes(errors))
+
+    def test_main_writes_anchored_report_and_exit_code(self):
+        # O-624 residual: report state + exit code under --strict.
+        script = Path(__file__).resolve().parents[1] / 'scripts' / 'site_quality.py'
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            run = subprocess.run(
+                [sys.executable, str(script), '--root', str(p),
+                 '--report', str(p / 'quality-report.json'), '--strict'],
+                capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            report = json.loads((p / 'quality-report.json').read_text(encoding='utf-8'))
+            self.assertEqual(report['result'], 'pass')
+            self.assertEqual(report['buildVersion'], VERSION)
+            self.assertTrue(report['generatedAt'])
+            # Break a required file: exit code must go non-zero.
+            (p / 'data' / 'search-index.json').unlink()
+            run = subprocess.run(
+                [sys.executable, str(script), '--root', str(p),
+                 '--report', str(p / 'quality-report.json'), '--strict'],
+                capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            report = json.loads((p / 'quality-report.json').read_text(encoding='utf-8'))
+            self.assertEqual(report['result'], 'fail')
+            self.assertIn('missing_required_file', self.codes(report['failures']))
+
+
+if __name__ == '__main__':
+    unittest.main()

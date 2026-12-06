@@ -213,7 +213,10 @@
           function doScroll() {
             if (!secId) { return; }
             var el = document.getElementById(secId);
-            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            if (el) {
+              el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+              if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
+            }
           }
           /* [95+ L3] 面板按需加载后，滚动须等面板就位；加载器未挂时沿用旧 480ms。 */
           if (typeof window.__ensureIssuePanel === 'function') {
@@ -242,6 +245,7 @@
           openCollDetail = null;
         }
         function toggleCollDetail(btn, ds, key, origin, anchor) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: reader's latest action wins over pending deep link */
           if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
           closeCollDetail();
           /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
@@ -1065,6 +1069,8 @@
              ensureExtra 取面板，成功才 hideMine＋显示，失败停在原视图＋状态条
              （设计 §2.4/§4）；其余 5 个常驻视图仍走同步分支。 */
           if (view === 'breaking' || view === 'about') { return showExtraMine(view, tab); }
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
+          if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010 */
           /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           rememberScroll();
@@ -1083,6 +1089,8 @@
            规则，文案见设计 §4）；成功才切视图，失败留原视图＋失败条＋重试按钮
            （重试重新跑 ensureExtra，不是 showIssue）。 */
         function showExtraMine(key, tab) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
+          if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010: clear old bar first */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
           var tok = (typeof window.__getNavToken === 'function') ? window.__getNavToken() : undefined;
           rememberScroll();

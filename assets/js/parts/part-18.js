@@ -30,6 +30,7 @@
           view.dataset.brkBound = '1';
           var items = detail.querySelectorAll('.brk-item');
           function showList() {
+            if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 (route tab click is __routeDriving-exempt) */
             detail.hidden = true;
             list.hidden = false;
           }
@@ -41,6 +42,7 @@
               if (on) { found = true; }
             }
             if (!found) { return; }
+            if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: 号外 detail switch is user navigation */
             rememberScroll();
             list.hidden = true;
             detail.hidden = false;

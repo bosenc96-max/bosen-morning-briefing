@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="moments-header.png">
 <title>Antigravity 实战教程：从入门到超全手册｜雨梦 · 朝间读物</title>
 <meta name="article:published_time" content="2026-12-04T16:57:00+08:00" />
 <meta name="description" content="Antigravity 零基础入门（A 版）、进阶实战（B 版）与超全手册（C 版）三版本教程，Xiaosen（Gemini）执笔、Lemon（muse）审核。雨梦 · 朝间读物。">
@@ -1717,7 +1716,7 @@ asyncio.run(main())</code></pre>
           var ver = this.getAttribute("data-open-ver");
           if (goTop) {
             ev.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
           } else if (ver) {
             ev.preventDefault();
             for (var k = 0; k < panels.length; k++) {
@@ -1816,7 +1815,7 @@ asyncio.run(main())</code></pre>
   }
   if (topBtn) {
     topBtn.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
     });
   }
   window.addEventListener("scroll", updateScrollState, { passive: true });
@@ -1832,7 +1831,7 @@ asyncio.run(main())</code></pre>
     buildToc();
     if (shouldScroll && target && target.body) {
       window.requestAnimationFrame(function () {
-        target.body.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.body.scrollIntoView({ behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'), block: "start" });
       });
     }
   }
@@ -1872,7 +1871,7 @@ asyncio.run(main())</code></pre>
       expandTocFor(h);
       if (targetEl) {
         window.requestAnimationFrame(function () {
-          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          targetEl.scrollIntoView({ behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'), block: "start" });
         });
       }
     } else {
@@ -1883,6 +1882,6 @@ asyncio.run(main())</code></pre>
   window.addEventListener("hashchange", openFromHash);
 })();
 </script>
-    <script src="assets/js/update-notice.js?v=73b6d1d2" defer></script>
+    <script src="assets/js/update-notice.js?v=d402a052" defer></script>
   </body>
 </html>

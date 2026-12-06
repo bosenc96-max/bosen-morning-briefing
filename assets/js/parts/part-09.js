@@ -603,6 +603,7 @@
           })();
         }
         function goTo(entry) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: search jump is user navigation */
           var q = lastQuery;
           hidePanel();
           input.blur();
@@ -618,7 +619,17 @@
                results — about 用 images/avatar.webp 文件引用 (not a
                base64 data URI), and rewriting its HTML would be slow
                and risky. */
-            if (entry.type === 'about') { return; }
+            if (entry.type === 'about') {
+              /* R2-O040: land focus in the About view (next frame: the
+                 async tab switch shows the panel after this returns). */
+              window.requestAnimationFrame(function () {
+                if (token !== hitToken) { return; }
+                if (typeof window.__focusSection === 'function') {
+                  window.__focusSection(document.getElementById('view-about'));
+                }
+              });
+              return;
+            }
             var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
             if (!applyHits(hitTarget, q)) { showGotoFailure(); return; }
             window.requestAnimationFrame(function () {
@@ -626,7 +637,10 @@
               applyHits(hitTarget, q);
             });
             var el = document.getElementById(entry.id);
-            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            if (el) {
+              el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+              if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
+            }
           }
           if (entry.type === 'breaking') {
             /* [95+ P3-I3] 号外面板按需加载：先 await ensureExtra('breaking')，
@@ -640,10 +654,13 @@
               if (token !== hitToken) { return; }
               if (!panel) { showGotoFailure(); return; }
               var tb = document.getElementById('tab-breaking');
-              if (tb) { tb.click(); }
               var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
               if (!row) { showGotoFailure(); return; }
-              row.click();
+              /* Programmatic continuation of the goTo click (already
+                 invalidated at entry): exempt from re-invalidating. */
+              window.__routeDriving = true;
+              try { if (tb) { tb.click(); } row.click(); }
+              finally { window.__routeDriving = false; }
               window.requestAnimationFrame(function () { finish(); });
             }, function () {
               if (token === hitToken) { showGotoFailure(); }
@@ -660,7 +677,8 @@
               if (token !== hitToken) { return; }
               if (!panel) { showGotoFailure(); return; }
               var tbA = document.getElementById('tab-about');
-              if (tbA) { tbA.click(); }
+              window.__routeDriving = true;
+              try { if (tbA) { tbA.click(); } } finally { window.__routeDriving = false; }
               finish();
             }, function () {
               if (token === hitToken) { showGotoFailure(); }

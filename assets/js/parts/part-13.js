@@ -11,12 +11,34 @@
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
         var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
         var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : ((document.querySelector('.arch-item[data-open-date]')||{}).getAttribute ? document.querySelector('.arch-item[data-open-date]').getAttribute('data-open-date') : '');
+        /* [R2-O015] 截稿文案读构建内联映射 __ISSUE_CUTOFF_LABELS__（权威源
+           extract-manifest 每期 cutoffLabel），删三段式日期硬编码——旧版把
+           11 月 1-7、9 日补档期误标 08:10；补档型不写时刻，映射缺失不显示
+           时刻（构建已强校验齐全，运行时只作防御）。 */
+        function cutoffSuffix(ds) {
+          var map = window.__ISSUE_CUTOFF_LABELS__ || {};
+          var label = map[ds];
+          if (!label) { return '，数据截至时刻未标注。'; }
+          if (/^\d{1,2}:\d{2}$/.test(label)) {
+            return '，天气与榜单数据截至当日 <span id="footer-cutoff">' + label + '</span> 前后。';
+          }
+          if (label === '历史补录') { return '，本期为历史补录（事后整理），无当日截稿时刻。'; }
+          if (label === '事后整理') { return '，本期为事后整理版，无当日截稿时刻。'; }
+          return '，本期为' + label + '，无当日截稿时刻。';
+        }
         function fmt(ds) {
           var p = ds.split('-');
           var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
           if (isNaN(d.getTime())) { return; }
-          el.textContent = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[d.getDay()] + '）';
-          if (cut) { cut.textContent = ds >= '2026-11-11' ? '11:00' : (ds === '2026-11-08' ? '17:00' : '08:10'); }
+          var dateText = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[d.getDay()] + '）';
+          if (line) {
+            /* 整行重拼后 el/cut 引用失效，每次重查。 */
+            line.innerHTML = '<br />本期 <span id="footer-issue-date">' + dateText + '</span>' + cutoffSuffix(ds);
+            el = document.getElementById('footer-issue-date');
+            cut = document.getElementById('footer-cutoff');
+          } else if (el) {
+            el.textContent = dateText;
+          }
         }
         function syncFooter() {
           var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
@@ -62,7 +84,7 @@
         var s = document.getElementById('footer-search-link');
         if (s) {
           s.addEventListener('click', function () {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior?window.__scrollBehavior():'smooth') });
             var inp = document.getElementById('site-search-input');
             if (inp) { inp.focus(); }
             /* [95+ L2] 页脚搜索入口是四处懒加载触发之一：点它即预拉索引
@@ -75,7 +97,7 @@
           a.addEventListener('click', function () {
             var t = document.getElementById('tab-archive');
             if (t) { t.click(); }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior?window.__scrollBehavior():'smooth') });
           });
         }
       })();

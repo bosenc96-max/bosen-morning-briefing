@@ -27,14 +27,69 @@
                 return !/昨日|昨天|前日|上周|历史/.test(c);
               }).join('；');
               if (/AQI[^。；，]{0,6}未查到|未查到[^。；，]{0,6}AQI/.test(txt)) { return null; }
+              /* R2-O017: keep the evaluation standard the text states
+                 （美标/中标/国标） on the face — a bare number silently
+                 invites cross-standard comparison; never infer a standard
+                 the text does not state. A second value under a different
+                 stated standard is kept as an 附注 instead of being
+                 dropped (dual-口径 cards). */
+              var STD = '(美标|中标|国标)';
               var m = txt.match(/AQI\s*(约\s*)?(\d+(?:\.\d+)?(?:\s*[\u2013\u2014\-~\uff5e至]\s*\d+(?:\.\d+)?)?)/);
-              if (!m) { m = txt.match(/约\s*(\d+(?:\.\d+)?)\s*美标\s*AQI/); if (m) { m = [m[0], '约 ', m[1]]; } }
-              if (!m) { m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/); if (m) { return validAqi(m[1]) ? 'AQI 峰值 ' + m[1] : null; } }
-              if (!m) { m = txt.match(/美标\s*AQI\s*报\s*(\d+(?:\.\d+)?)/); if (m) { m = [m[0], '', m[1]]; } }
+              var label = 'AQI', std = null, approx = '', value = null, end = -1;
+              if (m) {
+                approx = m[1] ? '约 ' : ''; value = m[2]; end = m.index + m[0].length;
+                var before = txt.slice(Math.max(0, m.index - 8), m.index);
+                var bm = before.match(new RegExp(STD + '\\s*$'));
+                if (bm) { std = bm[1]; }
+                if (!std) {
+                  /* standard stated in the parenthetical right after the
+                     value: "AQI 157（美标 aqicn…）",
+                     "AQI 72（weather.com 实况，美标，…）",
+                     "AQI 约 162（CAMS…按美标换算）". A standard word that
+                     introduces a second value inside the parenthetical
+                     （美标 AQI 约 72 on dual cards) belongs to that value,
+                     not this one, and must not relabel the first. */
+                  var pm2 = txt.slice(end).match(/^\s*[（(]([^）)]*)/);
+                  if (pm2) {
+                    var sm = pm2[1].match(new RegExp(STD +
+                      '(?!\\s*AQI\\s*(?:报\\s*)?(?:约\\s*)?\\d)'));
+                    if (sm) { std = sm[1]; }
+                  }
+                }
+              }
+              if (!m) {
+                m = txt.match(new RegExp('约\\s*(\\d+(?:\\.\\d+)?)\\s*' + STD + '\\s*AQI'));
+                if (m) { approx = '约 '; value = m[1]; std = m[2]; end = m.index + m[0].length; }
+              }
+              if (!m) {
+                m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/);
+                if (m) { label = 'AQI 峰值'; value = m[1]; end = m.index + m[0].length; }
+              }
+              if (!m) {
+                m = txt.match(new RegExp(STD + '\\s*AQI\\s*报\\s*(\\d+(?:\\.\\d+)?)'));
+                if (m) { std = m[1]; value = m[2]; end = m.index + m[0].length; }
+              }
               if (!m) { return null; }
-              var nums = m[2].match(/\d+(?:\.\d+)?/g) || [];
+              var nums = value.match(/\d+(?:\.\d+)?/g) || [];
               for (var k = 0; k < nums.length; k++) { if (!validAqi(nums[k])) { return null; } } /* O-652 */
-              return 'AQI ' + (m[1] ? '约 ' : '') + m[2].replace(/\s+/g, ''); /* O-651/O-653 keep decimal/range */
+              var face = (std ? std + ' ' : '') + label + ' ' + approx +
+                value.replace(/\s+/g, ''); /* O-651/O-653 keep decimal/range */
+              /* Dual-口径附注： first later value stated under a different
+                 standard than the face value's (or any stated standard
+                 when the face value states none). Same-standard second
+                 sources keep the existing first-value-only behaviour. */
+              var rest = txt.slice(end);
+              var alt = rest.match(new RegExp(STD + '\\s*AQI\\s*(?:报\\s*)?(约\\s*)?(\\d+(?:\\.\\d+)?)')) ||
+                        rest.match(new RegExp(STD + '\\s*(约\\s*)(\\d+(?:\\.\\d+)?)')) ||
+                        rest.match(new RegExp('约\\s*(\\d+(?:\\.\\d+)?)\\s*' + STD + '\\s*AQI'));
+              if (alt) {
+                var aStd = alt[1], aApprox = alt[2] ? '约 ' : '', aVal = alt[3];
+                if (/^\d/.test(alt[1])) { aStd = alt[2]; aApprox = '约 '; aVal = alt[1]; }
+                if (aStd !== std && validAqi(aVal)) {
+                  face += '（另' + aStd + ' AQI ' + aApprox + aVal + '）';
+                }
+              }
+              return face;
             }
           }
           return null;
@@ -46,7 +101,7 @@
              never merge into one range); each entry validated as a whole —
              an out-of-range endpoint or a reversed interval (80–20%) rejects
              that entry instead of silently keeping the valid-looking end. */
-          var byLabel = {}, labelOrder = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
+          var byLabel = {}, approxByLabel = {}, labelOrder = [], pm, pre = /(降水概率|降雪概率)\s*(约\s*)?(\d+(?:\.\d+)?)(?:\s*[\u2013\u2014\-~\uff5e至]\s*(\d+(?:\.\d+)?))?\s*%/g;
           var sawProb = false;
           while ((pm = pre.exec(cond)) !== null) {
             sawProb = true;
@@ -55,12 +110,17 @@
             if (!(lo >= 0 && lo <= 100 && hi >= 0 && hi <= 100 && lo <= hi)) { continue; }
             if (!byLabel[pm[1]]) { byLabel[pm[1]] = []; labelOrder.push(pm[1]); }
             byLabel[pm[1]].push(lo, hi);
+            /* R2-O018: keep 约 — an approximate probability must not
+               harden into an exact figure on the face. Any contributing
+               entry stated with 约 marks the merged range. */
+            if (pm[2]) { approxByLabel[pm[1]] = true; }
           }
           if (labelOrder.length) {
             return labelOrder.map(function (label) {
               var ps = byLabel[label];
               var mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
-              return label + ' ' + (mn === mx ? mn : mn + '–' + mx) + '%';
+              return label + (approxByLabel[label] ? '约 ' : ' ') +
+                (mn === mx ? mn : mn + '–' + mx) + '%';
             }).join('，');
           }
           if (sawProb) { return null; } /* every probability entry was illegal */
@@ -75,7 +135,11 @@
             /* R3-05: 未查到/不详 is unknown, not precipitation and not
                "no precipitation" — the clause contributes nothing. */
             if (/未查到|未查|不详|未知/.test(c)) { return; }
-            if (/无|不会|没有|未见|不下|无明显/.test(c)) { neg = true; return; }
+            /* R2-O019: negation counts only when it directly binds a
+               precipitation word （无降水/无明显降雪/不会出现小雨）.
+               A bare 无/不会 elsewhere in the clause （无大风但有小雨、
+               小雨不会持续太久） must not flip the clause to 无降水. */
+            if (/(无|没有|未见|不下|不会有|不会出现|不会下|基本无|无明显|无持续|没有明显)\s*(明显|持续)?\s*(降水|降雪|小雨|中雨|大雨|暴雨|阵雨|毛毛雨|雨夹雪|大雪|中雪|小雪)/.test(c)) { neg = true; return; }
             var when = /夜间|夜里|晚上|今晚/.test(c) ? '夜间' : (/白天|上午|下午|午后/.test(c) ? '白天' : '');
             /* R3-05: keep both qualifiers — 附近可能有阵雨 stays 附近可能. */
             var qual = (/附近|局地|局部|周边/.test(c) ? '附近' : '') +

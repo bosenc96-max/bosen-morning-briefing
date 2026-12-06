@@ -30,17 +30,22 @@
             var title = btn.getAttribute('data-share-title');
             var url = issueUrl(date);
             var text = window.__issueShareText ? window.__issueShareText(date) : title;
-            function flash(label) {
+            /* R2-O020: failure must not enter the success state —
+               .shared is the green success style; failure gets
+               .share-failed instead. */
+            function flash(label, ok) {
               if (btn.dataset.timer) { clearTimeout(Number(btn.dataset.timer)); }
               btn.textContent = label;
-              btn.classList.add('shared');
+              btn.classList.toggle('shared', !!ok);
+              btn.classList.toggle('share-failed', !ok);
               btn.dataset.timer = String(setTimeout(function () {
                 btn.textContent = '\u2197 \u5206\u4eab';
                 btn.classList.remove('shared');
+                btn.classList.remove('share-failed');
               }, 2000));
             }
             function copyFallback() {
-              var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25'); };
+              var done = function (ok) { flash(ok ? '\u5df2\u590d\u5236' : '\u590d\u5236\u5931\u8d25', ok); };
               var full = text + '\n' + url;
               if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(full).then(function () { done(true); },
@@ -49,7 +54,7 @@
             }
             if (navigator.share) {
               navigator.share({ title: title, text: text, url: url }).then(
-                function () { flash('\u5df2\u5206\u4eab'); },
+                function () { flash('\u5df2\u5206\u4eab', true); },
                 function (err) {
                   if (err && err.name === 'AbortError') { return; }
                   copyFallback();

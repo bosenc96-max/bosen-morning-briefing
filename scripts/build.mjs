@@ -34,8 +34,10 @@
  * T-04（2026-12-04，补充包）：app.js 末尾改用小森版本校验守护片段（含 4 getter
  *   YumengApp：新增 getAppJsVersion；另校验 data/issues-manifest.json 版本），
  *   search.js 末尾改用版本校验与 DOM 降级守护片段（__SEARCH_INDEX_STATUS__，
- *   校验 data/search-index.json 版本）；两处均保留 30 秒横幅重提示（part-16
- *   每分钟重隐藏横幅）与 file:// 不发请求（search.js）。版本号以字面量写入
+ *   校验 data/search-index.json 版本）；app 守护版本不一致只刷新一次、仍不
+ *   一致静默降级，search 守护横幅走独立 #search-banner（R2-O016，不与
+ *   part-16 每分钟更新的 #stale-banner 争用），file:// 不发请求（search.js）。
+ *   版本号以字面量写入
  *   两文件头（window.__APP_JS_VERSION__ / __SEARCH_JS_VERSION__），哈希覆盖
  *   “核”（不含版本戳本身）。本文件即原 build-appjs.mjs（7ae226f5）+ T-04。
  */
@@ -774,6 +776,25 @@ function main() {
     return { ...entry, html, anchors: ids };
   });
 
+  // R2-O015：截稿口径以 extract-manifest 每期 cutoffLabel 为权威源
+  // （时刻型如 11:00 / 17:00 / 08:10，补档型如 历史补录 / 事后整理），
+  // 缺失或为空即构建失败，绝不按日期推断默认值（旧三段式硬编码曾把
+  // 11 月 1-7、9 日共 8 期补档误标 08:10）。新期并入时须写入当期真实口径。
+  // contentModifiedAt 为可选的真实正文修改日（R2-O022 sitemap lastmod 用），
+  // 有则必须为 YYYY-MM-DD，严禁用构建时间/mtime 伪造。
+  const cutoffByDate = {};
+  for (const it of issuesData) {
+    if (typeof it.cutoffLabel !== 'string' || !it.cutoffLabel.trim()) {
+      fail(`期次 ${it.date}（${it.file}）缺少 cutoffLabel：请在 build-meta/extract-manifest.json 该期条目写入真实截稿口径（时刻型如 11:00，补档型如 历史补录），构建拒绝推断默认值`);
+    }
+    if (cutoffByDate[it.date] !== undefined) fail(`期次日期重复，cutoffLabel 映射冲突：${it.date}`);
+    cutoffByDate[it.date] = it.cutoffLabel;
+    if (it.contentModifiedAt !== undefined
+        && !/^\d{4}-\d{2}-\d{2}$/.test(it.contentModifiedAt)) {
+      fail(`期次 ${it.date} 的 contentModifiedAt 必须是 YYYY-MM-DD 真实修改日，实得：${it.contentModifiedAt}`);
+    }
+  }
+
   const extrasData = manifest.extras.map((entry) => {
     const html = readUtf8(entry.file);
     const { ids, duplicates } = extractIds(html);
@@ -888,29 +909,61 @@ function main() {
 /* [95+ L2] 搜索索引改为懒加载：首屏不拉 search-index.json，只在用户第一次
    触发搜索（输入框 focus/input、FAB、页脚入口）时由 ensureSearchIndex() 发起
    一次请求；同一份 Promise 防重复；JSON 不可用（file://、断网、版本不一致）
-   时降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果。 */
+   时降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果。
+   [R2-O001/O002/O003/O016] 版本不一致清 Promise 并有界冷却重试（请求
+   cache:'no-store'）；脚本/索引版本状态拆字段，脚本不匹配与 app 守护同口径
+   只刷新一次、仍不一致则 DOM 降级不拉索引；索引缺 buildVersion 不算已验证；
+   成功复位 degradedToDom；搜索横幅走独立 #search-banner，不与 part-16 的
+   #stale-banner 争用（样式由 main.css 与 #stale-banner 共用选择器）。
+   注意：本模板内禁止反引号与美元花括号，verify-parity 靠抽取本模板比对。 */
 (function () {
   var metaEl = document.querySelector('meta[name="build-version"]');
   var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
   var searchJsVersion = typeof window.__SEARCH_JS_VERSION__ === 'string' ? window.__SEARCH_JS_VERSION__ : pageVersion;
+  var scriptMatched = !(pageVersion && searchJsVersion && pageVersion !== searchJsVersion);
 
   window.__SEARCH_INDEX_STATUS__ = {
     source: window.__MONOLITH_MODE__ ? 'inline-monolith' : 'pending',
-    versionMatched: true,
+    scriptVersionMatched: scriptMatched,
+    indexVersionMatched: false,
+    versionMatched: scriptMatched,
     degradedToDom: false
   };
+  var status = window.__SEARCH_INDEX_STATUS__;
+  function syncVersionMatched() {
+    status.versionMatched = Boolean(status.scriptVersionMatched && status.indexVersionMatched);
+  }
 
+  /* [R2-O016] 搜索横幅独立容器：运行时自建 #search-banner（仿 part-05 的
+     #issue-load-status），插在 .tabs 之后；show/clear 只动自己的元素，
+     part-16 每分钟更新 #stale-banner 不再隐藏/覆盖搜索提示。 */
+  function searchBannerEl() {
+    var el = document.getElementById('search-banner');
+    if (el) { return el; }
+    el = document.createElement('div');
+    el.id = 'search-banner';
+    el.setAttribute('role', 'status');
+    el.hidden = true;
+    var tabs = document.querySelector('.tabs');
+    if (tabs && tabs.parentNode) {
+      tabs.parentNode.insertBefore(el, tabs.nextSibling);
+    } else if (document.body) {
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+    return el;
+  }
   function showSearchBanner(text) {
-    var banner = document.getElementById('stale-banner');
-    if (!banner) { return; }
+    var banner = searchBannerEl();
     banner.hidden = false;
     banner.textContent = text;
   }
+  function hideSearchBanner() {
+    var banner = document.getElementById('search-banner');
+    if (banner) { banner.hidden = true; }
+  }
 
-  /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示（之前 catch 只置
-     degradedToDom，横幅只在版本不一致时出现，断网降级静默无提示）。
-     只显示一次；网络恢复后
-     下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案。 */
+  /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示。只显示一次；
+     网络恢复后下次搜索成功时清掉横幅（只清自己的 #search-banner）。 */
   var fetchFailBannerText = '搜索索引加载失败，已切换为本页静态正文检索。';
   var fetchFailBannerShown = false;
   function showFetchFailBannerOnce() {
@@ -921,53 +974,96 @@ function main() {
   function clearFetchFailBanner() {
     if (!fetchFailBannerShown) { return; }
     fetchFailBannerShown = false;
-    var banner = document.getElementById('stale-banner');
-    if (banner && banner.textContent === fetchFailBannerText) { banner.hidden = true; }
+    hideSearchBanner();
   }
 
   /* monolith：索引已内联，part-09 直接用 __INLINE_SEARCH_INDEX__，不发请求。 */
-  if (window.__MONOLITH_MODE__) { return; }
-  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
+  if (window.__MONOLITH_MODE__) {
+    status.indexVersionMatched = true;
+    syncVersionMatched();
+    return;
+  }
+  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部。 */
   if (window.location.protocol === 'file:') {
-    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+    status.source = 'dom-fallback-network-or-file';
+    status.degradedToDom = true;
     return;
   }
 
-  if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
-    window.__SEARCH_INDEX_STATUS__.versionMatched = false;
+  /* [R2-O002] 脚本版本不匹配：与 app 守护同口径——同一 HTML 版本只自动
+     刷新一次（共用 bosen_ver_reload_ 记账键，防两守护各刷一次）；刷新后
+     仍不一致则 DOM 降级，ensureSearchIndex 直接 resolve null、不拉索引，
+     旧脚本不按旧结构解析新索引。 */
+  var scriptDegraded = false;
+  if (!scriptMatched) {
+    var reloaded = false;
+    try {
+      var rk = 'bosen_ver_reload_' + pageVersion;
+      if (!sessionStorage.getItem(rk)) {
+        sessionStorage.setItem(rk, '1');
+        reloaded = true;
+        location.reload();
+      }
+    } catch (e) {}
+    if (!reloaded) {
+      scriptDegraded = true;
+      status.source = 'dom-fallback-script-version-mismatch';
+      status.degradedToDom = true;
+    }
   }
 
   /* 懒加载入口：返回 Promise<索引对象|null>；同一份 Promise 防重复发起；
-     网络失败时把 promise 置空以便下次触发重试；版本不一致时解析为 null
-     静默降级，part-09 走 DOM 分支。 */
+     网络失败清 promise 以便下次触发重试；[R2-O001] 版本不一致同样清
+     promise，但有界冷却重试：本会话最多 3 次、两次间隔至少 45 秒，
+     请求 cache:'no-store'，避免反复拿到同一份缓存旧索引。 */
   var searchIndexPromise = null;
+  var mismatchCount = 0;
+  var lastMismatchAt = 0;
+  var MISMATCH_MAX = 3;
+  var MISMATCH_COOLDOWN_MS = 45000;
   window.ensureSearchIndex = function () {
     if (window.__VERIFIED_SEARCH_INDEX__) return Promise.resolve(window.__VERIFIED_SEARCH_INDEX__);
     if (searchIndexPromise) return searchIndexPromise;
+    if (scriptDegraded) return Promise.resolve(null);
     if (!pageVersion || typeof window.fetch !== 'function') return Promise.resolve(null);
-    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
+    if (mismatchCount >= MISMATCH_MAX) return Promise.resolve(null);
+    if (lastMismatchAt && (Date.now() - lastMismatchAt) < MISMATCH_COOLDOWN_MS) {
+      return Promise.resolve(null);
+    }
+    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (idx) {
-        if (idx && idx.buildVersion && idx.buildVersion !== pageVersion) {
-          window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-version-mismatch';
-          window.__SEARCH_INDEX_STATUS__.versionMatched = false;
-          window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+        /* [R2-O002] 索引 buildVersion 必须恰等于页面版本才算已验证，
+           缺字段同样不通过。 */
+        if (!idx || idx.buildVersion !== pageVersion) {
+          searchIndexPromise = null;
+          mismatchCount++;
+          lastMismatchAt = Date.now();
+          status.source = 'dom-fallback-version-mismatch';
+          status.indexVersionMatched = false;
+          syncVersionMatched();
+          status.degradedToDom = true;
           return null;
         }
         window.__VERIFIED_SEARCH_INDEX__ = idx;
-        window.__SEARCH_INDEX_STATUS__.source = 'json-verified';
-        window.__SEARCH_INDEX_STATUS__.versionMatched = true;
+        status.source = 'json-verified';
+        status.indexVersionMatched = true;
+        syncVersionMatched();
+        /* [R2-O003] 恢复成功复位降级标志（脚本不匹配时走不到这里，
+           scriptDegraded 已在入口拦截，不会误报未降级）。 */
+        status.degradedToDom = false;
         clearFetchFailBanner();
         return idx;
       })
       .catch(function () {
         searchIndexPromise = null;
-        window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-        window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+        status.source = 'dom-fallback-network-or-file';
+        status.indexVersionMatched = false;
+        syncVersionMatched();
+        status.degradedToDom = true;
         showFetchFailBannerOnce();
         return null;
       });
@@ -988,6 +1084,33 @@ function main() {
   // ---- 确定性 buildVersion ----
   // v2：版本号哈希覆盖实际交付的 JS（app.js + search.js，含 YumengApp 尾与
   // 版本校验钩子），而非 22 个原始 part；两模式共用同一哈希，版本仍确定。
+  // R2-O029：能改变派生数据的权威业务输入必须进版本哈希——rss-meta 决定
+  // issues-manifest/feed 标题与摘要、extract-manifest 决定期号/面板/截稿
+  // 口径映射、sitemap-meta 决定 sitemap 存量条目、rss-extras-meta 决定号外
+  // feed 项；只改这些文件时派生数据变而 buildVersion 不变，运行态版本守护
+  // 无从区分。规范化：递归剔除 generatedAt/lastBuildDate 类时间字段、键排序，
+  // 保证同输入同哈希。改哈希口径使 buildVersion 一次性跳变，属预期。
+  const canonicalBusinessJson = (rel) => {
+    const fp = path.join(ROOT, rel);
+    if (!fs.existsSync(fp)) return rel + ':missing';
+    const strip = (v) => {
+      if (Array.isArray(v)) return v.map(strip);
+      if (v && typeof v === 'object') {
+        const out = {};
+        for (const k of Object.keys(v).sort()) {
+          if (k === 'generatedAt' || k === 'lastBuildDate') continue;
+          out[k] = strip(v[k]);
+        }
+        return out;
+      }
+      return v;
+    };
+    return rel + ':' + JSON.stringify(strip(JSON.parse(fs.readFileSync(fp, 'utf8'))));
+  };
+  const businessInputsForHash = [
+    'data/rss-meta.json', 'data/rss-extras-meta.json',
+    'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
+  ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html',
     'tutorial-antigravity.html', 'anime-archive.html', 'data/anime-archive.json',
     'assets/js/update-notice.js']
@@ -999,6 +1122,7 @@ function main() {
     ...issuesData.map((i) => i.html),
     ...extrasData.map((e) => e.html),
     ...standaloneForHash,
+    ...businessInputsForHash,
   ].join('\n---BOUNDARY---\n');
   const buildHash = sha256(hashInputs).slice(0, 8);
   const deployMode = IS_MONOLITH ? 'monolith' : 'split-static';
@@ -1007,8 +1131,14 @@ function main() {
   // T-04：版本戳以字面量写入 app.js / search.js 文件头（见上文注释）。
   const appJs = 'window.__APP_JS_VERSION__ = ' + JSON.stringify(buildVersion) + ';\n' + appJsCore;
   const searchJs = 'window.__SEARCH_JS_VERSION__ = ' + JSON.stringify(buildVersion) + ';\n' + searchJsCore;
-  fs.writeFileSync(path.join(ROOT, 'assets/js/app.js'), appJs, 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'assets/js/search.js'), searchJs, 'utf8');
+  // R2-O028：app.js/search.js 不再校验完成前直写正式产物——先收集到
+  // pendingWrites，与全部 outputs 一起经 .build-tmp 原子提交；后续任一
+  // 校验失败（RSS 摘要、sitemap-meta、cutoffLabel 等）时工作区保持原样，
+  // 不进混合状态。standalone 四页版本戳同理（见下）。
+  const pendingWrites = [
+    { rel: 'assets/js/app.js', content: appJs },
+    { rel: 'assets/js/search.js', content: searchJs },
+  ];
   const appHash = sha256(appJs).slice(0, 8);
   const searchHash = sha256(searchJs).slice(0, 8);
   console.log(`[SCRIPTS] app.js ${countLines(appJs)} 行 md5=${md5(appJs)}；search.js ${countLines(searchJs)} 行 md5=${md5(searchJs)}`);
@@ -1156,6 +1286,8 @@ function main() {
     issues: issuesData.map((it) => ({
       issueId: String(it.issueNum).padStart(3, '0'),
       viewId: it.panelId, date: it.date, title: issueTitle(it),
+      cutoffLabel: it.cutoffLabel,
+      ...(it.contentModifiedAt ? { contentModifiedAt: it.contentModifiedAt } : {}),
       sourcePath: it.file, anchors: it.anchors, keys: keysByDate[it.date] || [],
     })),
     extras: extrasData.map((e) => ({ moduleId: e.key, sourcePath: e.file, anchors: e.anchors })),
@@ -1215,7 +1347,7 @@ function main() {
 
   let scriptsContent;
   if (IS_MONOLITH) {
-    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${JSON.stringify(collectionsObj).replace(/</g, '\\u003c')};\n</script>`;
+    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${JSON.stringify(cutoffByDate).replace(/</g, '\\u003c')};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${JSON.stringify(collectionsObj).replace(/</g, '\\u003c')};\n</script>`;
     const blocks = parts.map((p) => [p.openTagLine, ...cssLines(p.js), p.closeTagLine].join('\n'));
     let rebuilt = '';
     for (let idx = 0; idx < blocks.length; idx++) {
@@ -1228,7 +1360,9 @@ function main() {
     }
     scriptsContent = inlineData + '\n' + rebuilt;
   } else {
-    const bootstrap = `<script>\nwindow.__MONOLITH_MODE__ = false;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\n</script>`;
+    // R2-O015：日期到 cutoffLabel 小映射内联进 index，part-13/part-16 同步
+    // 可读、免多一次 fetch；权威源为 extract-manifest，构建已强校验齐全。
+    const bootstrap = `<script>\nwindow.__MONOLITH_MODE__ = false;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${JSON.stringify(cutoffByDate).replace(/</g, '\\u003c')};\n</script>`;
     const srcTags = [
       `<script src="./assets/js/app.js?v=${appHash}" defer></script>`,
       `<script src="./assets/js/search.js?v=${searchHash}" defer></script>`,
@@ -1245,8 +1379,8 @@ function main() {
   compiledHtml = replaceSlotLine(compiledHtml, '<!-- {{SCRIPTS_SLOT}} -->', scriptsContent, '脚本槽');
   // update-notice.js 版本参数（与 main.css/app.js 同口径 sha256 前 8 位）：
   // 模板里只写裸路径，构建时盖戳，避免浏览器缓存旧提醒脚本（O-092~094）。
-  // 独立页（buffett/nvidia/specials/tutorial）为静态文件，引用处已手写同一戳；
-  // update-notice.js 变更后须同步改那四处（本构建只盖 index）。
+  // 独立页（buffett/nvidia/specials/tutorial）引用处同一戳由本构建统一重盖，
+  // 与 index 同批经 .build-tmp 原子提交（R2-O028），不再校验前直写。
   const updateNoticeHash = sha256(readUtf8('assets/js/update-notice.js')).slice(0, 8);
   const updateNoticeTag = 'src="assets/js/update-notice.js"';
   if (compiledHtml.split(updateNoticeTag).length !== 2) {
@@ -1261,7 +1395,7 @@ function main() {
     const re = /update-notice\.js\?v=[a-f0-9]+/g;
     if ((txt.match(re) || []).length !== 1) fail(page + ' update-notice 版本戳必须恰好 1 处');
     const next = txt.replace(re, 'update-notice.js?v=' + updateNoticeHash);
-    if (next !== txt) fs.writeFileSync(fp, next);
+    if (next !== txt) pendingWrites.push({ rel: page, content: next });
   }
   // D11：替换后不得残留任何 {{...}} 占位符。
   if (compiledHtml.includes('{{')) {
@@ -1380,22 +1514,45 @@ function main() {
   const latestIssueDate = issuesData.map((i) => i.date).sort().at(-1);
   const smRaw = (loc, lastmod, changefreq, priority) =>
     `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
-  const smUrls = sitemapMeta.urls.map((u) => (u.loc === SITE_BASE_URL
-    ? { ...u, lastmod: latestIssueDate, raw: smRaw(u.loc, latestIssueDate, u.changefreq || 'daily', u.priority || '1.0') }
-    : u));
+  // R2-O022：历史期次 lastmod = max(发布日, contentModifiedAt)——有真实
+  // 正文修改记录（extract-manifest 可选字段）才后移，无记录保持发布日，
+  // 严禁用构建时间/mtime 伪造；sitemap-meta 存量条目同样按此口径重算，
+  // 不再永久冻结在发布日。存量回填只填有整改记录的期次，查不到不编。
+  const issueByLoc = new Map(issuesData.map((it) => [`${SITE_BASE_URL}#${it.date}`, it]));
+  const issueLastmod = (it) => (it.contentModifiedAt && it.contentModifiedAt > it.date
+    ? it.contentModifiedAt : it.date);
+  const smUrls = sitemapMeta.urls.map((u) => {
+    if (u.loc === SITE_BASE_URL) {
+      return { ...u, lastmod: latestIssueDate, raw: smRaw(u.loc, latestIssueDate, u.changefreq || 'daily', u.priority || '1.0') };
+    }
+    const it = issueByLoc.get(u.loc);
+    if (it) {
+      const lastmod = issueLastmod(it) > (u.lastmod || '') ? issueLastmod(it) : u.lastmod;
+      if (lastmod !== u.lastmod) {
+        return { ...u, lastmod, raw: smRaw(u.loc, lastmod, u.changefreq || 'weekly', u.priority || '0.8') };
+      }
+    }
+    return u;
+  });
   const haveLoc = new Set(smUrls.map((u) => u.loc));
   let newSmCount = 0;
   for (const it of issuesData) {
     const loc = `${SITE_BASE_URL}#${it.date}`;
     if (haveLoc.has(loc)) continue;
-    smUrls.push({ loc, lastmod: it.date, changefreq: 'weekly', priority: '0.8', raw: smRaw(loc, it.date, 'weekly', '0.8') });
+    const lastmod = issueLastmod(it);
+    smUrls.push({ loc, lastmod, changefreq: 'weekly', priority: '0.8', raw: smRaw(loc, lastmod, 'weekly', '0.8') });
     haveLoc.add(loc);
     newSmCount++;
   }
   // 独立页 lastmod 只取页面/数据自带的真实日期，严禁构建时间/mtime 伪造。
+  // R2-O023：优先级写死 article:modified_time > article:published_time >
+  // time datetime，分开提取——旧版一条正则取文档中最先出现者，published
+  // 写在 modified 前面时会误取发布日。独立页实质改版须同步写/更新
+  // article:modified_time（真实改版日），否则 lastmod 停在首发日。
   const pageDate = (rel) => {
     const html = readUtf8(rel);
-    const m = html.match(/<meta name="article:(?:modified|published)_time" content="(\d{4}-\d{2}-\d{2})/)
+    const m = html.match(/<meta name="article:modified_time" content="(\d{4}-\d{2}-\d{2})/)
+      || html.match(/<meta name="article:published_time" content="(\d{4}-\d{2}-\d{2})/)
       || html.match(/<time datetime="(\d{4}-\d{2}-\d{2})/);
     return m ? m[1] : null;
   };
@@ -1413,7 +1570,7 @@ function main() {
   ];
   for (const [rel, lastmod, changefreq, priority] of standalonePages) {
     if (!fs.existsSync(path.join(ROOT, rel))) continue;
-    if (!lastmod) fail(`sitemap：${rel} 解析不出真实日期（article:published_time/time），拒绝伪造 lastmod`);
+    if (!lastmod) fail(`sitemap：${rel} 解析不出真实日期（article:modified_time/published_time/time），拒绝伪造 lastmod`);
     const loc = `${SITE_BASE_URL}${rel}`;
     if (haveLoc.has(loc)) continue;
     smUrls.push({ loc, lastmod, changefreq, priority, raw: smRaw(loc, lastmod, changefreq, priority) });
@@ -1438,6 +1595,12 @@ function main() {
     { rel: 'data/collections.json', content: JSON.stringify(collectionsObj, null, 2) + '\n' },
     { rel: 'data/updates-manifest.json', content: updatesManifestJson },
   ];
+  // R2-O028：app.js/search.js 与 standalone 版本戳并入同一原子提交；
+  // integrity 清单经 contentMap 取新内容记账，与落盘文件一致。
+  for (const pw of pendingWrites) {
+    if (outputs.some((o) => o.rel === pw.rel)) fail(`原子提交清单重复：${pw.rel}`);
+    outputs.push(pw);
+  }
   const trackedFiles = [
     'index.html', 'feed.xml', 'sitemap.xml', 'src/index.template.html',
     ...(themesCss ? ['assets/css/themes.css'] : []),

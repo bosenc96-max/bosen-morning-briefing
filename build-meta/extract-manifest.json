@@ -45,6 +45,7 @@
   {
    "issueNum": 21,
    "date": "2026-11-21",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-21",
    "file": "data/issues/021.html",
    "startLine": 2533,
@@ -54,6 +55,7 @@
   {
    "issueNum": 22,
    "date": "2026-11-22",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-22",
    "file": "data/issues/022.html",
    "startLine": 3043,
@@ -63,6 +65,7 @@
   {
    "issueNum": 23,
    "date": "2026-11-23",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-23",
    "file": "data/issues/023.html",
    "startLine": 3585,
@@ -72,6 +75,7 @@
   {
    "issueNum": 24,
    "date": "2026-11-24",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-24",
    "file": "data/issues/024.html",
    "startLine": 4176,
@@ -81,6 +85,7 @@
   {
    "issueNum": 25,
    "date": "2026-11-25",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-25",
    "file": "data/issues/025.html",
    "startLine": 4700,
@@ -90,6 +95,7 @@
   {
    "issueNum": 26,
    "date": "2026-11-26",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-26",
    "file": "data/issues/026.html",
    "startLine": 5217,
@@ -99,6 +105,7 @@
   {
    "issueNum": 27,
    "date": "2026-11-27",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-27",
    "file": "data/issues/027.html",
    "startLine": 5746,
@@ -108,6 +115,7 @@
   {
    "issueNum": 28,
    "date": "2026-11-28",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-28",
    "file": "data/issues/028.html",
    "startLine": 6276,
@@ -117,6 +125,7 @@
   {
    "issueNum": 29,
    "date": "2026-11-29",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-29",
    "file": "data/issues/029.html",
    "startLine": 6804,
@@ -126,6 +135,7 @@
   {
    "issueNum": 30,
    "date": "2026-11-30",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-30",
    "file": "data/issues/030.html",
    "startLine": 7345,
@@ -135,6 +145,7 @@
   {
    "issueNum": 31,
    "date": "2026-12-01",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-12-01",
    "file": "data/issues/031.html",
    "startLine": 8023,
@@ -144,6 +155,7 @@
   {
    "issueNum": 32,
    "date": "2026-12-02",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-12-02",
    "file": "data/issues/032.html",
    "startLine": 8563,
@@ -153,6 +165,7 @@
   {
    "issueNum": 33,
    "date": "2026-12-03",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-12-03",
    "file": "data/issues/033.html",
    "startLine": 9069,
@@ -162,6 +175,7 @@
   {
    "issueNum": 34,
    "date": "2026-12-04",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-12-04",
    "file": "data/issues/034.html",
    "startLine": 7178,
@@ -171,6 +185,7 @@
   {
    "issueNum": 35,
    "date": "2026-12-05",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-12-05",
    "file": "data/issues/035.html",
    "startLine": 0,
@@ -180,6 +195,7 @@
   {
    "issueNum": 36,
    "date": "2026-12-06",
+   "cutoffLabel": "11:00",
    "panelId": "view-latest",
    "file": "data/issues/036.html",
    "startLine": 0,
@@ -189,6 +205,7 @@
   {
    "issueNum": 20,
    "date": "2026-11-20",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-20",
    "file": "data/issues/020.html",
    "startLine": 10069,
@@ -198,6 +215,7 @@
   {
    "issueNum": 19,
    "date": "2026-11-19",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-19",
    "file": "data/issues/019.html",
    "startLine": 10553,
@@ -207,6 +225,7 @@
   {
    "issueNum": 18,
    "date": "2026-11-18",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-18",
    "file": "data/issues/018.html",
    "startLine": 11041,
@@ -216,6 +235,7 @@
   {
    "issueNum": 17,
    "date": "2026-11-17",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-17",
    "file": "data/issues/017.html",
    "startLine": 11522,
@@ -225,6 +245,7 @@
   {
    "issueNum": 16,
    "date": "2026-11-16",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-16",
    "file": "data/issues/016.html",
    "startLine": 12003,
@@ -234,6 +255,7 @@
   {
    "issueNum": 15,
    "date": "2026-11-15",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-15",
    "file": "data/issues/015.html",
    "startLine": 12495,
@@ -243,6 +265,7 @@
   {
    "issueNum": 14,
    "date": "2026-11-14",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-14",
    "file": "data/issues/014.html",
    "startLine": 12993,
@@ -252,6 +275,7 @@
   {
    "issueNum": 13,
    "date": "2026-11-13",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-13",
    "file": "data/issues/013.html",
    "startLine": 13505,
@@ -261,6 +285,7 @@
   {
    "issueNum": 12,
    "date": "2026-11-12",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-12",
    "file": "data/issues/012.html",
    "startLine": 14006,
@@ -270,6 +295,7 @@
   {
    "issueNum": 11,
    "date": "2026-11-11",
+   "cutoffLabel": "11:00",
    "panelId": "view-2026-11-11",
    "file": "data/issues/011.html",
    "startLine": 14503,
@@ -279,6 +305,7 @@
   {
    "issueNum": 10,
    "date": "2026-11-10",
+   "cutoffLabel": "08:10",
    "panelId": "view-2026-11-10",
    "file": "data/issues/010.html",
    "startLine": 14983,
@@ -288,6 +315,7 @@
   {
    "issueNum": 9,
    "date": "2026-11-09",
+   "cutoffLabel": "事后整理",
    "panelId": "view-2026-11-09",
    "file": "data/issues/009.html",
    "startLine": 15448,
@@ -297,6 +325,7 @@
   {
    "issueNum": 8,
    "date": "2026-11-08",
+   "cutoffLabel": "17:00",
    "panelId": "view-2026-11-08",
    "file": "data/issues/008.html",
    "startLine": 16019,
@@ -306,6 +335,7 @@
   {
    "issueNum": 7,
    "date": "2026-11-07",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-07",
    "file": "data/issues/007.html",
    "startLine": 16495,
@@ -315,6 +345,7 @@
   {
    "issueNum": 6,
    "date": "2026-11-06",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-06",
    "file": "data/issues/006.html",
    "startLine": 16968,
@@ -324,6 +355,7 @@
   {
    "issueNum": 5,
    "date": "2026-11-05",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-05",
    "file": "data/issues/005.html",
    "startLine": 17425,
@@ -333,6 +365,7 @@
   {
    "issueNum": 4,
    "date": "2026-11-04",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-04",
    "file": "data/issues/004.html",
    "startLine": 17879,
@@ -342,6 +375,7 @@
   {
    "issueNum": 3,
    "date": "2026-11-03",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-03",
    "file": "data/issues/003.html",
    "startLine": 18341,
@@ -351,6 +385,7 @@
   {
    "issueNum": 2,
    "date": "2026-11-02",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-02",
    "file": "data/issues/002.html",
    "startLine": 18804,
@@ -360,6 +395,7 @@
   {
    "issueNum": 1,
    "date": "2026-11-01",
+   "cutoffLabel": "历史补录",
    "panelId": "view-2026-11-01",
    "file": "data/issues/001.html",
    "startLine": 19339,

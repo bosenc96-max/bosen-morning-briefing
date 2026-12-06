@@ -1,4 +1,26 @@
       (function () {
+        /* R2-O044/O008 shared helpers (app.js loads before search.js, so
+           search parts can use these at interaction time; callers still
+           guard with typeof / ternary fallbacks). */
+        window.__scrollBehavior = window.__scrollBehavior || function () {
+          return (window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
+        };
+        /* R2-O008: a user-initiated navigation cancels any in-flight
+           deep-link route; route-synthesised clicks set __routeDriving
+           (part-21) and are exempt so the router cannot kill itself. */
+        window.__userNav = window.__userNav || function () {
+          if (!window.__routeDriving && typeof window.__invalidateRoute === 'function') {
+            window.__invalidateRoute();
+          }
+        };
+        /* R2-O040: move keyboard/reader focus to a jump target without
+           disturbing the (possibly smooth) scroll. */
+        window.__focusSection = window.__focusSection || function (el) {
+          if (!el) { return; }
+          if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); }
+          try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+        };
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
         var viewLatest = document.getElementById('view-latest');
@@ -50,7 +72,10 @@
              会把刚恢复的位置顶回 0；下一帧再涂一次，确保我方恢复胜出。
              非 popstate 的点按路径下浏览器不做恢复，重涂同值，无闪烁。 */
           if (y !== 0) {
-            window.requestAnimationFrame(function () { apply(); });
+            window.requestAnimationFrame(function () {
+              if (window.__scrollView !== key) { return; } /* R2-O013: view changed since */
+              apply();
+            });
           }
         };
 
@@ -223,6 +248,7 @@
             .some(function (k) { return typeof window[k] !== 'function'; });
           if (!coreMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
           if (ds) { panelCache[ds] = panel; }
+          applyBackLabels(); /* R2-O011: newly planted back button inherits origin label */
         }
         /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
            view-YYYY-MM-DD 互斥（最新日期永远走 view-latest，不取期文件）。
@@ -421,6 +447,8 @@
         /* [95+ P3-I1] 读当前令牌，供 part-17 extras 异步切换完成时判 stale。 */
         window.__getNavToken = function () { return navToken; };
         function showLatest(fromOrigin) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          hideLoadStatus(); /* R2-O010: abandon any stale loading/error bar */
           navToken++;
           if (!fromOrigin) {
             issueOrigin = 'archive';
@@ -431,6 +459,8 @@
           settleScroll('view-latest');
         }
         function showArchive() {
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          hideLoadStatus(); /* R2-O010 */
           navToken++;
           rememberScroll();
           hideAll(); viewArchive.hidden = false; setTabs(false);
@@ -439,6 +469,8 @@
         /* [95+ L2] 异步化：先 await ensurePanel 再改 hidden；返回 Promise<面板|null>。
            同一日期只加载一份（ensurePanel 内去重）；view-latest 与 view-YYYY-MM-DD 互斥。 */
         function showIssue(date) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          hideLoadStatus(); /* R2-O010: clear old bar before (re)loading */
           navToken++;
           var tok = navToken;
           if (date === latestDate) { showLatest(issueOrigin !== 'archive'); return Promise.resolve(viewLatest); }
@@ -462,7 +494,11 @@
               if (known) {
                 showLoadStatus('error', '加载失败：' + date + ' 的简报无法加载，请重试。', date);
               } else {
-                showArchive();
+                /* Internal continuation, not fresh user navigation: do not
+                   invalidate a route that started after this load (R2-O008). */
+                var _prevDriving = window.__routeDriving;
+                window.__routeDriving = true;
+                try { showArchive(); } finally { window.__routeDriving = _prevDriving; }
                 showLoadStatus('error', '未找到 ' + date + ' 的简报，已回到往期藏卷。'); /* O-565 */
               }
               return null;

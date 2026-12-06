@@ -1,13 +1,16 @@
       /* Masthead follows the open issue 2026-11-09c (additive): the
-         masthead date line and the tabs-row "数据截至" line name the
-         issue currently open — the same behaviour the footer already
-         has — instead of always naming the latest issue. Follows the
-         same clicks the view switcher uses (archive entries, prev/next
-         buttons, the 最新简报 tab, search results, #YYYY-MM-DD deep
-         links). The lunar day for each issue is read from that issue's
-         archive-list title line, which is already on the page; nothing is
-         invented here. Returning to the latest issue restores the
-         original masthead line verbatim. */
+         masthead date line and the tabs-row cutoff line name the issue
+         currently open — the same behaviour the footer already has —
+         instead of always naming the latest issue. Returning to the
+         latest issue restores the original masthead line verbatim.
+         [R2-O014] 页眉按实际可见面板同步（学 part-13 页脚 MutationObserver
+         范式），删点击/深链乐观更新：往期加载失败或未知日期回归档时正文
+         停在原期，页眉也停在原期，不再与正文/页脚三处矛盾。观察 main
+         子树 hidden 变化，新水合面板插入后 unhide 同样被观察到。
+         [R2-O015] 截稿文案读构建内联映射 __ISSUE_CUTOFF_LABELS__（权威源
+         extract-manifest 每期 cutoffLabel），删三段式日期硬编码——旧版把
+         11 月 1-7、9 日补档期误标 08:10；补档型不写时刻，映射缺失不显示
+         时刻（构建已强校验齐全，运行时只作防御）。 */
       (function () {
         var sub = document.getElementById('mast-sub');
         var upd = document.getElementById('mast-upd');
@@ -17,11 +20,25 @@
         var origSub = sub.innerHTML;
         var origUpd = upd.textContent;
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
+        function cutoffText(ds) {
+          var map = window.__ISSUE_CUTOFF_LABELS__ || {};
+          var label = map[ds];
+          var p = ds.split('-');
+          if (!label) { return '本期数据截至时刻未标注'; }
+          if (/^\d{1,2}:\d{2}$/.test(label)) {
+            return '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + label + ' 前后';
+          }
+          if (label === '历史补录') { return '本期为历史补录（事后整理），无当日截稿时刻'; }
+          if (label === '事后整理') { return '本期为事后整理版，无当日截稿时刻'; }
+          return '本期为' + label + '，无当日截稿时刻';
+        }
         function setIssue(ds) {
           if (!ds) { return; }
           if (ds === LATEST) {
             sub.innerHTML = origSub;
-            upd.textContent = origUpd;
+            var map = window.__ISSUE_CUTOFF_LABELS__ || {};
+            /* 模板原文与映射一致时保留原文（零填充格式），不一致以映射为准。 */
+            upd.textContent = (map[ds] && origUpd.indexOf(map[ds]) === -1) ? cutoffText(ds) : origUpd;
             return;
           }
           var p = ds.split('-');
@@ -29,21 +46,29 @@
           if (isNaN(dt.getTime())) { return; }
           var label = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[dt.getDay()] + '）';
           sub.innerHTML = '<span>本期：<b class="nw">' + label + '</b></span>';
-          upd.textContent = '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + (ds >= '2026-11-11' ? '11:00' : ds === '2026-11-08' ? '17:00' : '08:10') + ' 前后';
+          upd.textContent = cutoffText(ds);
         }
-        document.addEventListener('click', function (e) {
-          var t = e.target;
-          if (!t.closest) { return; }
-          var item = t.closest('[data-open-date]') || t.closest('[data-nav-date]');
-          if (item) {
-            setIssue(item.getAttribute('data-open-date') || item.getAttribute('data-nav-date'));
-            return;
+        function syncMasthead() {
+          var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
+          var active = null;
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].hidden) { active = panels[i]; break; }
           }
-          if (t.closest('#tab-latest')) { setIssue(LATEST); }
-          else if (t.closest('.tab-btn')) { setIssue(LATEST); }
-        });
-        var m = window.location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);
-        if (m) { setIssue(m[1]); }
+          if (!active) { return; }
+          if (active.id === 'view-latest') { setIssue(LATEST); return; }
+          var m = active.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
+          /* 非期数视图（合集/号外等）按最新一期，与旧 tab 点击口径一致。 */
+          setIssue(m ? m[1] : LATEST);
+        }
+        window.__syncMastheadDate = syncMasthead;
+        if (window.MutationObserver) {
+          var mmo = new MutationObserver(syncMasthead);
+          var main = document.querySelector('main.wrap') || document.querySelector('main');
+          if (main) {
+            mmo.observe(main, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+          }
+        }
+        syncMasthead();
       })();
       /* Stale-issue banner (batch 1, 2026-12-01, D1): when the newest
          issue on the page is older than today (Beijing), say so above

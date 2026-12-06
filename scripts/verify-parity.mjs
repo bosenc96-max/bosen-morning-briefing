@@ -23,9 +23,13 @@
  *        是补充裁决单 A-04 明文要求的版本标识，不是内容；不存在或多于
  *        1 个即 FAIL，不静默跳过。
  *   2026-12-03 新增 §10：app.js / search.js 组装校验——内容必须等于各
- *        parts 按序拼接，外加仅有的两处新增（app.js 末尾 frozen
- *        window.YumengApp 358 字符；search.js 末尾 A-04 版本校验钩子
- *        1145 字符）；尾部原文逐字抄自 build-appjs.mjs。
+ *        parts 按序拼接，外加仅有的两处新增（app.js 末尾 T-04 版本校验
+ *        守护含 frozen window.YumengApp；search.js 末尾 T-04 搜索索引
+ *        懒加载与版本校验守护）。
+ *   2026-12-06 R2 批 A：守护尾不再在本文件保存逐字副本（旧副本已与现行
+ *        build.mjs 漂移：带 30 秒横幅重提示、无懒加载），改为构建校验时
+ *        从 scripts/build.mjs 抽取 APP_T04_GUARD / SEARCH_T04_GUARD 模板
+ *        原文比对，根治漂移；抽取不到即 FAIL。
  * 退出码：0 = 全部通过；1 = 有 FAIL。
  */
 import fs from 'node:fs';
@@ -563,126 +567,27 @@ function main() {
   //     __SEARCH_JS_VERSION__ = buildVersion，值取自完整性清单）。
   //     分类规则与拼接方式与 build.mjs 完全一致：命中 site-search-input /
   //     site-search-panel 的 part 进 search.js，其余进 app.js；拼接为 parts
-  //     原文以单个 '\n' 连接。尾部原文逐字抄自 build.mjs（APP_T04_GUARD /
-  //     SEARCH_T04_GUARD），不从构建产物反推。
+  //     原文以单个 '\n' 连接。尾部原文从 build.mjs 抽取（APP_T04_GUARD /
+  //     SEARCH_T04_GUARD 模板字面量，R2 批 A 起不再存副本），不从构建
+  //     产物反推；守护模板内禁止反引号与美元花括号，抽取靠此约定。
   {
-    const APP_TAIL = `
-/* === [P6-T04] Build Version & Manifest Consistency Guard === */
-(function () {
-  var metaEl = document.querySelector('meta[name="build-version"]');
-  var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
-  var appJsVersion = typeof window.__APP_JS_VERSION__ === 'string' ? window.__APP_JS_VERSION__ : pageVersion;
-
-  function showVersionMismatchBanner(detail) {
-    var banner = document.getElementById('stale-banner');
-    if (!banner) return;
-    banner.hidden = false;
-    banner.textContent = '检测到站点资源版本更新（' + detail + '），请刷新页面以获取最新完整内容。';
-  }
-
-  // 1. 校验关键 JS (app.js) 与宿主 index.html 版本是否一致
-  if (pageVersion && appJsVersion && pageVersion !== appJsVersion) {
-    showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion);
-    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
-    window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / app.js=' + appJsVersion); }, 30000);
-  }
-
-  // 2. 校验业务导航索引 (data/issues-manifest.json) 版本一致性（仅在 split-static 模式下异步核验）
-  // file:// 下 fetch 不支持 file: 协议（会报控制台错误），直接静默降级为原生静态 DOM 导航（与 search.js 守护一致）。
-  if (window.location.protocol === 'file:') {
-    window.__MANIFEST_DEGRADED__ = true;
-  } else if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion))
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (manifest) {
-        window.__VERIFIED_MANIFEST__ = manifest;
-        if (manifest && manifest.buildVersion && manifest.buildVersion !== pageVersion) {
-          showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion);
-          window.setInterval(function () { showVersionMismatchBanner('HTML=' + pageVersion + ' / manifest=' + manifest.buildVersion); }, 30000);
-        }
-      })
-      .catch(function () {
-        // 降级边界：split-static 下全部期数与导航 DOM 已静态内联在 index.html 中，
-        // manifest 校验请求失败（如 file:// 跨域或断网）时静默降级为原生静态 DOM 导航，不阻断阅读。
-        window.__MANIFEST_DEGRADED__ = true;
-      });
-  }
-
-  window.YumengApp = Object.freeze({
-    getBuildVersion: function () { return pageVersion; },
-    getAppJsVersion: function () { return appJsVersion; },
-    getDeployMode: function () { return document.documentElement.getAttribute('data-deploy-mode') || 'split-static'; },
-    isMonolith: function () { return Boolean(window.__MONOLITH_MODE__); }
-  });
-})();
-`;
-    const SEARCH_HOOK = `
-/* === [P6-T04] Search Index Version Check & DOM Fallback Guard === */
-(function () {
-  var metaEl = document.querySelector('meta[name="build-version"]');
-  var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
-  var searchJsVersion = typeof window.__SEARCH_JS_VERSION__ === 'string' ? window.__SEARCH_JS_VERSION__ : pageVersion;
-
-  window.__SEARCH_INDEX_STATUS__ = {
-    source: window.__MONOLITH_MODE__ ? 'inline-monolith' : 'pending',
-    versionMatched: true,
-    degradedToDom: false
-  };
-
-  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
-  if (window.__MONOLITH_MODE__) { return; }
-  if (window.location.protocol === 'file:') {
-    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
-    return;
-  }
-
-  function showSearchBanner(text) {
-    var banner = document.getElementById('stale-banner');
-    if (!banner) { return; }
-    banner.hidden = false;
-    banner.textContent = text;
-  }
-
-  if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
-    window.__SEARCH_INDEX_STATUS__.versionMatched = false;
-    showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。');
-    /* #stale-banner 会被 part-16 的每分钟更新重新隐藏，故不匹配时每 30 秒重新提示一次（沿用 A-04 钩子已有行为）。 */
-    window.setInterval(function () { showSearchBanner('检测到搜索脚本版本不一致，已自动切换至本页静态正文检索模式。'); }, 30000);
-  }
-
-  if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (idx) {
-        if (idx && idx.buildVersion && idx.buildVersion !== pageVersion) {
-          window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-version-mismatch';
-          window.__SEARCH_INDEX_STATUS__.versionMatched = false;
-          window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
-          showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。');
-          window.setInterval(function () { showSearchBanner('搜索索引版本与当前页面不一致，已自动降级为本页静态正文检索。'); }, 30000);
-          return;
-        }
-        window.__VERIFIED_SEARCH_INDEX__ = idx;
-        window.__SEARCH_INDEX_STATUS__.source = 'json-verified';
-        window.__SEARCH_INDEX_STATUS__.versionMatched = true;
-      })
-      .catch(function () {
-        // 正确降级：file:// 协议跨域或网络异常时，静默降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果
-        window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-        window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
-      });
-  }
-})();
-`;
+    const extractGuard = (name) => {
+      const buildSrc = fs.readFileSync(path.join(ROOT, 'scripts/build.mjs'), 'utf8');
+      const m = buildSrc.match(new RegExp('const ' + name + ' = `([\\s\\S]*?)`;'));
+      return m ? m[1] : null;
+    };
+    const APP_TAIL = extractGuard('APP_T04_GUARD');
+    const SEARCH_HOOK = extractGuard('SEARCH_T04_GUARD');
     const SEARCH_MARKERS = ['site-search-input', 'site-search-panel'];
     let asmErrors = 0;
+    if (!APP_TAIL || !APP_TAIL.includes('window.YumengApp')) {
+      console.error('[FAIL] 无法从 scripts/build.mjs 抽取 APP_T04_GUARD（守护模板内不得含反引号）');
+      asmErrors++;
+    }
+    if (!SEARCH_HOOK || !SEARCH_HOOK.includes('ensureSearchIndex')) {
+      console.error('[FAIL] 无法从 scripts/build.mjs 抽取 SEARCH_T04_GUARD（守护模板内不得含反引号）');
+      asmErrors++;
+    }
     const appJsPath = path.join(ROOT, 'assets/js/app.js');
     const searchJsPath = path.join(ROOT, 'assets/js/search.js');
     if (!fs.existsSync(appJsPath)) { console.error('[FAIL] 缺少 assets/js/app.js'); asmErrors++; }

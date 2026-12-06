@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-a72e7133",
+  "buildVersion": "v6-a-4721256e",
   "deployMode": "split-static",
   "totalIssues": 36,
   "issues": [
@@ -8,6 +8,7 @@
       "viewId": "view-2026-11-21",
       "date": "2026-11-21",
       "title": "雨梦 · 朝间读物 · 2026年11月21日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/021.html",
       "anchors": [
         "view-2026-11-21",
@@ -68,6 +69,7 @@
       "viewId": "view-2026-11-22",
       "date": "2026-11-22",
       "title": "雨梦 · 朝间读物 · 2026年11月22日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/022.html",
       "anchors": [
         "view-2026-11-22",
@@ -128,6 +130,7 @@
       "viewId": "view-2026-11-23",
       "date": "2026-11-23",
       "title": "雨梦 · 朝间读物 · 2026年11月23日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/023.html",
       "anchors": [
         "view-2026-11-23",
@@ -188,6 +191,7 @@
       "viewId": "view-2026-11-24",
       "date": "2026-11-24",
       "title": "雨梦 · 朝间读物 · 2026年11月24日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/024.html",
       "anchors": [
         "view-2026-11-24",
@@ -248,6 +252,7 @@
       "viewId": "view-2026-11-25",
       "date": "2026-11-25",
       "title": "雨梦 · 朝间读物 · 2026年11月25日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/025.html",
       "anchors": [
         "view-2026-11-25",
@@ -308,6 +313,7 @@
       "viewId": "view-2026-11-26",
       "date": "2026-11-26",
       "title": "雨梦 · 朝间读物 · 2026年11月26日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/026.html",
       "anchors": [
         "view-2026-11-26",
@@ -368,6 +374,7 @@
       "viewId": "view-2026-11-27",
       "date": "2026-11-27",
       "title": "雨梦 · 朝间读物 · 2026年11月27日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/027.html",
       "anchors": [
         "view-2026-11-27",
@@ -428,6 +435,7 @@
       "viewId": "view-2026-11-28",
       "date": "2026-11-28",
       "title": "雨梦 · 朝间读物 · 2026年11月28日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/028.html",
       "anchors": [
         "view-2026-11-28",
@@ -488,6 +496,7 @@
       "viewId": "view-2026-11-29",
       "date": "2026-11-29",
       "title": "雨梦 · 朝间读物 · 2026年11月29日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/029.html",
       "anchors": [
         "view-2026-11-29",
@@ -548,6 +557,7 @@
       "viewId": "view-2026-11-30",
       "date": "2026-11-30",
       "title": "雨梦 · 朝间读物 · 2026年11月30日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/030.html",
       "anchors": [
         "view-2026-11-30",
@@ -608,6 +618,7 @@
       "viewId": "view-2026-12-01",
       "date": "2026-12-01",
       "title": "雨梦 · 朝间读物 · 2026年12月01日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/031.html",
       "anchors": [
         "view-2026-12-01",
@@ -668,6 +679,7 @@
       "viewId": "view-2026-12-02",
       "date": "2026-12-02",
       "title": "雨梦 · 朝间读物 · 2026年12月02日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/032.html",
       "anchors": [
         "view-2026-12-02",
@@ -728,6 +740,7 @@
       "viewId": "view-2026-12-03",
       "date": "2026-12-03",
       "title": "雨梦 · 朝间读物 · 2026年12月03日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/033.html",
       "anchors": [
         "view-2026-12-03",
@@ -776,6 +789,7 @@
       "viewId": "view-2026-12-04",
       "date": "2026-12-04",
       "title": "雨梦 · 朝间读物 · 2026年12月4日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/034.html",
       "anchors": [
         "view-2026-12-04",
@@ -824,6 +838,7 @@
       "viewId": "view-2026-12-05",
       "date": "2026-12-05",
       "title": "第 035 期",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/035.html",
       "anchors": [
         "view-2026-12-05",
@@ -872,6 +887,7 @@
       "viewId": "view-latest",
       "date": "2026-12-06",
       "title": "第 036 期",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/036.html",
       "anchors": [
         "view-latest",
@@ -903,6 +919,7 @@
         "fl-rC",
         "fl-rF",
         "fl-rMeta",
+        "fl-staleNote",
         "fl-notices",
         "fl-maintBlock",
         "fl-mealsBlock",
@@ -945,6 +962,7 @@
       "viewId": "view-2026-11-20",
       "date": "2026-11-20",
       "title": "雨梦 · 朝间读物 · 2026年11月20日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/020.html",
       "anchors": [
         "view-2026-11-20",
@@ -1005,6 +1023,7 @@
       "viewId": "view-2026-11-19",
       "date": "2026-11-19",
       "title": "雨梦 · 朝间读物 · 2026年11月19日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/019.html",
       "anchors": [
         "view-2026-11-19",
@@ -1065,6 +1084,7 @@
       "viewId": "view-2026-11-18",
       "date": "2026-11-18",
       "title": "雨梦 · 朝间读物 · 2026年11月18日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/018.html",
       "anchors": [
         "view-2026-11-18",
@@ -1123,6 +1143,7 @@
       "viewId": "view-2026-11-17",
       "date": "2026-11-17",
       "title": "雨梦 · 朝间读物 · 2026年11月17日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/017.html",
       "anchors": [
         "view-2026-11-17",
@@ -1181,6 +1202,7 @@
       "viewId": "view-2026-11-16",
       "date": "2026-11-16",
       "title": "雨梦 · 朝间读物 · 2026年11月16日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/016.html",
       "anchors": [
         "view-2026-11-16",
@@ -1239,6 +1261,7 @@
       "viewId": "view-2026-11-15",
       "date": "2026-11-15",
       "title": "雨梦 · 朝间读物 · 2026年11月15日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/015.html",
       "anchors": [
         "view-2026-11-15",
@@ -1297,6 +1320,7 @@
       "viewId": "view-2026-11-14",
       "date": "2026-11-14",
       "title": "雨梦 · 朝间读物 · 2026年11月14日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/014.html",
       "anchors": [
         "view-2026-11-14",
@@ -1355,6 +1379,7 @@
       "viewId": "view-2026-11-13",
       "date": "2026-11-13",
       "title": "雨梦 · 朝间读物 · 2026年11月13日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/013.html",
       "anchors": [
         "view-2026-11-13",
@@ -1413,6 +1438,7 @@
       "viewId": "view-2026-11-12",
       "date": "2026-11-12",
       "title": "雨梦 · 朝间读物 · 2026年11月12日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/012.html",
       "anchors": [
         "view-2026-11-12",
@@ -1471,6 +1497,7 @@
       "viewId": "view-2026-11-11",
       "date": "2026-11-11",
       "title": "雨梦 · 朝间读物 · 2026年11月11日",
+      "cutoffLabel": "11:00",
       "sourcePath": "data/issues/011.html",
       "anchors": [
         "view-2026-11-11",
@@ -1529,6 +1556,7 @@
       "viewId": "view-2026-11-10",
       "date": "2026-11-10",
       "title": "雨梦 · 朝间读物 · 2026年11月10日",
+      "cutoffLabel": "08:10",
       "sourcePath": "data/issues/010.html",
       "anchors": [
         "view-2026-11-10",
@@ -1587,6 +1615,7 @@
       "viewId": "view-2026-11-09",
       "date": "2026-11-09",
       "title": "雨梦 · 朝间读物 · 2026年11月9日",
+      "cutoffLabel": "事后整理",
       "sourcePath": "data/issues/009.html",
       "anchors": [
         "view-2026-11-09",
@@ -1645,6 +1674,7 @@
       "viewId": "view-2026-11-08",
       "date": "2026-11-08",
       "title": "雨梦 · 朝间读物 · 2026年11月8日",
+      "cutoffLabel": "17:00",
       "sourcePath": "data/issues/008.html",
       "anchors": [
         "view-2026-11-08",
@@ -1703,6 +1733,7 @@
       "viewId": "view-2026-11-07",
       "date": "2026-11-07",
       "title": "雨梦 · 朝间读物 · 2026年11月7日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/007.html",
       "anchors": [
         "view-2026-11-07",
@@ -1761,6 +1792,7 @@
       "viewId": "view-2026-11-06",
       "date": "2026-11-06",
       "title": "雨梦 · 朝间读物 · 2026年11月6日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/006.html",
       "anchors": [
         "view-2026-11-06",
@@ -1819,6 +1851,7 @@
       "viewId": "view-2026-11-05",
       "date": "2026-11-05",
       "title": "雨梦 · 朝间读物 · 2026年11月5日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/005.html",
       "anchors": [
         "view-2026-11-05",
@@ -1877,6 +1910,7 @@
       "viewId": "view-2026-11-04",
       "date": "2026-11-04",
       "title": "雨梦 · 朝间读物 · 2026年11月4日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/004.html",
       "anchors": [
         "view-2026-11-04",
@@ -1935,6 +1969,7 @@
       "viewId": "view-2026-11-03",
       "date": "2026-11-03",
       "title": "雨梦 · 朝间读物 · 2026年11月3日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/003.html",
       "anchors": [
         "view-2026-11-03",
@@ -1993,6 +2028,7 @@
       "viewId": "view-2026-11-02",
       "date": "2026-11-02",
       "title": "雨梦 · 朝间读物 · 2026年11月2日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/002.html",
       "anchors": [
         "view-2026-11-02",
@@ -2051,6 +2087,7 @@
       "viewId": "view-2026-11-01",
       "date": "2026-11-01",
       "title": "雨梦 · 朝间读物 · 2026年11月1日",
+      "cutoffLabel": "历史补录",
       "sourcePath": "data/issues/001.html",
       "anchors": [
         "view-2026-11-01",

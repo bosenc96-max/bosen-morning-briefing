@@ -51,6 +51,15 @@
           themeBtns[t].addEventListener('click', toggleSiteTheme);
         }
         window.addEventListener('pageshow', syncSiteTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (syncSiteTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { syncSiteTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
         window.addEventListener('storage', function (e) {
           if (!e || e.key === null || e.key === 'briefing-theme') {
             syncSiteTheme();
@@ -183,27 +192,10 @@
         window.__wireCopyButtons = wireCopyButtons;
         wireCopyButtons(document);
 
-        /* ---------- archive date quick-jump ---------- */
-        var dateInput = document.getElementById('date-jump-input');
-        var dateNote = document.getElementById('date-jump-note');
-        if (dateInput) {
-          var today = new Date();
-          var ty = today.getFullYear();
-          var tm = ('0' + (today.getMonth() + 1)).slice(-2);
-          var td = ('0' + today.getDate()).slice(-2);
-          dateInput.max = ty + '-' + tm + '-' + td;
-          dateInput.addEventListener('change', function () {
-            var v = dateInput.value;
-            if (!v) { if (dateNote) { dateNote.hidden = true; } return; }
-            var target = document.querySelector('.arch-item[data-open-date="' + v + '"]');
-            if (target) {
-              if (dateNote) { dateNote.hidden = true; }
-              target.click(); /* same mechanism as tapping the archive entry */
-            } else if (dateNote) {
-              dateNote.hidden = false;
-            }
-          });
-        }
+        /* Archive date quick-jump lives in part-14 (year/month/day
+           selects derived from actual issues). The old native
+           native date-input block was dead code and is removed
+           (R2-O046); no such element exists in the page. */
 
         /* ---------- deep links & history routing ---------- */
         /* Handled by the unified router in #mint-arch-shell (supports

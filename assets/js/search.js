@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
+window.__SEARCH_JS_VERSION__ = "v6-a-4721256e";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -604,6 +604,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
           })();
         }
         function goTo(entry) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: search jump is user navigation */
           var q = lastQuery;
           hidePanel();
           input.blur();
@@ -619,7 +620,17 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
                results — about 用 images/avatar.webp 文件引用 (not a
                base64 data URI), and rewriting its HTML would be slow
                and risky. */
-            if (entry.type === 'about') { return; }
+            if (entry.type === 'about') {
+              /* R2-O040: land focus in the About view (next frame: the
+                 async tab switch shows the panel after this returns). */
+              window.requestAnimationFrame(function () {
+                if (token !== hitToken) { return; }
+                if (typeof window.__focusSection === 'function') {
+                  window.__focusSection(document.getElementById('view-about'));
+                }
+              });
+              return;
+            }
             var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
             if (!applyHits(hitTarget, q)) { showGotoFailure(); return; }
             window.requestAnimationFrame(function () {
@@ -627,7 +638,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
               applyHits(hitTarget, q);
             });
             var el = document.getElementById(entry.id);
-            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            if (el) {
+              el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+              if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
+            }
           }
           if (entry.type === 'breaking') {
             /* [95+ P3-I3] 号外面板按需加载：先 await ensureExtra('breaking')，
@@ -641,10 +655,13 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
               if (token !== hitToken) { return; }
               if (!panel) { showGotoFailure(); return; }
               var tb = document.getElementById('tab-breaking');
-              if (tb) { tb.click(); }
               var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
               if (!row) { showGotoFailure(); return; }
-              row.click();
+              /* Programmatic continuation of the goTo click (already
+                 invalidated at entry): exempt from re-invalidating. */
+              window.__routeDriving = true;
+              try { if (tb) { tb.click(); } row.click(); }
+              finally { window.__routeDriving = false; }
               window.requestAnimationFrame(function () { finish(); });
             }, function () {
               if (token === hitToken) { showGotoFailure(); }
@@ -661,7 +678,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
               if (token !== hitToken) { return; }
               if (!panel) { showGotoFailure(); return; }
               var tbA = document.getElementById('tab-about');
-              if (tbA) { tbA.click(); }
+              window.__routeDriving = true;
+              try { if (tbA) { tbA.click(); } } finally { window.__routeDriving = false; }
               finish();
             }, function () {
               if (token === hitToken) { showGotoFailure(); }
@@ -855,7 +873,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
                 var item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'toc-item';
-                item.setAttribute('role', 'menuitem');
                 var no = document.createElement('span');
                 no.className = 'toc-no';
                 no.textContent = '其' + (NUMS[idx] || String(idx + 1));
@@ -874,11 +891,13 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
           hint.textContent = '本期 ' + n + ' 节 · 在此面板内向下滚动可查看全部';
         }
         function jumpTo(sec) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           closePanel();
           /* Nothing is collapsed, so the section's position is already
              final; a short delay lets the panel close first. */
           window.setTimeout(function () {
-            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+            if (typeof window.__focusSection === 'function') { window.__focusSection(sec); } /* R2-O040 */
           }, 40);
         }
         function closePanel() {
@@ -915,6 +934,11 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
             panel: wrap.querySelector('.toc-panel')
           };
           if (!pair.btn || !pair.panel) { return; }
+          /* R2-O039: this is a plain navigation panel, not an ARIA menu
+             (no arrow-key menu behaviour) — strip the menu semantics
+             part-02 plants, keep aria-expanded on the button. */
+          pair.btn.removeAttribute('aria-haspopup');
+          pair.panel.setAttribute('role', 'navigation');
           pairs.push(pair);
           pair.btn.addEventListener('click', function () { openPanel(pair); });
         }
@@ -947,12 +971,34 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
         var WD = ['日', '一', '二', '三', '四', '五', '六'];
         var latestBtn = document.querySelector('#view-latest .copy-link-btn[data-copy-date]');
         var LATEST = latestBtn ? latestBtn.getAttribute('data-copy-date') : ((document.querySelector('.arch-item[data-open-date]')||{}).getAttribute ? document.querySelector('.arch-item[data-open-date]').getAttribute('data-open-date') : '');
+        /* [R2-O015] 截稿文案读构建内联映射 __ISSUE_CUTOFF_LABELS__（权威源
+           extract-manifest 每期 cutoffLabel），删三段式日期硬编码——旧版把
+           11 月 1-7、9 日补档期误标 08:10；补档型不写时刻，映射缺失不显示
+           时刻（构建已强校验齐全，运行时只作防御）。 */
+        function cutoffSuffix(ds) {
+          var map = window.__ISSUE_CUTOFF_LABELS__ || {};
+          var label = map[ds];
+          if (!label) { return '，数据截至时刻未标注。'; }
+          if (/^\d{1,2}:\d{2}$/.test(label)) {
+            return '，天气与榜单数据截至当日 <span id="footer-cutoff">' + label + '</span> 前后。';
+          }
+          if (label === '历史补录') { return '，本期为历史补录（事后整理），无当日截稿时刻。'; }
+          if (label === '事后整理') { return '，本期为事后整理版，无当日截稿时刻。'; }
+          return '，本期为' + label + '，无当日截稿时刻。';
+        }
         function fmt(ds) {
           var p = ds.split('-');
           var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
           if (isNaN(d.getTime())) { return; }
-          el.textContent = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[d.getDay()] + '）';
-          if (cut) { cut.textContent = ds >= '2026-11-11' ? '11:00' : (ds === '2026-11-08' ? '17:00' : '08:10'); }
+          var dateText = p[0] + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日（星期' + WD[d.getDay()] + '）';
+          if (line) {
+            /* 整行重拼后 el/cut 引用失效，每次重查。 */
+            line.innerHTML = '<br />本期 <span id="footer-issue-date">' + dateText + '</span>' + cutoffSuffix(ds);
+            el = document.getElementById('footer-issue-date');
+            cut = document.getElementById('footer-cutoff');
+          } else if (el) {
+            el.textContent = dateText;
+          }
         }
         function syncFooter() {
           var panels = document.querySelectorAll('main.wrap > [role="tabpanel"]');
@@ -998,7 +1044,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
         var s = document.getElementById('footer-search-link');
         if (s) {
           s.addEventListener('click', function () {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior?window.__scrollBehavior():'smooth') });
             var inp = document.getElementById('site-search-input');
             if (inp) { inp.focus(); }
             /* [95+ L2] 页脚搜索入口是四处懒加载触发之一：点它即预拉索引
@@ -1011,7 +1057,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
           a.addEventListener('click', function () {
             var t = document.getElementById('tab-archive');
             if (t) { t.click(); }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior?window.__scrollBehavior():'smooth') });
           });
         }
       })();
@@ -1053,6 +1099,11 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
           btn.setAttribute('aria-label', '关闭快捷功能菜单');
           btn.title = '关闭菜单';
           setBtnIcon(ICON_X);
+          /* R2-O042: menu items precede the trigger in DOM order, so
+             forward Tab from the trigger would leave the document;
+             move focus to the first visible item on open. */
+          var first = menu.querySelector('.fab-item:not([hidden])');
+          if (first) { first.focus(); }
         }
         function closeMenu() {
           if (menu.hidden) { return; }
@@ -1078,12 +1129,16 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
         }, { passive: true });
         function clickTab(id) {
           var t = document.getElementById(id);
-          if (t) { t.click(); }
+          if (t) { t.click(); t.focus(); } /* R2-O043: focus follows the switch */
         }
         window.clickTab = clickTab; /* 03-01: About 页「栏目与专题」入口用 inline onclick 调用 */
         var actions = {
           top: function () {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
+            /* R2-O043: trigger hides at the top; land focus on #main. */
+            if (typeof window.__focusSection === 'function') {
+              window.__focusSection(document.getElementById('main'));
+            }
           },
           latest: function () { clickTab('tab-latest'); },
           archive: function () { clickTab('tab-archive'); },
@@ -1094,18 +1149,21 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
           agent: function () { clickTab('tab-agent'); },
           about: function () { clickTab('tab-about'); },
           tutorial: function () { window.location.href = 'tutorial-antigravity.html'; },
-          theme: function () { if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); } },
+          theme: function () {
+            if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); }
+            btn.focus(); /* R2-O043: return focus to the trigger */
+          },
           toc: function () { if (typeof window.openRailTocPanel === 'function') { window.openRailTocPanel(); } },
           search: function () {
             var input = document.getElementById('site-search-input');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
             /* [95+ L2] FAB 搜索动作是四处懒加载触发之一：点它即预拉索引
                （随后聚焦输入框也会触发 part-09 的 focus 监听，同一份 Promise 防重复）。 */
             if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
               window.setTimeout(function () {
-                input.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                input.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'center', inline: 'nearest' }); /* R2-O044 */
                 input.focus();
               }, 420);
             }
@@ -1125,29 +1183,61 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
 /* [95+ L2] 搜索索引改为懒加载：首屏不拉 search-index.json，只在用户第一次
    触发搜索（输入框 focus/input、FAB、页脚入口）时由 ensureSearchIndex() 发起
    一次请求；同一份 Promise 防重复；JSON 不可用（file://、断网、版本不一致）
-   时降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果。 */
+   时降级为原版静态 DOM 全文检索，不报错、不展示虚假零结果。
+   [R2-O001/O002/O003/O016] 版本不一致清 Promise 并有界冷却重试（请求
+   cache:'no-store'）；脚本/索引版本状态拆字段，脚本不匹配与 app 守护同口径
+   只刷新一次、仍不一致则 DOM 降级不拉索引；索引缺 buildVersion 不算已验证；
+   成功复位 degradedToDom；搜索横幅走独立 #search-banner，不与 part-16 的
+   #stale-banner 争用（样式由 main.css 与 #stale-banner 共用选择器）。
+   注意：本模板内禁止反引号与美元花括号，verify-parity 靠抽取本模板比对。 */
 (function () {
   var metaEl = document.querySelector('meta[name="build-version"]');
   var pageVersion = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
   var searchJsVersion = typeof window.__SEARCH_JS_VERSION__ === 'string' ? window.__SEARCH_JS_VERSION__ : pageVersion;
+  var scriptMatched = !(pageVersion && searchJsVersion && pageVersion !== searchJsVersion);
 
   window.__SEARCH_INDEX_STATUS__ = {
     source: window.__MONOLITH_MODE__ ? 'inline-monolith' : 'pending',
-    versionMatched: true,
+    scriptVersionMatched: scriptMatched,
+    indexVersionMatched: false,
+    versionMatched: scriptMatched,
     degradedToDom: false
   };
+  var status = window.__SEARCH_INDEX_STATUS__;
+  function syncVersionMatched() {
+    status.versionMatched = Boolean(status.scriptVersionMatched && status.indexVersionMatched);
+  }
 
+  /* [R2-O016] 搜索横幅独立容器：运行时自建 #search-banner（仿 part-05 的
+     #issue-load-status），插在 .tabs 之后；show/clear 只动自己的元素，
+     part-16 每分钟更新 #stale-banner 不再隐藏/覆盖搜索提示。 */
+  function searchBannerEl() {
+    var el = document.getElementById('search-banner');
+    if (el) { return el; }
+    el = document.createElement('div');
+    el.id = 'search-banner';
+    el.setAttribute('role', 'status');
+    el.hidden = true;
+    var tabs = document.querySelector('.tabs');
+    if (tabs && tabs.parentNode) {
+      tabs.parentNode.insertBefore(el, tabs.nextSibling);
+    } else if (document.body) {
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+    return el;
+  }
   function showSearchBanner(text) {
-    var banner = document.getElementById('stale-banner');
-    if (!banner) { return; }
+    var banner = searchBannerEl();
     banner.hidden = false;
     banner.textContent = text;
   }
+  function hideSearchBanner() {
+    var banner = document.getElementById('search-banner');
+    if (banner) { banner.hidden = true; }
+  }
 
-  /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示（之前 catch 只置
-     degradedToDom，横幅只在版本不一致时出现，断网降级静默无提示）。
-     只显示一次；网络恢复后
-     下次搜索成功时清掉横幅。清横幅时只认本横幅自己的文案。 */
+  /* [95+ fix F44/I60] 索引拉取失败降级时给可见提示。只显示一次；
+     网络恢复后下次搜索成功时清掉横幅（只清自己的 #search-banner）。 */
   var fetchFailBannerText = '搜索索引加载失败，已切换为本页静态正文检索。';
   var fetchFailBannerShown = false;
   function showFetchFailBannerOnce() {
@@ -1158,53 +1248,96 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a72e7133";
   function clearFetchFailBanner() {
     if (!fetchFailBannerShown) { return; }
     fetchFailBannerShown = false;
-    var banner = document.getElementById('stale-banner');
-    if (banner && banner.textContent === fetchFailBannerText) { banner.hidden = true; }
+    hideSearchBanner();
   }
 
   /* monolith：索引已内联，part-09 直接用 __INLINE_SEARCH_INDEX__，不发请求。 */
-  if (window.__MONOLITH_MODE__) { return; }
-  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部（沿用 A-04 钩子已有行为）。 */
+  if (window.__MONOLITH_MODE__) {
+    status.indexVersionMatched = true;
+    syncVersionMatched();
+    return;
+  }
+  /* file:// 下无服务端版本可比对：不发请求，避免控制台报错，DOM 检索即全部。 */
   if (window.location.protocol === 'file:') {
-    window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-    window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+    status.source = 'dom-fallback-network-or-file';
+    status.degradedToDom = true;
     return;
   }
 
-  if (pageVersion && searchJsVersion && pageVersion !== searchJsVersion) {
-    window.__SEARCH_INDEX_STATUS__.versionMatched = false;
+  /* [R2-O002] 脚本版本不匹配：与 app 守护同口径——同一 HTML 版本只自动
+     刷新一次（共用 bosen_ver_reload_ 记账键，防两守护各刷一次）；刷新后
+     仍不一致则 DOM 降级，ensureSearchIndex 直接 resolve null、不拉索引，
+     旧脚本不按旧结构解析新索引。 */
+  var scriptDegraded = false;
+  if (!scriptMatched) {
+    var reloaded = false;
+    try {
+      var rk = 'bosen_ver_reload_' + pageVersion;
+      if (!sessionStorage.getItem(rk)) {
+        sessionStorage.setItem(rk, '1');
+        reloaded = true;
+        location.reload();
+      }
+    } catch (e) {}
+    if (!reloaded) {
+      scriptDegraded = true;
+      status.source = 'dom-fallback-script-version-mismatch';
+      status.degradedToDom = true;
+    }
   }
 
   /* 懒加载入口：返回 Promise<索引对象|null>；同一份 Promise 防重复发起；
-     网络失败时把 promise 置空以便下次触发重试；版本不一致时解析为 null
-     静默降级，part-09 走 DOM 分支。 */
+     网络失败清 promise 以便下次触发重试；[R2-O001] 版本不一致同样清
+     promise，但有界冷却重试：本会话最多 3 次、两次间隔至少 45 秒，
+     请求 cache:'no-store'，避免反复拿到同一份缓存旧索引。 */
   var searchIndexPromise = null;
+  var mismatchCount = 0;
+  var lastMismatchAt = 0;
+  var MISMATCH_MAX = 3;
+  var MISMATCH_COOLDOWN_MS = 45000;
   window.ensureSearchIndex = function () {
     if (window.__VERIFIED_SEARCH_INDEX__) return Promise.resolve(window.__VERIFIED_SEARCH_INDEX__);
     if (searchIndexPromise) return searchIndexPromise;
+    if (scriptDegraded) return Promise.resolve(null);
     if (!pageVersion || typeof window.fetch !== 'function') return Promise.resolve(null);
-    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
+    if (mismatchCount >= MISMATCH_MAX) return Promise.resolve(null);
+    if (lastMismatchAt && (Date.now() - lastMismatchAt) < MISMATCH_COOLDOWN_MS) {
+      return Promise.resolve(null);
+    }
+    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (idx) {
-        if (idx && idx.buildVersion && idx.buildVersion !== pageVersion) {
-          window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-version-mismatch';
-          window.__SEARCH_INDEX_STATUS__.versionMatched = false;
-          window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+        /* [R2-O002] 索引 buildVersion 必须恰等于页面版本才算已验证，
+           缺字段同样不通过。 */
+        if (!idx || idx.buildVersion !== pageVersion) {
+          searchIndexPromise = null;
+          mismatchCount++;
+          lastMismatchAt = Date.now();
+          status.source = 'dom-fallback-version-mismatch';
+          status.indexVersionMatched = false;
+          syncVersionMatched();
+          status.degradedToDom = true;
           return null;
         }
         window.__VERIFIED_SEARCH_INDEX__ = idx;
-        window.__SEARCH_INDEX_STATUS__.source = 'json-verified';
-        window.__SEARCH_INDEX_STATUS__.versionMatched = true;
+        status.source = 'json-verified';
+        status.indexVersionMatched = true;
+        syncVersionMatched();
+        /* [R2-O003] 恢复成功复位降级标志（脚本不匹配时走不到这里，
+           scriptDegraded 已在入口拦截，不会误报未降级）。 */
+        status.degradedToDom = false;
         clearFetchFailBanner();
         return idx;
       })
       .catch(function () {
         searchIndexPromise = null;
-        window.__SEARCH_INDEX_STATUS__.source = 'dom-fallback-network-or-file';
-        window.__SEARCH_INDEX_STATUS__.degradedToDom = true;
+        status.source = 'dom-fallback-network-or-file';
+        status.indexVersionMatched = false;
+        syncVersionMatched();
+        status.degradedToDom = true;
         showFetchFailBannerOnce();
         return null;
       });

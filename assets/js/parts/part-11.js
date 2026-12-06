@@ -72,7 +72,6 @@
                 var item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'toc-item';
-                item.setAttribute('role', 'menuitem');
                 var no = document.createElement('span');
                 no.className = 'toc-no';
                 no.textContent = '其' + (NUMS[idx] || String(idx + 1));
@@ -91,11 +90,13 @@
           hint.textContent = '本期 ' + n + ' 节 · 在此面板内向下滚动可查看全部';
         }
         function jumpTo(sec) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           closePanel();
           /* Nothing is collapsed, so the section's position is already
              final; a short delay lets the panel close first. */
           window.setTimeout(function () {
-            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+            if (typeof window.__focusSection === 'function') { window.__focusSection(sec); } /* R2-O040 */
           }, 40);
         }
         function closePanel() {
@@ -132,6 +133,11 @@
             panel: wrap.querySelector('.toc-panel')
           };
           if (!pair.btn || !pair.panel) { return; }
+          /* R2-O039: this is a plain navigation panel, not an ARIA menu
+             (no arrow-key menu behaviour) — strip the menu semantics
+             part-02 plants, keep aria-expanded on the button. */
+          pair.btn.removeAttribute('aria-haspopup');
+          pair.panel.setAttribute('role', 'navigation');
           pairs.push(pair);
           pair.btn.addEventListener('click', function () { openPanel(pair); });
         }

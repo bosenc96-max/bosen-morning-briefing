@@ -527,7 +527,13 @@
           out += '<div class="mint-rail-foot"><a class="mint-rail-link" href="#" data-rail-top="1"><span class="mint-rail-no">↑</span><span>回到顶部</span></a></div>';
           rail.innerHTML = out;
           var topLink = rail.querySelector('[data-rail-top]');
-          if (topLink) topLink.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          if (topLink) topLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
+            if (typeof window.__focusSection === 'function') {
+              window.__focusSection(document.getElementById('main')); /* R2-O040 */
+            }
+          });
           pctEl = document.getElementById('mint-rail-pct');
           barEl = document.getElementById('mint-rail-fill');
           activeLinks = Array.prototype.slice.call(rail.querySelectorAll('.mint-rail-link[data-sec]'));
@@ -574,13 +580,19 @@
           p.innerHTML = out;
           p.hidden = false;
           var links = p.querySelectorAll('[data-toc-sec]');
+          /* R2-O043: opening from the FAB lands focus in the panel. */
+          if (links.length) { links[0].focus(); }
           for (var i = 0; i < links.length; i++) {
             links[i].addEventListener('click', function (e) {
               e.preventDefault();
               var t = document.getElementById(this.getAttribute('data-toc-sec'));
               p.hidden = true;
+              if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
               if (t) {
-                window.setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+                window.setTimeout(function () {
+                  t.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+                  if (typeof window.__focusSection === 'function') { window.__focusSection(t); } /* R2-O040 */
+                }, 40);
               }
             });
           }
@@ -589,6 +601,14 @@
         document.addEventListener('click', function (e) {
           var p = document.getElementById('rail-toc-panel');
           if (p && !p.hidden && !p.contains(e.target)) { p.hidden = true; }
+        });
+        document.addEventListener('keydown', function (e) {
+          var p = document.getElementById('rail-toc-panel');
+          if (e.key === 'Escape' && p && !p.hidden) {
+            p.hidden = true;
+            var fab = document.getElementById('back-to-top');
+            if (fab) { fab.focus(); } /* R2-O043 */
+          }
         });
 
         function updateScroll() {
@@ -883,7 +903,7 @@
               tabsScroll.scrollLeft = target;
               updateEnd();
             } else {
-              try { tabsScroll.scrollTo({ left: target, behavior: 'smooth' }); }
+              try { tabsScroll.scrollTo({ left: target, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); } /* R2-O044 */
               catch (e) { tabsScroll.scrollLeft = target; }
               updateEnd();
               setTimeout(updateEnd, 280);
@@ -971,6 +991,22 @@
            只由最新一次导航在 finish() 里清除（旧的 60ms 固定窗口太短，异步加载必超时）。
            固定延时补涂（80/40ms）改成切换完成后的确定性一次＋requestAnimationFrame 后一次。 */
         var routeToken = 0;
+        /* R2-O008: user navigation (via window.__userNav in the nav
+           funnels) cancels an in-flight deep-link route and releases
+           history suppression so the user's own switch is recorded.
+           pushTimer is left alone: a pending sync firing after this
+           records the user's current view, which is what we want. */
+        window.__invalidateRoute = function () {
+          routeToken++;
+          suppressHistory = false;
+        };
+        /* Route-synthesised clicks run under __routeDriving so the nav
+           funnels do not invalidate the route driving them. */
+        function drive(fn) {
+          var prev = window.__routeDriving;
+          window.__routeDriving = true;
+          try { return fn(); } finally { window.__routeDriving = prev; }
+        }
         function applyRouteHash(rawHash, isInitial) {
           var token = ++routeToken;
           var h = (rawHash || '').trim();
@@ -986,12 +1022,12 @@
             var vp = getVisiblePanel();
             if (!vp || vp.id !== 'view-latest') {
               var tl = document.getElementById('tab-latest');
-              if (tl) tl.click();
+              if (tl) drive(function () { tl.click(); });
             }
           }
           function openDate(ds) {
             var archBtn = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
-            if (archBtn) { archBtn.click(); return true; }
+            if (archBtn) { drive(function () { archBtn.click(); }); return true; }
             return false;
           }
           function scrollToEl(el) {
@@ -1004,9 +1040,16 @@
              unavailable=归档条目存在但暂时加载失败，必须保留原锚点供重试；
              loaded=该期面板已加载，再由调用方确认 section 是否存在。 */
           function ensureOwnerPanel(secId) {
-            var m = secId.match(/^d(\d{2})(\d{2})-/);
-            if (!m) return Promise.resolve({ status: 'missing' });
-            var item = document.querySelector('.arch-item[data-open-date$="-' + m[1] + '-' + m[2] + '"]');
+            /* R2-O009 dual-format: new dYYYYMMDD- anchors match the exact
+               date; legacy dMMDD- anchors always mean the 2026 issue, so
+               they can never collide with a future year's same MMDD. */
+            var dsExact = null;
+            var mNew = secId.match(/^d(\d{4})(\d{2})(\d{2})-/);
+            var mOld = mNew ? null : secId.match(/^d(\d{2})(\d{2})-/);
+            if (mNew) { dsExact = mNew[1] + '-' + mNew[2] + '-' + mNew[3]; }
+            else if (mOld) { dsExact = '2026-' + mOld[1] + '-' + mOld[2]; }
+            else return Promise.resolve({ status: 'missing' });
+            var item = document.querySelector('.arch-item[data-open-date="' + dsExact + '"]');
             if (!item) return Promise.resolve({ status: 'missing' });
             var ds = item.getAttribute('data-open-date');
             if (typeof window.__ensureIssuePanel !== 'function') {
@@ -1023,8 +1066,14 @@
               var dm = ownerPanel.id.match(/^view-(\d{4}-\d{2}-\d{2})$/);
               if (dm) {
                 if (typeof window.__showIssue === 'function') {
-                  Promise.resolve(window.__showIssue(dm[1])).then(function () {
+                  var showP = drive(function () { return window.__showIssue(dm[1]); });
+                  Promise.resolve(showP).then(function (panel) {
                     if (isStale()) return;
+                    /* Only scroll when the switch actually landed
+                       (panel visible); on failure the load-status bar
+                       already explains, scrolling a hidden panel is
+                       the old O-564 inconsistency. */
+                    if (!panel || ownerPanel.hidden) { finish(); return; }
                     scrollToEl(targetEl);
                     finish();
                   });
@@ -1033,18 +1082,19 @@
                 if (!openDate(dm[1])) { finish(); return; }
               } else if (ownerPanel.id === 'view-latest') {
                 var tl3 = document.getElementById('tab-latest');
-                if (tl3) tl3.click();
+                if (tl3) drive(function () { tl3.click(); });
               } else {
                 var pSlug = ownerPanel.id.replace(/^view-/, '');
                 if (TAB_HASH_MAP[pSlug]) {
                   var tb2 = document.getElementById(TAB_HASH_MAP[pSlug]);
-                  if (tb2) tb2.click();
+                  if (tb2) drive(function () { tb2.click(); });
                 }
               }
             }
             /* 确定性一次重绘：切换完成后＋一帧后各涂一次，替代固定 80/40ms 延时。 */
             window.requestAnimationFrame(function () {
               if (isStale()) return;
+              if (ownerPanel && ownerPanel.hidden) { finish(); return; }
               scrollToEl(targetEl);
               finish();
             });
@@ -1058,7 +1108,7 @@
               return;
             } else if (TAB_HASH_MAP[id]) {
               var tb = document.getElementById(TAB_HASH_MAP[id]);
-              if (tb) tb.click();
+              if (tb) drive(function () { tb.click(); });
               /* [95+ P3-I2] finish() 须等切换完成：I1 的 showMine 先 await 同一个
                  ensureExtra 请求才取消隐藏面板；路由这里 await 同一 in-flight
                  Promise（本回调注册在 showMine 的 await 续后），故 finish() 时
@@ -1109,7 +1159,7 @@
                  篇时 state.viewHash 与路由 id 一致，才保留站内点行时记下的标志位。 */
               if (!window.history.state || window.history.state.viewHash !== '#' + id) { brkPrevIsList = false; }
               var tBrk = document.getElementById('tab-breaking');
-              if (tBrk) tBrk.click();
+              if (tBrk) drive(function () { tBrk.click(); });
               if (typeof window.__ensureExtraPanel === 'function') {
                 /* [95+ P3-I2] 点行须等号外面板加载完成：与 tab 点击的 showMine
                    await 的是同一个 in-flight ensureExtra 请求；本回调注册在后，
@@ -1127,7 +1177,7 @@
                     finish(); return;
                   }
                   var brkRow = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
-                  if (brkRow) brkRow.click();
+                  if (brkRow) drive(function () { brkRow.click(); });
                   else if (typeof window.__replaceHistoryHash === 'function') {
                     /* [95+ P3-patch F2] 未知 slug：行不存在时停在列表（行为不变），
                        但把 hash 归一化为 #breaking；用替换不新增记录，避免再多
@@ -1141,7 +1191,7 @@
                 }).catch(function () { if (!isStale()) finish(); });
               } else {
                 var brkRow0 = document.querySelector('#breaking-list .brk-row[data-brk-open="' + id + '"]');
-                if (brkRow0) brkRow0.click();
+                if (brkRow0) drive(function () { brkRow0.click(); });
                 finish();
               }
             } else if (/^tut-(?:[abc]|sec-[abc]-\d+)$/i.test(id)) {

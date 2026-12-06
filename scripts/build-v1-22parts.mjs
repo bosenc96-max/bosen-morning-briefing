@@ -1,5 +1,12 @@
 #!/usr/bin/env node
 /**
+ * LEGACY — 已退役，禁止运行（2026-12-06 R2 批 A 标注）。
+ * 本文件是 22 块内联脚本时期的旧构建（app.js/search.js 双文件拆分前），
+ * 内含旧版守护逻辑。
+ * 现行唯一构建入口是 scripts/build.mjs；误跑本文件会以旧逻辑覆盖
+ * app.js/search.js 等正式产物，复活已修复缺陷。保留仅作历史参照。
+ */
+/**
  * scripts/build.mjs — FIXED (2026-12-03, lemon)
  * 修复小森 v1 的 D3/D6/D7/D8/D9/D10/D11/D13/D14：
  *   D3: 行数按 wc -l 口径（见 countLines）。

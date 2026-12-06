@@ -245,6 +245,7 @@
                   state.targets.push(target);
                   state.refs.push(resolveRef(target));
                   link.addEventListener('click', function () {
+                    if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: in-page jump supersedes pending deep link */
                     state.clickedAt = Date.now();
                     setActive(state, link);
                     centerLink(scroller, link);
@@ -480,7 +481,7 @@
               scroller._progTarget = best;
               scroller._progAt = Date.now();
               scroller._userDriven = false;
-              scroller.scrollTo({ left: best, behavior: 'smooth' });
+              scroller.scrollTo({ left: best, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
             }
             scroller.addEventListener('scroll', function () {
               updateFade(scroller);
@@ -612,9 +613,7 @@
               scroller._progTarget = target;
               scroller._progAt = Date.now();
               scroller._userDriven = false;
-              var reduce = window.matchMedia &&
-                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-              scroller.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+              scroller.scrollTo({ left: target, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
             }
             state.followLink = followLink;
             state.requestSettle = requestSettle;

@@ -35,6 +35,11 @@
           btn.setAttribute('aria-label', '关闭快捷功能菜单');
           btn.title = '关闭菜单';
           setBtnIcon(ICON_X);
+          /* R2-O042: menu items precede the trigger in DOM order, so
+             forward Tab from the trigger would leave the document;
+             move focus to the first visible item on open. */
+          var first = menu.querySelector('.fab-item:not([hidden])');
+          if (first) { first.focus(); }
         }
         function closeMenu() {
           if (menu.hidden) { return; }
@@ -60,12 +65,16 @@
         }, { passive: true });
         function clickTab(id) {
           var t = document.getElementById(id);
-          if (t) { t.click(); }
+          if (t) { t.click(); t.focus(); } /* R2-O043: focus follows the switch */
         }
         window.clickTab = clickTab; /* 03-01: About 页「栏目与专题」入口用 inline onclick 调用 */
         var actions = {
           top: function () {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
+            /* R2-O043: trigger hides at the top; land focus on #main. */
+            if (typeof window.__focusSection === 'function') {
+              window.__focusSection(document.getElementById('main'));
+            }
           },
           latest: function () { clickTab('tab-latest'); },
           archive: function () { clickTab('tab-archive'); },
@@ -76,18 +85,21 @@
           agent: function () { clickTab('tab-agent'); },
           about: function () { clickTab('tab-about'); },
           tutorial: function () { window.location.href = 'tutorial-antigravity.html'; },
-          theme: function () { if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); } },
+          theme: function () {
+            if (typeof window.toggleSiteTheme === 'function') { window.toggleSiteTheme(); }
+            btn.focus(); /* R2-O043: return focus to the trigger */
+          },
           toc: function () { if (typeof window.openRailTocPanel === 'function') { window.openRailTocPanel(); } },
           search: function () {
             var input = document.getElementById('site-search-input');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
             /* [95+ L2] FAB 搜索动作是四处懒加载触发之一：点它即预拉索引
                （随后聚焦输入框也会触发 part-09 的 focus 监听，同一份 Promise 防重复）。 */
             if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
               window.setTimeout(function () {
-                input.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                input.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'center', inline: 'nearest' }); /* R2-O044 */
                 input.focus();
               }, 420);
             }
