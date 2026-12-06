@@ -151,7 +151,9 @@
           if (!url || typeof window.DOMParser === 'undefined' || typeof window.fetch !== 'function') {
             return Promise.resolve(null);
           }
-          return window.fetch(url).then(function (res) {
+          var fetcher = (typeof window.__fetchWithTimeout === 'function')
+            ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
+          return fetcher(url).then(function (res) {
             if (!res.ok) { throw new Error('HTTP ' + res.status); }
             return res.text();
           }).then(function (html) {
@@ -176,6 +178,7 @@
           for (var i = 0; i < notes.length; i++) {
             var root = document.getElementById(notes[i][0]);
             if (root) {
+              while (root.firstChild) { root.removeChild(root.firstChild); } /* R2-O119: retry clears the error note */
               var p = document.createElement('p');
               p.className = 'note';
               p.textContent = notes[i][1];
@@ -184,7 +187,10 @@
           }
         }
         function setLoadErrorNotes() {
-          var msg = '合集数据未能加载（data/collections.json），请检查网络后刷新页面。';
+          /* R2-O119: reader-facing copy (no backend path) + local retry
+             instead of forcing a whole-page refresh. file:// cannot
+             fetch at all, so no retry button there. */
+          var msg = '合集数据暂时未能加载，请检查网络后重试。';
           var ids = ['coll-root', 'anime-root', 'agent-root', 'wk-root'];
           for (var i = 0; i < ids.length; i++) {
             var root = document.getElementById(ids[i]);
@@ -194,9 +200,55 @@
             p.className = 'note';
             p.textContent = msg;
             root.appendChild(p);
+            if (window.location.protocol !== 'file:') {
+              var retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'coll-more-btn';
+              retryBtn.textContent = '重试';
+              retryBtn.addEventListener('click', function () { loadCollections(); });
+              root.appendChild(retryBtn);
+            }
           }
         }
+        /* R2-O118/O119: idempotent, re-callable collections load.
+           In-flight lock prevents duplicate renders/listeners on
+           repeated retry clicks; a loaded payload is never refetched.
+           The response must self-certify its build version (same
+           contract as issues-manifest / search-index): a missing or
+           mismatched buildVersion is a load failure, never rendered,
+           so a stale collections.json cannot mix into a new shell.
+           Monolith inline data is same-build by construction and
+           bypasses this path entirely. */
+        var collLoading = false;
+        var collLoaded = false;
+        function loadCollections() {
+          if (collLoading || collLoaded) { return; }
+          if (typeof window.fetch !== 'function') { setLoadErrorNotes(); return; }
+          collLoading = true;
+          setLoadingNotes();
+          var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
+            ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
+          var fetcher = (typeof window.__fetchWithTimeout === 'function')
+            ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
+          fetcher('./data/collections.json' + _ver).then(function (res) {
+            if (!res.ok) { throw new Error('HTTP ' + res.status); }
+            return res.json();
+          }).then(function (c) {
+            collLoading = false;
+            if (!c || typeof c.buildVersion !== 'string' ||
+                c.buildVersion !== window.__BUILD_VERSION__) {
+              setLoadErrorNotes(); /* R2-O118: version conflict = failure */
+              return;
+            }
+            collLoaded = true;
+            renderFromCollections(c);
+          }).catch(function () {
+            collLoading = false;
+            setLoadErrorNotes();
+          });
+        }
         function renderFromCollections(c) {
+          closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
           buildDataFromCollections(c);
           renderCollections();
@@ -210,10 +262,18 @@
           if (origin && window.__setIssueOrigin) { window.__setIssueOrigin(origin); }
           var item = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
           if (item) { item.click(); }
+          /* R2-O013: capture the nav token after the synthetic click
+             (showIssue bumps it synchronously); if the reader moves
+             on before the delayed scroll fires, abandon it instead
+             of dragging focus into a hidden panel. */
+          var navTok = (typeof window.__getNavToken === 'function')
+            ? window.__getNavToken() : undefined;
           function doScroll() {
             if (!secId) { return; }
+            if (navTok !== undefined && typeof window.__getNavToken === 'function' &&
+                navTok !== window.__getNavToken()) { return; }
             var el = document.getElementById(secId);
-            if (el) {
+            if (el && !(el.closest && el.closest('[hidden]'))) {
               el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
@@ -238,58 +298,130 @@
            passing the day div as anchor so the detail lands below
            the whole day block instead of inside its header row. */
         var openCollDetail = null; /* { btn, box } currently open, if any */
+        /* R2-O115/O116/O117: async detail lifecycle token. Every new
+           expansion, collapse, list fold, week switch, view switch
+           and re-render bumps detailToken, so a late callback from a
+           superseded request can never insert an orphan panel, land
+           in a folded/hidden list, crash on a detached host, or
+           hijack navigation the reader has already moved away from.
+           pendingDetail tracks the one in-flight request (if any);
+           re-tapping its row cancels it. */
+        var detailToken = 0;
+        var pendingDetail = null; /* { btn, token } in flight, if any */
+        function invalidateCollDetail() {
+          detailToken++;
+          if (pendingDetail) {
+            pendingDetail.btn.removeAttribute('aria-busy');
+            pendingDetail = null;
+          }
+        }
         function closeCollDetail() {
+          invalidateCollDetail();
           if (!openCollDetail) { return; }
           if (openCollDetail.box.parentNode) { openCollDetail.box.parentNode.removeChild(openCollDetail.box); }
           openCollDetail.btn.setAttribute('aria-expanded', 'false');
           openCollDetail = null;
         }
-        function toggleCollDetail(btn, ds, key, origin, anchor) {
-          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: reader's latest action wins over pending deep link */
-          if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
-          closeCollDetail();
-          /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
-             不在页上时取期文件再克隆；取不到则回落到在当期查看。 */
-          getSectionNode(ds, key).then(function (found) {
-          if (!found) { openIssue(ds, sectionIdFor(ds, key), origin); return; }
-          var sec = found.node;
-          var jumpKey = found.jumpKey;
-          var box = document.createElement('div');
-          box.className = 'coll-detail';
-          var clone = sec.cloneNode(true);
-          clone.removeAttribute('id');
-          /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
-             AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
-             带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
-             本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
-          var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
-          if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
-          var ids = clone.querySelectorAll('[id]');
-          for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
-          box.appendChild(clone);
-          var foot = document.createElement('div');
-          foot.className = 'coll-detail-foot';
-          var back = document.createElement('button');
-          back.type = 'button';
-          back.className = 'coll-detail-close';
-          back.textContent = '收起 ↑';
-          back.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
-          foot.appendChild(back);
-          var jump = document.createElement('button');
-          jump.type = 'button';
-          jump.className = 'coll-detail-jump';
-          jump.textContent = '在当期查看 →';
-          jump.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            openIssue(ds, sectionIdFor(ds, jumpKey), origin);
-          });
-          foot.appendChild(jump);
-          box.appendChild(foot);
-          var host = anchor || btn; /* weekly day blocks pass their day div */
+        function collHostAlive(btn, host) {
+          return !!(host && host.isConnected && host.parentNode && !btn.hidden &&
+            !(btn.closest && btn.closest('[hidden]')));
+        }
+        function insertCollDetail(btn, host, box) {
           host.parentNode.insertBefore(box, host.nextSibling);
           btn.setAttribute('aria-expanded', 'true');
           openCollDetail = { btn: btn, box: box };
-          });
+        }
+        function toggleCollDetail(btn, ds, key, origin, anchor) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: reader's latest action wins over pending deep link */
+          if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
+          if (pendingDetail && pendingDetail.btn === btn) { invalidateCollDetail(); return; } /* R2-O115: re-tap cancels the in-flight load */
+          closeCollDetail();
+          var tok = ++detailToken;
+          pendingDetail = { btn: btn, token: tok };
+          btn.setAttribute('aria-busy', 'true');
+          var host = anchor || btn; /* weekly day blocks pass their day div */
+          /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
+             不在页上时取期文件再克隆；取不到时行内提示＋手动跳转/重试
+             （R2-O117：绝不自动 openIssue 抢夺导航）。 */
+          function onFound(found) {
+            if (tok !== detailToken) { return; } /* superseded: silent drop */
+            pendingDetail = null;
+            btn.removeAttribute('aria-busy');
+            if (!collHostAlive(btn, host)) { return; } /* R2-O116: folded/detached/hidden */
+            if (!found) {
+              var failBox = document.createElement('div');
+              failBox.className = 'coll-detail';
+              var failNote = document.createElement('p');
+              failNote.className = 'note';
+              failNote.textContent = '这一条的原文暂时没能加载出来。';
+              failBox.appendChild(failNote);
+              var failFoot = document.createElement('div');
+              failFoot.className = 'coll-detail-foot';
+              var failClose = document.createElement('button');
+              failClose.type = 'button';
+              failClose.className = 'coll-detail-close';
+              failClose.textContent = '收起 ↑';
+              failClose.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
+              failFoot.appendChild(failClose);
+              var failRetry = document.createElement('button');
+              failRetry.type = 'button';
+              failRetry.className = 'coll-detail-jump';
+              failRetry.textContent = '重试';
+              failRetry.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                closeCollDetail();
+                toggleCollDetail(btn, ds, key, origin, anchor);
+              });
+              failFoot.appendChild(failRetry);
+              var failJump = document.createElement('button');
+              failJump.type = 'button';
+              failJump.className = 'coll-detail-jump';
+              failJump.textContent = '打开该期日报 →';
+              failJump.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                openIssue(ds, sectionIdFor(ds, key), origin);
+              });
+              failFoot.appendChild(failJump);
+              failBox.appendChild(failFoot);
+              insertCollDetail(btn, host, failBox);
+              return;
+            }
+            var sec = found.node;
+            var jumpKey = found.jumpKey;
+            var box = document.createElement('div');
+            box.className = 'coll-detail';
+            var clone = sec.cloneNode(true);
+            clone.removeAttribute('id');
+            /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
+               AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
+               带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
+               本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
+            var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
+            if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
+            var ids = clone.querySelectorAll('[id]');
+            for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
+            box.appendChild(clone);
+            var foot = document.createElement('div');
+            foot.className = 'coll-detail-foot';
+            var back = document.createElement('button');
+            back.type = 'button';
+            back.className = 'coll-detail-close';
+            back.textContent = '收起 ↑';
+            back.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
+            foot.appendChild(back);
+            var jump = document.createElement('button');
+            jump.type = 'button';
+            jump.className = 'coll-detail-jump';
+            jump.textContent = '在当期查看 →';
+            jump.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              openIssue(ds, sectionIdFor(ds, jumpKey), origin);
+            });
+            foot.appendChild(jump);
+            box.appendChild(foot);
+            insertCollDetail(btn, host, box);
+          }
+          getSectionNode(ds, key).then(onFound, function () { onFound(null); });
         }
         function makeRow(ds, key, title, sub, origin, syn) {
           var btn = document.createElement('button');
@@ -407,6 +539,7 @@
                        一律先关详情再隐藏 extras；旧条件只覆盖 extras 行，
                        首 5 行的详情收起后会残留在已收起的列表里。 */
                     if (openCollDetail && list.contains(openCollDetail.btn)) { closeCollDetail(); }
+                    if (pendingDetail && list.contains(pendingDetail.btn)) { invalidateCollDetail(); } /* R2-O116 */
                     for (var k = 0; k < extras.length; k++) { extras[k].hidden = true; }
                     moreBtn.setAttribute('aria-expanded', 'false');
                     moreBtn.textContent = expandTxt;
@@ -1044,6 +1177,7 @@
            showMine 会漏藏。改为每次现取（预研 §1 共性第 2 点）。 */
         function allPanels() { return document.querySelectorAll('.issue-panel'); }
         function hideMine() {
+          invalidateCollDetail(); /* R2-O116: leaving the view kills in-flight detail */
           if (viewColl) { viewColl.hidden = true; }
           if (viewWk) { viewWk.hidden = true; }
           /* [95+ P3-I1] 号外/关于现取：懒加载后占位 div 被片段根 replaceWith，
@@ -1069,6 +1203,7 @@
              ensureExtra 取面板，成功才 hideMine＋显示，失败停在原视图＋状态条
              （设计 §2.4/§4）；其余 5 个常驻视图仍走同步分支。 */
           if (view === 'breaking' || view === 'about') { return showExtraMine(view, tab); }
+          invalidateCollDetail(); /* R2-O116 */
           if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010 */
           /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
@@ -1089,6 +1224,7 @@
            规则，文案见设计 §4）；成功才切视图，失败留原视图＋失败条＋重试按钮
            （重试重新跑 ensureExtra，不是 showIssue）。 */
         function showExtraMine(key, tab) {
+          invalidateCollDetail(); /* R2-O116 */
           if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010: clear old bar first */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
@@ -1170,7 +1306,12 @@
         var rnd = document.getElementById('arch-random');
         if (rnd) {
           rnd.addEventListener('click', function () {
-            if (!dates.length) { return; }
+            if (!dates.length) { /* R2-O119: never a silent no-op */
+              if (typeof window.__showLoadStatus === 'function') {
+                window.__showLoadStatus('error', '往期索引暂未就绪，请稍后重试。');
+              }
+              return;
+            }
             var pick = dates[Math.floor(Math.random() * dates.length)];
             var item = document.querySelector('.arch-item[data-open-date="' + pick + '"]');
             if (item) { item.click(); }
@@ -1187,12 +1328,7 @@
              manifest / search-index 的守护一致：不发请求，直接显示提示。 */
           setLoadErrorNotes();
         } else if (typeof window.fetch === 'function') {
-          var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
-            ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
-          window.fetch('./data/collections.json' + _ver).then(function (res) {
-            if (!res.ok) { throw new Error('HTTP ' + res.status); }
-            return res.json();
-          }).then(function (c) { renderFromCollections(c); }).catch(function () { setLoadErrorNotes(); });
+          loadCollections(); /* R2-O118/O119 */
         } else {
           setLoadErrorNotes();
         }

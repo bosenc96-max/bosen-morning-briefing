@@ -966,7 +966,13 @@
            nextHash === lastRecordedHash 直接返回，不再补推一条。 */
         window.__replaceHistoryHash = function (hash) {
           lastRecordedHash = hash;
-          try { window.history.replaceState({ viewHash: hash }, '', hash); } catch (e) {}
+          /* R2-O112: replaced entry keeps its own return-source fields;
+             leaving a #brk- entry for the list clears brkFromList. */
+          var st = { viewHash: hash };
+          if (hash.indexOf('#brk-') === 0) { st.brkFromList = !!brkPrevIsList; }
+          else { brkPrevIsList = false; }
+          if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
+          try { window.history.replaceState(st, '', hash); } catch (e) {}
         };
 
         function scheduleHistorySync() {
@@ -980,8 +986,15 @@
             var prevHash = lastRecordedHash;
             lastRecordedHash = nextHash;
             if (window.location.hash !== nextHash) {
-              if (nextHash.indexOf('#brk-') === 0) { brkPrevIsList = (prevHash === '#breaking'); }
-              try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
+              /* R2-O112/O114: bind return sources to this history entry,
+                 not to globals a later visit can overwrite. */
+              var st = { viewHash: nextHash };
+              if (nextHash.indexOf('#brk-') === 0) {
+                brkPrevIsList = (prevHash === '#breaking');
+                st.brkFromList = brkPrevIsList;
+              }
+              if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
+              try { window.history.pushState(st, '', nextHash); } catch (e) {}
             }
           }, 0);
         }
@@ -1026,6 +1039,12 @@
             }
           }
           function openDate(ds) {
+            /* R2-O114: restore this entry's origin (direct links and
+               address-bar edits have no matching state -> archive). */
+            if (typeof window.__restoreIssueOrigin === 'function') {
+              var ost = window.history.state;
+              window.__restoreIssueOrigin(ost && ost.viewHash === '#' + ds ? ost.issueOrigin : 'archive');
+            }
             var archBtn = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
             if (archBtn) { drive(function () { archBtn.click(); }); return true; }
             return false;
@@ -1102,6 +1121,12 @@
           try {
             if (!id || id === 'latest') {
               showLatest();
+              /* R2-O114: restore after the tab click (which resets the
+                 origin), so this entry's own origin wins. */
+              if (typeof window.__restoreIssueOrigin === 'function') {
+                var lst = window.history.state;
+                window.__restoreIssueOrigin(lst && lst.viewHash === '#latest' ? lst.issueOrigin : 'archive');
+              }
               finish();
             } else if (/^tutorial$/i.test(id)) {
               window.location.replace('tutorial-antigravity.html');
@@ -1157,7 +1182,9 @@
               /* [95+ P3-patch F1] 路由打开的单篇不满足“前一条是列表”：直达与地址栏
                  改 hash 时新记录的 history.state 为 null；只有 popstate 回到旧单
                  篇时 state.viewHash 与路由 id 一致，才保留站内点行时记下的标志位。 */
-              if (!window.history.state || window.history.state.viewHash !== '#' + id) { brkPrevIsList = false; }
+              /* R2-O112: read the flag from this entry's own state;
+                 legacy/direct entries without it count as not-from-list. */
+              brkPrevIsList = !!(window.history.state && window.history.state.viewHash === '#' + id && window.history.state.brkFromList);
               var tBrk = document.getElementById('tab-breaking');
               if (tBrk) drive(function () { tBrk.click(); });
               if (typeof window.__ensureExtraPanel === 'function') {
@@ -1318,10 +1345,25 @@
              replaceState 不新增记录、不触发 popstate/hashchange。 */
           try { window.history.replaceState({ viewHash: '#latest' }, '', '#latest'); } catch (e) {}
         }
+        /* R2-O113: one history traversal fires both popstate and
+           hashchange; merge the companion hashchange (same hash within
+           50ms of the popstate). Address-bar edits fire hashchange only
+           and still route; genuine repeat navigation passes through an
+           intermediate hash or a later window, so it is never swallowed. */
+        var pendingPopHash = null;
+        var pendingPopAt = 0;
         window.addEventListener('popstate', function () {
+          pendingPopHash = window.location.hash;
+          pendingPopAt = performance.now();
           applyRouteHash(window.location.hash, false);
         });
         window.addEventListener('hashchange', function () {
+          if (pendingPopHash !== null && window.location.hash === pendingPopHash &&
+              performance.now() - pendingPopAt < 50) {
+            pendingPopHash = null;
+            return;
+          }
+          pendingPopHash = null;
           applyRouteHash(window.location.hash, false);
         });
 

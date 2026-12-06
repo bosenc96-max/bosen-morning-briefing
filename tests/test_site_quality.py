@@ -97,10 +97,13 @@ class TestSiteQuality(unittest.TestCase):
             '<section id="d1206-weather"></section>', encoding='utf-8')
         (p / 'data' / 'extras' / 'breaking.html').write_text(
             '<article id="brk-some-extra"></article>', encoding='utf-8')
+        def frag_sha(rel):
+            return hashlib.sha256((p / rel).read_bytes()).hexdigest()
         issue = lambda n, d: {
             'issueId': n, 'date': d, 'viewId': 'view-' + d,
             'title': 'Issue ' + n, 'cutoffLabel': '11:00',
             'sourcePath': f'data/issues/{n}.html',
+            'sha256': frag_sha(f'data/issues/{n}.html'),
             'anchors': ['view-' + d, 'd' + d[5:7] + d[8:10] + '-weather'],
             'keys': ['weather']}
         data = {
@@ -110,6 +113,7 @@ class TestSiteQuality(unittest.TestCase):
                            issue('036', '2026-12-06')],
                 'extras': [{'moduleId': 'breaking',
                             'sourcePath': 'data/extras/breaking.html',
+                            'sha256': frag_sha('data/extras/breaking.html'),
                             'anchors': ['view-breaking', 'brk-some-extra']}]},
             'search-index.json': {
                 'buildVersion': VERSION, 'totalEntries': 1,
@@ -154,7 +158,10 @@ class TestSiteQuality(unittest.TestCase):
         coverage = (['index.html', '404.html', 'assets/js/app.js',
                      'assets/js/search.js', 'assets/js/update-notice.js',
                      'assets/css/main.css', 'data/issues/035.html',
-                     'data/issues/036.html', 'data/extras/breaking.html']
+                     'data/issues/036.html', 'data/extras/breaking.html',
+                     # O105 residual static core present in the seed
+                     'feed.xml', 'sitemap.xml', 'robots.txt',
+                     'favicon-32.png']
                     + STANDALONE
                     + ['data/' + n for n in (
                         'issues-manifest.json', 'search-index.json',
@@ -601,6 +608,34 @@ class TestSiteQuality(unittest.TestCase):
             data['entries'].append(dict(data['entries'][0]))
             f.write_text(json.dumps(data), encoding='utf-8')
             errors, _, _ = inspect(p)
+            self.assertIn('json_schema', self.codes(errors))
+
+    # ---- O105 residual: static-core record deletion ----
+    def test_static_core_integrity_record_deletion_fails(self):
+        for rel in ('feed.xml', 'sitemap.xml', 'robots.txt',
+                    'favicon-32.png'):
+            with self.subTest(file=rel), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / 'build-meta' / 'integrity-manifest.json'
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data['files'] = [r for r in data['files']
+                                 if r['path'] != rel]
+                f.write_text(json.dumps(data), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('missing_integrity_entry',
+                              self.codes(errors), rel)
+
+    # ---- O108 residual: unhashable rss order elements ----
+    def test_rss_order_unhashable_fails_structurally(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'rss-meta.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['order'] = [{}]
+            f.write_text(json.dumps(data), encoding='utf-8')
+            errors, _, _ = inspect(p)  # must not raise TypeError
             self.assertIn('json_schema', self.codes(errors))
 
     def test_new_doc_sensitive_gate(self):

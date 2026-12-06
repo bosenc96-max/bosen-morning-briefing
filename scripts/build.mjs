@@ -881,7 +881,11 @@ function main() {
   if (window.location.protocol === 'file:') {
     window.__MANIFEST_DEGRADED__ = true;
   } else if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
+    /* R2-O110: same 15s timeout as part-05 (defined earlier in
+       app.js); fall back to plain fetch if it is unavailable. */
+    window.__MANIFEST_PROMISE__ = (window.__fetchWithTimeout
+      ? window.__fetchWithTimeout('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'}, 15000)
+      : window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'}))
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -1027,6 +1031,23 @@ function main() {
      网络失败清 promise 以便下次触发重试；[R2-O001] 版本不一致同样清
      promise，但有界冷却重试：本会话最多 3 次、两次间隔至少 45 秒，
      请求 cache:'no-store'，避免反复拿到同一份缓存旧索引。 */
+  function validSearchIndex(idx) {
+    if (!idx || typeof idx !== 'object' || !Array.isArray(idx.entries)) { return false; }
+    if ('totalEntries' in idx && idx.totalEntries !== idx.entries.length) { return false; }
+    var req = ['type', 'date', 'anchorId', 'title', 'text'];
+    var opt = ['ds', 'group', 'moreBtnId', 'moduleId', 'viewId', 'issueId'];
+    for (var i = 0; i < idx.entries.length; i++) {
+      var e = idx.entries[i];
+      if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
+      for (var r = 0; r < req.length; r++) {
+        if (typeof e[req[r]] !== 'string') { return false; }
+      }
+      for (var o = 0; o < opt.length; o++) {
+        if (opt[o] in e && typeof e[opt[o]] !== 'string') { return false; }
+      }
+    }
+    return true;
+  }
   var searchIndexPromise = null;
   var mismatchCount = 0;
   var lastMismatchAt = 0;
@@ -1041,15 +1062,34 @@ function main() {
     if (lastMismatchAt && (Date.now() - lastMismatchAt) < MISMATCH_COOLDOWN_MS) {
       return Promise.resolve(null);
     }
-    searchIndexPromise = window.fetch('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
+    /* R2-O130: hard 15s timeout (covers headers and res.json()
+       body read) so a hung request rejects into the catch below,
+       clearing the promise for a later retry instead of pinning
+       search in its loading state. Prefer part-05's shared
+       __fetchWithTimeout (app.js loads first); local
+       AbortController fallback if it is absent. */
+    var fetchIdx = (typeof window.__fetchWithTimeout === 'function')
+      ? function (u, o) { return window.__fetchWithTimeout(u, o, 15000); }
+      : function (u, o) {
+          if (typeof AbortController !== 'function') { return window.fetch(u, o); }
+          var ctrl = new AbortController();
+          var opts = { cache: o.cache, signal: ctrl.signal };
+          setTimeout(function () { ctrl.abort(); }, 15000);
+          return window.fetch(u, opts);
+        };
+    searchIndexPromise = fetchIdx('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (idx) {
         /* [R2-O002] 索引 buildVersion 必须恰等于页面版本才算已验证，
-           缺字段同样不通过。 */
-        if (!idx || idx.buildVersion !== pageVersion) {
+           缺字段同样不通过。 [R2-O127] 版本对上还不够：写入已验证
+           缓存前全量逐条验结构（entries 数组、必填/可选字段类型、
+           totalEntries 对账），坏索引按版本不一致同路处理（清
+           promise、冷却、DOM 降级），绝不进 __VERIFIED_SEARCH_INDEX__，
+           否则每次重试都拿同一份坏索引抛错、降级进不去。 */
+        if (!idx || idx.buildVersion !== pageVersion || !validSearchIndex(idx)) {
           searchIndexPromise = null;
           mismatchCount++;
           lastMismatchAt = Date.now();
@@ -1300,8 +1340,12 @@ function main() {
       cutoffLabel: it.cutoffLabel,
       ...(it.contentModifiedAt ? { contentModifiedAt: it.contentModifiedAt } : {}),
       sourcePath: it.file, anchors: it.anchors, keys: keysByDate[it.date] || [],
+      /* R2-O109: fragment content hash; the loader verifies the
+         fetched fragment against this same-build manifest record,
+         so a stale same-id fragment cannot enter a new homepage. */
+      sha256: sha256(it.html),
     })),
-    extras: extrasData.map((e) => ({ moduleId: e.key, sourcePath: e.file, anchors: e.anchors })),
+    extras: extrasData.map((e) => ({ moduleId: e.key, sourcePath: e.file, anchors: e.anchors, sha256: sha256(e.html) })),
   };
   // 断言（任务第 4 条）：collections.json 的 totalIssues 与 issues-manifest.json 一致、
   // buildVersion 在 collections.json / search-index.json / issues-manifest.json 三文件一致。

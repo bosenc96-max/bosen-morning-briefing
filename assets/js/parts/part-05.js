@@ -9,9 +9,20 @@
         /* R2-O008: a user-initiated navigation cancels any in-flight
            deep-link route; route-synthesised clicks set __routeDriving
            (part-21) and are exempt so the router cannot kill itself. */
+        /* R2-O126: read-only navigation epoch. Every real user view
+           switch (the __userNav funnels) bumps it; route/search
+           synthesised clicks under __routeDriving are exempt so a
+           driver cannot invalidate itself. Async continuations
+           (search goTo) snapshot it after their own synchronous
+           clicks and abandon if it moved meanwhile. */
+        var navEpoch = 0;
+        window.__getNavEpoch = window.__getNavEpoch || function () { return navEpoch; };
         window.__userNav = window.__userNav || function () {
-          if (!window.__routeDriving && typeof window.__invalidateRoute === 'function') {
-            window.__invalidateRoute();
+          if (!window.__routeDriving) {
+            navEpoch++;
+            if (typeof window.__invalidateRoute === 'function') {
+              window.__invalidateRoute();
+            }
           }
         };
         /* R2-O040: move keyboard/reader focus to a jump target without
@@ -21,6 +32,52 @@
           if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); }
           try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
         };
+        /* R2-O110: every part-05 fetch gets a hard timeout so a hung
+           request cannot be reused forever via the inflight maps;
+           aborting also interrupts a stalled body read. Without
+           AbortController (very old engines) it degrades to fetch. */
+        function fetchWithTimeout(url, options, timeoutMs) {
+          var opts = {};
+          if (options) { for (var k in options) { opts[k] = options[k]; } }
+          if (typeof AbortController !== 'function') {
+            return window.fetch(url, opts);
+          }
+          var ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          var timer = setTimeout(function () { ctrl.abort(); },
+                                 timeoutMs || 15000);
+          return window.fetch(url, opts).then(function (res) {
+            /* Keep the timer armed until the body is consumed: an
+               abort after completion is a no-op, an abort during a
+               stalled text()/json() is the timeout doing its job. */
+            return res;
+          }, function (err) { clearTimeout(timer); throw err; });
+        }
+        window.__fetchWithTimeout = fetchWithTimeout;
+        /* R2-O109: verify a fetched fragment against the sha256 in
+           its same-build issues-manifest record. Missing record hash
+           (old manifest) or no SubtleCrypto (file://, old engine)
+           skips the check instead of bricking navigation; a real
+           mismatch resolves false and the caller treats it as a
+           load failure (no caching, retry offered). */
+        function verifyFragmentHash(html, expected) {
+          if (!expected || typeof expected !== 'string') {
+            return Promise.resolve(true);
+          }
+          if (!window.crypto || !window.crypto.subtle ||
+              typeof TextEncoder !== 'function') {
+            return Promise.resolve(true);
+          }
+          return window.crypto.subtle.digest(
+            'SHA-256', new TextEncoder().encode(html)
+          ).then(function (buf) {
+            var bytes = new Uint8Array(buf), hex = '';
+            for (var i = 0; i < bytes.length; i++) {
+              hex += ('0' + bytes[i].toString(16)).slice(-2);
+            }
+            return hex === expected;
+          }).catch(function () { return true; });
+        }
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
         var viewLatest = document.getElementById('view-latest');
@@ -168,7 +225,7 @@
             }
             var metaEl = document.querySelector('meta[name="build-version"]');
             var v = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
-            window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'})
+            window.__MANIFEST_PROMISE__ = fetchWithTimeout('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'}, 15000)
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) {
                 if (m && v && m.buildVersion && m.buildVersion !== v) {
@@ -187,10 +244,10 @@
         /* ---------- [95+ L2] 按需加载：ensurePanel + hydrateIssue ---------- */
         var panelCache = {};
         var panelInflight = {};
-        function panelSourcePath(manifest, date) {
+        function panelRecord(manifest, date) {
           if (!manifest || !manifest.issues) return null;
           for (var i = 0; i < manifest.issues.length; i++) {
-            if (manifest.issues[i].date === date) return manifest.issues[i].sourcePath;
+            if (manifest.issues[i].date === date) return manifest.issues[i];
           }
           return null;
         }
@@ -247,7 +304,9 @@
           var coreMissing = ['__groupPanel','__reorderPanel','__linkifyPanel','__fixPanel','__hydrateWeatherPanel']
             .some(function (k) { return typeof window[k] !== 'function'; });
           if (!coreMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
-          if (ds) { panelCache[ds] = panel; }
+          /* R2-O111: an unhydrated panel must not enter the success
+             cache, or later hits bypass re-hydration forever. */
+          if (ds && !coreMissing) { panelCache[ds] = panel; }
           applyBackLabels(); /* R2-O011: newly planted back button inherits origin label */
         }
         /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
@@ -256,7 +315,13 @@
         function ensurePanel(date) {
           if (!date) return Promise.resolve(null);
           if (date === latestDate) return Promise.resolve(viewLatest);
-          if (panelCache[date]) return Promise.resolve(panelCache[date]);
+          if (panelCache[date]) {
+            var cached = panelCache[date];
+            if (cached.isConnected && cached.dataset.hydrated === '1') {
+              return Promise.resolve(cached);
+            }
+            delete panelCache[date]; /* R2-O111: evict unhealthy cache */
+          }
           var existing = document.getElementById('view-' + date);
           if (existing) {
             if (!window.__MONOLITH_MODE__ && !existing.getAttribute('data-hydrated')) {
@@ -267,12 +332,17 @@
           if (panelInflight[date]) return panelInflight[date];
           if (window.__MONOLITH_MODE__) return Promise.resolve(null);
           var p = getManifest().then(function (manifest) {
-            var src = panelSourcePath(manifest, date);
-            if (!src) return null;
+            var rec = panelRecord(manifest, date);
+            if (!rec || !rec.sourcePath) return null;
             var ver5 = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
-            return window.fetch('./' + src + ver5).then(function (res) { /* O-550 */
+            return fetchWithTimeout('./' + rec.sourcePath + ver5, null, 15000).then(function (res) { /* O-550 */
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
+            }).then(function (html) {
+              return verifyFragmentHash(html, rec.sha256).then(function (ok) {
+                if (!ok) throw new Error('fragment version mismatch');
+                return html;
+              });
             }).then(function (html) {
               var dup = document.getElementById('view-' + date);
               if (dup) return dup;
@@ -323,10 +393,10 @@
            不做 data-lazy-src 兜底（设计 §8 待定项 5，默认口径）。 */
         var extraCache = {};
         var extraInflight = {};
-        function extraSourcePath(manifest, key) {
+        function extraRecord(manifest, key) {
           if (!manifest || !manifest.extras) return null;
           for (var i = 0; i < manifest.extras.length; i++) {
-            if (manifest.extras[i].moduleId === key) return manifest.extras[i].sourcePath;
+            if (manifest.extras[i].moduleId === key) return manifest.extras[i];
           }
           return null;
         }
@@ -350,12 +420,19 @@
             ? typeof window.__wireBreakingPanel !== 'function'
             : typeof window.__wireAboutGallery !== 'function';
           if (!extraMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
-          extraCache[key] = panel;
+          if (!extraMissing) { extraCache[key] = panel; } /* R2-O111 */
         }
         window.__hydrateExtraPanel = hydrateExtra;
         function ensureExtra(key) {
           if (key !== 'breaking' && key !== 'about') return Promise.resolve(null);
-          if (extraCache[key]) return Promise.resolve(extraCache[key]);
+          if (extraCache[key]) {
+            var cachedExtra = extraCache[key];
+            if (cachedExtra.isConnected &&
+                cachedExtra.dataset.hydrated === '1') {
+              return Promise.resolve(cachedExtra);
+            }
+            delete extraCache[key]; /* R2-O111: evict unhealthy cache */
+          }
           var existing = document.getElementById('view-' + key);
           if (existing && !existing.hasAttribute('data-lazy-src')) {
             /* 面板已在 DOM 里（monolith 内联，或 split-static 拆分前内联）：
@@ -369,12 +446,17 @@
           if (extraInflight[key]) return extraInflight[key];
           if (window.__MONOLITH_MODE__) return Promise.resolve(null);
           var p = getManifest().then(function (manifest) {
-            var src = extraSourcePath(manifest, key);
-            if (!src) return null;
+            var rec = extraRecord(manifest, key);
+            if (!rec || !rec.sourcePath) return null;
             var ver = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
-            return window.fetch('./' + src + ver).then(function (res) {
+            return fetchWithTimeout('./' + rec.sourcePath + ver, null, 15000).then(function (res) {
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
+            }).then(function (html) {
+              return verifyFragmentHash(html, rec.sha256).then(function (ok) {
+                if (!ok) throw new Error('fragment version mismatch');
+                return html;
+              });
             }).then(function (html) {
               var dup = document.getElementById('view-' + key);
               if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
@@ -542,6 +624,9 @@
           archItems[i].addEventListener('click', function () {
             if (window.__originNavFlag) {
               window.__originNavFlag = false; /* this click IS the collections / weekly entry's own navigation */
+            } else if (window.__routeDriving) {
+              /* R2-O114: route restore (openDate) already restored the
+                 origin from this history entry's state; do not reset. */
             } else {
               issueOrigin = 'archive';
               applyBackLabels();
@@ -588,6 +673,13 @@
         window.__setIssueOrigin = function (src) {
           issueOrigin = (src === 'collections' || src === 'weekly' || src === 'anime' || src === 'agent') ? src : 'archive';
           window.__originNavFlag = true;
+          applyBackLabels();
+        };
+        /* R2-O114: history entries carry their own issueOrigin; part-21
+           reads it when pushing and restores it on route replay. */
+        window.__getIssueOrigin = function () { return issueOrigin; };
+        window.__restoreIssueOrigin = function (src) {
+          issueOrigin = (src === 'collections' || src === 'weekly' || src === 'anime' || src === 'agent') ? src : 'archive';
           applyBackLabels();
         };
         function goBack() {

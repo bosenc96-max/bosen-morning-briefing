@@ -28,6 +28,11 @@
  *   过期记录；
  * - localStorage 不可用（无痕等）时退化为本页内存状态；清单加载失败
  *   静默降级，不展示错误横幅、不阻断页面。
+ * - R2-O120~O125（2026-12-06）：主动进号外列表以 pendingListEntry
+ *   意图标记＋列表真实可见双判据记 listSeen，直达正文不误清；
+ *   MutationObserver 观察稳定祖先容器（占位节点会被 replaceWith）；
+ *   saveState 写前重读三数组并集合并（大幅收窄多标签页并发窗口，
+ *   非绝对原子锁）；清单拉取 15s 超时；条目删除/撤回后清旧标识。
  * 状态仅在同一设备、同一常规浏览器、同一域名下有效。
  */
 (function () {
@@ -208,10 +213,27 @@
     }
   }
   function saveState(state) {
-    memoryState = state;
+    /* R2-O123：写前重读存储，三数组与待写状态并集去重再写，
+       大幅收窄多标签页并发覆盖窗口（读-合并-写非原子，非绝对
+       硬件原子锁）；状态只增不删，合并后按 pruneState 收口过期
+       记录，不会误杀有效期内记录。 */
+    var merged = state;
+    if (storageOk) {
+      var stored = loadState();
+      merged = {};
+      ['visited', 'dismissed', 'listSeen'].forEach(function (key) {
+        var seen = {};
+        merged[key] = [];
+        stateList(stored, key).concat(stateList(state, key)).forEach(function (id) {
+          if (!seen[id]) { seen[id] = true; merged[key].push(id); }
+        });
+      });
+      if (items.length) merged = pruneState(merged, items, Date.now());
+    }
+    memoryState = merged;
     if (!storageOk) return;
     try {
-      window.localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(STATE_KEY, JSON.stringify(merged));
     } catch (e) {
       /* QuotaExceededError 等异常：降级为内存状态，不阻断阅读 */
       storageOk = false;
@@ -233,7 +255,7 @@
       '.update-banner-link:hover{text-decoration:underline}',
       '.update-banner-more{flex:0 0 auto;color:var(--accent,#a63223);text-decoration:none;font-size:13px;white-space:nowrap}',
       '.update-banner-more:hover{text-decoration:underline}',
-      '.update-banner-close{flex:0 0 auto;width:32px;height:32px;min-width:32px;border:0;background:transparent;color:var(--ink-2,#484b52);font-size:18px;line-height:1;cursor:pointer;border-radius:8px;padding:0}',
+      '.update-banner-close{flex:0 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink-2,#484b52);font-size:18px;line-height:1;cursor:pointer;border-radius:8px;padding:0}',
       '.update-banner-close:hover{background:rgba(0,0,0,.06)}',
       '.update-banner-close:focus-visible{outline:2px solid var(--mint,#2c6b5b);outline-offset:2px}',
       '.update-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent,#a63223);margin-left:6px;vertical-align:super}',
@@ -262,6 +284,29 @@
      重拉新发现条目（不在当前列表 DOM 里）入口红点保留到主动
      重新进列表或刷新页面为止。null = 尚未成功启动拉取。 */
   var listBaselineIds = null;
+  /* R2-O120：主动进号外列表意图标记。点击号外入口时置位（5s
+     自动失效防残留），待面板真实插入且列表可见后消费并全量
+     markListSeen；被动同步不置位、走基线集防吞红点。 */
+  var pendingListEntry = false;
+  var pendingListTimer = null;
+  function armPendingListEntry() {
+    pendingListEntry = true;
+    if (pendingListTimer) window.clearTimeout(pendingListTimer);
+    pendingListTimer = window.setTimeout(function () {
+      pendingListEntry = false; pendingListTimer = null;
+    }, 5000);
+  }
+  function consumePendingListEntry() {
+    pendingListEntry = false;
+    if (pendingListTimer) { window.clearTimeout(pendingListTimer); pendingListTimer = null; }
+  }
+  /* R2-O122：号外列表真实可见判据（非详情 hash 且列表容器可见） */
+  function breakingListVisible() {
+    var hash = (window.location.hash || '').replace(/^#/, '');
+    if (hash.indexOf('brk-') === 0) return false;
+    var list = document.getElementById('breaking-list');
+    return !!(list && list.offsetParent !== null && !list.closest('[hidden]'));
+  }
 
   function itemById(id) {
     for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
@@ -300,9 +345,9 @@
         sr.className = 'update-sr-only';
         el.appendChild(sr);
       }
-      var srText = '（有 ' + count + ' 篇未读' + label + '）';
+      var srText = '（有 ' + count + ' 篇新的' + label + '待查看）';
       if (sr.textContent !== srText) sr.textContent = srText;
-      el.setAttribute('aria-label', (el.getAttribute('data-update-base-label') || el.textContent.trim()) + '，有 ' + count + ' 篇未读' + label);
+      el.setAttribute('aria-label', (el.getAttribute('data-update-base-label') || el.textContent.trim()) + '，有 ' + count + ' 篇新的' + label + '待查看');
     } else {
       if (dot) dot.remove();
       if (sr) sr.remove();
@@ -321,7 +366,8 @@
      没有的，base 取规范化 textContent，恢复时移除 aria-label 还原
      自然可访问名（data-update-had-label 区分两种情形）。 */
   function markRow(el, mark, labelEl) {
-    if (!el || !mark) return;
+    if (!el) return;
+    if (!mark) mark = { isNew: false, unread: false }; /* R2-O125：条目删除/撤回/不在清单，清旧标识 */
     var host = labelEl || el;
     if (!host.getAttribute('data-base-label')) {
       var origLabel = host.getAttribute('aria-label');
@@ -443,14 +489,14 @@
       var drops = document.querySelectorAll('.special-item[href]');
       drops.forEach(function (a) {
         var it = itemByHref(a.getAttribute('href'));
-        if (it) markRow(a.querySelector('.special-item-title') || a, current.marks[it.id], a);
+        markRow(a.querySelector('.special-item-title') || a, it ? current.marks[it.id] : undefined, a); /* R2-O125 */
       });
     }
     if (isSpecials) {
       var cards = document.querySelectorAll('.special-card[href]');
       cards.forEach(function (a) {
         var it = itemByHref(a.getAttribute('href'));
-        if (it) markRow(a.querySelector('.special-card-title') || a, current.marks[it.id], a);
+        markRow(a.querySelector('.special-card-title') || a, it ? current.marks[it.id] : undefined, a); /* R2-O125 */
       });
     }
   }
@@ -553,8 +599,20 @@
     if (isSpecials) markListSeen(['special', 'tutorial'], eligibleIds);
     if (isHome) {
       var tabB = document.getElementById('tab-breaking');
-      if (tabB && tabB.getAttribute('aria-selected') === 'true') markListSeen(['extra'], eligibleIds);
       var hash = (window.location.hash || '').replace(/^#/, '');
+      /* R2-O120/O122：全量标记须列表真实可见，且具备主动意图
+         （pendingListEntry）或真实停留在列表视图（hash=#breaking）；
+         直达正文/深链闪现列表不算进列表，只走单篇计时。被动
+         同步（eligibleIds 基线集）仍只标记基线内条目。 */
+      if (tabB && tabB.getAttribute('aria-selected') === 'true' && breakingListVisible()) {
+        if (eligibleIds) markListSeen(['extra'], eligibleIds);
+        else if (pendingListEntry || hash === 'breaking') {
+          consumePendingListEntry();
+          markListSeen(['extra']);
+        }
+      } else if (hash.indexOf('brk-') === 0) {
+        consumePendingListEntry(); /* 直达正文：意图标记不留给后续误清 */
+      }
       var detail = hash ? document.getElementById(hash) : null;
       if (hash.indexOf('brk-') === 0 && itemById(hash) && detail && detail.offsetParent !== null) startTimer(hash);
       else if (hash.indexOf('brk-') === 0 && itemById(hash)) {
@@ -566,7 +624,7 @@
           if (token !== pendingOpenToken) return;
           var d = document.getElementById(hash);
           if (d && d.offsetParent !== null) { startTimer(hash); return; }
-          if (++tries < 20) window.setTimeout(waitVisible, 250);
+          if (++tries < 40) window.setTimeout(waitVisible, 250);
         })();
       } else stopTimer();
     } else if (!isSpecials) {
@@ -589,10 +647,21 @@
     var eligibleIds = isRefetch ? (listBaselineIds || {}) : null;
     var opts = { credentials: 'same-origin' };
     if (isRefetch) opts.cache = 'no-cache'; /* 重拉绕过托管层短缓存 */
-    fetch('data/updates-manifest.json', opts)
+    /* R2-O124（并 O110）：清单拉取 15s 超时，悬挂不再阻断重拉；
+       独立页无 part-05 时本地 AbortController 兜底。 */
+    var fetchFn = (typeof window.__fetchWithTimeout === 'function')
+      ? function (u, o) { return window.__fetchWithTimeout(u, o, 15000); }
+      : function (u, o) {
+          if (typeof AbortController === 'undefined') return fetch(u, o);
+          var ctrl = new AbortController();
+          var timer = window.setTimeout(function () { ctrl.abort(); }, 15000);
+          var oo = {}; for (var k in o) oo[k] = o[k]; oo.signal = ctrl.signal;
+          return fetch(u, oo).then(function (r) { window.clearTimeout(timer); return r; },
+            function (e) { window.clearTimeout(timer); throw e; });
+        };
+    fetchFn('data/updates-manifest.json', opts)
       .then(function (res) { if (!res.ok) throw new Error('manifest ' + res.status); return res.json(); })
       .then(function (data) {
-        manifestInFlight = false;
         if (!data || !Array.isArray(data.items)) return;
         items = data.items.filter(function (it) {
           return it && it.id && it.type && it.title && it.url && it.publishedAt && !Number.isNaN(Date.parse(it.publishedAt));
@@ -606,9 +675,9 @@
         syncReadingTarget(eligibleIds);
       })
       .catch(function () {
-        manifestInFlight = false;
         /* 静默降级：保留旧清单，不展示错误横幅、不阻断核心页面 */
-      });
+      })
+      .then(function () { manifestInFlight = false; }); /* finally 语义：强制复位（R2-O124） */
   }
   function maybeRefetchManifest() {
     if (shouldRefetch(lastManifestSuccessAt, Date.now(), manifestInFlight)) {
@@ -627,11 +696,13 @@
     var t = e.target;
     while (t && t !== document) {
       if (t.classList && t.classList.contains('tab-btn')) {
+        if (t.id === 'tab-breaking') armPendingListEntry(); /* R2-O120 */
         pendingOpenToken++;
         stopTimer();
         window.setTimeout(function () { syncReadingTarget(); renderBanner(); }, 0);
         break;
       }
+      if (t.getAttribute && t.getAttribute('href') === '#breaking') armPendingListEntry(); /* 横幅「还有 N 篇号外」入口 */
       var openId = t.getAttribute && t.getAttribute('data-brk-open');
       if (openId) {
         var token = ++pendingOpenToken;
@@ -640,7 +711,7 @@
           if (token !== pendingOpenToken) return; /* 已切换，过期回调取消（S-03） */
           var detail = document.getElementById(openId);
           if (detail && detail.offsetParent !== null) { startTimer(openId); return; }
-          if (++tries < 20) { window.setTimeout(waitVisible, 250); return; } /* 慢加载等正文显示 */
+          if (++tries < 40) { window.setTimeout(waitVisible, 250); return; } /* 慢加载等正文显示 */
           syncReadingTarget(listBaselineIds || {}); /* 非主动进列表，不更新基线防吞红点 */
         })();
         break;
@@ -658,11 +729,19 @@
         });
       });
       if (!relevant || moTimer) return;
-      /* 懒加载行出现属被动同步：传基线集，不更新基线防吞重拉新条目红点 */
-      moTimer = window.setTimeout(function () { moTimer = null; render(); syncReadingTarget(listBaselineIds || {}); }, 300);
+      /* 面板/行出现：有主动进列表意图时确定性全量同步（R2-O120，
+         sync 内双判据把关）；否则属被动同步，传基线集防吞红点 */
+      moTimer = window.setTimeout(function () {
+        moTimer = null; render();
+        if (pendingListEntry) syncReadingTarget();
+        else syncReadingTarget(listBaselineIds || {});
+      }, 300);
     });
-    var breakingPanel = document.getElementById('view-breaking');
-    if (breakingPanel) mo.observe(breakingPanel, { childList: true, subtree: true });
+    /* R2-O121：观察稳定常驻祖先容器——#view-breaking 占位节点会被
+       ensureExtra replaceWith 换掉，绑它观察器即脱钩。render 注入的
+       NEW/未读点不含 data-brk-open，不会自触发循环。 */
+    var moHost = document.querySelector('main.wrap') || document.body;
+    if (moHost) mo.observe(moHost, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') {

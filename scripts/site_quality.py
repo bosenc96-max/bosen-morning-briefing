@@ -45,6 +45,16 @@ R2 batch 26 (O105-O108) hardening:
 - O108 (with O062): the six core JSON files get structural schema
   checks (value types, element required fields, primary-key
   uniqueness, total/count reconciliation), pure stdlib.
+
+R2 batch 27 residuals:
+- O105: the integrity core coverage set also includes the static
+  core (feed/sitemap/robots/template/webmanifest/CSS/JS parts/
+  icons/anime-archive data/images, when present on disk), so
+  deleting those records cannot bypass the check either.
+- O108: rss-meta order=[{}] (unhashable elements) must produce a
+  structured schema failure, never an uncaught TypeError.
+- O109: issues-manifest issue/extra records carry the fragment
+  sha256 the loader verifies at runtime; schema requires it.
 """
 import argparse
 from collections import Counter
@@ -197,6 +207,9 @@ def _schema_errors(name, data):
                         need(isinstance(it.get(f), list)
                              and all(_is_str(x) for x in it[f]),
                              f'issues[{i}].{f} must be a list of strings')
+                    need(_is_str(it.get('sha256')) and bool(re.fullmatch(
+                        r'[0-9a-f]{64}', it['sha256'])),
+                        f'issues[{i}].sha256 must be a sha256 hex digest')
             unique([i.get('issueId') for i in issues if isinstance(i, dict)],
                    'issues[].issueId')
             unique([i.get('date') for i in issues if isinstance(i, dict)],
@@ -211,6 +224,9 @@ def _schema_errors(name, data):
                     need(isinstance(it.get('anchors'), list)
                          and all(_is_str(x) for x in it['anchors']),
                          f'extras[{i}].anchors must be a list of strings')
+                    need(_is_str(it.get('sha256')) and bool(re.fullmatch(
+                        r'[0-9a-f]{64}', it['sha256'])),
+                        f'extras[{i}].sha256 must be a sha256 hex digest')
             unique([i.get('moduleId') for i in extras if isinstance(i, dict)],
                    'extras[].moduleId')
             unique([i.get('sourcePath') for i in extras if isinstance(i, dict)],
@@ -296,11 +312,13 @@ def _schema_errors(name, data):
              'order must be a list of strings')
         items = data.get('items')
         need(isinstance(items, dict), 'items must be an object')
-        if isinstance(order, list):
+        # O108 residual: only hash/compare when every element is a
+        # string; order=[{}] must fail structurally, not crash.
+        if isinstance(order, list) and all(_is_str(x) for x in order):
             unique(order, 'order')
-        if isinstance(order, list) and isinstance(items, dict):
-            need(set(order) == set(items),
-                 'order and items keys must reconcile exactly')
+            if isinstance(items, dict):
+                need(set(order) == set(items),
+                     'order and items keys must reconcile exactly')
         if isinstance(items, dict):
             for k, v in items.items():
                 str_fields(v, ('title', 'link', 'guid', 'pubDate'),
@@ -912,6 +930,29 @@ def inspect(root, verify_report=True):
                         'assets/js/app.js', 'assets/js/search.js',
                         'assets/js/update-notice.js', 'assets/css/main.css'}
             coverage.update(STANDALONE)
+            # O105 residual: static core aligned with build.mjs
+            # trackedFiles; existence-gated so miniature fixtures
+            # without these files are not forced to list them.
+            static_core = (
+                'feed.xml', 'sitemap.xml', 'robots.txt',
+                'src/index.template.html', 'manifest.webmanifest',
+                'assets/css/themes.css', 'assets/css/flcalc.css',
+                'data/anime-archive.json', 'favicon-32.png',
+                'icon-192.png', 'icon-512.png',
+                'icon-maskable-512.png', 'apple-touch-icon.png',
+                'moments-header.png')
+            coverage.update(rel for rel in static_core
+                            if (root / rel).is_file())
+            parts_dir = root / 'assets' / 'js' / 'parts'
+            if parts_dir.is_dir():
+                coverage.update(
+                    'assets/js/parts/' + f.name
+                    for f in parts_dir.glob('part-*.js') if f.is_file())
+            images_dir = root / 'images'
+            if images_dir.is_dir():
+                coverage.update('images/' + f.name
+                                for f in images_dir.iterdir()
+                                if f.is_file())
             coverage.update('data/' + name for name in REQUIRED_JSON)
             im = parsed_core.get('issues-manifest.json')
             if isinstance(im, dict):

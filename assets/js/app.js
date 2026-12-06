@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-b93af53c";
+window.__APP_JS_VERSION__ = "v6-a-06aff37d";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -313,9 +313,20 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
         /* R2-O008: a user-initiated navigation cancels any in-flight
            deep-link route; route-synthesised clicks set __routeDriving
            (part-21) and are exempt so the router cannot kill itself. */
+        /* R2-O126: read-only navigation epoch. Every real user view
+           switch (the __userNav funnels) bumps it; route/search
+           synthesised clicks under __routeDriving are exempt so a
+           driver cannot invalidate itself. Async continuations
+           (search goTo) snapshot it after their own synchronous
+           clicks and abandon if it moved meanwhile. */
+        var navEpoch = 0;
+        window.__getNavEpoch = window.__getNavEpoch || function () { return navEpoch; };
         window.__userNav = window.__userNav || function () {
-          if (!window.__routeDriving && typeof window.__invalidateRoute === 'function') {
-            window.__invalidateRoute();
+          if (!window.__routeDriving) {
+            navEpoch++;
+            if (typeof window.__invalidateRoute === 'function') {
+              window.__invalidateRoute();
+            }
           }
         };
         /* R2-O040: move keyboard/reader focus to a jump target without
@@ -325,6 +336,52 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '-1'); }
           try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
         };
+        /* R2-O110: every part-05 fetch gets a hard timeout so a hung
+           request cannot be reused forever via the inflight maps;
+           aborting also interrupts a stalled body read. Without
+           AbortController (very old engines) it degrades to fetch. */
+        function fetchWithTimeout(url, options, timeoutMs) {
+          var opts = {};
+          if (options) { for (var k in options) { opts[k] = options[k]; } }
+          if (typeof AbortController !== 'function') {
+            return window.fetch(url, opts);
+          }
+          var ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          var timer = setTimeout(function () { ctrl.abort(); },
+                                 timeoutMs || 15000);
+          return window.fetch(url, opts).then(function (res) {
+            /* Keep the timer armed until the body is consumed: an
+               abort after completion is a no-op, an abort during a
+               stalled text()/json() is the timeout doing its job. */
+            return res;
+          }, function (err) { clearTimeout(timer); throw err; });
+        }
+        window.__fetchWithTimeout = fetchWithTimeout;
+        /* R2-O109: verify a fetched fragment against the sha256 in
+           its same-build issues-manifest record. Missing record hash
+           (old manifest) or no SubtleCrypto (file://, old engine)
+           skips the check instead of bricking navigation; a real
+           mismatch resolves false and the caller treats it as a
+           load failure (no caching, retry offered). */
+        function verifyFragmentHash(html, expected) {
+          if (!expected || typeof expected !== 'string') {
+            return Promise.resolve(true);
+          }
+          if (!window.crypto || !window.crypto.subtle ||
+              typeof TextEncoder !== 'function') {
+            return Promise.resolve(true);
+          }
+          return window.crypto.subtle.digest(
+            'SHA-256', new TextEncoder().encode(html)
+          ).then(function (buf) {
+            var bytes = new Uint8Array(buf), hex = '';
+            for (var i = 0; i < bytes.length; i++) {
+              hex += ('0' + bytes[i].toString(16)).slice(-2);
+            }
+            return hex === expected;
+          }).catch(function () { return true; });
+        }
         var tabLatest = document.getElementById('tab-latest');
         var tabArchive = document.getElementById('tab-archive');
         var viewLatest = document.getElementById('view-latest');
@@ -472,7 +529,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
             }
             var metaEl = document.querySelector('meta[name="build-version"]');
             var v = metaEl ? metaEl.getAttribute('content') : (window.__BUILD_VERSION__ || '');
-            window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'})
+            window.__MANIFEST_PROMISE__ = fetchWithTimeout('./data/issues-manifest.json?v=' + encodeURIComponent(v), {cache:'no-store'}, 15000)
               .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
               .then(function (m) {
                 if (m && v && m.buildVersion && m.buildVersion !== v) {
@@ -491,10 +548,10 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
         /* ---------- [95+ L2] 按需加载：ensurePanel + hydrateIssue ---------- */
         var panelCache = {};
         var panelInflight = {};
-        function panelSourcePath(manifest, date) {
+        function panelRecord(manifest, date) {
           if (!manifest || !manifest.issues) return null;
           for (var i = 0; i < manifest.issues.length; i++) {
-            if (manifest.issues[i].date === date) return manifest.issues[i].sourcePath;
+            if (manifest.issues[i].date === date) return manifest.issues[i];
           }
           return null;
         }
@@ -551,7 +608,9 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           var coreMissing = ['__groupPanel','__reorderPanel','__linkifyPanel','__fixPanel','__hydrateWeatherPanel']
             .some(function (k) { return typeof window[k] !== 'function'; });
           if (!coreMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
-          if (ds) { panelCache[ds] = panel; }
+          /* R2-O111: an unhydrated panel must not enter the success
+             cache, or later hits bypass re-hydration forever. */
+          if (ds && !coreMissing) { panelCache[ds] = panel; }
           applyBackLabels(); /* R2-O011: newly planted back button inherits origin label */
         }
         /* 同一日期只加载一份：内存缓存＋在途 Promise 去重；view-latest 与
@@ -560,7 +619,13 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
         function ensurePanel(date) {
           if (!date) return Promise.resolve(null);
           if (date === latestDate) return Promise.resolve(viewLatest);
-          if (panelCache[date]) return Promise.resolve(panelCache[date]);
+          if (panelCache[date]) {
+            var cached = panelCache[date];
+            if (cached.isConnected && cached.dataset.hydrated === '1') {
+              return Promise.resolve(cached);
+            }
+            delete panelCache[date]; /* R2-O111: evict unhealthy cache */
+          }
           var existing = document.getElementById('view-' + date);
           if (existing) {
             if (!window.__MONOLITH_MODE__ && !existing.getAttribute('data-hydrated')) {
@@ -571,12 +636,17 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           if (panelInflight[date]) return panelInflight[date];
           if (window.__MONOLITH_MODE__) return Promise.resolve(null);
           var p = getManifest().then(function (manifest) {
-            var src = panelSourcePath(manifest, date);
-            if (!src) return null;
+            var rec = panelRecord(manifest, date);
+            if (!rec || !rec.sourcePath) return null;
             var ver5 = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
-            return window.fetch('./' + src + ver5).then(function (res) { /* O-550 */
+            return fetchWithTimeout('./' + rec.sourcePath + ver5, null, 15000).then(function (res) { /* O-550 */
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
+            }).then(function (html) {
+              return verifyFragmentHash(html, rec.sha256).then(function (ok) {
+                if (!ok) throw new Error('fragment version mismatch');
+                return html;
+              });
             }).then(function (html) {
               var dup = document.getElementById('view-' + date);
               if (dup) return dup;
@@ -627,10 +697,10 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
            不做 data-lazy-src 兜底（设计 §8 待定项 5，默认口径）。 */
         var extraCache = {};
         var extraInflight = {};
-        function extraSourcePath(manifest, key) {
+        function extraRecord(manifest, key) {
           if (!manifest || !manifest.extras) return null;
           for (var i = 0; i < manifest.extras.length; i++) {
-            if (manifest.extras[i].moduleId === key) return manifest.extras[i].sourcePath;
+            if (manifest.extras[i].moduleId === key) return manifest.extras[i];
           }
           return null;
         }
@@ -654,12 +724,19 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
             ? typeof window.__wireBreakingPanel !== 'function'
             : typeof window.__wireAboutGallery !== 'function';
           if (!extraMissing) { panel.setAttribute('data-hydrated', '1'); } /* O-555 */
-          extraCache[key] = panel;
+          if (!extraMissing) { extraCache[key] = panel; } /* R2-O111 */
         }
         window.__hydrateExtraPanel = hydrateExtra;
         function ensureExtra(key) {
           if (key !== 'breaking' && key !== 'about') return Promise.resolve(null);
-          if (extraCache[key]) return Promise.resolve(extraCache[key]);
+          if (extraCache[key]) {
+            var cachedExtra = extraCache[key];
+            if (cachedExtra.isConnected &&
+                cachedExtra.dataset.hydrated === '1') {
+              return Promise.resolve(cachedExtra);
+            }
+            delete extraCache[key]; /* R2-O111: evict unhealthy cache */
+          }
           var existing = document.getElementById('view-' + key);
           if (existing && !existing.hasAttribute('data-lazy-src')) {
             /* 面板已在 DOM 里（monolith 内联，或 split-static 拆分前内联）：
@@ -673,12 +750,17 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           if (extraInflight[key]) return extraInflight[key];
           if (window.__MONOLITH_MODE__) return Promise.resolve(null);
           var p = getManifest().then(function (manifest) {
-            var src = extraSourcePath(manifest, key);
-            if (!src) return null;
+            var rec = extraRecord(manifest, key);
+            if (!rec || !rec.sourcePath) return null;
             var ver = (manifest && manifest.buildVersion) ? ('?v=' + encodeURIComponent(manifest.buildVersion)) : '';
-            return window.fetch('./' + src + ver).then(function (res) {
+            return fetchWithTimeout('./' + rec.sourcePath + ver, null, 15000).then(function (res) {
               if (!res.ok) throw new Error('HTTP ' + res.status);
               return res.text();
+            }).then(function (html) {
+              return verifyFragmentHash(html, rec.sha256).then(function (ok) {
+                if (!ok) throw new Error('fragment version mismatch');
+                return html;
+              });
             }).then(function (html) {
               var dup = document.getElementById('view-' + key);
               if (dup && !dup.hasAttribute('data-lazy-src')) return dup;
@@ -846,6 +928,9 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           archItems[i].addEventListener('click', function () {
             if (window.__originNavFlag) {
               window.__originNavFlag = false; /* this click IS the collections / weekly entry's own navigation */
+            } else if (window.__routeDriving) {
+              /* R2-O114: route restore (openDate) already restored the
+                 origin from this history entry's state; do not reset. */
             } else {
               issueOrigin = 'archive';
               applyBackLabels();
@@ -892,6 +977,13 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
         window.__setIssueOrigin = function (src) {
           issueOrigin = (src === 'collections' || src === 'weekly' || src === 'anime' || src === 'agent') ? src : 'archive';
           window.__originNavFlag = true;
+          applyBackLabels();
+        };
+        /* R2-O114: history entries carry their own issueOrigin; part-21
+           reads it when pushing and restores it on route replay. */
+        window.__getIssueOrigin = function () { return issueOrigin; };
+        window.__restoreIssueOrigin = function (src) {
+          issueOrigin = (src === 'collections' || src === 'weekly' || src === 'anime' || src === 'agent') ? src : 'archive';
           applyBackLabels();
         };
         function goBack() {
@@ -2595,7 +2687,9 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           if (!url || typeof window.DOMParser === 'undefined' || typeof window.fetch !== 'function') {
             return Promise.resolve(null);
           }
-          return window.fetch(url).then(function (res) {
+          var fetcher = (typeof window.__fetchWithTimeout === 'function')
+            ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
+          return fetcher(url).then(function (res) {
             if (!res.ok) { throw new Error('HTTP ' + res.status); }
             return res.text();
           }).then(function (html) {
@@ -2620,6 +2714,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           for (var i = 0; i < notes.length; i++) {
             var root = document.getElementById(notes[i][0]);
             if (root) {
+              while (root.firstChild) { root.removeChild(root.firstChild); } /* R2-O119: retry clears the error note */
               var p = document.createElement('p');
               p.className = 'note';
               p.textContent = notes[i][1];
@@ -2628,7 +2723,10 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           }
         }
         function setLoadErrorNotes() {
-          var msg = '合集数据未能加载（data/collections.json），请检查网络后刷新页面。';
+          /* R2-O119: reader-facing copy (no backend path) + local retry
+             instead of forcing a whole-page refresh. file:// cannot
+             fetch at all, so no retry button there. */
+          var msg = '合集数据暂时未能加载，请检查网络后重试。';
           var ids = ['coll-root', 'anime-root', 'agent-root', 'wk-root'];
           for (var i = 0; i < ids.length; i++) {
             var root = document.getElementById(ids[i]);
@@ -2638,9 +2736,55 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
             p.className = 'note';
             p.textContent = msg;
             root.appendChild(p);
+            if (window.location.protocol !== 'file:') {
+              var retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'coll-more-btn';
+              retryBtn.textContent = '重试';
+              retryBtn.addEventListener('click', function () { loadCollections(); });
+              root.appendChild(retryBtn);
+            }
           }
         }
+        /* R2-O118/O119: idempotent, re-callable collections load.
+           In-flight lock prevents duplicate renders/listeners on
+           repeated retry clicks; a loaded payload is never refetched.
+           The response must self-certify its build version (same
+           contract as issues-manifest / search-index): a missing or
+           mismatched buildVersion is a load failure, never rendered,
+           so a stale collections.json cannot mix into a new shell.
+           Monolith inline data is same-build by construction and
+           bypasses this path entirely. */
+        var collLoading = false;
+        var collLoaded = false;
+        function loadCollections() {
+          if (collLoading || collLoaded) { return; }
+          if (typeof window.fetch !== 'function') { setLoadErrorNotes(); return; }
+          collLoading = true;
+          setLoadingNotes();
+          var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
+            ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
+          var fetcher = (typeof window.__fetchWithTimeout === 'function')
+            ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
+          fetcher('./data/collections.json' + _ver).then(function (res) {
+            if (!res.ok) { throw new Error('HTTP ' + res.status); }
+            return res.json();
+          }).then(function (c) {
+            collLoading = false;
+            if (!c || typeof c.buildVersion !== 'string' ||
+                c.buildVersion !== window.__BUILD_VERSION__) {
+              setLoadErrorNotes(); /* R2-O118: version conflict = failure */
+              return;
+            }
+            collLoaded = true;
+            renderFromCollections(c);
+          }).catch(function () {
+            collLoading = false;
+            setLoadErrorNotes();
+          });
+        }
         function renderFromCollections(c) {
+          closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
           buildDataFromCollections(c);
           renderCollections();
@@ -2654,10 +2798,18 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           if (origin && window.__setIssueOrigin) { window.__setIssueOrigin(origin); }
           var item = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
           if (item) { item.click(); }
+          /* R2-O013: capture the nav token after the synthetic click
+             (showIssue bumps it synchronously); if the reader moves
+             on before the delayed scroll fires, abandon it instead
+             of dragging focus into a hidden panel. */
+          var navTok = (typeof window.__getNavToken === 'function')
+            ? window.__getNavToken() : undefined;
           function doScroll() {
             if (!secId) { return; }
+            if (navTok !== undefined && typeof window.__getNavToken === 'function' &&
+                navTok !== window.__getNavToken()) { return; }
             var el = document.getElementById(secId);
-            if (el) {
+            if (el && !(el.closest && el.closest('[hidden]'))) {
               el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
@@ -2682,58 +2834,130 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
            passing the day div as anchor so the detail lands below
            the whole day block instead of inside its header row. */
         var openCollDetail = null; /* { btn, box } currently open, if any */
+        /* R2-O115/O116/O117: async detail lifecycle token. Every new
+           expansion, collapse, list fold, week switch, view switch
+           and re-render bumps detailToken, so a late callback from a
+           superseded request can never insert an orphan panel, land
+           in a folded/hidden list, crash on a detached host, or
+           hijack navigation the reader has already moved away from.
+           pendingDetail tracks the one in-flight request (if any);
+           re-tapping its row cancels it. */
+        var detailToken = 0;
+        var pendingDetail = null; /* { btn, token } in flight, if any */
+        function invalidateCollDetail() {
+          detailToken++;
+          if (pendingDetail) {
+            pendingDetail.btn.removeAttribute('aria-busy');
+            pendingDetail = null;
+          }
+        }
         function closeCollDetail() {
+          invalidateCollDetail();
           if (!openCollDetail) { return; }
           if (openCollDetail.box.parentNode) { openCollDetail.box.parentNode.removeChild(openCollDetail.box); }
           openCollDetail.btn.setAttribute('aria-expanded', 'false');
           openCollDetail = null;
         }
-        function toggleCollDetail(btn, ds, key, origin, anchor) {
-          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: reader's latest action wins over pending deep link */
-          if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
-          closeCollDetail();
-          /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
-             不在页上时取期文件再克隆；取不到则回落到在当期查看。 */
-          getSectionNode(ds, key).then(function (found) {
-          if (!found) { openIssue(ds, sectionIdFor(ds, key), origin); return; }
-          var sec = found.node;
-          var jumpKey = found.jumpKey;
-          var box = document.createElement('div');
-          box.className = 'coll-detail';
-          var clone = sec.cloneNode(true);
-          clone.removeAttribute('id');
-          /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
-             AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
-             带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
-             本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
-          var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
-          if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
-          var ids = clone.querySelectorAll('[id]');
-          for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
-          box.appendChild(clone);
-          var foot = document.createElement('div');
-          foot.className = 'coll-detail-foot';
-          var back = document.createElement('button');
-          back.type = 'button';
-          back.className = 'coll-detail-close';
-          back.textContent = '收起 ↑';
-          back.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
-          foot.appendChild(back);
-          var jump = document.createElement('button');
-          jump.type = 'button';
-          jump.className = 'coll-detail-jump';
-          jump.textContent = '在当期查看 →';
-          jump.addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            openIssue(ds, sectionIdFor(ds, jumpKey), origin);
-          });
-          foot.appendChild(jump);
-          box.appendChild(foot);
-          var host = anchor || btn; /* weekly day blocks pass their day div */
+        function collHostAlive(btn, host) {
+          return !!(host && host.isConnected && host.parentNode && !btn.hidden &&
+            !(btn.closest && btn.closest('[hidden]')));
+        }
+        function insertCollDetail(btn, host, box) {
           host.parentNode.insertBefore(box, host.nextSibling);
           btn.setAttribute('aria-expanded', 'true');
           openCollDetail = { btn: btn, box: box };
-          });
+        }
+        function toggleCollDetail(btn, ds, key, origin, anchor) {
+          if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: reader's latest action wins over pending deep link */
+          if (openCollDetail && openCollDetail.btn === btn) { closeCollDetail(); return; }
+          if (pendingDetail && pendingDetail.btn === btn) { invalidateCollDetail(); return; } /* R2-O115: re-tap cancels the in-flight load */
+          closeCollDetail();
+          var tok = ++detailToken;
+          pendingDetail = { btn: btn, token: tok };
+          btn.setAttribute('aria-busy', 'true');
+          var host = anchor || btn; /* weekly day blocks pass their day div */
+          /* [95+ L3] 详情源异步取（见 getSectionNode）：面板在页上时同步命中；
+             不在页上时取期文件再克隆；取不到时行内提示＋手动跳转/重试
+             （R2-O117：绝不自动 openIssue 抢夺导航）。 */
+          function onFound(found) {
+            if (tok !== detailToken) { return; } /* superseded: silent drop */
+            pendingDetail = null;
+            btn.removeAttribute('aria-busy');
+            if (!collHostAlive(btn, host)) { return; } /* R2-O116: folded/detached/hidden */
+            if (!found) {
+              var failBox = document.createElement('div');
+              failBox.className = 'coll-detail';
+              var failNote = document.createElement('p');
+              failNote.className = 'note';
+              failNote.textContent = '这一条的原文暂时没能加载出来。';
+              failBox.appendChild(failNote);
+              var failFoot = document.createElement('div');
+              failFoot.className = 'coll-detail-foot';
+              var failClose = document.createElement('button');
+              failClose.type = 'button';
+              failClose.className = 'coll-detail-close';
+              failClose.textContent = '收起 ↑';
+              failClose.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
+              failFoot.appendChild(failClose);
+              var failRetry = document.createElement('button');
+              failRetry.type = 'button';
+              failRetry.className = 'coll-detail-jump';
+              failRetry.textContent = '重试';
+              failRetry.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                closeCollDetail();
+                toggleCollDetail(btn, ds, key, origin, anchor);
+              });
+              failFoot.appendChild(failRetry);
+              var failJump = document.createElement('button');
+              failJump.type = 'button';
+              failJump.className = 'coll-detail-jump';
+              failJump.textContent = '打开该期日报 →';
+              failJump.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                openIssue(ds, sectionIdFor(ds, key), origin);
+              });
+              failFoot.appendChild(failJump);
+              failBox.appendChild(failFoot);
+              insertCollDetail(btn, host, failBox);
+              return;
+            }
+            var sec = found.node;
+            var jumpKey = found.jumpKey;
+            var box = document.createElement('div');
+            box.className = 'coll-detail';
+            var clone = sec.cloneNode(true);
+            clone.removeAttribute('id');
+            /* 包一至包三补审 R01（P2-01 反向隔离）：父栏行（金句 / 每日一曲 /
+               AI 一招）克隆整栏时会把合并子块（一诗 / 新番 / Agent 课）一并
+               带出来。父栏只展开自己的内容，子块从克隆里剥掉；旧期独立栏
+               本来就没有子块，不受影响。子块行仍走 subBlk，只含子块。 */
+            var childSel = { quote: '.sub-poem', ai: '.sub-agent', song: '.sub-flashnews' }[key];
+            if (childSel) { var stray = clone.querySelector(childSel); if (stray) { stray.remove(); } }
+            var ids = clone.querySelectorAll('[id]');
+            for (var i = 0; i < ids.length; i++) { ids[i].removeAttribute('id'); }
+            box.appendChild(clone);
+            var foot = document.createElement('div');
+            foot.className = 'coll-detail-foot';
+            var back = document.createElement('button');
+            back.type = 'button';
+            back.className = 'coll-detail-close';
+            back.textContent = '收起 ↑';
+            back.addEventListener('click', function (ev) { ev.stopPropagation(); closeCollDetail(); });
+            foot.appendChild(back);
+            var jump = document.createElement('button');
+            jump.type = 'button';
+            jump.className = 'coll-detail-jump';
+            jump.textContent = '在当期查看 →';
+            jump.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              openIssue(ds, sectionIdFor(ds, jumpKey), origin);
+            });
+            foot.appendChild(jump);
+            box.appendChild(foot);
+            insertCollDetail(btn, host, box);
+          }
+          getSectionNode(ds, key).then(onFound, function () { onFound(null); });
         }
         function makeRow(ds, key, title, sub, origin, syn) {
           var btn = document.createElement('button');
@@ -2851,6 +3075,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
                        一律先关详情再隐藏 extras；旧条件只覆盖 extras 行，
                        首 5 行的详情收起后会残留在已收起的列表里。 */
                     if (openCollDetail && list.contains(openCollDetail.btn)) { closeCollDetail(); }
+                    if (pendingDetail && list.contains(pendingDetail.btn)) { invalidateCollDetail(); } /* R2-O116 */
                     for (var k = 0; k < extras.length; k++) { extras[k].hidden = true; }
                     moreBtn.setAttribute('aria-expanded', 'false');
                     moreBtn.textContent = expandTxt;
@@ -3488,6 +3713,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
            showMine 会漏藏。改为每次现取（预研 §1 共性第 2 点）。 */
         function allPanels() { return document.querySelectorAll('.issue-panel'); }
         function hideMine() {
+          invalidateCollDetail(); /* R2-O116: leaving the view kills in-flight detail */
           if (viewColl) { viewColl.hidden = true; }
           if (viewWk) { viewWk.hidden = true; }
           /* [95+ P3-I1] 号外/关于现取：懒加载后占位 div 被片段根 replaceWith，
@@ -3513,6 +3739,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
              ensureExtra 取面板，成功才 hideMine＋显示，失败停在原视图＋状态条
              （设计 §2.4/§4）；其余 5 个常驻视图仍走同步分支。 */
           if (view === 'breaking' || view === 'about') { return showExtraMine(view, tab); }
+          invalidateCollDetail(); /* R2-O116 */
           if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010 */
           /* [95+ L2] extras 标签切换也是导航：在途的异步 showIssue 须作废。 */
@@ -3533,6 +3760,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
            规则，文案见设计 §4）；成功才切视图，失败留原视图＋失败条＋重试按钮
            （重试重新跑 ensureExtra，不是 showIssue）。 */
         function showExtraMine(key, tab) {
+          invalidateCollDetail(); /* R2-O116 */
           if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
           if (typeof window.__hideLoadStatus === 'function') { window.__hideLoadStatus(); } /* R2-O010: clear old bar first */
           if (typeof window.__bumpNavToken === 'function') { window.__bumpNavToken(); }
@@ -3614,7 +3842,12 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
         var rnd = document.getElementById('arch-random');
         if (rnd) {
           rnd.addEventListener('click', function () {
-            if (!dates.length) { return; }
+            if (!dates.length) { /* R2-O119: never a silent no-op */
+              if (typeof window.__showLoadStatus === 'function') {
+                window.__showLoadStatus('error', '往期索引暂未就绪，请稍后重试。');
+              }
+              return;
+            }
             var pick = dates[Math.floor(Math.random() * dates.length)];
             var item = document.querySelector('.arch-item[data-open-date="' + pick + '"]');
             if (item) { item.click(); }
@@ -3631,12 +3864,7 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
              manifest / search-index 的守护一致：不发请求，直接显示提示。 */
           setLoadErrorNotes();
         } else if (typeof window.fetch === 'function') {
-          var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
-            ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
-          window.fetch('./data/collections.json' + _ver).then(function (res) {
-            if (!res.ok) { throw new Error('HTTP ' + res.status); }
-            return res.json();
-          }).then(function (c) { renderFromCollections(c); }).catch(function () { setLoadErrorNotes(); });
+          loadCollections(); /* R2-O118/O119 */
         } else {
           setLoadErrorNotes();
         }
@@ -4733,7 +4961,13 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
            nextHash === lastRecordedHash 直接返回，不再补推一条。 */
         window.__replaceHistoryHash = function (hash) {
           lastRecordedHash = hash;
-          try { window.history.replaceState({ viewHash: hash }, '', hash); } catch (e) {}
+          /* R2-O112: replaced entry keeps its own return-source fields;
+             leaving a #brk- entry for the list clears brkFromList. */
+          var st = { viewHash: hash };
+          if (hash.indexOf('#brk-') === 0) { st.brkFromList = !!brkPrevIsList; }
+          else { brkPrevIsList = false; }
+          if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
+          try { window.history.replaceState(st, '', hash); } catch (e) {}
         };
 
         function scheduleHistorySync() {
@@ -4747,8 +4981,15 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
             var prevHash = lastRecordedHash;
             lastRecordedHash = nextHash;
             if (window.location.hash !== nextHash) {
-              if (nextHash.indexOf('#brk-') === 0) { brkPrevIsList = (prevHash === '#breaking'); }
-              try { window.history.pushState({ viewHash: nextHash }, '', nextHash); } catch (e) {}
+              /* R2-O112/O114: bind return sources to this history entry,
+                 not to globals a later visit can overwrite. */
+              var st = { viewHash: nextHash };
+              if (nextHash.indexOf('#brk-') === 0) {
+                brkPrevIsList = (prevHash === '#breaking');
+                st.brkFromList = brkPrevIsList;
+              }
+              if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
+              try { window.history.pushState(st, '', nextHash); } catch (e) {}
             }
           }, 0);
         }
@@ -4793,6 +5034,12 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
             }
           }
           function openDate(ds) {
+            /* R2-O114: restore this entry's origin (direct links and
+               address-bar edits have no matching state -> archive). */
+            if (typeof window.__restoreIssueOrigin === 'function') {
+              var ost = window.history.state;
+              window.__restoreIssueOrigin(ost && ost.viewHash === '#' + ds ? ost.issueOrigin : 'archive');
+            }
             var archBtn = document.querySelector('.arch-item[data-open-date="' + ds + '"]');
             if (archBtn) { drive(function () { archBtn.click(); }); return true; }
             return false;
@@ -4869,6 +5116,12 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
           try {
             if (!id || id === 'latest') {
               showLatest();
+              /* R2-O114: restore after the tab click (which resets the
+                 origin), so this entry's own origin wins. */
+              if (typeof window.__restoreIssueOrigin === 'function') {
+                var lst = window.history.state;
+                window.__restoreIssueOrigin(lst && lst.viewHash === '#latest' ? lst.issueOrigin : 'archive');
+              }
               finish();
             } else if (/^tutorial$/i.test(id)) {
               window.location.replace('tutorial-antigravity.html');
@@ -4924,7 +5177,9 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
               /* [95+ P3-patch F1] 路由打开的单篇不满足“前一条是列表”：直达与地址栏
                  改 hash 时新记录的 history.state 为 null；只有 popstate 回到旧单
                  篇时 state.viewHash 与路由 id 一致，才保留站内点行时记下的标志位。 */
-              if (!window.history.state || window.history.state.viewHash !== '#' + id) { brkPrevIsList = false; }
+              /* R2-O112: read the flag from this entry's own state;
+                 legacy/direct entries without it count as not-from-list. */
+              brkPrevIsList = !!(window.history.state && window.history.state.viewHash === '#' + id && window.history.state.brkFromList);
               var tBrk = document.getElementById('tab-breaking');
               if (tBrk) drive(function () { tBrk.click(); });
               if (typeof window.__ensureExtraPanel === 'function') {
@@ -5085,10 +5340,25 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
              replaceState 不新增记录、不触发 popstate/hashchange。 */
           try { window.history.replaceState({ viewHash: '#latest' }, '', '#latest'); } catch (e) {}
         }
+        /* R2-O113: one history traversal fires both popstate and
+           hashchange; merge the companion hashchange (same hash within
+           50ms of the popstate). Address-bar edits fire hashchange only
+           and still route; genuine repeat navigation passes through an
+           intermediate hash or a later window, so it is never swallowed. */
+        var pendingPopHash = null;
+        var pendingPopAt = 0;
         window.addEventListener('popstate', function () {
+          pendingPopHash = window.location.hash;
+          pendingPopAt = performance.now();
           applyRouteHash(window.location.hash, false);
         });
         window.addEventListener('hashchange', function () {
+          if (pendingPopHash !== null && window.location.hash === pendingPopHash &&
+              performance.now() - pendingPopAt < 50) {
+            pendingPopHash = null;
+            return;
+          }
+          pendingPopHash = null;
           applyRouteHash(window.location.hash, false);
         });
 
@@ -5685,7 +5955,11 @@ window.__APP_JS_VERSION__ = "v6-a-b93af53c";
   if (window.location.protocol === 'file:') {
     window.__MANIFEST_DEGRADED__ = true;
   } else if (!window.__MONOLITH_MODE__ && pageVersion && typeof window.fetch === 'function') {
-    window.__MANIFEST_PROMISE__ = window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
+    /* R2-O110: same 15s timeout as part-05 (defined earlier in
+       app.js); fall back to plain fetch if it is unavailable. */
+    window.__MANIFEST_PROMISE__ = (window.__fetchWithTimeout
+      ? window.__fetchWithTimeout('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'}, 15000)
+      : window.fetch('./data/issues-manifest.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'}))
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();

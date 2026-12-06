@@ -111,8 +111,30 @@
            的 entries 映射为运行内存条目；type 'extra' 整块不索引（DOM 分支也不索引它），
            唯独 about 例外——见 [95+ P3-I3]。
            映射后 About/教程仍由 indexAboutAndTutorial() 补上。 */
+        /* R2-O127 second guard (the SEARCH_HOOK validates before
+           caching as verified; this also covers the monolith inline
+           path): a structurally bad index must return false so the
+           caller falls back to DOM search, never throw mid-runSearch
+           or silently build an empty index. */
+        function validSearchIndex(idx) {
+          if (!idx || typeof idx !== 'object' || !Array.isArray(idx.entries)) { return false; }
+          if ('totalEntries' in idx && idx.totalEntries !== idx.entries.length) { return false; }
+          var req = ['type', 'date', 'anchorId', 'title', 'text'];
+          var opt = ['ds', 'group', 'moreBtnId', 'moduleId', 'viewId', 'issueId'];
+          for (var i = 0; i < idx.entries.length; i++) {
+            var e = idx.entries[i];
+            if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
+            for (var r = 0; r < req.length; r++) {
+              if (typeof e[req[r]] !== 'string') { return false; }
+            }
+            for (var o = 0; o < opt.length; o++) {
+              if (opt[o] in e && typeof e[opt[o]] !== 'string') { return false; }
+            }
+          }
+          return true;
+        }
         function buildJsonIndex(idx) {
-          if (!idx || !idx.entries) { return false; }
+          if (!validSearchIndex(idx)) { return false; }
           index = [];
           srN = 0;
           tutIndexed = false;
@@ -160,9 +182,10 @@
         /* [95+ L2] JSON 就绪时若当前是 DOM 索引则替换为 JSON 索引，并用当前
            查询重跑（最新查询优先：重跑读 input.value 的现值）。 */
         function upgradeIndexFromJson(idx) {
-          if (jsonIndexBuilt) { return; }
-          if (!buildJsonIndex(idx)) { return; }
+          if (jsonIndexBuilt) { return true; }
+          if (!buildJsonIndex(idx)) { return false; }
           if (input.value.trim()) { runSearch(); }
+          return true;
         }
         /* [95+ L2] 懒加载触发：focus/input/FAB/页脚四处共用同一份 Promise
            （ensureSearchIndex 内去重）；JSON 不可用时解析为 null，重跑走 DOM 分支。 */
@@ -173,8 +196,7 @@
           jsonFetchPending = true;
           window.ensureSearchIndex().then(function (idx) {
             jsonFetchPending = false;
-            if (idx) { upgradeIndexFromJson(idx); }
-            else if (input.value.trim()) { runSearch(); }
+            if (!(idx && upgradeIndexFromJson(idx)) && input.value.trim()) { runSearch(); }
           });
         }
         /* [95+ L2] 升级感知的 buildIndex：JSON 可用时走 JSON 分支；JSON 还在
@@ -183,10 +205,14 @@
         function buildIndex() {
           if (jsonIndexBuilt || domIndexBuilt) { return true; }
           if (window.__MONOLITH_MODE__ && window.__INLINE_SEARCH_INDEX__) {
-            return buildJsonIndex(window.__INLINE_SEARCH_INDEX__);
+            if (buildJsonIndex(window.__INLINE_SEARCH_INDEX__)) { return true; }
+            buildDomIndex(); /* R2-O127: bad inline index -> DOM, not stuck loading */
+            return true;
           }
           if (window.__VERIFIED_SEARCH_INDEX__) {
-            return buildJsonIndex(window.__VERIFIED_SEARCH_INDEX__);
+            if (buildJsonIndex(window.__VERIFIED_SEARCH_INDEX__)) { return true; }
+            buildDomIndex();
+            return true;
           }
           if (jsonFetchPending) { return false; }
           buildDomIndex();
@@ -392,19 +418,31 @@
             p.normalize();
           }
         }
-        /* [95+ L2] 返回布尔值：目标 section 不存在时返回 false，由 goTo 显示失败提示；
-           成功高亮返回 true。 */
+        /* R2-O128 tri-state return: -1 target container missing
+           (goTo shows the failure note), 0 located but zero <mark>
+           inserted (keyword only inside links/controls; goTo still
+           scrolls/focuses and shows a gentle note), >0 marks inserted.
+           R2-O129 contract: a generic A/BUTTON root is never
+           highlighted (interactive controls stay untouched); the one
+           explicit exception is button.coll-item (collection/anime/
+           agent result rows), whose inner text may be marked because
+           the row itself is the located result. Descendant A/BUTTON
+           inside any root remain excluded below. */
         function applyHits(entry, q) {
           clearHits();
           if (!q) { q = lastQuery; }
-          if (!q) { return false; }
+          if (!q) { return -1; }
           var sec = document.getElementById(entry.id);
-          if (!sec) { return false; }
+          if (!sec) { return -1; }
+          if ((sec.tagName === 'A' || sec.tagName === 'BUTTON') &&
+              !(sec.tagName === 'BUTTON' && sec.classList && sec.classList.contains('coll-item'))) {
+            return 0;
+          }
           /* 包一补审 B1-04：正文高亮与匹配口径统一——旧版按整串查询
              找文本，两个不连续的词拼出的整串在正文里根本不存在，
              跳过去一个高亮都没有。现在按每个分词分别标出。 */
           var toks = q.toLowerCase().split(/\s+/).filter(function (t) { return t; });
-          if (!toks.length) { return false; }
+          if (!toks.length) { return -1; }
           function hasTok(s) {
             for (var hi = 0; hi < toks.length; hi++) { if (s.indexOf(toks[hi]) !== -1) { return true; } }
             return false;
@@ -423,6 +461,7 @@
           });
           var nodes = [];
           while (walker.nextNode()) { nodes.push(walker.currentNode); }
+          var markCount = 0;
           for (var i = 0; i < nodes.length; i++) {
             var node = nodes[i];
             var text = node.nodeValue;
@@ -439,7 +478,14 @@
               }
             }
             if (!spans.length) { continue; }
-            var merged = mergeTokSpans(spans);
+            /* Unicode guard: lowercasing can change length (e.g.
+               dotted capital I), shifting offsets computed on the
+               lowered string; drop any span whose original slice
+               does not lowercase back to the matched segment. */
+            var merged = mergeTokSpans(spans).filter(function (sp) {
+              return text.slice(sp[0], sp[1]).toLowerCase() === lower.slice(sp[0], sp[1]);
+            });
+            if (!merged.length) { continue; }
             var frag = document.createDocumentFragment();
             var last = 0;
             for (var mi = 0; mi < merged.length; mi++) {
@@ -452,8 +498,9 @@
             }
             frag.appendChild(document.createTextNode(text.slice(last)));
             node.parentNode.replaceChild(frag, node);
+            markCount += merged.length;
           }
-          return true;
+          return markCount;
         }
 
         function clearSearch() { hitToken++; input.value = ''; hidePanel(); clearHits(); lastQuery = ''; }
@@ -608,13 +655,30 @@
           hidePanel();
           input.blur();
           var token;
+          /* R2-O126: snapshot the read-only nav epoch AFTER this
+             jump's own synchronous clicks (they legitimately bump
+             it via __userNav); any later real user navigation bumps
+             it again and every async continuation below abandons
+             instead of dragging the reader back. Route/search
+             synthesised clicks under __routeDriving do not bump. */
+          var startEpoch;
+          function captureEpoch() {
+            startEpoch = (typeof window.__getNavEpoch === 'function')
+              ? window.__getNavEpoch() : undefined;
+          }
+          function stale() {
+            return token !== hitToken ||
+              (startEpoch !== undefined &&
+               typeof window.__getNavEpoch === 'function' &&
+               window.__getNavEpoch() !== startEpoch);
+          }
           function showGotoFailure() {
             if (typeof window.__showLoadStatus === 'function') {
               window.__showLoadStatus('error', '未找到“' + entry.name + '”的目标内容，它可能已被更新。');
             }
           }
           function finish() {
-            if (token !== hitToken) { return; }
+            if (stale()) { return; }
             /* Batch 1 (2026-12-01, O1): no in-page highlight for About
                results — about 用 images/avatar.webp 文件引用 (not a
                base64 data URI), and rewriting its HTML would be slow
@@ -623,7 +687,7 @@
               /* R2-O040: land focus in the About view (next frame: the
                  async tab switch shows the panel after this returns). */
               window.requestAnimationFrame(function () {
-                if (token !== hitToken) { return; }
+                if (stale()) { return; }
                 if (typeof window.__focusSection === 'function') {
                   window.__focusSection(document.getElementById('view-about'));
                 }
@@ -631,9 +695,10 @@
               return;
             }
             var hitTarget = entry.type === 'tutorial' ? { id: entry.tutBoxId } : entry;
-            if (!applyHits(hitTarget, q)) { showGotoFailure(); return; }
+            var hits = applyHits(hitTarget, q); /* R2-O128 tri-state */
+            if (hits < 0) { showGotoFailure(); return; }
             window.requestAnimationFrame(function () {
-              if (token !== hitToken) { return; }
+              if (stale()) { return; }
               applyHits(hitTarget, q);
             });
             var el = document.getElementById(entry.id);
@@ -641,17 +706,20 @@
               el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
+            if (hits === 0 && typeof window.__showLoadStatus === 'function') {
+              window.__showLoadStatus('info', '已定位到该节，关键词位于链接或控件内，未在正文高亮。');
+            }
           }
           if (entry.type === 'breaking') {
             /* [95+ P3-I3] 号外面板按需加载：先 await ensureExtra('breaking')，
                失败 → 失败提示（停在原视图）；成功后再点对应行；行不存在
                （未知 id）→ 失败提示。 */
             lastQuery = q;
-            token = ++hitToken;
+            token = ++hitToken; captureEpoch();
             var brkP = (typeof window.__ensureExtraPanel === 'function')
               ? Promise.resolve(window.__ensureExtraPanel('breaking')) : Promise.resolve(null);
             brkP.then(function (panel) {
-              if (token !== hitToken) { return; }
+              if (stale()) { return; }
               if (!panel) { showGotoFailure(); return; }
               var tb = document.getElementById('tab-breaking');
               var row = document.querySelector('[data-brk-open="' + entry.id + '"]');
@@ -663,25 +731,25 @@
               finally { window.__routeDriving = false; }
               window.requestAnimationFrame(function () { finish(); });
             }, function () {
-              if (token === hitToken) { showGotoFailure(); }
+              if (!stale()) { showGotoFailure(); }
             });
           } else if (entry.type === 'about') {
             /* [95+ P3-I3] 关于面板按需加载：先 await ensureExtra('about')，
                失败 → 失败提示；成功后点 tab-about，随后 finish()
                （不做页内高亮，Batch 1 O1 行为保留）。 */
             lastQuery = q;
-            token = ++hitToken;
+            token = ++hitToken; captureEpoch();
             var abtP = (typeof window.__ensureExtraPanel === 'function')
               ? Promise.resolve(window.__ensureExtraPanel('about')) : Promise.resolve(null);
             abtP.then(function (panel) {
-              if (token !== hitToken) { return; }
+              if (stale()) { return; }
               if (!panel) { showGotoFailure(); return; }
               var tbA = document.getElementById('tab-about');
               window.__routeDriving = true;
               try { if (tbA) { tbA.click(); } } finally { window.__routeDriving = false; }
               finish();
             }, function () {
-              if (token === hitToken) { showGotoFailure(); }
+              if (!stale()) { showGotoFailure(); }
             });
           } else if (entry.type === 'tutorial') {
             var tBox = document.getElementById(entry.tutBoxId);
@@ -697,7 +765,7 @@
               if (tBtn) { tBtn.click(); }
             }
             lastQuery = q;
-            token = ++hitToken;
+            token = ++hitToken; captureEpoch();
             window.requestAnimationFrame(function () { finish(); });
           } else if (entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') {
             /* Batch 1 (2026-12-01, O1): 合集 / 每日一漫 /
@@ -708,11 +776,11 @@
             var tb2 = document.getElementById(tabId);
             if (tb2) { tb2.click(); }
             lastQuery = q;
-            token = ++hitToken;
+            token = ++hitToken; captureEpoch();
             /* 合集/一漫/Agent 行可能尚未渲染（collections.json 异步加载）：
                等行出现再继续，2 秒等不到则失败提示。 */
             waitForRow(entry.id, function (rowEl) {
-              if (token !== hitToken) { return; }
+              if (stale()) { return; }
               if (!rowEl) { showGotoFailure(); return; }
               if (entry.type === 'collection' && entry.moreBtnId) {
                 var mb = document.getElementById(entry.moreBtnId);
@@ -729,15 +797,16 @@
             var arch = document.querySelector('.arch-item[data-open-date="' + entry.date + '"]');
             if (arch) { arch.click(); }
             lastQuery = q;
-            token = ++hitToken;
+            token = ++hitToken; captureEpoch();
             var showP = (typeof window.__showIssue === 'function')
               ? Promise.resolve(window.__showIssue(entry.date)) : Promise.resolve(null);
+            captureEpoch(); /* after own arch click + showIssue sync part */
             showP.then(function (panel) {
-              if (token !== hitToken) { return; }
+              if (stale()) { return; }
               if (!panel) { return; }
               finish();
             }, function () {
-              if (token === hitToken) { showGotoFailure(); }
+              if (!stale()) { showGotoFailure(); }
             });
           }
         }
