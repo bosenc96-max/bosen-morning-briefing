@@ -87,11 +87,14 @@ function fail(msg) {
 // R2-O305: build mutex. Concurrent builds in one tree shared the
 // fixed .build-tmp and could clear/overwrite each other's outputs
 // (reproduced: 1 of 3 dual-build rounds exited 1). Take an
-// exclusive .build.lock (wx create, {pid, startedAt}); a live
-// holder refuses the second build, a dead holder (crash residue,
-// ESRCH) is taken over once. Released on exit (fail() exits
-// directly) after verifying ownership, so a taken-over lock is
-// never deleted by its previous owner.
+// exclusive .build.lock (wx create, {pid, startedAt}). R2-O305-R1
+// (batch 77, scheme reversal): automatic stale-lock reclamation is
+// cancelled -- atomic rename + after-the-fact identity check still
+// left a three-process window where two builds could both believe
+// they held the lock. Any existing lock (live, dead, or unparseable)
+// now hard-fails with holder pid/startedAt; a human confirms no
+// build is running and deletes .build.lock manually. Released on
+// exit after verifying ownership.
 const BUILD_LOCK_PATH = path.join(ROOT, '.build.lock');
 let buildLockHeld = false;
 function releaseBuildLock() {
@@ -105,60 +108,24 @@ function releaseBuildLock() {
   } catch { /* already gone or replaced: nothing to release */ }
 }
 function acquireBuildLock() {
-  for (let attempt = 0; attempt < 10; attempt++) {
+  try {
+    const fd = fs.openSync(BUILD_LOCK_PATH, 'wx');
+    fs.writeFileSync(fd, JSON.stringify(
+      { pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
+    fs.closeSync(fd);
+    buildLockHeld = true;
+    process.on('exit', releaseBuildLock);
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    let holder = null;
     try {
-      const fd = fs.openSync(BUILD_LOCK_PATH, 'wx');
-      fs.writeFileSync(fd, JSON.stringify(
-        { pid: process.pid, startedAt: new Date().toISOString() }) + '\n');
-      fs.closeSync(fd);
-      buildLockHeld = true;
-      process.on('exit', releaseBuildLock);
-      return;
-    } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      let holder = null;
-      try {
-        holder = JSON.parse(fs.readFileSync(BUILD_LOCK_PATH, 'utf8'));
-      } catch { /* unparseable lock: treat as held, never steal */ }
-      const pid = holder && Number.isInteger(holder.pid) ? holder.pid : null;
-      if (pid && pid !== process.pid) {
-        let alive = false;
-        try { process.kill(pid, 0); alive = true; }
-        catch (ke) { alive = ke.code === 'EPERM'; }
-        if (!alive) {
-          // R2-O305-R1: reclaim by atomic rename, never rmSync the
-          // lock path -- a second reclaimer acting on the same stale
-          // read could otherwise delete the first reclaimer's fresh
-          // lock and both would hold it. Only one rename wins; the
-          // loser gets ENOENT and re-walks the wx/read loop. If the
-          // renamed file is not the stale lock we read (someone's
-          // fresh lock), link it back without overwriting.
-          const trashPath = BUILD_LOCK_PATH + '.reclaim-' + process.pid
-            + '-' + crypto.randomBytes(4).toString('hex');
-          try {
-            fs.renameSync(BUILD_LOCK_PATH, trashPath);
-          } catch (re) {
-            if (re.code === 'ENOENT') continue;
-            throw re;
-          }
-          let grabbed = null;
-          try { grabbed = JSON.parse(fs.readFileSync(trashPath, 'utf8')); }
-          catch { /* unparseable: treat as not the stale lock */ }
-          if (!grabbed || grabbed.pid !== pid
-              || grabbed.startedAt !== holder.startedAt) {
-            try { fs.linkSync(trashPath, BUILD_LOCK_PATH); }
-            catch { /* lock path re-occupied meanwhile; drop trash */ }
-            fs.rmSync(trashPath, { force: true });
-            continue;
-          }
-          fs.rmSync(trashPath, { force: true });
-          continue; // stale lock reclaimed: retry wx create
-        }
-      }
-      fail(`另一构建进程正在运行（.build.lock 持锁 pid=${pid ?? '未知'}`
-        + ` startedAt=${(holder && holder.startedAt) || '未知'}），`
-        + '拒绝并发构建；确认无构建在跑后可手动删除 .build.lock');
-    }
+      holder = JSON.parse(fs.readFileSync(BUILD_LOCK_PATH, 'utf8'));
+    } catch { /* unparseable lock: still refuse, never steal */ }
+    const pid = holder && Number.isInteger(holder.pid) ? holder.pid : null;
+    fail(`.build.lock 已存在（持锁 pid=${pid ?? '未知'}`
+      + ` startedAt=${(holder && holder.startedAt) || '未知'}），`
+      + '拒绝并发构建；确认无构建在跑后请手动删除 .build.lock 再重试'
+      + '（R2-O305-R1：已取消失效锁自动回收）');
   }
 }
 
@@ -239,9 +206,17 @@ function extractIds(html) {
   const ids = [];
   const seen = new Set();
   const duplicates = [];
+  // R2-O347 adjunct: id-shaped strings inside comments/script/style
+  // are not anchors. Monolith inlines the JS parts, whose innerHTML
+  // templates legitimately contain id="footer-cutoff" etc.; scanning
+  // raw text misjudged them as duplicate anchors and broke the
+  // monolith build. Strip those regions first (same token rule as
+  // scanSections / pregenBalancedInner, R2-O329).
+  const stripped = html.replace(
+    /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
   const regex = new RegExp(ID_ATTR_RE_SOURCE, 'g');
   let m;
-  while ((m = regex.exec(html)) !== null) {
+  while ((m = regex.exec(stripped)) !== null) {
     const id = m[1] !== undefined ? m[1] : m[2];
     if (seen.has(id)) duplicates.push(id);
     else { seen.add(id); ids.push(id); }

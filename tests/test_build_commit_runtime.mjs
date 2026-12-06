@@ -45,10 +45,10 @@ test('O306 normalizeStandaloneForHash: stamp value cannot move the hash', () => 
     '.map((rel) => normalizeStandaloneForHash(readUtf8(rel)))'));
 });
 
-test('O305 build lock: wx create, live refusal, stale takeover, owned release', () => {
+test('O305 build lock: wx create, any existing lock refuses, owned release', () => {
   assert.ok(buildMjs.includes("fs.openSync(BUILD_LOCK_PATH, 'wx')"));
-  assert.ok(buildMjs.includes('process.kill(pid, 0)'));
-  assert.ok(buildMjs.includes("ke.code === 'EPERM'"));
+  assert.ok(!buildMjs.includes('process.kill(pid, 0)'));
+  assert.ok(buildMjs.includes('已取消失效锁自动回收'));
   assert.ok(buildMjs.includes('cur.pid === process.pid'));
   assert.ok(buildMjs.includes("process.on('exit', releaseBuildLock)"));
   assert.ok(buildMjs.includes('acquireBuildLock();'));

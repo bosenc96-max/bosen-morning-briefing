@@ -10,10 +10,10 @@
 @media (forced-colors: active) {
   #flcalc input[type=number]:focus-visible, #flcalc select:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
-#flcalc .fl-sexrow { display: flex; gap: 16px; padding: 9px 0; font-size: 15px; color: var(--ink); }
+#flcalc .fl-sexrow { display: flex; align-items: center; min-height: 44px; gap: 16px; padding: 9px 0; /* R2-O342: 44px touch target */ font-size: 15px; color: var(--ink); }
 #flcalc .fl-sexrow input[type=radio] { accent-color: var(--mint); }
 #flcalc .fl-hint { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
-#flcalc button.fl-calcbtn { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; font-weight: 700; background: var(--mint); color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: opacity .16s ease; }
+#flcalc button.fl-calcbtn { width: 100%; min-height: 44px; margin-top: 14px; padding: 12px; /* R2-O342 */ font-size: 16px; font-weight: 700; background: var(--mint); color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: opacity .16s ease; }
 #flcalc button.fl-calcbtn:hover { opacity: 0.9; }
 #flcalc .fl-err { color: var(--accent); font-size: 13px; margin-top: 10px; display: none; }
 #flcalc .fl-results { margin-top: 18px; display: none; }
@@ -28,11 +28,11 @@
 #flcalc .fl-notice + .fl-notice { margin-top: 8px; }
 #flcalc .fl-maintblock { background: var(--accent-soft); color: var(--ink); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 14px; font-size: 14px; margin-top: 12px; display: none; }
 #flcalc .fl-deficitrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; margin: 12px 0 10px; color: var(--ink); }
-#flcalc .fl-deficitrow button { padding: 6px 12px; font-size: 13px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+#flcalc .fl-deficitrow button { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 12px; /* R2-O342: 44px touch target */ font-size: 13px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
 #flcalc .fl-deficitrow button.on { background: var(--mint); color: #fff; border-color: var(--mint); }
 #flcalc .fl-meals { margin-top: 18px; }
 #flcalc .fl-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-#flcalc .fl-tabs button { padding: 8px 14px; font-size: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
+#flcalc .fl-tabs button { min-height: 44px; display: inline-flex; align-items: center; padding: 8px 14px; /* R2-O342: 44px touch target */ font-size: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: 999px; cursor: pointer; }
 #flcalc .fl-tabs button.on { background: var(--mint); color: #fff; border-color: var(--mint); }
 #flcalc .fl-rotate { font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
 #flcalc table.fl-meal { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; color: var(--ink); }
@@ -58,6 +58,9 @@
   #flcalc-details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 14px; padding: 0 16px 16px; }
   #flcalc-details > summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 14px 0; list-style: none; margin: 0; }
   #flcalc-details > summary::-webkit-details-marker { display: none; }
+  /* R2-O343: expand indicator, mirroring .mast-colophon +/- */
+  #flcalc-details > summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-right: 8px; vertical-align: middle; border-radius: 6px; border: 1px solid var(--line-strong); color: var(--mint); font-family: var(--mono, monospace); font-size: 15px; font-weight: 700; line-height: 1; }
+  #flcalc-details[open] > summary::before { content: "−"; }
   #flcalc-details > summary .flcalc-sub { display: block; font-weight: 400; font-size: 13px; color: var(--ink-3); margin-top: 2px; }
   #flcalc-details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
   #flcalc-details #flcalc { border: none; background: transparent; padding: 12px 0 0; margin: 0; max-width: none; }

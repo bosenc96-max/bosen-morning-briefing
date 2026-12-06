@@ -2,7 +2,7 @@
   "id": ".",
   "name": "雨梦 · 朝间读物",
   "short_name": "雨梦",
-  "description": "每天更新的五城晨间简报，数据截至当日 11:00。",
+  "description": "每天更新的五城晨间简报，通常数据截至当日 11:00。",
   "lang": "zh-CN",
   "start_url": ".",
   "scope": ".",

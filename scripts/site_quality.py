@@ -133,6 +133,16 @@ R2 batch 56 (O251-O255) hardening:
 - O255: sitemap root must be {sitemap ns}urlset and entries are
   its direct ns:url children only.
 
+R2 batch 79 (O351-O354) hardening:
+- O353 (with O201/O202): the formal zero-CDN gate also scans
+  inline <script> blocks on the five standalone pages + 404.html
+  for resource-loading calls (fetch / XHR open / dynamic script
+  src and kin) whose literal or constant-resolved URL is
+  non-relative and outside SITE_BASE_URL; verify-parity stays a
+  historical V5 tool with its §7 claim scope-limited (O351),
+  its site-ownership test parses URLs instead of prefix-matching
+  (O352), and its getIds matches the current id contract (O354).
+
 R2 batch 65 (O292) hardening:
 - O292: tutorial chapter anchors are frozen explicit ids in the
   HTML (tut-sec-<ver>-...), never positional runtime ids, so
@@ -357,6 +367,159 @@ def _unsafe_scheme(ref):
     if scheme == 'data' and norm.lower().startswith('data:image/'):
         return None
     return scheme
+
+
+# R2-O353: inline-script external-load scan for standalone pages
+# + 404. Static asset refs and shipped JS files were already in
+# the zero-CDN gate; an inline fetch('https://...') or a
+# dynamically created <script src> on a standalone page was not.
+_INLINE_SCRIPT_RE = re.compile(
+    r'<script\b([^>]*)>(.*?)</script\s*>', re.I | re.S)
+_JS_IDENT_RE = re.compile(r'[A-Za-z_$][\w$]*')
+
+
+def _js_token(code, pos):
+    """Parse one JS string literal or identifier at/after pos.
+
+    Returns (value, is_literal, end_pos) or (None, False, pos).
+    Template literals keep their raw ${...} text; callers judge
+    the literal prefix, which is all a static gate can know."""
+    n = len(code)
+    while pos < n and code[pos] in ' \t\r\n':
+        pos += 1
+    if pos >= n:
+        return None, False, pos
+    quote = code[pos]
+    if quote in '"\'`':
+        out = []
+        i = pos + 1
+        while i < n:
+            ch = code[i]
+            if ch == '\\' and i + 1 < n:
+                out.append(code[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                return ''.join(out), True, i + 1
+            out.append(ch)
+            i += 1
+        return None, False, pos
+    m = _JS_IDENT_RE.match(code, pos)
+    if m:
+        return m.group(0), False, m.end()
+    return None, False, pos
+
+
+def _own_site_request(value):
+    """True when an inline-script request target is relative or
+    belongs to the deployed site base. Absolute, protocol-
+    relative and scheme URLs must parse to the exact site origin
+    + project path (prefix text alone is not ownership, O352)."""
+    norm = _normalise_ref(value)
+    if not norm or norm.startswith('#'):
+        return True
+    if norm.startswith('${'):
+        return True  # runtime-computed prefix; not statically known
+    if norm.startswith('//'):
+        norm = 'https:' + norm
+    parts = urlsplit(norm)
+    if parts.scheme or parts.netloc:
+        return (parts.scheme.lower() == 'https'
+                and parts.netloc == 'bosenc96-max.github.io'
+                and (parts.path == SITE_BASE_PATH.rstrip('/')
+                     or parts.path.startswith(SITE_BASE_PATH)))
+    if norm.startswith('/'):
+        return (norm == SITE_BASE_PATH.rstrip('/')
+                or norm.startswith(SITE_BASE_PATH))
+    return True  # relative path
+
+
+def _inline_script_external_refs(html):
+    """External resource-loading URLs in inline <script> blocks.
+
+    Only loading-call contexts are judged (fetch / import /
+    Worker / EventSource / WebSocket / sendBeacon / Request,
+    XHR .open, .src assignment, setAttribute('src'|'href', ...),
+    and literal <script src=...> strings), so content links and
+    share-URL constants in strings are not misjudged. A bare
+    identifier argument resolves through simple string-constant
+    assignments in the same block (e.g. var DATA_URL = './...';
+    fetch(DATA_URL)); unresolved identifiers are left alone.
+    """
+    refs = []
+    for attrs, code in _INLINE_SCRIPT_RE.findall(html):
+        if re.search(r'(?<![-\w:])src\s*=', attrs, re.I):
+            continue  # external script: asset_refs already judge it
+        type_m = re.search(
+            r'(?<![-\w:])type\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))',
+            attrs, re.I)
+        script_type = ''
+        if type_m:
+            script_type = next(g for g in type_m.groups()
+                               if g is not None).strip().lower()
+        if script_type == 'importmap':
+            # Import maps name module URLs directly; every
+            # non-relative target must belong to the site base.
+            for lit in re.findall(r'"([^"]+)"', code):
+                if re.match(r'(?i)^(https?:)?//', lit) \
+                        and not _own_site_request(lit):
+                    refs.append(lit)
+            continue
+        if script_type not in ('', 'module', 'text/javascript',
+                               'application/javascript',
+                               'text/ecmascript',
+                               'application/ecmascript'):
+            continue  # JSON-LD / data blocks do not load resources
+        constants = {}
+        for m in re.finditer(
+                r'(?:\b(?:const|let|var)\s+|\bwindow\.|(?<![\w$.]))'
+                r'([A-Za-z_$][\w$]*)\s*=(?!=)\s*', code):
+            value, is_literal, _ = _js_token(code, m.end())
+            if is_literal:
+                constants[m.group(1)] = value
+        for m in re.finditer(
+                r'([A-Za-z_$][\w$]*)\s*:\s*', code):
+            value, is_literal, _ = _js_token(code, m.end())
+            if is_literal and m.group(1) not in constants:
+                constants[m.group(1)] = value
+
+        def judge(value, is_literal):
+            if value is None:
+                return
+            if not is_literal:
+                value = constants.get(value)
+                if value is None:
+                    return
+            if not _own_site_request(value):
+                refs.append(value)
+
+        # Direct loading calls: first argument is the target.
+        for m in re.finditer(
+                r'\b(?:fetch|import|importScripts|Worker|EventSource|'
+                r'WebSocket|Request)\s*\(|\bnavigator\s*\.\s*sendBeacon\s*\(',
+                code):
+            judge(*_js_token(code, m.end())[:2])
+        # XHR open(method, url) and setAttribute(name, url): the
+        # target is the second argument.
+        for m in re.finditer(r'\.\s*(open|setAttribute)\s*\(', code):
+            first, first_lit, pos = _js_token(code, m.end())
+            if m.group(1) == 'setAttribute' and (
+                    not first_lit
+                    or first.lower() not in ('src', 'href')):
+                continue
+            comma = code.find(',', pos)
+            if comma == -1:
+                continue
+            judge(*_js_token(code, comma + 1)[:2])
+        # Dynamic element src assignment (created <script> etc.).
+        for m in re.finditer(r'\.\s*src\s*=(?!=)\s*', code):
+            judge(*_js_token(code, m.end())[:2])
+        # Literal <script src=...> built as a string.
+        for m in re.finditer(
+                r'<script\b[^>]*?(?<![-\w:])src\s*=\s*'
+                r'(?:"([^"]+)"|\'([^\']+)\')', code, re.I):
+            judge(m.group(1) or m.group(2), True)
+    return refs
 
 
 _MISSING = object()
@@ -698,7 +861,12 @@ def _id_attr(tok):
     m = re.search(_ID_ATTR_RE, tok)
     return (m.group(1) if m.group(1) is not None else m.group(2)) if m else None
 def _id_attrs(text):
-    return [a or b for a, b in re.findall(_ID_ATTR_RE, text)]
+    # R2-O347 adjunct mirror of build.mjs extractIds: id-shaped
+    # strings inside comments/script/style are not anchors.
+    stripped = re.sub(
+        r'<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?</script>'
+        r'|<style\b[^>]*>[\s\S]*?</style>', ' ', text, flags=re.I)
+    return [a or b for a, b in re.findall(_ID_ATTR_RE, stripped)]
 def _x_top_sections(html):
     # R2-O330 mirror: (top-level section count, those with a
     # non-empty id). Nested id-less sections are legal.
@@ -1777,6 +1945,19 @@ def inspect(root, verify_report=True):
         if host:
             cdn_refs.append(
                 f'{js.relative_to(root)} -> js CDN host {host.group(0)}')
+    # R2-O353: inline scripts on standalone pages + 404 can load
+    # external resources without any static asset ref; scan their
+    # loading calls (index inline scripts ship via parts/app.js,
+    # already covered above as JS files).
+    inline_external = []
+    for name in STANDALONE + ['404.html']:
+        text = page_texts.get(name)
+        if text is None:
+            continue
+        for ref in _inline_script_external_refs(text):
+            inline_external.append(f'{name} -> inline script {ref[:100]}')
+    cdn_refs.extend(inline_external)
+    stats['inline_script_external_refs'] = len(inline_external)
     if cdn_refs:
         fail('external_cdn_asset',
              f'{len(cdn_refs)} static asset refs point at an external '

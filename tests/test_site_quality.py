@@ -9,7 +9,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from site_quality import (inspect, _x_entities, _id_attrs, _x_balanced,
-                          _x_top_sections, _published_beijing_date)
+                          _x_top_sections, _published_beijing_date,
+                          _inline_script_external_refs)
 
 VERSION = 'v6-a-test0001'
 NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' */\n"
@@ -1308,6 +1309,53 @@ class TestSiteQuality(unittest.TestCase):
             self.assertEqual(stats['external_cdn_assets'], 0)
 
 
+    def test_o353_standalone_inline_script_external_loads_fail(self):
+        # R2-O353: inline fetch / dynamic script src on a
+        # standalone page (or 404) must fail the zero-CDN gate
+        # even with the integrity record refreshed; relative and
+        # own-base loads stay legal.
+        bad = {
+            'fetch literal': "<script>fetch('https://cdn.example.com/x.json')</script>",
+            'fetch constant': ("<script>var DATA_URL = "
+                               "'https://cdn.example.com/x.json';"
+                               'fetch(DATA_URL)</script>'),
+            'xhr open': ("<script>var x = new XMLHttpRequest();"
+                         "x.open('GET', '//cdn.example.com/x')</script>"),
+            'dynamic script': ("<script>var s = document.createElement('script');"
+                               "s.src = 'https://cdn.example.com/x.js';"
+                               'document.head.appendChild(s)</script>'),
+            'userinfo spoof': ("<script>fetch('https://bosenc96-max.github.io"
+                               "@evil.example/x')</script>"),
+        }
+        for label, snippet in bad.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / 'buffett.html'
+                f.write_text(f.read_text(encoding='utf-8').replace(
+                    '</body>', snippet + '</body>'), encoding='utf-8')
+                self.refresh_integrity(p)
+                errors, _, stats = inspect(p)
+                self.assertIn('external_cdn_asset', self.codes(errors), label)
+                self.assertGreaterEqual(
+                    stats['inline_script_external_refs'], 1, label)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'anime-archive.html'
+            f.write_text(f.read_text(encoding='utf-8').replace(
+                '</body>',
+                "<script>var DATA_URL = './data/anime-archive.json';"
+                'fetch(DATA_URL);'
+                f"fetch('{SITE}data/anime-archive.json');"
+                '</script></body>'), encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            errors, warnings, stats = inspect(p)
+            self.assertEqual(errors, [])
+            self.assertEqual(stats['inline_script_external_refs'], 0)
+
+
     # ---- R2 batch 48 (O212-O215) ----
     def _drop_integrity_record(self, p, rel):
         im = p / 'build-meta' / 'integrity-manifest.json'
@@ -1683,6 +1731,31 @@ class TestBatch74Mirrors(unittest.TestCase):
         self.assertIn("row.get('tool') if kind == 'agent'", gate)
         self.assertIn('brk_published.get(anchor)', gate)
         self.assertNotIn("dm = re.search(r'(\\d{4})-(\\d{2})-(\\d{2})', anchor", gate)
+
+
+class TestBatch79InlineScan(unittest.TestCase):
+    """R2-O353 helper calibre: loading calls only, own base ok."""
+
+    def test_external_loading_calls(self):
+        html = ('<script>fetch("https://cdn.example.com/a")</script>'
+                "<script>import('//cdn.example.com/b.js')</script>"
+                '<script>var s=document.createElement("script");'
+                's.setAttribute("src", "https://cdn.example.com/c.js")</script>')
+        self.assertEqual(len(_inline_script_external_refs(html)), 3)
+
+    def test_relative_and_own_base_pass(self):
+        html = ("<script>var DATA_URL = './data/anime-archive.json';"
+                'fetch(DATA_URL);'
+                f"fetch('{SITE}data/anime-archive.json');"
+                "fetch('/bosen-morning-briefing/data/x.json');"
+                '</script>')
+        self.assertEqual(_inline_script_external_refs(html), [])
+
+    def test_content_strings_and_json_ld_not_judged(self):
+        html = ('<script>var share = "https://example.com/news";</script>'
+                '<script type="application/ld+json">'
+                '{"url": "https://example.com/"}</script>')
+        self.assertEqual(_inline_script_external_refs(html), [])
 
 
 if __name__ == '__main__':

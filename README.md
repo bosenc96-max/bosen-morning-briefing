@@ -1,7 +1,7 @@
 # bosen-morning-briefing
 
 雨梦 · 朝间读物：五城（鞍山 · 卡尔加里 · 沈阳 · 京都 · 海斯）晨间简报。
-数据截至当日 11:00（北京时间），审校后于午后发布，并非 11:00 上线。
+通常数据截至当日 11:00（北京时间），具体以当期 `cutoffLabel` 为准；审校后于午后发布，并非 11:00 上线。
 
 线上：https://bosenc96-max.github.io/bosen-morning-briefing/
 
@@ -21,6 +21,7 @@
 ```sh
 node scripts/build.mjs            # 构建 index/feed/sitemap/索引等产物
 python3 -m unittest discover -s tests   # 站点质量检查器测试
+for f in tests/*.mjs; do node "$f" || exit 1; done   # JS 回归测试（与 CI 同口径，任一失败即停）
 python3 scripts/site_quality.py --write-report --strict  # 生成模式：检查并写入 quality-report.json
 python3 scripts/site_quality.py --verify-report --strict # 验证模式（默认只读）：核对已提交报告与产物一致
 ```
@@ -28,7 +29,7 @@ python3 scripts/site_quality.py --verify-report --strict # 验证模式（默认
 构建产物与源文件须同批提交；推送前逐文件核对线上版本，`index.html` 最后推。
 回滚：以 GitHub 上一个已知良好提交为准整批恢复，勿只回滚单个产物文件（版本参数会不一致）。
 
-RSS 口径：各期 `pubDate` 默认取当日 11:00，那是数据截止时刻、不是实际发布时间（实际发布于审校后的午后），频道 description 已明文标注；`data/rss-meta.json` 的 `pending.pubDate` 填真实上线时刻时以其为准。
+RSS 口径：各期 `pubDate` 默认取当期 `cutoffLabel` 标注的数据截止时刻（通常为当日 11:00），那是数据截止时刻、不是实际发布时间（实际发布于审校后的午后），频道 description 已明文标注；`data/rss-meta.json` 的 `pending.pubDate` 填真实上线时刻时以其为准。无当日截稿时刻的特殊口径期次必须填真实上线时刻，构建拒绝伪造截稿时刻。
 
 ## 公开仓边界
 
@@ -37,8 +38,8 @@ RSS 口径：各期 `pubDate` 默认取当日 11:00，那是数据截止时刻�
 ## 维护者职责
 
 - **改源不改产物**：只改模板、part 脚本、CSS、片段与独立页等源文件；`index.html`、`assets/js/app.js`、`search.js`、feed/sitemap 与各派生 JSON 一律由 `node scripts/build.mjs` 生成，不手改。改了源文件必须重新构建，产物与源文件同批提交。
-- **发布前核验**：构建后跑单元测试与两阶段门禁（先 `site_quality.py --write-report --strict` 生成、再 `--verify-report --strict` 验证）；推送前逐文件核对线上版本与内容计数（期数、号外数、RSS/sitemap 条数），确认底本为最新，`index.html` 最后推；推送后验线上文件与本地一致，不只看构建成功。
-- **新期发布**：新期片段进 `data/issues/`，在 `data/rss-meta.json` 的 pending 中补人工摘要（缺失构建会报错，不许用正文截断代替）；计算器等只保留一份的模块随最新期迁移，旧期不留副本，避免 id 重复。
+- **发布前核验**：构建后跑 Python 单元测试、JS 回归测试（`for f in tests/*.mjs; do node "$f" || exit 1; done`）与两阶段门禁（先 `site_quality.py --write-report --strict` 生成、再 `--verify-report --strict` 验证）；推送前逐文件核对线上版本与内容计数（期数、号外数、RSS/sitemap 条数），确认底本为最新，`index.html` 最后推；推送后验线上文件与本地一致，不只看构建成功。
+- **新期发布**：四项硬输入缺一构建即失败——①新期片段进 `data/issues/`；②在 `build-meta/extract-manifest.json` 的 `issues` 中加当期记录（`issueNum`/`date`/`cutoffLabel`/`panelId`/`file`，`cutoffLabel` 须为合法 00:00–23:59 时刻或批准的特殊口径，通常为 `11:00`，缺失或不合法构建硬失败、绝不按日期推断）；③在 `data/extras/archive.html` 归档日期表中加当期条目（`arch-item` 的 `data-open-date` 须与期次日期双向全等，无缺期、无幽灵日期、无重复）；④在 `data/rss-meta.json` 的 pending 中补人工摘要（缺失构建会报错，不许用正文截断代替）。计算器等只保留一份的模块随最新期迁移，旧期不留副本，避免 id 重复。
 - **内容与隐私**：简报内容按检查表与审稿流程走，维护者不绕过审稿直接发布；公开版个人信息按检查表 5-4 完整口径执行（含已批准例外），署名只用公开名。
 - **图标与清单**：更换任一站点图标或 `manifest.webmanifest` 后必须重新构建，让 `build-meta/integrity-manifest.json` 的哈希覆盖到新文件；integrity 清单本身勿手改。
 - **回滚**：出问题时以 GitHub 上一个已知良好提交整批恢复（含产物与源文件），勿只回滚单个产物文件；回滚后同样逐文件核对线上版本与计数。

@@ -52,28 +52,13 @@ test('O325 explicit null precision is invalid on both sides', () => {
   assert.ok(gate.includes('precision is not _MISSING'));
 });
 
-test('O305-R1 stale-lock reclaim is atomic rename, never rmSync', () => {
-  assert.ok(build.includes("'.reclaim-' + process.pid"));
-  assert.ok(build.includes('fs.renameSync(BUILD_LOCK_PATH, trashPath)'));
-  assert.ok(build.includes("re.code === 'ENOENT'"));
-  assert.ok(build.includes('fs.linkSync(trashPath, BUILD_LOCK_PATH)'));
-  assert.ok(build.includes('grabbed.startedAt !== holder.startedAt'));
-  assert.ok(!build.includes('fs.rmSync(BUILD_LOCK_PATH, { force: true });\n          continue'));
-  // Race simulation: two reclaimers, one rename wins, loser ENOENT;
-  // a grabbed fresh lock links back without overwriting.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lock72-'));
-  try {
-    const lock = path.join(dir, '.build.lock');
-    fs.writeFileSync(lock, JSON.stringify({ pid: 999999, startedAt: 'old' }));
-    fs.renameSync(lock, path.join(dir, 'trash-a'));
-    assert.throws(() => fs.renameSync(lock, path.join(dir, 'trash-b')),
-      (e) => e.code === 'ENOENT');
-    fs.writeFileSync(lock, JSON.stringify({ pid: 4242, startedAt: 'new' }));
-    fs.renameSync(lock, path.join(dir, 'trash-c')); // grabbed fresh lock
-    fs.linkSync(path.join(dir, 'trash-c'), lock);    // put it back
-    fs.rmSync(path.join(dir, 'trash-c'));
-    assert.equal(JSON.parse(fs.readFileSync(lock, 'utf8')).pid, 4242);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+test('O305-R1 automatic stale-lock reclaim cancelled (batch 77 reversal)', () => {
+  // Batch 77: rename+link reclaim still had a three-process window;
+  // any existing lock now hard-fails for manual cleanup.
+  assert.ok(!build.includes('.reclaim-'));
+  assert.ok(!build.includes('fs.linkSync(trashPath, BUILD_LOCK_PATH)'));
+  assert.ok(build.includes('已取消失效锁自动回收'));
+  assert.ok(build.includes('请手动删除 .build.lock'));
 });
 
 test('O304-R1 rollback failure preserves the backup directory', () => {

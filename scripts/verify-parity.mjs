@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 /**
+ * ⚠️ 历史只读工具（R2-O351）：本脚本仅用于 V5 架构拆分等价性比对，
+ * 绝不能用作日常发刊门禁。网站持续发刊、历史整改与 sitemap 6 条
+ * 契约已使现行产物必然不同于 V5 基线；日常门禁请运行
+ * `python3 scripts/site_quality.py --strict`。
+ *
  * scripts/verify-parity.mjs — FIXED (2026-12-03, lemon)
  * 修复小森 v1 的 D3/D15/D16/D17/D18，并新增 feed/sitemap 与字节差异报告：
  *   D3: 行数按 wc -l 口径。
@@ -40,6 +45,26 @@ const ROOT = process.cwd();
 const BASELINE_PATH = path.join(ROOT, 'build-meta', 'baseline-v5-index.html');
 const CURRENT_INDEX_PATH = path.join(ROOT, 'index.html');
 const SITE_ORIGIN = 'https://bosenc96-max.github.io';
+const SITE_BASE_PATH = '/bosen-morning-briefing/';
+
+// R2-O352: never judge site ownership by string prefix --
+// https://bosenc96-max.github.io.evil.com/ and
+// https://bosenc96-max.github.io@evil.com/ both start with the
+// site origin as text but parse to a foreign origin. Parse the
+// URL (protocol-relative first gains https:) and require the
+// exact origin plus the deployed project path.
+function isOwnSiteUrl(raw) {
+  const candidate = raw.startsWith('//') ? 'https:' + raw : raw;
+  let parsed;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    return false;
+  }
+  return parsed.origin === SITE_ORIGIN
+    && (parsed.pathname === SITE_BASE_PATH.slice(0, -1)
+      || parsed.pathname.startsWith(SITE_BASE_PATH));
+}
 
 function fail(msg) {
   console.error(`[VERIFY ERROR] ${msg}`);
@@ -67,6 +92,23 @@ function stripScriptStyle(html) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '');
+}
+
+// R2-O354: same id contract as build.mjs extractIds /
+// site_quality.py _id_attrs -- strip comments/script/style first,
+// then match a real id attribute (negative lookbehind rejects
+// data-id / xml:id) in either quote style. Duplicates are kept:
+// the uniqueness check below needs to see them.
+function getIds(html) {
+  const stripped = html.replace(
+    /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+  const regex = /(?<![-\w:])id\s*=\s*(?:"([^"]+)"|'([^']+)')/g;
+  const ids = [];
+  let m;
+  while ((m = regex.exec(stripped)) !== null) {
+    ids.push(m[1] !== undefined ? m[1] : m[2]);
+  }
+  return ids;
 }
 
 function extractAllLinks(html) {
@@ -208,7 +250,7 @@ function checkZeroCdn(html, cssList, jsList, inlineScripts) {
   for (const js of jsList) {
     const urls = js.content.match(/https?:\/\/[^\s"'`<>]+|\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}[^\s"'`<>]*/g) || [];
     for (const u of urls) {
-      if (u.startsWith(SITE_ORIGIN)) continue;
+      if (isOwnSiteUrl(u)) continue;
       violations.push(`JS (${js.path}) 包含非本站源外部 URL: ${u.slice(0, 100)}`);
     }
     if (CDN_HOSTS.test(js.content)) {
@@ -291,6 +333,11 @@ function diffSummary(aLines, bLines) {
 }
 
 function main() {
+  // R2-O351: say what this tool is before any PASS/FAIL output, so
+  // a divergence report is never mistaken for a release gate.
+  console.log('=== 历史只读比对（V5 拆分等价性），不是日常发刊门禁 ===');
+  console.log('现行产物因持续发刊、历史整改与 sitemap 6 条契约必然不同于 V5 基线；');
+  console.log('日常门禁请运行 python3 scripts/site_quality.py --strict。');
   if (!fs.existsSync(BASELINE_PATH)) fail('缺少 build-meta/baseline-v5-index.html（extract-source.mjs 已归档且带硬 Guard，勿运行；请从 Git 历史/备份恢复基线）');
   if (!fs.existsSync(CURRENT_INDEX_PATH)) fail('缺少当前 index.html');
 
@@ -320,7 +367,7 @@ function main() {
   console.log('=== 计数总览 ===');
   const baseStripped = stripScriptStyle(baseHtml);
   const currStripped = stripScriptStyle(currHtml);
-  const cnt = (h) => `href=${(h.match(/\bhref=/g) || []).length} | id=${(h.match(/\bid="/g) || []).length} | ✦=${(h.match(/✦/g) || []).length}`;
+  const cnt = (h) => `href=${(h.match(/\bhref=/g) || []).length} | id=${getIds(h).length} | ✦=${(h.match(/✦/g) || []).length}`;
   console.log(`基线 : ${countLines(baseHtml)} 行 | ${baseBuf.length} 字节 | MD5=${md5(baseBuf)} | 内容 ${cnt(baseStripped)}`);
   console.log(`构建 : ${countLines(currHtml)} 行 | ${currBuf.length} 字节 | MD5=${md5(currBuf)} | 内容 ${cnt(currStripped)}`);
 
@@ -371,8 +418,7 @@ function main() {
     note(true, `全部 ${currImgs.length} 张图片的 src 与 alt 100% 一致`);
   }
 
-  // 4. 锚点 ID 集合与唯一性（先剥离 script/style，见 stripScriptStyle 注释）
-  const getIds = (h) => (stripScriptStyle(h).match(/\bid="([^"]+)"/g) || []).map((s) => s.slice(4, -1));
+  // 4. 锚点 ID 集合与唯一性（R2-O354 现行 id 口径，见 getIds）
   const baseIds = getIds(baseHtml);
   const currIds = getIds(currHtml);
   const uniqueCurrIds = new Set(currIds);
@@ -552,7 +598,10 @@ function main() {
     cdnViolations.forEach((v) => console.error(`[FAIL] 零 CDN 违规: ${v}`));
     errors += cdnViolations.length;
   } else {
-    note(true, '零外部 CDN 硬约束检查通过（0 违规）');
+    // R2-O353: scope-limit the claim to what §7 actually scanned;
+    // standalone pages + 404 are covered by the formal gate
+    // (site_quality.py), not by this historical tool.
+    note(true, '零外部 CDN 检查通过（范围：index.html 静态资源与内联脚本、themes/main/flcalc CSS、manifest parts + app.js/search.js；独立页与 404 由正式门禁覆盖）');
   }
 
   // 8. feed / sitemap 对比
@@ -701,7 +750,7 @@ function main() {
     console.error(`\n[VERIFY RESULT] FAILED（共 ${errors} 项差异）`);
     process.exit(1);
   }
-  console.log('\n[VERIFY RESULT] PASS（内容/结构/权威源码/零 CDN 验收 100% 通过）');
+  console.log('\n[VERIFY RESULT] PASS（历史 V5 等价性比对通过；不是日常发刊门禁结论）');
 }
 
 main();
