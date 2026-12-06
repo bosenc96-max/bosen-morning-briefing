@@ -188,7 +188,15 @@
     if (!/^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*\.html(#[^\s]*)?$/.test(rest)) {
       return false;
     }
-    return rest.split('#')[0].split('/').indexOf('..') === -1;
+    if (rest.split('#')[0].split('/').indexOf('..') !== -1) return false;
+    /* R2-O145 residual: type must match target page. */
+    var page = rest.split('#')[0];
+    if (it.type === 'tutorial') {
+      return /^tutorial-[A-Za-z0-9._-]+\.html$/.test(page);
+    }
+    return page === 'specials.html' || page === 'buffett.html' ||
+           page === 'nvidia.html';
+
   }
   /* R2-O148（重开 O124）：独立页兜底拉取的 15s 计时器必须覆盖
      响应体读取——响应头到达不清计时器，res.json() 悬挂时 abort

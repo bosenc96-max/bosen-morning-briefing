@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -504,6 +505,67 @@ class TestSiteQuality(unittest.TestCase):
             self.assertEqual(report['result'], 'fail')
             self.assertIn('missing_required_file', self.codes(report['failures']))
 
+    def test_warnings_only_strict_exit_code(self):
+        # R2-O187: the only-warning counterexample that separates
+        # strict from normal mode (O182). Removing lang yields
+        # failures == [] and warnings == ['missing_lang'] once the
+        # integrity hashes and committed report are refreshed.
+        script = Path(__file__).resolve().parents[1] / 'scripts' / 'site_quality.py'
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            index = p / 'index.html'
+            index.write_text(
+                index.read_text(encoding='utf-8').replace(
+                    '<html lang="zh">', '<html>'),
+                encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            base = [sys.executable, str(script), '--root', str(p),
+                    '--report', str(p / 'quality-report.json'),
+                    '--verify-report']
+            run = subprocess.run(base, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            payload = json.loads(run.stdout)
+            self.assertEqual(payload['result'], 'pass_with_warnings')
+            self.assertEqual(payload['failures'], [])
+            self.assertEqual(self.codes(payload['warnings']),
+                             ['missing_lang'])
+            run = subprocess.run(base + ['--strict'],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+            payload = json.loads(run.stdout)
+            self.assertEqual(payload['result'], 'fail')
+            self.assertEqual(payload['failures'], [])
+            self.assertEqual(self.codes(payload['warnings']),
+                             ['missing_lang'])
+
+    def test_generated_at_must_be_iso8601_with_timezone(self):
+        # R2-O188: non-empty is not enough.
+        for bad in (12345, 'not-a-date', '2026-13-45T99:99:99',
+                    '2026-12-06T00:00:00'):
+            with TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                report = json.loads(
+                    (p / 'quality-report.json').read_text(encoding='utf-8'))
+                report['generatedAt'] = bad
+                (p / 'quality-report.json').write_text(
+                    json.dumps(report), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('stale_quality_report', self.codes(errors),
+                              repr(bad))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            report = json.loads(
+                (p / 'quality-report.json').read_text(encoding='utf-8'))
+            report['generatedAt'] = '2026-12-06T00:00:00Z'
+            (p / 'quality-report.json').write_text(
+                json.dumps(report), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertEqual(errors, [])
+
     # ---- O105: integrity manifest re-verification ----
     def test_integrity_mismatch_and_missing_entry_fail(self):
         with TemporaryDirectory() as d:
@@ -688,6 +750,9 @@ class TestSiteQuality(unittest.TestCase):
             ('special', site + '#brk-x'),
             ('tutorial', site + '../secret.html'),
             ('bogus', site + '#brk-x'),
+            ('tutorial', site + 'buffett.html'),
+            ('special', site + 'tutorial-antigravity.html'),
+            ('special', site + 'anime-archive.html'),
         ]
         for type_, url in cases:
             with self.subTest(type=type_, url=url), TemporaryDirectory() as d:
@@ -753,8 +818,17 @@ class TestPanelLifecycleContract(unittest.TestCase):
             self.assertIn(f"'{hook}'", self.parts['05'], hook)
 
     def test_both_rollbacks_unregister_before_remove(self):
+        """Static order contract (R2-O185): in both hydration
+        rollback catch blocks, unregisterPanel(panel) must precede
+        panel.remove() within the same block. Runtime behaviour of
+        unregisterPanel itself is covered by
+        tests/test_panel_lifecycle_runtime.mjs; full browser
+        sequences remain T41-03..06 (R2-O186)."""
         self.assertEqual(
             self.parts['05'].count('unregisterPanel(panel); /* R2-O150 */'), 2)
+        self.assertEqual(len(re.findall(
+            r'unregisterPanel\(panel\)[\s\S]{0,120}?panel\.remove\(\)',
+            self.parts['05'])), 2)
         self.assertIn('window.__unregisterPanel = unregisterPanel',
                       self.parts['05'])
         # O149 revisit threshold is written down, not tribal knowledge.

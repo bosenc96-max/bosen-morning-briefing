@@ -198,9 +198,16 @@ def _valid_update_url(type_, url):
     rest = url[len(SITE_BASE_URL):]
     if type_ == 'extra':
         return rest.startswith('#brk-') and len(rest) > len('#brk-')
-    return bool(re.fullmatch(
-        r'[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\.html(?:#[^\s]*)?', rest)) \
-        and '..' not in rest.split('#')[0].split('/')
+    if not re.fullmatch(
+            r'[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\.html(?:#[^\s]*)?', rest):
+        return False
+    page = rest.split('#')[0]
+    if '..' in page.split('/'):
+        return False
+    # R2-O145 residual: type must match target page.
+    if type_ == 'tutorial':
+        return bool(re.fullmatch(r'tutorial-[A-Za-z0-9._-]+\.html', page))
+    return page in ('specials.html', 'buffett.html', 'nvidia.html')
 
 
 def _resolve(root, page_name, target):
@@ -1157,8 +1164,27 @@ def inspect(root, verify_report=True):
                 stale.append('failures must be present and empty list')
             if report.get('warnings') != []:
                 stale.append('warnings must be present and empty list')
-            if not report.get('generatedAt'):
+            # R2-O188: generatedAt must be an ISO8601 timestamp with
+            # timezone (generator emits UTC isoformat), not merely
+            # non-empty. Freshness is not required: the timestamp
+            # alone never proves a run happened.
+            gen_at = report.get('generatedAt')
+            if not gen_at:
                 stale.append('generatedAt missing (old-format report)')
+            elif not isinstance(gen_at, str):
+                stale.append(f'generatedAt {gen_at!r} is not a string')
+            else:
+                try:
+                    parsed = datetime.fromisoformat(
+                        gen_at[:-1] + '+00:00' if gen_at.endswith('Z')
+                        else gen_at)
+                except ValueError:
+                    stale.append(
+                        f'generatedAt {gen_at!r} is not ISO8601')
+                else:
+                    if parsed.tzinfo is None:
+                        stale.append(
+                            f'generatedAt {gen_at!r} lacks timezone')
             rstats = report.get('stats') if isinstance(report.get('stats'), dict) else {}
             for key in sorted(set(stats) | set(rstats)):
                 if rstats.get(key) != stats.get(key):

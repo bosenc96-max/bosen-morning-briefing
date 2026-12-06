@@ -92,24 +92,60 @@
            or script re-creation where unavailable) so the 036
            calculator / breaking empty-state script run. Unverified
            fragments (no SubtleCrypto degrade) are parsed inertly and
-           stripped of <script>, on* handlers and executable-scheme
-           href/src/action before insertion. */
+           passed through a strict static-reading element/attribute
+           whitelist (active/navigation elements dropped) before
+           insertion. */
         function makeFragment(html, unverified) {
           if (unverified) {
+            /* R2-O146 residual: strict static-reading whitelist.
+               Dangerous/active elements are removed with contents;
+               other non-whitelisted elements are unwrapped so text
+               stays readable; on-event/style/srcdoc/formaction and
+               non-whitelisted URL schemes are stripped. */
+            var ALLOWED = {};
+            ('div span p a img section article aside header footer nav main ' +
+             'figure figcaption table thead tbody tfoot tr td th caption ' +
+             'ul ol li dl dt dd h1 h2 h3 h4 h5 h6 blockquote pre code ' +
+             'em strong small sub sup br hr details summary time address ' +
+             'cite q abbr mark i b u s').split(' ').forEach(function (t) {
+              ALLOWED[t] = true;
+            });
+            var DROP = {};
+            ('script iframe object embed form meta base link style title ' +
+             'noscript template frame frameset applet audio video source ' +
+             'track canvas svg math input button select textarea label ' +
+             'option optgroup fieldset legend output progress meter dialog')
+              .split(' ').forEach(function (t) { DROP[t] = true; });
             var holder = document.createElement('div');
             holder.innerHTML = html; /* scripts inserted this way never run */
-            var scripts = holder.querySelectorAll('script');
-            for (var i = 0; i < scripts.length; i++) scripts[i].remove();
             var all = holder.querySelectorAll('*');
-            for (var j = 0; j < all.length; j++) {
-              var attrs = all[j].attributes;
+            for (var j = all.length - 1; j >= 0; j--) {
+              var el = all[j], tag = el.tagName.toLowerCase();
+              if (DROP[tag]) { el.remove(); continue; }
+              if (!ALLOWED[tag]) {
+                var parent = el.parentNode;
+                if (parent) {
+                  while (el.firstChild) parent.insertBefore(el.firstChild, el);
+                  el.remove();
+                }
+                continue;
+              }
+              var attrs = el.attributes;
               for (var a = attrs.length - 1; a >= 0; a--) {
                 var name = attrs[a].name.toLowerCase();
                 var val = attrs[a].value.replace(/[\t\r\n]/g, '').trim().toLowerCase();
-                if (name.indexOf('on') === 0 ||
-                    ((name === 'href' || name === 'src' || name === 'action') &&
-                     /^(javascript|vbscript|data:text\/html)/.test(val))) {
-                  all[j].removeAttribute(attrs[a].name);
+                var urlAttr = (name === 'href' || name === 'src' ||
+                               name === 'action' || name === 'poster' ||
+                               name === 'cite' || name === 'background' ||
+                               name === 'data' || name === 'xlink:href');
+                var scheme = /^([a-z][a-z0-9+.-]*):/.exec(val);
+                if (name.indexOf('on') === 0 || name === 'style' ||
+                    name === 'srcdoc' || name === 'formaction' ||
+                    name === 'srcset' ||
+                    (urlAttr && scheme &&
+                     !/^(https?|mailto|tel)$/.test(scheme[1]) &&
+                     !(scheme[1] === 'data' && val.indexOf('data:image/') === 0))) {
+                  el.removeAttribute(attrs[a].name);
                 }
               }
             }

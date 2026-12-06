@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
+window.__SEARCH_JS_VERSION__ = "v6-a-4ed35903";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -393,7 +393,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
           return (start > 0 ? '…' : '') + html + (end < entry.text.length ? '…' : '');
         }
 
-        function hidePanel() { panel.hidden = true; panel.innerHTML = ''; }
+        function setPanelOpen(open) { panel.hidden = !open; input.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+        function hidePanel() { setPanelOpen(false); panel.innerHTML = ''; }
 
         /* ---------- in-page highlights ---------- */
         /* The query whose result was last chosen; its occurrences in
@@ -519,7 +520,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
             loading.className = 'search-empty';
             loading.textContent = '正在加载搜索索引…';
             panel.appendChild(loading);
-            panel.hidden = false;
+            setPanelOpen(true);
             return;
           }
           /* Batch 1 (2026-12-01, O2): a new query resets paging to the
@@ -570,6 +571,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
           sbar.className = 'search-bar';
           var scnt = document.createElement('span');
           scnt.className = 'search-count';
+          scnt.setAttribute('aria-live', 'polite');
           scnt.textContent = matches.length ? ('找到 ' + matches.length + ' 条结果') : '搜索结果';
           var scancel = document.createElement('button');
           scancel.type = 'button';
@@ -583,7 +585,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
             empty.className = 'search-empty';
             empty.textContent = '没有找到相关内容';
             panel.appendChild(empty);
-            panel.hidden = false;
+            setPanelOpen(true);
             return;
           }
           var shown = Math.min(matches.length, shownCount);
@@ -592,7 +594,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
               var btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'search-result';
-              btn.setAttribute('role', 'option');
               btn.setAttribute('data-goto-date', m.entry.date);
               btn.setAttribute('data-goto-id', m.entry.id);
               var meta = document.createElement('span');
@@ -625,7 +626,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
             });
             panel.appendChild(more);
           }
-          panel.hidden = false;
+          setPanelOpen(true);
         }
 
         /* Navigate: click the archive entry for that issue (existing
@@ -1267,22 +1268,24 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cbfc8c2e";
             if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
-              /* R2-O133: the 420ms re-focus must not steal focus back
-                 (or re-pop the soft keyboard) after the reader moved
-                 on: require same nav epoch, input still visible, and
-                 focus still on the input or body (not deliberately
-                 moved elsewhere). */
+              /* R2-O133 residual: the 420ms re-focus must not steal
+                 focus back (or re-pop the soft keyboard) after the
+                 reader deliberately blurred (focus back on body):
+                 only re-focus while focus is still on the input,
+                 same nav epoch, input visible; blur cancels outright. */
               var startEpoch = (typeof window.__getNavEpoch === 'function')
                 ? window.__getNavEpoch() : undefined;
-              window.setTimeout(function () {
+              var refocusTimer = window.setTimeout(function () {
                 if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
                     window.__getNavEpoch() !== startEpoch) { return; }
                 if (input.closest && input.closest('[hidden]')) { return; }
-                var ae = document.activeElement;
-                if (ae !== input && ae !== document.body) { return; }
+                if (document.activeElement !== input) { return; }
                 input.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'center', inline: 'nearest' }); /* R2-O044 */
                 input.focus();
               }, 420);
+              input.addEventListener('blur', function () {
+                window.clearTimeout(refocusTimer);
+              }, { once: true });
             }
           }
         };

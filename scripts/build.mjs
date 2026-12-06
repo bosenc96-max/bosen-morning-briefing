@@ -1548,7 +1548,7 @@ function main() {
       // 补录源；重叠条目逐字段比对，完全一致才跳过，不一致硬失败，
       // 严禁静默吞掉号外更正。
       const cur = feedItems.get(ext.link);
-      for (const f of ['title', 'description', 'pubDate', 'guid']) {
+      for (const f of ['title', 'description', 'pubDate', 'guid', 'isPermaLink']) {
         if (cur[f] !== ext[f]) {
           fail(`号外 feed 重叠条目字段不一致（${f}）：${ext.link}；请改 data/rss-meta.json 权威条目，勿只改 rss-extras-meta.json`);
         }
@@ -1597,7 +1597,11 @@ function main() {
   const issueByLoc = new Map(issuesData.map((it) => [`${SITE_BASE_URL}#${it.date}`, it]));
   const issueLastmod = (it) => (it.contentModifiedAt && it.contentModifiedAt > it.date
     ? it.contentModifiedAt : it.date);
-  const smUrls = sitemapMeta.urls.map((u) => {
+  // R2-O143 方案A（Mint/Bosen 2026-12-06）：搜索引擎忽略 sitemap 中
+  // 的 #fragment，36 条 #日期 与首页重复提交无收益；只输出首页与
+  // 独立页真实 URL。sitemap-meta 存量保留作历史记录，不再发射 hash 条目，
+  // 新期也不再追加 hash 条目（真独立页 SEO 另立项时再恢复逐期 URL）。
+  const smUrls = sitemapMeta.urls.filter((u) => !u.loc.includes('#')).map((u) => {
     if (u.loc === SITE_BASE_URL) {
       return { ...u, lastmod: latestIssueDate, raw: smRaw(u.loc, latestIssueDate, u.changefreq || 'daily', u.priority || '1.0') };
     }
@@ -1612,14 +1616,7 @@ function main() {
   });
   const haveLoc = new Set(smUrls.map((u) => u.loc));
   let newSmCount = 0;
-  for (const it of issuesData) {
-    const loc = `${SITE_BASE_URL}#${it.date}`;
-    if (haveLoc.has(loc)) continue;
-    const lastmod = issueLastmod(it);
-    smUrls.push({ loc, lastmod, changefreq: 'weekly', priority: '0.8', raw: smRaw(loc, lastmod, 'weekly', '0.8') });
-    haveLoc.add(loc);
-    newSmCount++;
-  }
+  // R2-O143 方案A：新期不再追加 #日期 hash 条目（见上）。
   // 独立页 lastmod 只取页面/数据自带的真实日期，严禁构建时间/mtime 伪造。
   // R2-O023：优先级写死 article:modified_time > article:published_time >
   // time datetime，分开提取——旧版一条正则取文档中最先出现者，published
