@@ -25,7 +25,7 @@
           var label = map[ds];
           var p = ds.split('-');
           if (!label) { return '本期数据截至时刻未标注'; }
-          if (/^\d{1,2}:\d{2}$/.test(label)) {
+          if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(label)) {
             return '本期数据截至 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日 ' + label + ' 前后';
           }
           if (label === '历史补录') { return '本期为历史补录（事后整理），无当日截稿时刻'; }

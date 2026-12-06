@@ -784,14 +784,25 @@ function main() {
   // 有则必须为 YYYY-MM-DD，严禁用构建时间/mtime 伪造。
   const cutoffByDate = {};
   for (const it of issuesData) {
-    if (typeof it.cutoffLabel !== 'string' || !it.cutoffLabel.trim()) {
-      fail(`期次 ${it.date}（${it.file}）缺少 cutoffLabel：请在 build-meta/extract-manifest.json 该期条目写入真实截稿口径（时刻型如 11:00，补档型如 历史补录），构建拒绝推断默认值`);
+    // R2-O059：cutoffLabel 须为合法 24 小时时刻或批准的特殊口径白名单
+    const CUTOFF_SPECIAL = ['历史补录', '事后整理'];
+    const cm = typeof it.cutoffLabel === 'string'
+      && it.cutoffLabel.match(/^(\d{1,2}):(\d{2})$/);
+    const cutoffOk = CUTOFF_SPECIAL.includes(it.cutoffLabel)
+      || (cm && +cm[1] <= 23 && +cm[2] <= 59);
+    if (!cutoffOk) {
+      fail(`期次 ${it.date}（${it.file}）cutoffLabel 不合法：${it.cutoffLabel}（须为 00:00–23:59 合法时刻或特殊口径 ${CUTOFF_SPECIAL.join('/')}）`);
     }
     if (cutoffByDate[it.date] !== undefined) fail(`期次日期重复，cutoffLabel 映射冲突：${it.date}`);
     cutoffByDate[it.date] = it.cutoffLabel;
-    if (it.contentModifiedAt !== undefined
-        && !/^\d{4}-\d{2}-\d{2}$/.test(it.contentModifiedAt)) {
-      fail(`期次 ${it.date} 的 contentModifiedAt 必须是 YYYY-MM-DD 真实修改日，实得：${it.contentModifiedAt}`);
+    if (it.contentModifiedAt !== undefined) {
+      const dm = String(it.contentModifiedAt).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const d = dm && new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3]));
+      const real = d && d.getUTCFullYear() === +dm[1]
+        && d.getUTCMonth() === +dm[2] - 1 && d.getUTCDate() === +dm[3];
+      if (!real || it.contentModifiedAt > new Date().toISOString().slice(0, 10)) {
+        fail(`期次 ${it.date} 的 contentModifiedAt 必须是真实存在且不晚于今日的 YYYY-MM-DD 修改日，实得：${it.contentModifiedAt}`);
+      }
     }
   }
 

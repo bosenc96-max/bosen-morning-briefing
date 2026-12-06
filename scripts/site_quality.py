@@ -124,7 +124,7 @@ def _resolve(root, page_name, target):
     return Path(os.path.normpath(cand))
 
 
-def inspect(root):
+def inspect(root, verify_report=True):
     failures = []
     warnings = []
     stats = {}
@@ -617,11 +617,33 @@ def inspect(root):
                              f'{name} update-notice stamp {stamp} != '
                              f'sha256(update-notice.js)[:8] {expect}')
 
+
+    # R2-O058: public-repo sensitive-word gate (internal details must not
+    # enter the public repo). Scan docs that ship publicly.
+    SENSITIVE = [
+        (r'[\w.+-]+@gmail\.com', 'gmail address'),
+        (r'\bp[0-9a-f]{12}\b', 'browser profile id'),
+        (r'会员[^\n]{0,12}到期|到期[^\n]{0,12}插件|私有插件', 'subscription/plugin detail'),
+        (r'task_id|Environment 1|单窗口保活', 'session mechanics'),
+    ]
+    for rel in ('README.md', 'briefing-memory/WORKFLOW.md',
+                'briefing-memory/HANDOVER.md', 'briefing-memory/checklist.md'):
+        doc = root / rel
+        if doc.is_file():
+            text = doc.read_text(encoding='utf-8', errors='ignore')
+            for pat, label in SENSITIVE:
+                if re.search(pat, text):
+                    fail('public_sensitive_detail',
+                         f'{rel} contains {label} (internal detail, '
+                         'move to private records)')
+
     # O021: committed quality report must describe the current
     # artifacts. Old-format reports (no buildVersion/generatedAt) and
     # stats drift both count as stale; regenerate + re-run to pass.
     report_file = root / 'quality-report.json'
-    if not report_file.is_file():
+    if not verify_report:
+        pass  # R2-O060 generate mode: stale old report is not a failure
+    elif not report_file.is_file():
         fail('missing_quality_report',
              'quality-report.json missing (committed acceptance evidence)')
     else:
@@ -652,11 +674,17 @@ def inspect(root):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default='.')
-    ap.add_argument('--report', default='quality-report.json')
+    ap.add_argument('--report', default=None,
+                    help='default: <root>/quality-report.json (R2-O061)')
+    ap.add_argument('--write-report', action='store_true',
+                    help='generate mode: write fresh report, do not fail on stale old report (R2-O060)')
+    ap.add_argument('--verify-report', action='store_true',
+                    help='verify mode (default): read-only check of committed report')
     ap.add_argument('--strict', action='store_true',
                     help='Also fail on warnings (CI runs with --strict; O-940)')
     args = ap.parse_args()
-    failures, warnings, stats = inspect(Path(args.root))
+    root = Path(args.root)
+    failures, warnings, stats = inspect(root, verify_report=not args.write_report)
     payload = {
         'result': 'fail' if failures or (args.strict and warnings)
                   else 'pass_with_warnings' if warnings else 'pass',
@@ -668,8 +696,10 @@ def main():
         'stats': stats,
         'scope': 'offline structural checks only; not news fact-check or browser QA',
     }
-    Path(args.report).write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    report_path = Path(args.report) if args.report else root / 'quality-report.json'
+    if not args.verify_report:
+        report_path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return int(bool(failures or (args.strict and warnings)))
 
