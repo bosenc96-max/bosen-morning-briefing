@@ -12,7 +12,7 @@ from site_quality import inspect
 VERSION = 'v6-a-test0001'
 NOTICE_JS = '/* update notice */\n'
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
-RSS = '''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>https://example.org/</link><description>D</description><item><title>Day</title><link>https://example.org/#2026-12-06</link><guid>g1</guid></item></channel></rss>'''
+RSS = '''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>https://example.org/</link><description>D</description><item><title>Day</title><link>https://example.org/#2026-12-06</link><guid>g1</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
 
 
 def sitemap(entries):
@@ -89,21 +89,86 @@ class TestSiteQuality(unittest.TestCase):
             f'window.__SEARCH_JS_VERSION__ = "{VERSION}";\n', encoding='utf-8')
         (p / 'assets' / 'js' / 'update-notice.js').write_text(NOTICE_JS, encoding='utf-8')
         (p / 'assets' / 'css' / 'main.css').write_text('body{}\n', encoding='utf-8')
-        (p / 'data').mkdir()
+        (p / 'data' / 'issues').mkdir(parents=True)
+        (p / 'data' / 'extras').mkdir(parents=True)
+        (p / 'data' / 'issues' / '035.html').write_text(
+            '<section id="d1205-weather"></section>', encoding='utf-8')
+        (p / 'data' / 'issues' / '036.html').write_text(
+            '<section id="d1206-weather"></section>', encoding='utf-8')
+        (p / 'data' / 'extras' / 'breaking.html').write_text(
+            '<article id="brk-some-extra"></article>', encoding='utf-8')
+        issue = lambda n, d: {
+            'issueId': n, 'date': d, 'viewId': 'view-' + d,
+            'title': 'Issue ' + n, 'cutoffLabel': '11:00',
+            'sourcePath': f'data/issues/{n}.html',
+            'anchors': ['view-' + d, 'd' + d[5:7] + d[8:10] + '-weather'],
+            'keys': ['weather']}
         data = {
-            'issues-manifest.json': {'buildVersion': VERSION, 'issues': []},
-            'search-index.json': {'buildVersion': VERSION, 'entries': []},
-            'collections.json': {'buildVersion': VERSION},
-            'updates-manifest.json': {'buildVersion': VERSION, 'items': []},
-            'rss-meta.json': {'channel': {}, 'order': [], 'items': {}},
-            'sitemap-meta.json': {'urls': []},
+            'issues-manifest.json': {
+                'buildVersion': VERSION, 'totalIssues': 2,
+                'issues': [issue('035', '2026-12-05'),
+                           issue('036', '2026-12-06')],
+                'extras': [{'moduleId': 'breaking',
+                            'sourcePath': 'data/extras/breaking.html',
+                            'anchors': ['view-breaking', 'brk-some-extra']}]},
+            'search-index.json': {
+                'buildVersion': VERSION, 'totalEntries': 1,
+                'entries': [{'type': 'issue-section', 'anchorId': 'd1206-weather',
+                             'title': 'Weather', 'text': 'sunny',
+                             'date': '2026-12-06'}]},
+            'collections.json': {
+                'buildVersion': VERSION, 'totalIssues': 2, 'totalDates': 2,
+                'latestDate': '2026-12-06',
+                'dates': ['2026-12-05', '2026-12-06'],
+                'lunarByDate': {}, 'files': {}, 'byDate': {},
+                'groups': [{'key': 'reading', 'title': 'Read', 'note': '',
+                            'total': 1,
+                            'rows': [{'ds': '2026-12-06', 'title': 'Book',
+                                      'sub': ''}]}],
+                'anime': {'total': 0, 'rows': []},
+                'agent': {'total': 0, 'rows': []},
+                'weeks': {'total': 0, 'spans': []}},
+            'updates-manifest.json': {
+                'buildVersion': VERSION,
+                'items': [{'id': 'extra-1', 'type': 'extra', 'title': 'Extra',
+                           'url': BASE + '/#brk-some-extra',
+                           'publishedAt': '2026-12-06T11:00:00+08:00',
+                           'status': 'published'}]},
+            'rss-meta.json': {
+                'channel': {'title': 'T', 'link': BASE + '/',
+                            'description': 'D'},
+                'order': [], 'items': {}},
+            'sitemap-meta.json': {
+                'home': {'loc': BASE + '/', 'lastmod': '2026-12-06'},
+                'urls': [{'loc': BASE + '/', 'lastmod': '2026-12-06'}]},
         }
         for name, payload in data.items():
             (p / 'data' / name).write_text(json.dumps(payload), encoding='utf-8')
         (p / 'build-meta').mkdir()
-        (p / 'build-meta' / 'integrity-manifest.json').write_text(
-            json.dumps({'buildVersion': VERSION, 'files': []}), encoding='utf-8')
+        self.refresh_integrity(p)
         self.refresh_report(p)
+
+    def refresh_integrity(self, p):
+        """Write an integrity manifest covering the O105 core set
+        with hashes of the current sample files."""
+        coverage = (['index.html', '404.html', 'assets/js/app.js',
+                     'assets/js/search.js', 'assets/js/update-notice.js',
+                     'assets/css/main.css', 'data/issues/035.html',
+                     'data/issues/036.html', 'data/extras/breaking.html']
+                    + STANDALONE
+                    + ['data/' + n for n in (
+                        'issues-manifest.json', 'search-index.json',
+                        'collections.json', 'updates-manifest.json',
+                        'rss-meta.json', 'sitemap-meta.json')])
+        files = []
+        for rel in coverage:
+            blob = (p / rel).read_bytes()
+            files.append({'path': rel, 'lines': None, 'bytes': len(blob),
+                          'md5': hashlib.md5(blob).hexdigest(),
+                          'sha256': hashlib.sha256(blob).hexdigest()})
+        (p / 'build-meta' / 'integrity-manifest.json').write_text(
+            json.dumps({'buildVersion': VERSION, 'files': files}),
+            encoding='utf-8')
 
     def refresh_report(self, p):
         """Write a fresh quality-report.json describing the current
@@ -140,12 +205,12 @@ class TestSiteQuality(unittest.TestCase):
         with TemporaryDirectory() as d:
             p = Path(d)
             self.seed(p)
-            (p / 'data' / 'issues').mkdir()
+            (p / 'data' / 'issues').mkdir(exist_ok=True)
             (p / 'data' / 'issues' / '001.html').write_text(
                 '<section id="x"></section><section id="x"></section>'
                 '<img src="images/gone.png">', encoding='utf-8')
             errors, _, stats = inspect(p)
-            self.assertEqual(stats['fragment_files_checked'], 1)
+            self.assertEqual(stats['fragment_files_checked'], 4)  # seed 3 + 001
             self.assertIn('duplicate_ids', self.codes(errors))
             self.assertIn('missing_resources', self.codes(errors))
 
@@ -282,10 +347,10 @@ class TestSiteQuality(unittest.TestCase):
         with TemporaryDirectory() as d:
             p = Path(d)
             self.seed(p)
-            (p / 'data' / 'issues').mkdir()
-            (p / 'data' / 'issues' / '001.html').write_text(
-                '<section id="d1206-weather"></section>'
-                '<a href="#2026-12-05">issue</a>'
+            frag = p / 'data' / 'issues' / '036.html'
+            frag.write_text(
+                frag.read_text(encoding='utf-8')
+                + '<a href="#2026-12-05">issue</a>'
                 '<a href="#brk-some-extra">extra</a>'
                 '<a href="#d1206-weather">section</a>'
                 '<a href="#view-latest">view</a>'
@@ -295,6 +360,7 @@ class TestSiteQuality(unittest.TestCase):
                 '</body>',
                 '<a href="index.html#2026-12-06">issue</a>'
                 '<a href="index.html#anime">anime</a></body>'), encoding='utf-8')
+            self.refresh_integrity(p)
             self.refresh_report(p)
             errors, warnings, _ = inspect(p)
             self.assertEqual(errors, [])
@@ -430,6 +496,112 @@ class TestSiteQuality(unittest.TestCase):
             report = json.loads((p / 'quality-report.json').read_text(encoding='utf-8'))
             self.assertEqual(report['result'], 'fail')
             self.assertIn('missing_required_file', self.codes(report['failures']))
+
+    # ---- O105: integrity manifest re-verification ----
+    def test_integrity_mismatch_and_missing_entry_fail(self):
+        with TemporaryDirectory() as d:
+            # Equal-length CSS edit: existence/size/version all still
+            # look fine; only the hash catches it.
+            p = Path(d)
+            self.seed(p)
+            css = p / 'assets' / 'css' / 'main.css'
+            css.write_text('body{}\n'.replace('body', 'bodz'), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('integrity_mismatch', self.codes(errors))
+        with TemporaryDirectory() as d:
+            # Deleting the record must not bypass the check.
+            p = Path(d)
+            self.seed(p)
+            f = p / 'build-meta' / 'integrity-manifest.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['files'] = [r for r in data['files']
+                             if r['path'] != 'assets/css/main.css']
+            f.write_text(json.dumps(data), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('missing_integrity_entry', self.codes(errors))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'build-meta' / 'integrity-manifest.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['files'].append(dict(data['files'][0]))  # duplicate path
+            data['files'].append({'path': '../escape.css', 'bytes': 1,
+                                  'sha256': 'x' * 64})
+            f.write_text(json.dumps(data), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('integrity_manifest_structure', self.codes(errors))
+
+    # ---- O106: dynamic routes must hit real targets ----
+    def test_fake_dynamic_routes_fail(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            frag = p / 'data' / 'issues' / '036.html'
+            frag.write_text(
+                frag.read_text(encoding='utf-8')
+                + '<a href="#2026-99-99">d</a>'
+                '<a href="#brk-nonexistent">b</a>'
+                '<a href="#d1206-nonexistent">s</a>'
+                '<a href="#view-nonexistent">v</a>', encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('broken_anchors', self.codes(errors))
+            msg = next(e['message'] for e in errors
+                       if e['code'] == 'broken_anchors')
+            for fake in ('2026-99-99', 'brk-nonexistent',
+                         'd1206-nonexistent', 'view-nonexistent'):
+                self.assertIn(fake, msg)
+
+    # ---- O107: RSS pubDate contract ----
+    def test_rss_pubdate_contract(self):
+        cases = {
+            'missing': (RSS.replace(
+                '<pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate>', ''),
+                'rss_missing_pubdate'),
+            'naive -0000': (RSS.replace('+0800', '-0000'),
+                            'rss_naive_pubdate'),
+            'unparseable': (RSS.replace(
+                'Sun, 06 Dec 2026 11:00:00 +0800', 'not a date'),
+                'rss_bad_pubdate'),
+        }
+        for label, (feed, code) in cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                (p / 'feed.xml').write_text(feed, encoding='utf-8')
+                errors, _, _ = inspect(p)  # must not raise
+                self.assertIn(code, self.codes(errors), label)
+
+    # ---- O108: core JSON structural schema ----
+    def test_core_json_type_pollution_fails(self):
+        cases = {
+            'issues-manifest.json': ('issues', None),
+            'search-index.json': ('entries', 123),
+            'updates-manifest.json': ('items', {}),
+            'rss-meta.json': ('order', False),
+            'sitemap-meta.json': ('urls', 'x'),
+            'collections.json': ('groups', None),
+        }
+        for name, (key, bad) in cases.items():
+            with self.subTest(file=name), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / 'data' / name
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data[key] = bad
+                f.write_text(json.dumps(data), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('json_schema', self.codes(errors), name)
+        with TemporaryDirectory() as d:
+            # Total/count reconciliation and duplicate primary keys.
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'search-index.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['totalEntries'] = 99
+            data['entries'].append(dict(data['entries'][0]))
+            f.write_text(json.dumps(data), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('json_schema', self.codes(errors))
 
     def test_new_doc_sensitive_gate(self):
         # R2-O058: a newly added markdown doc must not bypass the gate.

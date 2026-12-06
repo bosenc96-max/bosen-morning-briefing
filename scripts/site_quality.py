@@ -27,6 +27,24 @@ R2 batch F/H (O021/O024-O027) hardening:
   the homepage lastmod never earlier than the latest issue date.
   A future lastmod only warns (CI runs in UTC; a Beijing-dated issue
   can legitimately be "tomorrow" there for a few hours).
+
+R2 batch 26 (O105-O108) hardening:
+- O105: integrity-manifest files[] are re-verified byte for byte
+  (path legality, uniqueness, existence, bytes, sha256, md5 when
+  present) and a dynamic core coverage set (required JSON, index +
+  standalone + 404, issue/extra fragments derived from the manifests,
+  app/search/update-notice JS, main.css) must all be listed, so
+  deleting a record cannot bypass the check.
+- O106 (with O026): dynamic routes are only classified by prefix;
+  the target must exist in the real set (issue dates from
+  issues-manifest, brk- article ids in extras, dMMDD-/dYYYYMMDD-
+  ids in fragments, view slugs from index panels).
+- O107: every RSS item needs a parseable, timezone-aware pubDate
+  (naive dates fail, never silently guessed); ordering compares
+  UTC-normalised timestamps, no uncaught TypeError.
+- O108 (with O062): the six core JSON files get structural schema
+  checks (value types, element required fields, primary-key
+  uniqueness, total/count reconciliation), pure stdlib.
 """
 import argparse
 from collections import Counter
@@ -55,10 +73,11 @@ DERIVED_JSON = ('collections.json', 'issues-manifest.json',
 # GitHub Pages project path: 404.html references assets absolutely under
 # it; strip the prefix to resolve against the site root (O026/O027).
 SITE_BASE_PATH = '/bosen-morning-briefing/'
-# JS-router hashes that are valid without a matching static id (O026):
-# issue date, extra (brk-), section (dMMDD-slug) and view panel ids.
-DYNAMIC_ROUTE_RE = re.compile(
-    r'^(\d{4}-\d{2}-\d{2}|brk-[a-z0-9-]+|d\d{4}-.+|view-.+)$', re.I)
+# JS-router hash classifiers (O026/O106): the prefix only identifies
+# the route type; validity is decided against the real target sets
+# built in inspect(), never by format alone.
+ISSUE_DATE_ROUTE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+SECTION_ROUTE_RE = re.compile(r'^d(\d{4}|\d{8})-.+$')
 
 
 class SiteParser(HTMLParser):
@@ -124,6 +143,183 @@ def _resolve(root, page_name, target):
     return Path(os.path.normpath(cand))
 
 
+# ---- O108: structural schema checks for the six core JSON files ----
+def _is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_str(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _schema_errors(name, data):
+    """Return a list of structural problems (empty = valid).
+
+    Types, element required fields, primary-key uniqueness and
+    total/count reconciliation only; content correctness stays with
+    the editorial review, not this gate.
+    """
+    errs = []
+
+    def need(cond, msg):
+        if not cond:
+            errs.append(msg)
+
+    def str_fields(obj, fields, where):
+        if not isinstance(obj, dict):
+            errs.append(where + ' must be an object')
+            return False
+        for f in fields:
+            need(_is_str(obj.get(f)), f'{where}.{f} must be a non-empty string')
+        return True
+
+    def unique(values, where):
+        vals = [v for v in values if _is_str(v)]
+        need(len(vals) == len(set(vals)), where + ' must be unique')
+
+    if not isinstance(data, dict):
+        return [name + ' top level must be an object']
+    if name == 'issues-manifest.json':
+        need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
+        issues = data.get('issues')
+        need(isinstance(issues, list), 'issues must be a list')
+        if isinstance(issues, list):
+            need(_is_int(data.get('totalIssues'))
+                 and data['totalIssues'] == len(issues),
+                 'totalIssues must equal len(issues)')
+            for i, it in enumerate(issues):
+                if str_fields(it, ('issueId', 'date', 'sourcePath', 'viewId',
+                                   'title'), f'issues[{i}]'):
+                    need(bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', it['date'] or ''))
+                         if _is_str(it.get('date')) else False,
+                         f'issues[{i}].date must be YYYY-MM-DD')
+                    for f in ('anchors', 'keys'):
+                        need(isinstance(it.get(f), list)
+                             and all(_is_str(x) for x in it[f]),
+                             f'issues[{i}].{f} must be a list of strings')
+            unique([i.get('issueId') for i in issues if isinstance(i, dict)],
+                   'issues[].issueId')
+            unique([i.get('date') for i in issues if isinstance(i, dict)],
+                   'issues[].date')
+            unique([i.get('sourcePath') for i in issues if isinstance(i, dict)],
+                   'issues[].sourcePath')
+        extras = data.get('extras')
+        need(isinstance(extras, list), 'extras must be a list')
+        if isinstance(extras, list):
+            for i, it in enumerate(extras):
+                if str_fields(it, ('moduleId', 'sourcePath'), f'extras[{i}]'):
+                    need(isinstance(it.get('anchors'), list)
+                         and all(_is_str(x) for x in it['anchors']),
+                         f'extras[{i}].anchors must be a list of strings')
+            unique([i.get('moduleId') for i in extras if isinstance(i, dict)],
+                   'extras[].moduleId')
+            unique([i.get('sourcePath') for i in extras if isinstance(i, dict)],
+                   'extras[].sourcePath')
+    elif name == 'search-index.json':
+        need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
+        entries = data.get('entries')
+        need(isinstance(entries, list), 'entries must be a list')
+        if isinstance(entries, list):
+            need(_is_int(data.get('totalEntries'))
+                 and data['totalEntries'] == len(entries),
+                 'totalEntries must equal len(entries)')
+            for i, it in enumerate(entries):
+                if str_fields(it, ('type', 'anchorId', 'title', 'text'),
+                              f'entries[{i}]'):
+                    # date is a display label (issue date, collection
+                    # name, or empty for extra modules): type only.
+                    need(isinstance(it.get('date'), str),
+                         f'entries[{i}].date must be a string')
+            unique([i.get('anchorId') for i in entries if isinstance(i, dict)],
+                   'entries[].anchorId')
+    elif name == 'collections.json':
+        need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
+        for f in ('totalIssues', 'totalDates'):
+            need(_is_int(data.get(f)), f + ' must be an integer')
+        dates = data.get('dates')
+        need(isinstance(dates, list) and all(_is_str(x) for x in dates or []),
+             'dates must be a list of strings')
+        if isinstance(dates, list):
+            unique(dates, 'dates')
+            need(not _is_int(data.get('totalDates'))
+                 or data['totalDates'] == len(dates),
+                 'totalDates must equal len(dates)')
+        for f in ('files', 'lunarByDate', 'byDate'):
+            need(isinstance(data.get(f), dict), f + ' must be an object')
+        groups = data.get('groups')
+        need(isinstance(groups, list), 'groups must be a list')
+        if isinstance(groups, list):
+            for i, g in enumerate(groups):
+                if not str_fields(g, ('key', 'title'), f'groups[{i}]'):
+                    continue
+                rows = g.get('rows')
+                need(isinstance(rows, list), f'groups[{i}].rows must be a list')
+                if isinstance(rows, list):
+                    need(_is_int(g.get('total')) and g['total'] == len(rows),
+                         f'groups[{i}].total must equal len(rows)')
+                    for j, r in enumerate(rows):
+                        # sub may legitimately be empty (astronomy rows).
+                        if str_fields(r, ('ds', 'title'),
+                                      f'groups[{i}].rows[{j}]'):
+                            need(isinstance(r.get('sub'), str),
+                                 f'groups[{i}].rows[{j}].sub must be a string')
+            unique([g.get('key') for g in groups if isinstance(g, dict)],
+                   'groups[].key')
+        for f, rows_key in (('anime', 'rows'), ('agent', 'rows'),
+                            ('weeks', 'spans')):
+            obj = data.get(f)
+            need(isinstance(obj, dict), f + ' must be an object')
+            if isinstance(obj, dict):
+                rows = obj.get(rows_key)
+                need(isinstance(rows, list), f'{f}.{rows_key} must be a list')
+                if isinstance(rows, list):
+                    need(_is_int(obj.get('total'))
+                         and obj['total'] == len(rows),
+                         f'{f}.total must equal len({rows_key})')
+    elif name == 'updates-manifest.json':
+        need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
+        items = data.get('items')
+        need(isinstance(items, list), 'items must be a list')
+        if isinstance(items, list):
+            for i, it in enumerate(items):
+                str_fields(it, ('id', 'type', 'title', 'url', 'publishedAt',
+                                'status'), f'items[{i}]')
+            unique([i.get('id') for i in items if isinstance(i, dict)],
+                   'items[].id')
+    elif name == 'rss-meta.json':
+        channel = data.get('channel')
+        need(isinstance(channel, dict), 'channel must be an object')
+        if isinstance(channel, dict):
+            str_fields(channel, ('title', 'link', 'description'), 'channel')
+        order = data.get('order')
+        need(isinstance(order, list) and all(_is_str(x) for x in order or []),
+             'order must be a list of strings')
+        items = data.get('items')
+        need(isinstance(items, dict), 'items must be an object')
+        if isinstance(order, list):
+            unique(order, 'order')
+        if isinstance(order, list) and isinstance(items, dict):
+            need(set(order) == set(items),
+                 'order and items keys must reconcile exactly')
+        if isinstance(items, dict):
+            for k, v in items.items():
+                str_fields(v, ('title', 'link', 'guid', 'pubDate'),
+                           f'items[{k[:40]}]')
+    elif name == 'sitemap-meta.json':
+        home = data.get('home')
+        need(isinstance(home, dict), 'home must be an object')
+        if isinstance(home, dict):
+            str_fields(home, ('loc', 'lastmod'), 'home')
+        urls = data.get('urls')
+        need(isinstance(urls, list), 'urls must be a list')
+        if isinstance(urls, list):
+            for i, it in enumerate(urls):
+                str_fields(it, ('loc', 'lastmod'), f'urls[{i}]')
+            unique([i.get('loc') for i in urls if isinstance(i, dict)],
+                   'urls[].loc')
+    return errs
+
+
 def inspect(root, verify_report=True):
     failures = []
     warnings = []
@@ -166,8 +362,52 @@ def inspect(root, verify_report=True):
     # view-<slug> panels; derive the whitelist from the panels present.
     view_slugs = {i[5:] for i in ids if i.startswith('view-')}
 
+    # O106: real dynamic-route target sets. Issue dates come from the
+    # manifest; section ids from the parsed fragments; brk- ids only
+    # from <article id> in the extras fragments. A malformed manifest
+    # yields an empty date set here and is failed by the O108 schema
+    # check below, not silently trusted.
+    issue_date_routes = set()
+    try:
+        _im = json.loads((root / 'data' / 'issues-manifest.json')
+                         .read_text(encoding='utf-8'))
+        if isinstance(_im, dict) and isinstance(_im.get('issues'), list):
+            issue_date_routes = {i['date'] for i in _im['issues']
+                           if isinstance(i, dict) and _is_str(i.get('date'))}
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        pass
+    fragment_ids = set()
+    brk_ids = set()
+    for sub in ('data/issues', 'data/extras'):
+        d = root / sub
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob('*.html')):
+            try:
+                text = f.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError):
+                continue
+            fragment_ids.update(re.findall(r'\bid="([^"]+)"', text))
+            fragment_ids.update(re.findall(r"\bid='([^']+)'", text))
+            if sub == 'data/extras':
+                brk_ids.update(re.findall(
+                    r'<article[^>]*\bid="([^"]+)"', text))
+
     def is_dynamic_route(frag):
-        return bool(DYNAMIC_ROUTE_RE.match(frag)) or frag in view_slugs
+        # Prefix classifies, the real set decides (O106). Bare slugs
+        # (anime, breaking, latest...) are view panels without the
+        # view- prefix, as the router accepts them.
+        if frag in view_slugs:
+            return True
+        if ISSUE_DATE_ROUTE_RE.match(frag):
+            return frag in issue_date_routes
+        if frag.startswith('brk-'):
+            return frag in brk_ids
+        if SECTION_ROUTE_RE.match(frag):
+            return frag in fragment_ids
+        if frag.startswith('view-'):
+            return frag[5:] in view_slugs
+        return False
 
     duplicate = [(x, n) for x, n in Counter(page.ids).items() if n > 1]
     if duplicate:
@@ -240,6 +480,7 @@ def inspect(root, verify_report=True):
                 links = []
                 guids = []
                 pubdates = []
+                missing_pubdates = 0
                 from email.utils import parsedate_to_datetime
                 for item in items:
                     link = (item.findtext('link') or '').strip()
@@ -254,18 +495,35 @@ def inspect(root, verify_report=True):
                     guid = (item.findtext('guid') or '').strip()
                     if guid:
                         guids.append(guid)
+                    # O107: pubDate is mandatory, parseable and
+                    # timezone-aware (+0800 contract); a naive date
+                    # (-0000 parses naive) fails structurally instead
+                    # of crashing the ordering comparison.
                     pub = (item.findtext('pubDate') or '').strip()
-                    if pub:
+                    if not pub:
+                        missing_pubdates += 1
+                    else:
                         try:
-                            pubdates.append(parsedate_to_datetime(pub))
-                        except (TypeError, ValueError):
+                            dt = parsedate_to_datetime(pub)
+                        except (TypeError, ValueError, OverflowError):
                             fail('rss_bad_pubdate', 'Unparseable pubDate: ' + pub[:60])
+                        else:
+                            if dt is None or dt.tzinfo is None \
+                                    or dt.utcoffset() is None:
+                                fail('rss_naive_pubdate',
+                                     'pubDate has no timezone offset '
+                                     '(want +0800): ' + pub[:60])
+                            else:
+                                pubdates.append(dt.astimezone(timezone.utc))
                 if len(links) != len(set(links)):
                     warn('rss_duplicate_links', 'Duplicate RSS item links')
                 if guids and len(guids) != len(set(guids)):
                     fail('rss_duplicate_guids', 'Duplicate RSS GUIDs')
                 if len(guids) < len(items):
                     warn('rss_missing_guids', f'{len(items) - len(guids)} RSS items lack GUID')
+                if missing_pubdates:
+                    fail('rss_missing_pubdate',
+                         f'{missing_pubdates} RSS items lack pubDate')
                 if pubdates != sorted(pubdates, reverse=True):
                     warn('rss_order', 'RSS pubDates are not in descending order')
         except ET.ParseError as e:
@@ -552,15 +810,25 @@ def inspect(root, verify_report=True):
     # keys. Required-set existence was checked above (O024); this loop
     # validates whatever is present, including non-required JSON.
     json_files = sorted((root / 'data').glob('*.json')) if (root / 'data').is_dir() else []
+    parsed_core = {}
     for jsonfile in json_files:
         try:
             data = json.loads(jsonfile.read_text(encoding='utf-8'))
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             fail('invalid_json', str(jsonfile.relative_to(root)) + ': ' + str(e))
             continue
+        if jsonfile.name in REQUIRED_JSON:
+            parsed_core[jsonfile.name] = data
         for key in REQUIRED_JSON.get(jsonfile.name, ()):
             if not isinstance(data, dict) or key not in data:
                 fail('json_missing_key', jsonfile.name + ' missing required key ' + key)
+        # O108: structural schema for the six core JSON files.
+        if jsonfile.name in REQUIRED_JSON:
+            errs = _schema_errors(jsonfile.name, data)
+            if errs:
+                fail('json_schema',
+                     jsonfile.name + ' schema: ' + '; '.join(errs[:8])
+                     + (f' (+{len(errs) - 8} more)' if len(errs) > 8 else ''))
         if jsonfile.name in DERIVED_JSON and isinstance(data, dict):
             check_version('data/' + jsonfile.name, data.get('buildVersion'))
     stats['json_files'] = len(json_files)
@@ -587,10 +855,86 @@ def inspect(root, verify_report=True):
     else:
         try:
             idata = json.loads(integrity.read_text(encoding='utf-8'))
-            check_version('build-meta/integrity-manifest.json',
-                          idata.get('buildVersion') if isinstance(idata, dict) else None)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             fail('invalid_json', 'build-meta/integrity-manifest.json: ' + str(e))
+            idata = None
+        if idata is not None:
+            check_version('build-meta/integrity-manifest.json',
+                          idata.get('buildVersion') if isinstance(idata, dict) else None)
+            # O105: re-verify every listed file byte for byte, and
+            # reconcile against the dynamic core coverage set so a
+            # deleted record cannot bypass the check.
+            records = idata.get('files') if isinstance(idata, dict) else None
+            if not isinstance(records, list):
+                fail('integrity_manifest_structure',
+                     'integrity-manifest.json files must be a list')
+                records = []
+            listed = {}
+            bad_paths = []
+            mismatches = []
+            for rec in records:
+                if not isinstance(rec, dict) or not _is_str(rec.get('path')):
+                    bad_paths.append(repr(rec)[:60])
+                    continue
+                rel = rec['path']
+                parts = rel.split('/')
+                if rel.startswith('/') or '\\' in rel or '..' in parts \
+                        or '' in parts or '.' in parts:
+                    bad_paths.append(rel)
+                    continue
+                if rel in listed:
+                    bad_paths.append(rel + ' (duplicate)')
+                    continue
+                listed[rel] = rec
+                target = root / rel
+                if not target.is_file():
+                    mismatches.append(rel + ' listed but missing on disk')
+                    continue
+                blob = target.read_bytes()
+                if not _is_int(rec.get('bytes')) or rec['bytes'] != len(blob):
+                    mismatches.append(
+                        f"{rel} bytes {rec.get('bytes')!r} != {len(blob)}")
+                if not _is_str(rec.get('sha256')) \
+                        or rec['sha256'] != hashlib.sha256(blob).hexdigest():
+                    mismatches.append(rel + ' sha256 mismatch')
+                if 'md5' in rec and rec['md5'] != hashlib.md5(blob).hexdigest():
+                    mismatches.append(rel + ' md5 mismatch')
+            if bad_paths:
+                fail('integrity_manifest_structure',
+                     'invalid integrity paths: '
+                     + ', '.join(sorted(set(bad_paths))[:10]))
+            if mismatches:
+                fail('integrity_mismatch',
+                     f'{len(mismatches)} integrity records do not match '
+                     'the files on disk; examples: '
+                     + ', '.join(sorted(set(mismatches))[:10]))
+            coverage = {'index.html', '404.html',
+                        'assets/js/app.js', 'assets/js/search.js',
+                        'assets/js/update-notice.js', 'assets/css/main.css'}
+            coverage.update(STANDALONE)
+            coverage.update('data/' + name for name in REQUIRED_JSON)
+            im = parsed_core.get('issues-manifest.json')
+            if isinstance(im, dict):
+                for key in ('issues', 'extras'):
+                    if isinstance(im.get(key), list):
+                        coverage.update(
+                            i['sourcePath'] for i in im[key]
+                            if isinstance(i, dict)
+                            and _is_str(i.get('sourcePath')))
+            um = parsed_core.get('updates-manifest.json')
+            if isinstance(um, dict) and isinstance(um.get('items'), list):
+                for it in um['items']:
+                    if isinstance(it, dict) and _is_str(it.get('url')):
+                        tail = urlsplit(it['url']).path.rsplit('/', 1)[-1]
+                        if tail.endswith('.html'):
+                            coverage.add(tail)
+            missing_entries = sorted(coverage - set(listed))
+            if missing_entries:
+                fail('missing_integrity_entry',
+                     f'{len(missing_entries)} core files absent from '
+                     'integrity-manifest.json; examples: '
+                     + ', '.join(missing_entries[:10]))
+            stats['integrity_files_checked'] = len(listed)
 
     # O025: update-notice ?v= stamp is a content hash, not buildVersion;
     # recompute sha256(file)[:8] exactly as build.mjs stamps it.

@@ -1,15 +1,15 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-38d7bccc",
-  "generatedAt": "2026-12-06T08:59:02+00:00",
+  "buildVersion": "v6-a-b93af53c",
+  "generatedAt": "2026-12-06T09:28:01+00:00",
   "failures": [],
   "warnings": [],
   "stats": {
-    "html_size_bytes": 173572,
-    "id_count": 96,
+    "html_size_bytes": 175528,
+    "id_count": 97,
     "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-38d7bccc",
+    "buildVersion": "v6-a-b93af53c",
     "rss_items": 37,
     "sitemap_entries": 42,
     "html_pages_checked": 7,
@@ -17,7 +17,8 @@
     "missing_resources": 0,
     "invalid_resources": 0,
     "broken_anchors": 0,
-    "json_files": 8
+    "json_files": 8,
+    "integrity_files_checked": 129
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }

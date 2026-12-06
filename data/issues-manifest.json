@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-38d7bccc",
+  "buildVersion": "v6-a-b93af53c",
   "deployMode": "split-static",
   "totalIssues": 36,
   "issues": [
@@ -621,6 +621,7 @@
       "date": "2026-12-01",
       "title": "雨梦 · 朝间读物 · 2026年12月01日",
       "cutoffLabel": "11:00",
+      "contentModifiedAt": "2026-12-06",
       "sourcePath": "data/issues/031.html",
       "anchors": [
         "view-2026-12-01",
@@ -914,6 +915,7 @@
         "fl-height",
         "fl-weight",
         "fl-activity",
+        "fl-scopeConfirm",
         "fl-calcBtn",
         "fl-saveOpt",
         "fl-clearBtn",

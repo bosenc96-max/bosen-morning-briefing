@@ -1620,6 +1620,10 @@ function main() {
     'assets/js/app.js', 'assets/js/search.js',
     'data/issues-manifest.json', 'data/search-index.json', 'data/collections.json',
     'data/updates-manifest.json', 'assets/js/update-notice.js',
+    /* R2-O105: rss/sitemap meta join integrity coverage; the quality
+       gate's core coverage set requires every required JSON listed. */
+    ...(fs.existsSync(path.join(ROOT, 'data/rss-meta.json')) ? ['data/rss-meta.json'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'data/sitemap-meta.json')) ? ['data/sitemap-meta.json'] : []),
     ...issuesData.map((i) => i.file),
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
