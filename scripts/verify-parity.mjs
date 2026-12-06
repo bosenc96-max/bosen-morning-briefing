@@ -163,11 +163,35 @@ function checkTagBalance(html, label) {
 // D18：CDN / 外部资源检查。
 function checkZeroCdn(html, cssList, jsList, inlineScripts) {
   const violations = [];
-  const assetRe = [
-    ...[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)].map((m) => `script src=${m[1]}`),
-    ...[...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/gi)].map((m) => `stylesheet href=${m[1]}`),
-    ...[...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)].map((m) => `img src=${m[1]}`),
-  ];
+  // R2-O201/O202: attribute values may be double-quoted,
+  // single-quoted or unquoted, with whitespace around '='; srcset
+  // carries a comma-separated candidate list. Parse tags and
+  // attributes generically instead of double-quote-only regexes.
+  const attrVal = (tagText, name) => {
+    const m = tagText.match(new RegExp(
+      '\\b' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s"\'>]+))', 'i'));
+    return m ? (m[1] ?? m[2] ?? m[3] ?? '') : null;
+  };
+  const srcsetUrls = (value) => (value || '').split(',')
+    .map((c) => c.trim().split(/\s+/)[0]).filter(Boolean);
+  const assetRe = [];
+  for (const m of html.matchAll(/<(script|link|img|source)\b[^>]*>/gi)) {
+    const tag = m[1].toLowerCase();
+    const tagText = m[0];
+    if (tag === 'link') {
+      const rel = (attrVal(tagText, 'rel') || '').toLowerCase().split(/\s+/);
+      if (!rel.some((r) => ['stylesheet', 'icon', 'apple-touch-icon',
+                             'manifest', 'preload', 'modulepreload'].includes(r))) continue;
+      const href = attrVal(tagText, 'href');
+      if (href) assetRe.push(`link href=${href}`);
+      continue;
+    }
+    const src = attrVal(tagText, 'src');
+    if (src) assetRe.push(`${tag} src=${src}`);
+    for (const u of srcsetUrls(attrVal(tagText, 'srcset'))) {
+      assetRe.push(`${tag} srcset=${u}`);
+    }
+  }
   for (const ref of assetRe) {
     const url = ref.split('=').slice(1).join('=');
     if (/^(https?:)?\/\//i.test(url)) violations.push(`HTML 静态资源包含外部链接: ${ref}`);

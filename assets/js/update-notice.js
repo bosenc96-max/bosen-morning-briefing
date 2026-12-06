@@ -172,12 +172,26 @@
     return (baseLabel || '') + suffix;
   }
 
+  /* R2-O207: publishedAt must be timezone-bearing ISO 8601 naming a
+     real calendar date/time (Z or ±HH:MM); Date.parse alone accepts
+     naive/pure-date/non-ISO strings and rolls Feb 30 into March. */
+  function validPublishedAt(v) {
+    if (typeof v !== 'string') return false;
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(v);
+    if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5], s = +m[6];
+    var dt = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 ||
+        dt.getUTCDate() !== d || dt.getUTCHours() !== h ||
+        dt.getUTCMinutes() !== mi || dt.getUTCSeconds() !== s) return false;
+    return !Number.isNaN(Date.parse(v));
+  }
+
   function validUpdateItem(it) {
     if (!it || typeof it.id !== 'string' || !it.id ||
         typeof it.title !== 'string' || !it.title ||
         typeof it.url !== 'string' ||
-        typeof it.publishedAt !== 'string' ||
-        Number.isNaN(Date.parse(it.publishedAt))) return false;
+        !validPublishedAt(it.publishedAt)) return false;
     if (it.type !== 'extra' && it.type !== 'special' &&
         it.type !== 'tutorial') return false;
     if (it.url.indexOf(SITE_BASE_URL) !== 0) return false;
@@ -230,7 +244,8 @@
     pruneState: pruneState, classify: classify,
     addListSeen: addListSeen, boundaryEdges: boundaryEdges,
     shouldRefetch: shouldRefetch, rowAriaLabel: rowAriaLabel,
-    validUpdateItem: validUpdateItem, fetchManifestJson: fetchManifestJson,
+    validUpdateItem: validUpdateItem, validPublishedAt: validPublishedAt,
+    fetchManifestJson: fetchManifestJson,
     SITE_BASE_URL: SITE_BASE_URL,
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
@@ -390,8 +405,13 @@
     var dot = el.querySelector('.update-dot');
     var sr = el.querySelector('.update-sr-only');
     if (count > 0) {
-      if (!el.getAttribute('data-update-base-label')) {
-        el.setAttribute('data-update-base-label', el.textContent.trim());
+      /* R2-O205: align with markRow — record whether an original
+         aria-label existed and its value before first dot render. */
+      if (!el.getAttribute('data-dot-base-label')) {
+        var origDotLabel = el.getAttribute('aria-label');
+        el.setAttribute('data-dot-had-label', origDotLabel ? '1' : '0');
+        el.setAttribute('data-dot-base-label',
+          origDotLabel || el.textContent.trim());
       }
       if (!dot) {
         dot = document.createElement('span');
@@ -406,13 +426,16 @@
       }
       var srText = '（有 ' + count + ' 篇新的' + label + '待查看）';
       if (sr.textContent !== srText) sr.textContent = srText;
-      el.setAttribute('aria-label', (el.getAttribute('data-update-base-label') || el.textContent.trim()) + '，有 ' + count + ' 篇新的' + label + '待查看');
+      el.setAttribute('aria-label', (el.getAttribute('data-dot-base-label') || el.textContent.trim()) + '，有 ' + count + ' 篇新的' + label + '待查看');
     } else {
       if (dot) dot.remove();
       if (sr) sr.remove();
-      var base = el.getAttribute('data-update-base-label');
-      if (base) el.setAttribute('aria-label', base);
-      else el.removeAttribute('aria-label');
+      var base = el.getAttribute('data-dot-base-label');
+      if (el.getAttribute('data-dot-had-label') === '1' && base) {
+        el.setAttribute('aria-label', base);
+      } else {
+        el.removeAttribute('aria-label');
+      }
     }
   }
 
@@ -478,7 +501,10 @@
     }
     var item = current.banner[0];
     var restItems = current.banner.slice(1);
-    var key = item.id + '|' + restItems.map(function (i) { return i.id; }).join(',');
+    /* R2-O204: key covers every rendered field — same id with a
+       corrected title/url/type (or rest type counts) must rebuild. */
+    var key = [item.id, item.type, item.title, item.url].join('|') + '||' +
+      restItems.map(function (i) { return i.id + ':' + i.type; }).join(',');
     if (key === lastBannerKey && !host.hidden) return; /* 幂等：不变不重建 */
     lastBannerKey = key;
     host.innerHTML = '';

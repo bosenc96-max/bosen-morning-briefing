@@ -6,6 +6,12 @@
  * 现行唯一构建入口是 scripts/build.mjs；误跑本文件会以旧逻辑覆盖
  * app.js/search.js 等正式产物，复活已修复缺陷。保留仅作历史参照。
  */
+// R2-O200: hard stop -- a header comment alone does not stop a
+// mistaken run from overwriting the split build artifacts.
+if (!process.argv.includes('--force-legacy')) {
+  console.error('[DEPRECATED] 遗留构建脚本已废弃，禁止直接执行以免覆盖 split 产物，请改用 node scripts/build.mjs');
+  process.exit(1);
+}
 /**
  * scripts/build.mjs — FIXED (2026-12-03, lemon)
  * 修复小森 v1 的 D3/D6/D7/D8/D9/D10/D11/D13/D14：

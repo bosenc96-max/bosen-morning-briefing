@@ -27,6 +27,16 @@ test('O145 validUpdateItem accepts only site-base type-matched urls', () => {
   ]) assert.equal(api.validUpdateItem(bad), false, JSON.stringify(bad));
 });
 
+test('O207 publishedAt must be timezone-bearing real ISO 8601', () => {
+  for (const ok of ['2026-12-06T11:00:00+08:00', '2026-12-06T03:00:00Z',
+                    '2026-12-06T11:00:00.500+08:00'])
+    assert.equal(api.validPublishedAt(ok), true, ok);
+  for (const bad of ['2026-12-06T11:00:00', '2026-12-06', 'Dec 6 2026',
+                     '2026-02-30T11:00:00+08:00', '2026-13-01T11:00:00Z',
+                     123, null])
+    assert.equal(api.validPublishedAt(bad), false, String(bad));
+});
+
 test('O148 body-hung manifest fetch aborts at timeout and settles', async () => {
   let timerFn = null, cleared = false, seenSignal = null;
   const env = {

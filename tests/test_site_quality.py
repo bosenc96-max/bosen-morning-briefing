@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from site_quality import inspect
 
 VERSION = 'v6-a-test0001'
-NOTICE_JS = '/* update notice */\n'
+NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' */\n"
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
 RSS = '''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>https://example.org/</link><description>D</description><item><title>Day</title><link>https://example.org/#2026-12-06</link><guid>g1</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
 
@@ -69,7 +69,12 @@ class TestSiteQuality(unittest.TestCase):
         for name in STANDALONE:
             body = '<h1>x</h1><a href="#sec">s</a><section id="sec"></section>'
             if name == 'specials.html':
-                body += '<div id="list"></div>'
+                # O206 seed: card special pages match the whitelist.
+                body += ('<div id="list"></div>'
+                         '<section class="special-col" aria-labelledby="cat-biography">'
+                         '<a class="special-card" href="buffett.html">b</a></section>'
+                         '<section class="special-col" aria-labelledby="cat-events">'
+                         '<a class="special-card" href="nvidia.html">n</a></section>')
             if name == 'anime-archive.html':
                 body += '<a href="index.html#anime">back</a>'  # dynamic route
             (p / name).write_text(page(name, body), encoding='utf-8')
@@ -97,7 +102,7 @@ class TestSiteQuality(unittest.TestCase):
         (p / 'data' / 'issues' / '036.html').write_text(
             '<section id="d1206-weather"></section>', encoding='utf-8')
         (p / 'data' / 'extras' / 'breaking.html').write_text(
-            '<article id="brk-some-extra"></article>', encoding='utf-8')
+            '<article class="brk-item" id="brk-some-extra"></article>', encoding='utf-8')
         def frag_sha(rel):
             return hashlib.sha256((p / rel).read_bytes()).hexdigest()
         issue = lambda n, d: {
@@ -117,22 +122,48 @@ class TestSiteQuality(unittest.TestCase):
                             'sha256': frag_sha('data/extras/breaking.html'),
                             'anchors': ['view-breaking', 'brk-some-extra']}]},
             'search-index.json': {
-                'buildVersion': VERSION, 'totalEntries': 1,
-                'entries': [{'type': 'issue-section', 'anchorId': 'd1206-weather',
-                             'title': 'Weather', 'text': 'sunny',
-                             'date': '2026-12-06'}]},
+                'buildVersion': VERSION, 'totalEntries': 5,
+                'entries': [
+                    {'type': 'issue-section', 'issueId': '035',
+                     'viewId': 'view-2026-12-05', 'anchorId': 'd1205-weather',
+                     'title': 'Weather', 'text': 'sunny',
+                     'date': '2026-12-05'},
+                    {'type': 'issue-section', 'issueId': '036',
+                     'viewId': 'view-2026-12-06', 'anchorId': 'd1206-weather',
+                     'title': 'Weather', 'text': 'sunny',
+                     'date': '2026-12-06'},
+                    {'type': 'extra', 'moduleId': 'breaking',
+                     'viewId': 'view-breaking', 'anchorId': 'view-breaking',
+                     'title': 'breaking', 'text': 'extras', 'date': ''},
+                    {'type': 'breaking', 'ds': '', 'date': '号外',
+                     'anchorId': 'brk-some-extra',
+                     'title': 'brk-some-extra', 'text': 'extra body'},
+                    {'type': 'collection', 'group': 'reading',
+                     'ds': '2026-12-06', 'date': '清赏雅集 · Read',
+                     'anchorId': 'coll-reading-2026-12-06', 'title': 'Book',
+                     'text': 'Book 2026年12月6日',
+                     'moreBtnId': 'coll-more-reading'}]},
             'collections.json': {
                 'buildVersion': VERSION, 'totalIssues': 2, 'totalDates': 2,
                 'latestDate': '2026-12-06',
                 'dates': ['2026-12-05', '2026-12-06'],
-                'lunarByDate': {}, 'files': {}, 'byDate': {},
+                'lunarByDate': {},
+                'files': {'2026-12-05': 'data/issues/035.html',
+                          '2026-12-06': 'data/issues/036.html'},
+                'byDate': {'2026-12-05': {}, '2026-12-06': {}},
                 'groups': [{'key': 'reading', 'title': 'Read', 'note': '',
                             'total': 1,
                             'rows': [{'ds': '2026-12-06', 'title': 'Book',
                                       'sub': ''}]}],
                 'anime': {'total': 0, 'rows': []},
                 'agent': {'total': 0, 'rows': []},
-                'weeks': {'total': 0, 'spans': []}},
+                'weeks': {'total': 1, 'spans': [{
+                    'mon': '2026-11-30', 'sun': '2026-12-06',
+                    'label': '11 月 30 日 – 12 月 6 日',
+                    'days': ['2026-12-05', '2026-12-06'],
+                    'isLatest': True,
+                    'keyItems': [{'t': 'Day', 'href': '',
+                                  'ds': '2026-12-06'}]}]}},
             'updates-manifest.json': {
                 'buildVersion': VERSION,
                 'items': [{'id': 'extra-1', 'type': 'extra', 'title': 'Extra',
@@ -149,7 +180,12 @@ class TestSiteQuality(unittest.TestCase):
         }
         for name, payload in data.items():
             (p / 'data' / name).write_text(json.dumps(payload), encoding='utf-8')
+        # R2-O190 authoritative business inputs in integrity coverage.
+        (p / 'data' / 'rss-extras-meta.json').write_text(
+            json.dumps({'items': {}}), encoding='utf-8')
         (p / 'build-meta').mkdir()
+        (p / 'build-meta' / 'extract-manifest.json').write_text(
+            json.dumps({'issues': []}), encoding='utf-8')
         self.refresh_integrity(p)
         self.refresh_report(p)
 
@@ -162,6 +198,8 @@ class TestSiteQuality(unittest.TestCase):
                      'data/issues/036.html', 'data/extras/breaking.html',
                      # O105 residual static core present in the seed
                      'feed.xml', 'sitemap.xml', 'robots.txt',
+                     'data/rss-extras-meta.json',
+                     'build-meta/extract-manifest.json',
                      'favicon-32.png']
                     + STANDALONE
                     + ['data/' + n for n in (
@@ -182,9 +220,12 @@ class TestSiteQuality(unittest.TestCase):
         """Write a fresh quality-report.json describing the current
         sample, the way a site_quality.py run would (O021)."""
         _, _, stats = inspect(p)
+        im = p / 'build-meta' / 'integrity-manifest.json'
         (p / 'quality-report.json').write_text(json.dumps({
             'result': 'pass', 'buildVersion': stats.get('buildVersion'),
             'generatedAt': '2026-12-06T00:00:00+00:00',
+            'integrityManifestSha256': hashlib.sha256(
+                im.read_bytes()).hexdigest() if im.is_file() else None,
             'failures': [], 'warnings': [], 'stats': stats}), encoding='utf-8')
 
     def codes(self, errors):
@@ -363,6 +404,13 @@ class TestSiteQuality(unittest.TestCase):
                 '<a href="#d1206-weather">section</a>'
                 '<a href="#view-latest">view</a>'
                 '<a href="#ok">index id</a>', encoding='utf-8')
+            # R2-O189: a legitimately edited fragment must carry its
+            # new sha256 in issues-manifest, as the build would emit.
+            mf = p / 'data' / 'issues-manifest.json'
+            mdata = json.loads(mf.read_text(encoding='utf-8'))
+            mdata['issues'][1]['sha256'] = hashlib.sha256(
+                frag.read_bytes()).hexdigest()
+            mf.write_text(json.dumps(mdata), encoding='utf-8')
             text = (p / 'nvidia.html').read_text(encoding='utf-8')
             (p / 'nvidia.html').write_text(text.replace(
                 '</body>',
@@ -494,6 +542,12 @@ class TestSiteQuality(unittest.TestCase):
             self.assertEqual(report['result'], 'pass')
             self.assertEqual(report['buildVersion'], VERSION)
             self.assertTrue(report['generatedAt'])
+            # R2-O192: report binds the integrity-manifest bytes.
+            self.assertEqual(
+                report['integrityManifestSha256'],
+                hashlib.sha256((p / 'build-meta'
+                                / 'integrity-manifest.json')
+                               .read_bytes()).hexdigest())
             # Break a required file: exit code must go non-zero.
             (p / 'data' / 'search-index.json').unlink()
             run = subprocess.run(
@@ -600,7 +654,174 @@ class TestSiteQuality(unittest.TestCase):
             errors, _, _ = inspect(p)
             self.assertIn('integrity_manifest_structure', self.codes(errors))
 
+    # ---- O189-O192 (batch 42): hash cross-checks + report binding ----
+    def test_fragment_hash_cross_check_fails(self):
+        # T42-01: wrong-but-well-formed fragment sha256 with the
+        # outer integrity record refreshed must still be refused.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues-manifest.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['issues'][0]['sha256'] = '0' * 64
+            f.write_text(json.dumps(data), encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            errors, _, _ = inspect(p)
+            self.assertIn('fragment_hash_mismatch', self.codes(errors))
+        # T42-02: fragment content changed without updating the
+        # manifest record (outer integrity refreshed) is refused.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            frag = p / 'data' / 'extras' / 'breaking.html'
+            frag.write_text(frag.read_text(encoding='utf-8')
+                            + '<!-- tampered -->', encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            errors, _, _ = inspect(p)
+            self.assertIn('fragment_hash_mismatch', self.codes(errors))
+
+    def test_authoritative_input_integrity_record_deletion_fails(self):
+        # T42-03/04 (O190): deleting either authoritative input's
+        # integrity record must hard-fail, not bypass coverage.
+        for rel in ('data/rss-extras-meta.json',
+                    'build-meta/extract-manifest.json'):
+            with self.subTest(rel=rel), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                f = p / 'build-meta' / 'integrity-manifest.json'
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data['files'] = [r for r in data['files']
+                                 if r['path'] != rel]
+                f.write_text(json.dumps(data), encoding='utf-8')
+                self.refresh_report(p)
+                errors, _, _ = inspect(p)
+                self.assertIn('missing_integrity_entry',
+                              self.codes(errors), rel)
+
+    def test_home_lastmod_follows_content_modified_at(self):
+        # T42-05 (O191): a historical correction after the latest
+        # issue date moves the expected homepage lastmod.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues-manifest.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['issues'][0]['contentModifiedAt'] = '2026-12-07'
+            f.write_text(json.dumps(data), encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            errors, _, _ = inspect(p)
+            self.assertIn('sitemap_home_lastmod_stale', self.codes(errors))
+            entries = [(loc, '2026-12-07' if loc == BASE + '/' else lm)
+                       for loc, lm in SITEMAP_ENTRIES]
+            (p / 'sitemap.xml').write_text(sitemap(entries),
+                                           encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            errors, _, _ = inspect(p)
+            self.assertNotIn('sitemap_home_lastmod_stale',
+                             self.codes(errors))
+
+    def test_report_binds_integrity_manifest_sha(self):
+        # T42-06 (O192): tampering with integrity-manifest content
+        # that stats/buildVersion cannot see makes the committed
+        # report stale.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'build-meta' / 'integrity-manifest.json'
+            data = json.loads(f.read_text(encoding='utf-8'))
+            data['files'][0]['lines'] = 999999
+            f.write_text(json.dumps(data), encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('stale_quality_report', self.codes(errors))
+        # T42-07: old-format report without the binding field.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            report = json.loads(
+                (p / 'quality-report.json').read_text(encoding='utf-8'))
+            del report['integrityManifestSha256']
+            (p / 'quality-report.json').write_text(json.dumps(report),
+                                                   encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('stale_quality_report', self.codes(errors))
+
     # ---- O106: dynamic routes must hit real targets ----
+
+    def _mutate_json(self, p, name, fn):
+        f = p / 'data' / name
+        data = json.loads(f.read_text(encoding='utf-8'))
+        fn(data)
+        f.write_text(json.dumps(data), encoding='utf-8')
+        self.refresh_integrity(p)
+        self.refresh_report(p)
+
+    def test_collections_dates_reconcile_both_ways(self):
+        # T43 O193: missing / ghost / duplicate archive dates fail
+        # even with the outer integrity record refreshed.
+        for mutate in (
+                lambda d: d.update(dates=['2026-12-06'], totalDates=1),
+                lambda d: d.update(
+                    dates=['2026-12-05', '2026-12-06', '2026-12-07'],
+                    totalDates=3),
+                lambda d: d.update(
+                    dates=['2026-12-05', '2026-12-06', '2026-12-06'],
+                    totalDates=3)):
+            with TemporaryDirectory() as td:
+                p = Path(td)
+                self.seed(p)
+                self._mutate_json(p, 'collections.json', mutate)
+                errors, _, _ = inspect(p)
+                self.assertTrue(
+                    {'derived_data_mismatch', 'json_schema'}
+                    & set(self.codes(errors)), self.codes(errors))
+
+    def test_search_issue_id_and_collection_title_cross_checked(self):
+        # T43 O194/O195: issueId 999 and a retitled collection row
+        # fail despite refreshed integrity records.
+        with TemporaryDirectory() as td:
+            p = Path(td)
+            self.seed(p)
+            self._mutate_json(
+                p, 'search-index.json',
+                lambda d: d['entries'][1].update(issueId='999'))
+            errors, _, _ = inspect(p)
+            self.assertIn('derived_data_mismatch', self.codes(errors))
+        with TemporaryDirectory() as td:
+            p = Path(td)
+            self.seed(p)
+            self._mutate_json(
+                p, 'search-index.json',
+                lambda d: d['entries'][4].update(title='Forged'))
+            errors, _, _ = inspect(p)
+            self.assertIn('derived_data_mismatch', self.codes(errors))
+
+    def test_weeks_partition_contract(self):
+        # T43 O196: same day in two weeks / wrong latest flag fail.
+        with TemporaryDirectory() as td:
+            p = Path(td)
+            self.seed(p)
+            def dup(d):
+                d['weeks'] = {'total': 2, 'spans': [
+                    {'mon': '2026-11-23', 'sun': '2026-11-29',
+                     'label': 'x', 'days': ['2026-12-05'],
+                     'isLatest': False, 'keyItems': []},
+                    d['weeks']['spans'][0]]}
+            self._mutate_json(p, 'collections.json', dup)
+            errors, _, _ = inspect(p)
+            self.assertIn('derived_data_mismatch', self.codes(errors))
+        with TemporaryDirectory() as td:
+            p = Path(td)
+            self.seed(p)
+            self._mutate_json(
+                p, 'collections.json',
+                lambda d: d['weeks']['spans'][0].update(isLatest=False))
+            errors, _, _ = inspect(p)
+            self.assertIn('derived_data_mismatch', self.codes(errors))
+
     def test_fake_dynamic_routes_fail(self):
         with TemporaryDirectory() as d:
             p = Path(d)
@@ -767,6 +988,27 @@ class TestSiteQuality(unittest.TestCase):
                 self.assertIn('json_schema', self.codes(errors),
                               f'{type_} {url} must fail schema')
 
+    # ---- O206/O207: special whitelist cross-check + publishedAt ----
+    def test_special_whitelist_and_published_at(self):
+        with TemporaryDirectory() as d:
+            p = Path(d); self.seed(p)
+            text = (p / 'specials.html').read_text(encoding='utf-8')
+            (p / 'specials.html').write_text(
+                text.replace('href="nvidia.html"', 'href="new-special.html"'),
+                encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertIn('special_whitelist_mismatch', self.codes(errors))
+        for bad in ('2026-12-06T11:00:00', '2026-12-06', 'Dec 6 2026',
+                    '2026-02-30T11:00:00+08:00'):
+            with self.subTest(publishedAt=bad), TemporaryDirectory() as d:
+                p = Path(d); self.seed(p)
+                f = p / 'data' / 'updates-manifest.json'
+                data = json.loads(f.read_text(encoding='utf-8'))
+                data['items'][0]['publishedAt'] = bad
+                f.write_text(json.dumps(data), encoding='utf-8')
+                errors, _, _ = inspect(p)
+                self.assertIn('json_schema', self.codes(errors), bad)
+
     # ---- O147: sensitive scan covers json/js/xml/css ----
     def test_sensitive_detail_in_data_and_code_files_fails(self):
         probe = 'probe@' + 'gma' + 'il.com'
@@ -783,6 +1025,106 @@ class TestSiteQuality(unittest.TestCase):
                 # Report names path + category only, never the value.
                 for e in errors:
                     self.assertNotIn(probe, e['message'])
+
+
+    # ---- O201/O202: zero-CDN gate in the formal checker ----
+    def test_external_cdn_assets_fail(self):
+        def inject(html):
+            def mutate(p):
+                text = (p / 'index.html').read_text(encoding='utf-8')
+                (p / 'index.html').write_text(
+                    text.replace('</body>', html + '</body>'),
+                    encoding='utf-8')
+            return mutate
+
+        def css_url(p):
+            (p / 'assets' / 'css' / 'main.css').write_text(
+                "@import url('https://cdn.example.com/x.css');\n",
+                encoding='utf-8')
+
+        def js_external(p):
+            f = p / 'assets' / 'js' / 'app.js'
+            f.write_text(f.read_text(encoding='utf-8')
+                         + 'fetch("https://cdn.example.com/x.js");\n',
+                         encoding='utf-8')
+
+        cases = {
+            'single-quoted script': inject(
+                "<script src='https://cdn.example.com/x.js'></script>"),
+            'unquoted img': inject(
+                '<img src=https://cdn.example.com/x.png>'),
+            'spaced equals stylesheet': inject(
+                '<link rel = "stylesheet" '
+                'href = "https://cdn.example.com/x.css">'),
+            'srcset candidate': inject(
+                '<img src="favicon-32.png" '
+                'srcset="favicon-32.png 1x, '
+                '//cdn.example.com/x@2x.png 2x">'),
+            'protocol-relative source': inject(
+                '<source src="//cdn.example.com/x.mp4">'),
+            'css url': css_url,
+            'js external url': js_external,
+        }
+        for label, mutate in cases.items():
+            with self.subTest(case=label), TemporaryDirectory() as d:
+                p = Path(d)
+                self.seed(p)
+                mutate(p)
+                # Refreshing the outer integrity record must not
+                # launder an external asset past the gate.
+                self.refresh_integrity(p)
+                errors, _, stats = inspect(p)
+                self.assertIn('external_cdn_asset', self.codes(errors),
+                              f'{label} must fail the zero-CDN gate')
+                self.assertGreaterEqual(stats['external_cdn_assets'], 1)
+
+    def test_content_links_are_not_cdn_assets(self):
+        # Ordinary <a> news links stay exempt; only static assets
+        # are judged by the zero-CDN contract.
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            text = (p / 'index.html').read_text(encoding='utf-8')
+            (p / 'index.html').write_text(text.replace(
+                '</body>',
+                '<a href="https://example.com/news">news</a></body>'),
+                encoding='utf-8')
+            self.refresh_integrity(p)
+            self.refresh_report(p)
+            errors, warnings, stats = inspect(p)
+            self.assertEqual(errors, [])
+            self.assertEqual(stats['external_cdn_assets'], 0)
+
+
+class TestLegacyAndWorkflowGuards(unittest.TestCase):
+    """R2-O200/O203 static contracts over the real repo files.
+
+    The legacy scripts are never executed here: if the guard were
+    removed, running one would overwrite the split artifacts.
+    Static presence is the regression pin.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = Path(__file__).resolve().parents[1]
+
+    def test_legacy_build_scripts_hard_stop(self):
+        for name in ('build-appjs.mjs', 'build-v1-22parts.mjs'):
+            text = (self.root / 'scripts' / name).read_text(
+                encoding='utf-8')
+            self.assertIn("process.argv.includes('--force-legacy')",
+                          text, name)
+            self.assertIn('process.exit(1)', text, name)
+            # Guard sits before any artifact write.
+            self.assertLess(text.index('--force-legacy'),
+                            text.index('writeFileSync'), name)
+
+    def test_workflow_runs_js_runtime_tests(self):
+        text = (self.root / '.github' / 'workflows'
+                / 'site-quality.yml').read_text(encoding='utf-8')
+        self.assertIn('Run JS runtime tests', text)
+        self.assertIn('tests/*.mjs', text)
+        self.assertIn('--verify-report --strict', text)
 
 
 class TestPanelLifecycleContract(unittest.TestCase):

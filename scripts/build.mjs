@@ -17,7 +17,7 @@
  *       新期摘要必须由 data/rss-meta.json 的 pending 提供，缺失即报错。
  *   D9: 号外 feed 项来自 data/rss-extras-meta.json（extract 自旧 feed 生成），
  *       不再依赖不存在即静默丢弃的文件；新号外按“同日 issue 项之后”插入。
- *   D10: 生成 sitemap.xml（首页 lastmod=最新期日期，期数 URL 升序追加，
+ *   D10: 生成 sitemap.xml（首页 lastmod=max(最新期日期, 全部 contentModifiedAt)，
  *       另含 specials/buffett/nvidia/tutorial/anime-archive 五个独立页）。
  *   D11: 6 处模板占位符强校验——缺失/重复即报错；替换后残留 {{...}} 即报错；
  *       替换一律用函数式 replacer，避免内容中的 $& 等被误解释。
@@ -514,6 +514,19 @@ function buildCollectionsData(issuesData, extrasData) {
   }
   if (!dates.length) fail('预生成合集：归档条目为 0');
   dates.sort();
+  // R2-O193: archive dates and issue dates must reconcile exactly
+  // both ways (no missing issue, no ghost date, no duplicates), so
+  // totalIssues/totalDates can never describe different sets.
+  if (new Set(dates).size !== dates.length) fail('预生成合集：归档日期有重复');
+  const issueDates = issuesData.map((i) => i.date);
+  if (new Set(issueDates).size !== issueDates.length) fail('预生成合集：期数清单日期有重复');
+  const dateSet = new Set(dates);
+  const issueDateSet = new Set(issueDates);
+  const missingDates = issueDates.filter((d) => !dateSet.has(d));
+  const ghostDates = dates.filter((d) => !issueDateSet.has(d));
+  if (missingDates.length || ghostDates.length) {
+    fail(`预生成合集：归档日期与期数清单不一致（缺 ${missingDates.join(',') || '无'}；多 ${ghostDates.join(',') || '无'}）`);
+  }
   const byDateIssue = Object.fromEntries(issuesData.map((i) => [i.date, i]));
   const latestDate = issuesData.map((i) => i.date).sort().pop();
   const data = {};
@@ -548,6 +561,31 @@ function buildCollectionsData(issuesData, extrasData) {
   for (let i = 0; i < dates.length; i++) {
     const e = data[dates[i]];
     if (e && e.agent) { agentRows.push({ ds: dates[i], title: e.agent.title, sub: e.agent.sub || '', tool: e.agent.tool || '' }); }
+  }
+  // R2-O197: declarative extraction contract. The five collection
+  // groups and anime are mandatory every issue; Agent is mandatory
+  // from its first column issue (019, 2026-11-19) onward, earlier
+  // issues legitimately have no Agent column. A null extraction
+  // inside the mandatory range is a format failure, never a silent
+  // skip. Any future one-off exception must be registered here with
+  // a reason; unregistered absence blocks the build.
+  const AGENT_FIRST_DATE = '2026-11-19';
+  const EXTRACTION_EXCEPTIONS = new Set([
+    // 'YYYY-MM-DD:key' entries only, each with a comment giving the reason.
+  ]);
+  const mandatory = [
+    ['reading', () => true], ['song', () => true], ['poem', () => true],
+    ['quoteColl', () => true], ['astronomy', () => true], ['anime', () => true],
+    ['agent', (ds) => ds >= AGENT_FIRST_DATE],
+  ];
+  for (const ds of dates) {
+    for (const [key, required] of mandatory) {
+      if (!required(ds) || EXTRACTION_EXCEPTIONS.has(`${ds}:${key}`)) continue;
+      const v = data[ds] && data[ds][key];
+      if (!v || !String(v.title || '').trim()) {
+        fail(`预生成合集：${ds} 的 ${key} 提取为空（必备栏目缺失或格式失效，拒绝静默跳过）`);
+      }
+    }
   }
   const spans = pregenAllWindows(dates);
   const weeks = {
@@ -708,6 +746,13 @@ function deriveUpdatesManifest() {
       let k;
       while ((k = cardRe.exec(c[2])) !== null) {
         const href = k[1];
+        /* R2-O206 (plan b): explicit special-page whitelist stays the
+           controlled boundary; a new special page must sync it in
+           update-notice.js + site_quality.py or the build fails here. */
+        if (type === 'special' &&
+            !['specials.html', 'buffett.html', 'nvidia.html'].includes(href)) {
+          fail(`updates-manifest：特刊页 ${href} 不在白名单内，新增特刊须同步 assets/js/update-notice.js 与 scripts/site_quality.py 两处白名单`);
+        }
         const titleM = k[2].match(/<h3 class="special-card-title">([\s\S]*?)<\/h3>/);
         if (!titleM) fail(`updates-manifest：specials.html 卡片 ${href} 缺标题`);
         const slug = href.replace(/\.html$/, '').replace(/[^a-z0-9-]/gi, '-');
@@ -1582,7 +1627,7 @@ function main() {
   // ---- 5b. updates-manifest.json（先派生，sitemap 独立页 lastmod 要用）----
   const updatesItems = deriveUpdatesManifest();
 
-  // ---- 5. sitemap.xml（首页 lastmod=最新期日期；含五个独立页）----
+  // ---- 5. sitemap.xml（首页 lastmod 见 R2-O191；含五个独立页）----
   if (!fs.existsSync(path.join(ROOT, 'data/sitemap-meta.json'))) {
     fail('缺少 data/sitemap-meta.json：extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复该文件，勿运行归档脚本。');
   }
@@ -1590,27 +1635,22 @@ function main() {
   const latestIssueDate = issuesData.map((i) => i.date).sort().at(-1);
   const smRaw = (loc, lastmod, changefreq, priority) =>
     `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
-  // R2-O022：历史期次 lastmod = max(发布日, contentModifiedAt)——有真实
-  // 正文修改记录（extract-manifest 可选字段）才后移，无记录保持发布日，
-  // 严禁用构建时间/mtime 伪造；sitemap-meta 存量条目同样按此口径重算，
-  // 不再永久冻结在发布日。存量回填只填有整改记录的期次，查不到不编。
-  const issueByLoc = new Map(issuesData.map((it) => [`${SITE_BASE_URL}#${it.date}`, it]));
-  const issueLastmod = (it) => (it.contentModifiedAt && it.contentModifiedAt > it.date
-    ? it.contentModifiedAt : it.date);
+  // R2-O022/R2-O191：有真实正文修改记录（extract-manifest 可选字段
+  // contentModifiedAt）才后移，严禁用构建时间/mtime 伪造；存量回填只填
+  // 有整改记录的期次，查不到不编。方案 A 后逐期 hash 条目不再发射，
+  // 首页承载全部期次内容，其 lastmod = max(最新期发布日, 全部期次
+  // contentModifiedAt 最大值)——只更正历史期、不发新刊时首页 lastmod
+  // 也随之推进（旧 issueByLoc/issueLastmod 分支因过滤 # 后不可达，已删）。
+  const homeLastmod = [latestIssueDate,
+    ...issuesData.map((it) => it.contentModifiedAt).filter(Boolean),
+  ].sort().at(-1);
   // R2-O143 方案A（Mint/Bosen 2026-12-06）：搜索引擎忽略 sitemap 中
   // 的 #fragment，36 条 #日期 与首页重复提交无收益；只输出首页与
   // 独立页真实 URL。sitemap-meta 存量保留作历史记录，不再发射 hash 条目，
   // 新期也不再追加 hash 条目（真独立页 SEO 另立项时再恢复逐期 URL）。
   const smUrls = sitemapMeta.urls.filter((u) => !u.loc.includes('#')).map((u) => {
     if (u.loc === SITE_BASE_URL) {
-      return { ...u, lastmod: latestIssueDate, raw: smRaw(u.loc, latestIssueDate, u.changefreq || 'daily', u.priority || '1.0') };
-    }
-    const it = issueByLoc.get(u.loc);
-    if (it) {
-      const lastmod = issueLastmod(it) > (u.lastmod || '') ? issueLastmod(it) : u.lastmod;
-      if (lastmod !== u.lastmod) {
-        return { ...u, lastmod, raw: smRaw(u.loc, lastmod, u.changefreq || 'weekly', u.priority || '0.8') };
-      }
+      return { ...u, lastmod: homeLastmod, raw: smRaw(u.loc, homeLastmod, u.changefreq || 'daily', u.priority || '1.0') };
     }
     return u;
   });
@@ -1694,6 +1734,12 @@ function main() {
        gate's core coverage set requires every required JSON listed. */
     ...(fs.existsSync(path.join(ROOT, 'data/rss-meta.json')) ? ['data/rss-meta.json'] : []),
     ...(fs.existsSync(path.join(ROOT, 'data/sitemap-meta.json')) ? ['data/sitemap-meta.json'] : []),
+    /* R2-O190: the other two authoritative business inputs that feed
+       the buildVersion hash (rss-extras-meta decides extra feed
+       items, extract-manifest decides issue/panel/cutoff mapping)
+       join integrity coverage, same existence gate as rss-meta. */
+    ...(fs.existsSync(path.join(ROOT, 'data/rss-extras-meta.json')) ? ['data/rss-extras-meta.json'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'build-meta/extract-manifest.json')) ? ['build-meta/extract-manifest.json'] : []),
     ...issuesData.map((i) => i.file),
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),

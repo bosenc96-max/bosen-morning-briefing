@@ -24,7 +24,9 @@ R2 batch F/H (O021/O024-O027) hardening:
   CI's artifact copy is the independent recheck).
 - Sitemap lastmod: strict YYYY-MM-DD calendar dates, present on every
   entry, never earlier than the issue date in a #YYYY-MM-DD loc, and
-  the homepage lastmod never earlier than the latest issue date.
+  the homepage lastmod equals max(latest issue date, every recorded
+  contentModifiedAt) (R2-O191: the homepage carries all issues, so a
+  historical correction moves it even without a new issue).
   A future lastmod only warns (CI runs in UTC; a Beijing-dated issue
   can legitimately be "tomorrow" there for a few hours).
 
@@ -56,6 +58,27 @@ R2 batch 27 residuals:
 - O109: issues-manifest issue/extra records carry the fragment
   sha256 the loader verifies at runtime; schema requires it.
 
+R2 batch 42 (O189-O192) hardening:
+- O189: issues-manifest fragment sha256 records are cross-verified
+  against the actual fragment files on disk (fragment_hash_mismatch),
+  closing the gap between the runtime loader hash and the offline
+  integrity manifest.
+- O190: the two remaining authoritative business inputs
+  (data/rss-extras-meta.json, build-meta/extract-manifest.json) join
+  the integrity core coverage set when present on disk.
+- O192: quality-report.json binds integrityManifestSha256 (sha256 of
+  the integrity-manifest file bytes); verify mode recomputes it and
+  a missing/mismatched field counts as stale.
+
+R2 batch 43 (O193-O197) hardening:
+- O193/O196: collections dates reconcile exactly with issue dates
+  both ways; weeks form a disjoint partition of all issue dates
+  with Monday-Sunday bounds and exactly one latest week.
+- O194/O195: search entries are cross-verified by type against
+  issues-manifest, issue/extra fragments and collections rows
+  (anchor, issueId, title, ds, group, moreBtnId recomputed), so a
+  well-formed but wrong reference cannot pass offline.
+
 R2 batch 35 (O144/O145/O147) hardening:
 - O144: resource refs get a URL-safety check separate from the
   existence check: scheme normalised (strip, tab/CR/LF removed,
@@ -67,10 +90,19 @@ R2 batch 35 (O144/O145/O147) hardening:
   special/tutorial -> site .html page).
 - O147: the public sensitive-detail scan covers all shipped text
   source suffixes, not only md/html, with this file itself excluded.
+
+R2 batch 45 (O200-O203) hardening:
+- O201/O202: zero-CDN gate in the formal checker (previously only
+  the manual verify-parity tool, double-quote-only): static asset
+  refs (script/link/img/source/video/audio/iframe/embed src, href,
+  srcset candidates) must not point at an external origin, CSS
+  url() must not be external, and shipped JS must not reference
+  external URLs or known CDN hosts (own site origin excepted).
+  Ordinary <a> content links are not static assets and stay exempt.
 """
 import argparse
 from collections import Counter
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -118,6 +150,7 @@ class SiteParser(HTMLParser):
         self.viewport = False
         self.masthead = False
         self.resources = []
+        self.asset_refs = []
         self.dup_attrs = []
         self.blank_no_noopener = []
 
@@ -130,6 +163,26 @@ class SiteParser(HTMLParser):
         for attr in ('src', 'href'):
             if attr in attrs and tag in ('script', 'link', 'img', 'a', 'source'):
                 self.resources.append(attrs[attr])
+        # R2-O201/O202: static-asset refs for the zero-CDN gate.
+        # HTMLParser normalises single/double/unquoted values and
+        # whitespace around '=', so no quote-style regex is needed.
+        if tag in ('script', 'img', 'source', 'video', 'audio',
+                   'iframe', 'embed', 'track', 'input'):
+            if attrs.get('src'):
+                self.asset_refs.append((tag, 'src', attrs['src']))
+            if attrs.get('poster'):
+                self.asset_refs.append((tag, 'poster', attrs['poster']))
+        if tag in ('img', 'source') and attrs.get('srcset'):
+            for cand in attrs['srcset'].split(','):
+                url = cand.strip().split()[0] if cand.strip() else ''
+                if url:
+                    self.asset_refs.append((tag, 'srcset', url))
+        if tag == 'link' and attrs.get('href'):
+            rel = (attrs.get('rel') or '').lower().split()
+            if any(r in ('stylesheet', 'icon', 'apple-touch-icon',
+                         'manifest', 'preload', 'modulepreload')
+                   for r in rel):
+                self.asset_refs.append((tag, 'href', attrs['href']))
         if tag == 'html' and attrs.get('lang'):
             self.lang = True
         if tag == 'meta':
@@ -186,6 +239,24 @@ def _unsafe_scheme(ref):
     if scheme == 'data' and norm.lower().startswith('data:image/'):
         return None
     return scheme
+
+
+def _valid_published_at(v):
+    """O207: timezone-bearing ISO 8601 (Z or ±HH:MM) naming a real
+    calendar date/time; same calibre as update-notice.js."""
+    if not isinstance(v, str):
+        return False
+    m = re.fullmatch(
+        r'(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})'
+        r'(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})', v)
+    if not m:
+        return False
+    import datetime as _dt
+    try:
+        _dt.datetime(*(int(x) for x in m.groups()))
+    except ValueError:
+        return False
+    return True
 
 
 def _valid_update_url(type_, url):
@@ -377,6 +448,9 @@ def _schema_errors(name, data):
                     need(_valid_update_url(it.get('type'), it.get('url')),
                          f'items[{i}].url must be a site-base URL '
                          'matching its type')
+                    need(_valid_published_at(it.get('publishedAt')),
+                         f'items[{i}].publishedAt must be timezone-'
+                         'bearing ISO 8601 naming a real date')
             unique([i.get('id') for i in items if isinstance(i, dict)],
                    'items[].id')
     elif name == 'rss-meta.json':
@@ -456,6 +530,40 @@ def inspect(root, verify_report=True):
     # View slugs (latest/archive/anime/...) are router hashes backed by
     # view-<slug> panels; derive the whitelist from the panels present.
     view_slugs = {i[5:] for i in ids if i.startswith('view-')}
+
+    # O206 (plan b): specials.html card-derived special pages must
+    # exactly match the explicit whitelist kept in update-notice.js
+    # and _valid_update_url above; a new special page fails here
+    # with the sync locations named, never silently drops reminders.
+    _special_whitelist = {'specials.html', 'buffett.html', 'nvidia.html'}
+    try:
+        _specials_text = (root / 'specials.html').read_text(
+            encoding='utf-8-sig')
+        _card_pages = set()
+        for _cm in re.finditer(
+                r'<section class="special-col" '
+                r'aria-labelledby="cat-(biography|events)">'
+                r'([\s\S]*?)(?=<section class="special-col"|</main>|</body>|$)',
+                _specials_text):
+            _card_pages.update(re.findall(
+                r'<a class="special-card" href="([^"]+\.html)">',
+                _cm.group(2)))
+        if _card_pages | {'specials.html'} != _special_whitelist:
+            fail('special_whitelist_mismatch',
+                 'specials.html card special pages '
+                 f'{sorted(_card_pages)} do not match whitelist '
+                 f'{sorted(_special_whitelist)}; sync '
+                 'assets/js/update-notice.js and '
+                 'scripts/site_quality.py whitelists')
+        _notice_text = (root / 'assets' / 'js' / 'update-notice.js') \
+            .read_text(encoding='utf-8-sig')
+        for _p in sorted(_special_whitelist):
+            if f"'{_p}'" not in _notice_text:
+                fail('special_whitelist_mismatch',
+                     f'update-notice.js whitelist missing {_p}')
+    except (OSError, UnicodeError) as e:
+        fail('special_whitelist_mismatch',
+             f'cannot cross-check special whitelist: {e}')
 
     # O106: real dynamic-route target sets. Issue dates come from the
     # manifest; section ids from the parsed fragments; brk- ids only
@@ -675,9 +783,40 @@ def inspect(root, verify_report=True):
                         fail('sitemap_lastmod_before_issue',
                              f'Sitemap lastmod {lastmod} earlier than issue date '
                              f'{u.fragment}: ' + loc[:100])
-            # Homepage lastmod must not lag the latest issue date.
-            if issue_dates:
-                latest_issue = max(issue_dates)
+            # R2-O191: homepage lastmod contract. The homepage carries
+            # every issue (hash routing), so its lastmod is
+            # max(latest issue date, all recorded contentModifiedAt)
+            # from issues-manifest -- a historical correction moves
+            # it even when no new issue is published. Only real
+            # recorded dates count; never build time. A malformed
+            # manifest is failed by the schema check below, not
+            # trusted here.
+            home_expected = None
+            try:
+                _im_home = json.loads(
+                    (root / 'data' / 'issues-manifest.json')
+                    .read_text(encoding='utf-8'))
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                _im_home = None
+            if isinstance(_im_home, dict) \
+                    and isinstance(_im_home.get('issues'), list):
+                recorded = []
+                for it in _im_home['issues']:
+                    if not isinstance(it, dict):
+                        continue
+                    for key in ('date', 'contentModifiedAt'):
+                        val = it.get(key)
+                        if _is_str(val) and re.fullmatch(
+                                r'\d{4}-\d{2}-\d{2}', val):
+                            try:
+                                recorded.append(date.fromisoformat(val))
+                            except ValueError:
+                                pass
+                if recorded:
+                    home_expected = max(recorded)
+            if home_expected is None and issue_dates:
+                home_expected = max(issue_dates)
+            if home_expected is not None:
                 for loc, lastmod in entries:
                     u = urlsplit(loc)
                     if u.fragment:
@@ -685,10 +824,11 @@ def inspect(root, verify_report=True):
                     if u.path.rstrip('/').endswith('bosen-morning-briefing') or u.path in ('', '/'):
                         if re.fullmatch(r'\d{4}-\d{2}-\d{2}', lastmod or ''):
                             try:
-                                if date.fromisoformat(lastmod) < latest_issue:
+                                if date.fromisoformat(lastmod) != home_expected:
                                     fail('sitemap_home_lastmod_stale',
-                                         f'Homepage lastmod {lastmod} earlier than '
-                                         f'latest issue {latest_issue.isoformat()}')
+                                         f'Homepage lastmod {lastmod} != '
+                                         f'max(latest issue, contentModifiedAt) '
+                                         f'{home_expected.isoformat()}')
                             except ValueError:
                                 pass
             for name in STANDALONE:
@@ -918,6 +1058,60 @@ def inspect(root, verify_report=True):
     stats['invalid_resources'] = len(invalid_res)
     stats['broken_anchors'] = len(broken_anchors)
 
+    # R2-O201/O202: zero-CDN gate (formal checker, same calibre as
+    # verify-parity checkZeroCdn). External static assets fail even
+    # when the integrity record was refreshed; <a> content links to
+    # news sources are not assets and are not judged here.
+    cdn_refs = []
+    for name, pg, kind in pages:
+        for tag, attr, ref in pg.asset_refs:
+            norm = _normalise_ref(ref or '')
+            if re.match(r'(?i)^(https?:)?//', norm) \
+                    and not norm.startswith(SITE_BASE_URL):
+                cdn_refs.append(f'{name} -> {tag} {attr}={norm[:100]}')
+    for css in sorted((root / 'assets' / 'css').glob('*.css')) \
+            if (root / 'assets' / 'css').is_dir() else []:
+        try:
+            css_text = css.read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            continue
+        for m in re.finditer(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)",
+                             css_text, re.I):
+            inner = m.group(1).strip()
+            if re.match(r'(?i)^(https?:)?//', inner) \
+                    and not inner.startswith(SITE_BASE_URL):
+                cdn_refs.append(
+                    f"{css.relative_to(root)} -> css url({inner[:100]})")
+    cdn_hosts = re.compile(
+        r'(cdn|unpkg|jsdelivr|cdnjs|fonts\.googleapis|'
+        r'fonts\.gstatic|ajax\.googleapis)', re.I)
+    js_files = []
+    for sub_dir in ('assets/js', 'assets/js/parts'):
+        d = root / sub_dir
+        if d.is_dir():
+            js_files.extend(sorted(d.glob('*.js')))
+    for js in js_files:
+        try:
+            js_text = js.read_text(encoding='utf-8', errors='replace')
+        except OSError:
+            continue
+        for u in re.findall(
+                r'https?://[^\s"\'`<>]+|//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[^\s"\'`<>]*',
+                js_text):
+            if u.startswith(SITE_BASE_URL):
+                continue
+            cdn_refs.append(f'{js.relative_to(root)} -> js {u[:100]}')
+        host = cdn_hosts.search(js_text)
+        if host:
+            cdn_refs.append(
+                f'{js.relative_to(root)} -> js CDN host {host.group(0)}')
+    if cdn_refs:
+        fail('external_cdn_asset',
+             f'{len(cdn_refs)} static asset refs point at an external '
+             'origin (zero-CDN contract); examples: '
+             + ', '.join(sorted(set(cdn_refs))[:10]))
+    stats['external_cdn_assets'] = len(cdn_refs)
+
     # robots.txt content, not mere existence.
     robots = root / 'robots.txt'
     if robots.is_file():
@@ -955,6 +1149,341 @@ def inspect(root, verify_report=True):
     stats['json_files'] = len(json_files)
     if not json_files:
         warn('structured_data_not_present', 'No data/*.json found')
+
+    # R2-O189: cross-verify the runtime fragment hashes. The loader
+    # refuses a fragment whose sha256 differs from issues-manifest,
+    # so the offline gate must recompute every recorded fragment
+    # hash against the file on disk -- format-only schema checks let
+    # a wrong-but-well-formed hash (with the outer integrity record
+    # refreshed) pass here while the browser rejects the issue.
+    frag_checked = 0
+    frag_mismatches = []
+    im_frag = parsed_core.get('issues-manifest.json')
+    if isinstance(im_frag, dict):
+        for key in ('issues', 'extras'):
+            items = im_frag.get(key)
+            if not isinstance(items, list):
+                continue
+            for it in items:
+                if not isinstance(it, dict):
+                    continue
+                rel = it.get('sourcePath')
+                declared = it.get('sha256')
+                if not _is_str(rel) or not _is_str(declared) \
+                        or not re.fullmatch(r'[0-9a-f]{64}', declared):
+                    continue  # schema check already fails these
+                parts = rel.split('/')
+                if rel.startswith('/') or '\\' in rel or '..' in parts \
+                        or '' in parts or '.' in parts:
+                    frag_mismatches.append(rel + ' unsafe sourcePath')
+                    continue
+                target = root / rel
+                if not target.is_file():
+                    frag_mismatches.append(rel + ' listed but missing on disk')
+                    continue
+                frag_checked += 1
+                if hashlib.sha256(target.read_bytes()).hexdigest() != declared:
+                    frag_mismatches.append(rel + ' fragment sha256 mismatch')
+    if frag_mismatches:
+        fail('fragment_hash_mismatch',
+             f'{len(frag_mismatches)} issues-manifest fragment hashes do '
+             'not match the files on disk; examples: '
+             + ', '.join(sorted(set(frag_mismatches))[:10]))
+    stats['fragment_hashes_checked'] = frag_checked
+
+    # R2-O193/O194/O195/O196: cross-file semantic reconciliation of
+    # the derived data (collections / search-index / issues-manifest).
+    # Schema checks alone let a well-formed but wrong reference
+    # (issueId 999, a retitled collection row, a date in two weeks)
+    # pass once the outer integrity record was refreshed.
+    im_x = parsed_core.get('issues-manifest.json')
+    coll_x = parsed_core.get('collections.json')
+    search_x = parsed_core.get('search-index.json')
+    x_problems = []
+
+    def _valid_ds(v):
+        if not _is_str(v) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', v):
+            return None
+        try:
+            return date.fromisoformat(v)
+        except ValueError:
+            return None
+
+    def _cn_date(ds):
+        y, mo, d = (int(x) for x in ds.split('-'))
+        return f'{y}年{mo}月{d}日'
+
+    issues_x = []
+    extras_x = []
+    if isinstance(im_x, dict):
+        if isinstance(im_x.get('issues'), list):
+            issues_x = [i for i in im_x['issues'] if isinstance(i, dict)]
+        if isinstance(im_x.get('extras'), list):
+            extras_x = [i for i in im_x['extras'] if isinstance(i, dict)]
+    issue_by_date = {i['date']: i for i in issues_x if _is_str(i.get('date'))}
+    issue_dates_x = set(issue_by_date)
+    if isinstance(coll_x, dict) and issues_x:
+        dates_x = coll_x.get('dates')
+        if isinstance(dates_x, list) and all(_is_str(d) for d in dates_x):
+            if len(dates_x) != len(set(dates_x)):
+                x_problems.append('collections dates contain duplicates')
+            if set(dates_x) != issue_dates_x:
+                x_problems.append(
+                    'collections dates != issue dates (missing '
+                    + ','.join(sorted(issue_dates_x - set(dates_x))[:5])
+                    + '; ghost '
+                    + ','.join(sorted(set(dates_x) - issue_dates_x)[:5]) + ')')
+            if coll_x.get('totalIssues') != len(issues_x):
+                x_problems.append('collections totalIssues != len(issues)')
+            if coll_x.get('totalDates') != len(dates_x):
+                x_problems.append('collections totalDates != len(dates)')
+            if dates_x and coll_x.get('latestDate') != max(dates_x):
+                x_problems.append('collections latestDate != max(dates)')
+            for f in ('files', 'byDate'):
+                obj = coll_x.get(f)
+                if isinstance(obj, dict) and set(obj) != set(dates_x):
+                    x_problems.append(f'collections {f} keys != dates')
+            files_x = coll_x.get('files')
+            if isinstance(files_x, dict):
+                for ds, rel in files_x.items():
+                    it = issue_by_date.get(ds)
+                    if it is not None and rel != it.get('sourcePath'):
+                        x_problems.append(
+                            f'collections files[{ds}] != sourcePath')
+        # O196: weeks partition.
+        weeks_x = coll_x.get('weeks')
+        spans_x = weeks_x.get('spans') if isinstance(weeks_x, dict) else None
+        if isinstance(spans_x, list):
+            seen_days = []
+            prev_mon = None
+            latest_flags = []
+            for wi, span in enumerate(spans_x):
+                if not isinstance(span, dict):
+                    x_problems.append(f'weeks.spans[{wi}] must be an object')
+                    continue
+                mon = _valid_ds(span.get('mon'))
+                sun = _valid_ds(span.get('sun'))
+                days = span.get('days')
+                if mon is None or sun is None:
+                    x_problems.append(f'weeks.spans[{wi}] mon/sun invalid')
+                    continue
+                if mon.weekday() != 0:
+                    x_problems.append(f'weeks.spans[{wi}].mon is not a Monday')
+                if sun != mon + timedelta(days=6):
+                    x_problems.append(f'weeks.spans[{wi}].sun != mon + 6 days')
+                if prev_mon is not None:
+                    gap = (mon - prev_mon).days
+                    if gap <= 0 or gap % 7:
+                        x_problems.append(
+                            'weeks spans not in weekly sequence at '
+                            + span.get('mon', '?'))
+                prev_mon = mon
+                if not isinstance(days, list) or not days:
+                    x_problems.append(f'weeks.spans[{wi}].days must be non-empty')
+                    days = []
+                for ds in days:
+                    d = _valid_ds(ds)
+                    if d is None or not (mon <= d <= sun):
+                        x_problems.append(
+                            f'weeks.spans[{wi}] day {ds} outside mon-sun')
+                    seen_days.append(ds)
+                if days != sorted(days):
+                    x_problems.append(f'weeks.spans[{wi}].days not sorted')
+                latest_flags.append(span.get('isLatest') is True)
+                key_items = span.get('keyItems')
+                if not isinstance(key_items, list):
+                    x_problems.append(f'weeks.spans[{wi}].keyItems must be a list')
+                else:
+                    for ki in key_items:
+                        if not isinstance(ki, dict) \
+                                or ki.get('ds') not in days \
+                                or not _is_str(ki.get('t')) \
+                                or not isinstance(ki.get('href'), str):
+                            x_problems.append(
+                                f'weeks.spans[{wi}].keyItems entry '
+                                'outside its week or malformed')
+                            break
+            if len(seen_days) != len(set(seen_days)):
+                x_problems.append('a date appears in more than one week')
+            if set(seen_days) != issue_dates_x:
+                x_problems.append('weeks union != issue dates')
+            if spans_x and latest_flags != [False] * (len(spans_x) - 1) + [True]:
+                x_problems.append(
+                    'exactly the last week must carry isLatest=true')
+            stats['weeks_checked'] = len(spans_x)
+    if isinstance(search_x, dict) and isinstance(search_x.get('entries'), list):
+        entries_x = [e for e in search_x['entries'] if isinstance(e, dict)]
+        by_anchor = {}
+        for e in entries_x:
+            if _is_str(e.get('anchorId')):
+                by_anchor.setdefault(e['anchorId'], []).append(e)
+        # Expected collection/anime/agent entries recomputed from
+        # collections.json with the builder's own rules (O195).
+        expected_coll = {}
+        if isinstance(coll_x, dict):
+            coll_sec = {'quoteColl': 'quote'}
+            groups_x = coll_x.get('groups')
+            if isinstance(groups_x, list):
+                for g in groups_x:
+                    if not isinstance(g, dict) or not isinstance(g.get('rows'), list):
+                        continue
+                    sec = coll_sec.get(g.get('key'), g.get('key'))
+                    for row in g['rows']:
+                        if not isinstance(row, dict) or _valid_ds(row.get('ds')) is None:
+                            continue
+                        anchor = f"coll-{sec}-{row['ds']}"
+                        expected_coll[anchor] = {
+                            'type': 'collection', 'group': g.get('key'),
+                            'ds': row['ds'],
+                            'date': f"清赏雅集 · {g.get('title')}",
+                            'anchorId': anchor, 'title': row.get('title'),
+                            'text': ' '.join(x for x in (
+                                row.get('title'), row.get('sub') or '',
+                                _cn_date(row['ds'])) if x),
+                            'moreBtnId': f'coll-more-{sec}'}
+            for kind, label in (('anime', '番影留帧'), ('agent', 'Agent 课札')):
+                obj = coll_x.get(kind)
+                rows = obj.get('rows') if isinstance(obj, dict) else None
+                if not isinstance(rows, list):
+                    continue
+                for row in rows:
+                    if not isinstance(row, dict) or _valid_ds(row.get('ds')) is None:
+                        continue
+                    anchor = f"coll-{kind}-{row['ds']}"
+                    expected_coll[anchor] = {
+                        'type': kind, 'ds': row['ds'], 'date': label,
+                        'anchorId': anchor, 'title': row.get('title'),
+                        'text': ' '.join(x for x in (
+                            row.get('title'), row.get('sub') or '',
+                            _cn_date(row['ds']), row.get('syn') or '') if x)}
+        # Real section ids per issue fragment (O194 completeness).
+        section_owner = {}
+        for it in issues_x:
+            rel = it.get('sourcePath')
+            if not _is_str(rel) or '..' in rel.split('/'):
+                continue
+            target = root / rel
+            if not target.is_file():
+                continue
+            text = target.read_text(encoding='utf-8-sig', errors='replace')
+            for sid in re.findall(r'<section\b[^>]*\bid="([^"]+)"', text):
+                section_owner[sid] = it
+        # Breaking articles from the breaking extra fragment.
+        brk_articles = {}
+        for ex in extras_x:
+            if ex.get('moduleId') != 'breaking':
+                continue
+            rel = ex.get('sourcePath')
+            if _is_str(rel) and (root / rel).is_file():
+                text = (root / rel).read_text(
+                    encoding='utf-8-sig', errors='replace')
+                for m in re.finditer(
+                        r'<article\b[^>]*\bclass="[^"]*\bbrk-item(?![-\w])'
+                        r'[^"]*"[^>]*\bid="([^"]+)"[^>]*>(.*?)</article>',
+                        text, re.S):
+                    hm = re.search(r'<h[23][^>]*>(.*?)</h[23]>', m.group(2), re.S)
+                    title = re.sub(r'<[^>]+>', ' ', hm.group(1)) if hm else m.group(1)
+                    title = re.sub(r'\s+', ' ', title).strip()
+                    # Builder strips entities the same way for titles.
+                    title = (title.replace('&nbsp;', ' ').replace('&amp;', '&')
+                             .replace('&lt;', '<').replace('&gt;', '>')
+                             .replace('&quot;', '"').replace('&#39;', "'"))
+                    brk_articles[m.group(1)] = title
+        extra_by_module = {e['moduleId']: e for e in extras_x
+                           if _is_str(e.get('moduleId'))}
+        seen_coll = set()
+        seen_sections = set()
+        seen_breaking = set()
+        seen_extra = set()
+        for e in entries_x:
+            typ = e.get('type')
+            anchor = e.get('anchorId')
+            if typ in ('issue', 'issue-section'):
+                it = issue_by_date.get(e.get('date'))
+                if it is None:
+                    x_problems.append(
+                        f'search {anchor}: date {e.get("date")} is not an issue')
+                    continue
+                if e.get('issueId') != it.get('issueId'):
+                    x_problems.append(
+                        f'search {anchor}: issueId {e.get("issueId")} != '
+                        f"{it.get('issueId')} for {e.get('date')}")
+                if e.get('viewId') != it.get('viewId'):
+                    x_problems.append(f'search {anchor}: viewId mismatch')
+                if typ == 'issue':
+                    if anchor != it.get('viewId'):
+                        x_problems.append(f'search {anchor}: issue anchor != viewId')
+                else:
+                    seen_sections.add(anchor)
+                    owner = section_owner.get(anchor)
+                    if owner is None:
+                        x_problems.append(
+                            f'search {anchor}: no such section in fragments')
+                    elif owner.get('date') != e.get('date'):
+                        x_problems.append(
+                            f'search {anchor}: section belongs to '
+                            f"{owner.get('date')}, entry says {e.get('date')}")
+            elif typ == 'extra':
+                seen_extra.add(e.get('moduleId'))
+                ex = extra_by_module.get(e.get('moduleId'))
+                if ex is None:
+                    x_problems.append(
+                        f"search {anchor}: moduleId {e.get('moduleId')} "
+                        'not in extras manifest')
+                else:
+                    anchors = ex.get('anchors') or []
+                    if e.get('viewId') != 'view-' + str(e.get('moduleId')) \
+                            or anchor != (anchors[0] if anchors
+                                          else 'view-' + str(e.get('moduleId'))) \
+                            or e.get('title') != e.get('moduleId') \
+                            or e.get('date') != '':
+                        x_problems.append(
+                            f'search {anchor}: extra entry fields mismatch')
+            elif typ == 'breaking':
+                seen_breaking.add(anchor)
+                if anchor not in brk_articles:
+                    x_problems.append(
+                        f'search {anchor}: no such breaking article')
+                else:
+                    dm = re.search(r'(\d{4})-(\d{2})-(\d{2})', anchor or '')
+                    ds = dm.group(0) if dm else ''
+                    if e.get('ds') != ds \
+                            or e.get('date') != (f'号外 · {ds[5:]}' if ds else '号外') \
+                            or e.get('title') != brk_articles[anchor]:
+                        x_problems.append(
+                            f'search {anchor}: breaking ds/date/title mismatch')
+            elif typ in ('collection', 'anime', 'agent'):
+                seen_coll.add(anchor)
+                exp = expected_coll.get(anchor)
+                if exp is None:
+                    x_problems.append(
+                        f'search {anchor}: no matching collections row')
+                elif e != exp:
+                    diff = [k for k in set(e) | set(exp)
+                            if e.get(k) != exp.get(k)]
+                    x_problems.append(
+                        f'search {anchor}: fields differ from collections '
+                        'row: ' + ','.join(sorted(diff)))
+            else:
+                x_problems.append(f'search {anchor}: unknown type {typ!r}')
+        if section_owner and seen_sections != set(section_owner):
+            x_problems.append(
+                'issue-section search anchors != fragment section ids '
+                f'({len(seen_sections)} vs {len(section_owner)})')
+        if brk_articles and seen_breaking != set(brk_articles):
+            x_problems.append('breaking search anchors != breaking articles')
+        if extra_by_module and seen_extra != set(extra_by_module):
+            x_problems.append('extra search entries != extras manifest modules')
+        if expected_coll and seen_coll != set(expected_coll):
+            x_problems.append(
+                'collection/anime/agent search anchors != collections rows '
+                f'({len(seen_coll)} vs {len(expected_coll)})')
+        stats['search_entries_cross_checked'] = len(entries_x)
+    if x_problems:
+        fail('derived_data_mismatch',
+             f'{len(x_problems)} cross-file derived-data mismatches; '
+             'examples: ' + '; '.join(sorted(set(x_problems))[:10]))
+    stats['derived_data_mismatches'] = len(x_problems)
 
     # O025: JS header version literals + integrity manifest.
     for rel, var in (('assets/js/app.js', '__APP_JS_VERSION__'),
@@ -1040,7 +1569,12 @@ def inspect(root, verify_report=True):
                 'feed.xml', 'sitemap.xml', 'robots.txt',
                 'src/index.template.html', 'manifest.webmanifest',
                 'assets/css/themes.css', 'assets/css/flcalc.css',
-                'data/anime-archive.json', 'favicon-32.png',
+                'data/anime-archive.json',
+                # R2-O190: authoritative business inputs that feed
+                # the buildVersion hash must be integrity-covered.
+                'data/rss-extras-meta.json',
+                'build-meta/extract-manifest.json',
+                'favicon-32.png',
                 'icon-192.png', 'icon-512.png',
                 'icon-maskable-512.png', 'apple-touch-icon.png',
                 'moments-header.png')
@@ -1185,6 +1719,19 @@ def inspect(root, verify_report=True):
                     if parsed.tzinfo is None:
                         stale.append(
                             f'generatedAt {gen_at!r} lacks timezone')
+            # R2-O192: the report must bind the exact integrity
+            # manifest it was generated against. Missing field
+            # (old-format report) or a hash drift counts as stale,
+            # even when stats/buildVersion still line up.
+            integrity_file = root / 'build-meta' / 'integrity-manifest.json'
+            current_im_sha = (hashlib.sha256(integrity_file.read_bytes())
+                              .hexdigest()
+                              if integrity_file.is_file() else None)
+            if report.get('integrityManifestSha256') != current_im_sha:
+                stale.append(
+                    'integrityManifestSha256 '
+                    f"{report.get('integrityManifestSha256')!r} != "
+                    f'current integrity-manifest {current_im_sha!r}')
             rstats = report.get('stats') if isinstance(report.get('stats'), dict) else {}
             for key in sorted(set(stats) | set(rstats)):
                 if rstats.get(key) != stats.get(key):
@@ -1212,12 +1759,18 @@ def main():
     args = ap.parse_args()
     root = Path(args.root)
     failures, warnings, stats = inspect(root, verify_report=not args.write_report)
+    # R2-O192: bind the report to the integrity-manifest bytes on
+    # disk (same digest build.mjs prints at build time).
+    integrity_file = root / 'build-meta' / 'integrity-manifest.json'
+    integrity_sha = (hashlib.sha256(integrity_file.read_bytes()).hexdigest()
+                     if integrity_file.is_file() else None)
     payload = {
         'result': 'fail' if failures or (args.strict and warnings)
                   else 'pass_with_warnings' if warnings else 'pass',
         # O021: anchor the report to the build it describes.
         'buildVersion': stats.get('buildVersion'),
         'generatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'integrityManifestSha256': integrity_sha,
         'failures': failures,
         'warnings': warnings,
         'stats': stats,
