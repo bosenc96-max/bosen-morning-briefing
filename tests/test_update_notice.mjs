@@ -20,6 +20,9 @@ test('O145 validUpdateItem accepts only site-base type-matched urls', () => {
     item('special', BASE + '#brk-x'),
     item('tutorial', BASE + '../secret.html'),
     item('bogus', BASE + '#brk-x'),
+    item('tutorial', BASE + 'buffett.html'),
+    item('special', BASE + 'tutorial-antigravity.html'),
+    item('special', BASE + 'anime-archive.html'),
     item('extra', 123), item('extra', {}), null, undefined,
   ]) assert.equal(api.validUpdateItem(bad), false, JSON.stringify(bad));
 });

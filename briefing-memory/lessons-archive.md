@@ -1,6 +1,6 @@
 # 教训档案（参考文件，不用每天读）
 
-本文件存 README.md 里移出来的教训详文。每天写稿不用读这里——浓缩版在 README.md「不要再犯」一节，提炼后的规则在 antigravity-notes.md（A-1～A-17）。新教训先记进 antigravity-notes.md，再把详文补到这里。
+本文件存 README.md 里移出来的教训详文。每天写稿不用读这里——浓缩版在 README.md「不要再犯」一节，提炼后的规则在 antigravity-notes.md（A-1～A-27）。新教训先记进 antigravity-notes.md，再把详文补到这里。
 
 ## 影子试写 029 的教训（不要再犯）
 

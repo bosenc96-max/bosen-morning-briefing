@@ -1,6 +1,6 @@
 # 交接：lemon 与 Antigravity 的分工（Mint 写初稿，lemon 审）
 
-最后更新：2026-12-05（交叉审稿改大森＋Orange 双交叉，替代小森每日交叉；Bosen 15:09 新规）。
+最后更新：2026-12-06（O179–O181 同步：TEACHING 重写为现行 18 栏教材，教训入口改指 README「不要再犯」＋antigravity-notes；此前 2026-12-05 交叉审稿改大森＋Orange 双交叉）。
 
 本文是 lemon 与 Antigravity（小森号，Mint）共同写网站的交接文件。Antigravity 每次写稿前，先读本文件＋briefing-memory/README.md＋WORKFLOW.md。
 
@@ -24,11 +24,11 @@
 
 ## 三、教学计划（怎么教好）
 
-- 教材：briefing-memory/ 里的 README、WORKFLOW、TEACHING、mint-first-draft-guide、norepeat-index、syllabus（checklist 为 lemon 验收表，大检查表不用通读全文，只在手册/任务提到某条时查该条原文）。写稿前读手册与记忆文件，写完按手册 21 条＋相关检查表条自查。TEACHING.md 是用 29 期已发期数当教材的学习方法，先按它学，再写稿。
+- 教材：briefing-memory/ 里的 README、WORKFLOW、TEACHING、mint-first-draft-guide、norepeat-index、syllabus（checklist 为 lemon 验收表，大检查表不用通读全文，只在手册/任务提到某条时查该条原文）。写稿前读手册与记忆文件，写完按手册 21 条＋相关检查表条自查。TEACHING.md 是现行 18 栏拆分架构教材（历史期仅作文字表达参考），先按它学，再写稿；结构一律以现行模板与手册为准。
 - 练：每天写初稿就是练。每写一次，lemon 逐条对照检查表审查核对并直接改稿，错的地方在交接记录里写清楚为什么错、应该怎么写。
-- 考：每周复盘一次。lemon 把本周 Antigravity 犯的错汇总，写进 README「教训」一节，下周不再犯。
+- 考：每周复盘一次。lemon 把本周 Antigravity 犯的错汇总，写进 README「不要再犯」浓缩清单并记入 antigravity-notes.md 对应条款，下周不再犯。
 - 目标：Antigravity 的初稿要达到「lemon 改动越少越好」。改动少了，说明教好了。
-- 第一次练：2026-11-30 第 030 期。Antigravity 按记忆文件写第一期正式初稿，lemon 逐条审查核对，改完把错的地方记进 README 教训。
+- 第一次练：2026-11-30 第 030 期。Antigravity 按记忆文件写第一期正式初稿，lemon 逐条审查核对，改完把错的地方记进 README「不要再犯」与 antigravity-notes.md。
 
 ## 四、质量关口（铁律）
 

@@ -112,22 +112,24 @@
             if (typeof window.ensureSearchIndex === 'function') { window.ensureSearchIndex(); }
             if (input) {
               input.focus();
-              /* R2-O133: the 420ms re-focus must not steal focus back
-                 (or re-pop the soft keyboard) after the reader moved
-                 on: require same nav epoch, input still visible, and
-                 focus still on the input or body (not deliberately
-                 moved elsewhere). */
+              /* R2-O133 residual: the 420ms re-focus must not steal
+                 focus back (or re-pop the soft keyboard) after the
+                 reader deliberately blurred (focus back on body):
+                 only re-focus while focus is still on the input,
+                 same nav epoch, input visible; blur cancels outright. */
               var startEpoch = (typeof window.__getNavEpoch === 'function')
                 ? window.__getNavEpoch() : undefined;
-              window.setTimeout(function () {
+              var refocusTimer = window.setTimeout(function () {
                 if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
                     window.__getNavEpoch() !== startEpoch) { return; }
                 if (input.closest && input.closest('[hidden]')) { return; }
-                var ae = document.activeElement;
-                if (ae !== input && ae !== document.body) { return; }
+                if (document.activeElement !== input) { return; }
                 input.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'center', inline: 'nearest' }); /* R2-O044 */
                 input.focus();
               }, 420);
+              input.addEventListener('blur', function () {
+                window.clearTimeout(refocusTimer);
+              }, { once: true });
             }
           }
         };

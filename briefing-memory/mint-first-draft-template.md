@@ -113,6 +113,6 @@ platform_label: 平台观看《片名》）
 
 **《雨梦 · 朝间读物》** ｜ 第 XXX 期 · YYYY 年 MM 月 DD 日（数据截至 11:00）
 
-编撰：Mint（Antigravity）｜交叉核校：Lemon（muse）× Xiaosen（Gemini）
+编撰：Mint（Antigravity）｜交叉核校：待 Lemon 全审及大森 × Orange 双交叉核校（初稿待核占位，审过后由 lemon 落正式署名）
 
 （§18·19 Agent 课占位：版本/价格/账号口径须填实测日期与环境；命令类内容按大检查表 6-187 安全红线自检。模板/样式/交互改版时另做无障碍自检：aria-controls、触摸目标 ≥44px、对比度，见 6-183。）
