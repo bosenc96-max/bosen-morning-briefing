@@ -1,9 +1,9 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-1f5f9082",
-  "generatedAt": "2026-12-06T14:07:58+00:00",
-  "integrityManifestSha256": "b78b977f0c7ff2f90076b6718db0515040b7a86f114a236d819d017e2d0d4929",
-  "checkerSha256": "6d4ba3d8336042ddbc7881d403cbb45d8cdf775709dd878eb7ab8754e8c958fc",
+  "buildVersion": "v6-a-87e7cc1f",
+  "generatedAt": "2026-12-06T14:47:26+00:00",
+  "integrityManifestSha256": "3865d745310bb86f560983ddd3efa80a7a518be82a3f665925c03a9724ddbb5d",
+  "checkerSha256": "654c3171526923a43fe7f2ae05aaa0df12a6692eef53d62d074fdba85f5772ff",
   "failures": [],
   "warnings": [],
   "stats": {
@@ -11,9 +11,10 @@
     "id_count": 98,
     "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-1f5f9082",
+    "buildVersion": "v6-a-87e7cc1f",
     "rss_items": 37,
     "sitemap_entries": 6,
+    "tutorial_anchor_baseline_checked": 155,
     "tutorial_headings_checked": 155,
     "html_pages_checked": 7,
     "fragment_files_checked": 43,
@@ -28,7 +29,7 @@
     "weeks_checked": 6,
     "search_entries_cross_checked": 1082,
     "derived_data_mismatches": 0,
-    "integrity_files_checked": 131
+    "integrity_files_checked": 132
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }

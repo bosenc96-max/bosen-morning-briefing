@@ -1855,7 +1855,12 @@ asyncio.run(main())</code></pre>
   window.addEventListener("scroll", updateScrollState, { passive: true });
   window.addEventListener("resize", updateScrollState);
 
+  /* R2-O294-R1: monotonic navigation sequence shared by showPanel
+     and openFromHash; a same-frame A->B->A switch must not let the
+     first A callback restart a smooth scroll. */
+  var tutNavSeq = 0;
   function showPanel(target, shouldScroll) {
+    var seq = ++tutNavSeq;
     activePanel = target;
     panels.forEach(function (q) {
       var isTarget = q === target;
@@ -1867,7 +1872,7 @@ asyncio.run(main())</code></pre>
       window.requestAnimationFrame(function () {
         /* R2-O294: a newer switch may have superseded this panel
            before the frame runs; never scroll a hidden/stale target. */
-        if (activePanel !== target || !target.body || target.body.hidden) { return; }
+        if (seq !== tutNavSeq || activePanel !== target || !target.body || target.body.hidden) { return; }
         target.body.scrollIntoView({ behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'), block: "start" });
       });
     }
@@ -1932,13 +1937,16 @@ asyncio.run(main())</code></pre>
         }
       }
       if (targetEl) {
+        var seq = tutNavSeq;
         window.requestAnimationFrame(function () {
-          /* R2-O294: skip if the target was hidden by a newer switch. */
-          if (!targetEl.isConnected || targetEl.closest("[hidden]")) { return; }
+          /* R2-O294/O294-R1: skip if superseded by a newer switch
+             (sequence moved) or the target is now hidden. */
+          if (seq !== tutNavSeq || !targetEl.isConnected || targetEl.closest("[hidden]")) { return; }
           targetEl.scrollIntoView({ behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'), block: "start" });
         });
       }
     } else {
+      tutNavSeq++;
       buildToc();
     }
   }
@@ -1946,6 +1954,6 @@ asyncio.run(main())</code></pre>
   window.addEventListener("hashchange", openFromHash);
 })();
 </script>
-    <script src="assets/js/update-notice.js?v=e3a08d62" defer></script>
+    <script src="assets/js/update-notice.js?v=452dd789" defer></script>
   </body>
 </html>
