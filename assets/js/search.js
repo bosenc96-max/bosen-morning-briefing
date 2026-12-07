@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-62aa0a71";
+window.__SEARCH_JS_VERSION__ = "v6-a-c0dbf114";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3214,7 +3214,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-62aa0a71";
               btns[b].setAttribute('aria-pressed', isAct ? 'true' : 'false');
             }
           }
-          var mfBtn = panel.querySelector('.ed-mob-focus-btn');
+          var mfBtn = document.querySelector('.ed-mob-focus-btn');
           if (mfBtn) {
             var focused = nextPid !== 'all';
             mfBtn.classList.toggle('is-active', focused);
@@ -4136,11 +4136,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-62aa0a71";
             if (typeof syncMarginRailFn === 'function') { syncMarginRailFn(); }
           }, { passive: true });
 
-          if (wrapEl && typeof window.MutationObserver === 'function') {
-            new window.MutationObserver(function () {
-              if (typeof syncMarginRailFn === 'function') { syncMarginRailFn(); }
-            }).observe(wrapEl, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-          }
 
           syncMarginRailFn();
           onBroadsheetScroll();

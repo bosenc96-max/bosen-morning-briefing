@@ -1760,7 +1760,7 @@
               btns[b].setAttribute('aria-pressed', isAct ? 'true' : 'false');
             }
           }
-          var mfBtn = panel.querySelector('.ed-mob-focus-btn');
+          var mfBtn = document.querySelector('.ed-mob-focus-btn');
           if (mfBtn) {
             var focused = nextPid !== 'all';
             mfBtn.classList.toggle('is-active', focused);
@@ -2682,11 +2682,6 @@
             if (typeof syncMarginRailFn === 'function') { syncMarginRailFn(); }
           }, { passive: true });
 
-          if (wrapEl && typeof window.MutationObserver === 'function') {
-            new window.MutationObserver(function () {
-              if (typeof syncMarginRailFn === 'function') { syncMarginRailFn(); }
-            }).observe(wrapEl, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-          }
 
           syncMarginRailFn();
           onBroadsheetScroll();

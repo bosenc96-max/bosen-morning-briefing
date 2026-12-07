@@ -929,3 +929,4 @@ html[data-ed-page="nvidia"] .brk-quote {
   .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat, .ed-sync-panel { display: none !important; }
   body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
 }
+.ed-sp-subtime{display:none!important}
