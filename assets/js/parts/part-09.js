@@ -891,8 +891,8 @@
             waitForRow(entry.id, function (rowEl) {
               if (stale()) { return; }
               if (!rowEl) {
-                if (window.__collState === 'failed' && typeof window.__showLoadStatus === 'function') {
-                  window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。');
+                if (window.__collState !== 'loaded' && typeof window.__showLoadStatus === 'function') {
+                  window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。', function () { goTo(entry); }); /* D037-53 直接重试原目标 */
                 } else { showGotoFailure(); }
                 return;
               }

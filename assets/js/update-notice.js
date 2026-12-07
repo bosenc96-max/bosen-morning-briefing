@@ -543,7 +543,9 @@
     if (!host) return;
     var show = isHome && homeLatestActive() && current && current.banner.length > 0;
     if (!show) {
+      var hadFocus = host.contains(document.activeElement);
       if (!host.hidden || host.innerHTML) { host.hidden = true; host.innerHTML = ''; }
+      if (hadFocus) { var fc = document.querySelectorAll('.masthead button, .masthead a, header button, header a'); for (var fi = 0; fi < fc.length; fi++) { if (fc[fi].offsetParent !== null) { fc[fi].focus(); break; } } } /* D037-55 自动过期不丢焦点 */
       lastBannerKey = '';
       return;
     }
@@ -598,6 +600,10 @@
       state = pruneState(state, items, Date.now());
       state = saveState(state);
       refresh();
+      /* D037-52: 关闭后焦点落到下一条关闭按钮，无则刊头入口 */
+      var nb = document.querySelector('#update-banner .update-banner-close');
+      if (nb) nb.focus();
+      else { var cands = document.querySelectorAll('.masthead button, .masthead a, header button, header a'); for (var ci = 0; ci < cands.length; ci++) { if (cands[ci].offsetParent !== null) { cands[ci].focus(); break; } } } /* 只落可见目标 */
     });
     inner.appendChild(tag);
     inner.appendChild(main);
@@ -707,10 +713,10 @@
     if (state.visited.indexOf(id) !== -1) return;
     timer.id = id;
     timer.acc = 0;
-    timer.last = nowMs();
+    timer.last = document.hidden ? 0 : nowMs(); /* 后台启动不建基点 (D037-51) */
     timer.handle = window.setInterval(function () {
       var now = nowMs();
-      if (!timer.last) { timer.last = now; return; } /* pagehide 暂停中 */
+      if (!timer.last) { if (!document.hidden) timer.last = now; return; } /* 暂停中不重建基点，后台不计时 (D037-51) */
       if (document.visibilityState === 'visible') {
         /* R2-O246：每 250ms 复查正文仍展示，返回列表等无
            hashchange 的隐藏路径不再继续累计。 */
@@ -736,7 +742,7 @@
   window.addEventListener('pagehide', function () { settleTimer(); });
   window.addEventListener('pageshow', function (ev) {
     if (!ev.persisted && !(timer.id && !timer.last)) return;
-    if (timer.id) timer.last = nowMs();
+    if (timer.id) timer.last = document.hidden ? 0 : nowMs(); /* D037-51 pageshow 守卫 */
     refresh();
     maybeRefetchManifest();
   });
@@ -790,7 +796,7 @@
           if (token !== pendingOpenToken) return;
           var d = document.getElementById(hash);
           if (d && d.offsetParent !== null) { startTimer(hash); return; }
-          if (++tries < 40) window.setTimeout(waitVisible, 250);
+          if (++tries < 80) window.setTimeout(waitVisible, 250); /* 20s > 15s 网络期限 (D037-50) */
         })();
       } else stopTimer();
     } else if (!isSpecials) {
@@ -894,7 +900,7 @@
           if (token !== pendingOpenToken) return; /* 已切换，过期回调取消（S-03） */
           var detail = document.getElementById(openId);
           if (detail && detail.offsetParent !== null) { startTimer(openId); return; }
-          if (++tries < 40) { window.setTimeout(waitVisible, 250); return; } /* 慢加载等正文显示 */
+          if (++tries < 80) { window.setTimeout(waitVisible, 250); return; } /* 慢加载等正文显示 */
           syncReadingTarget(listBaselineIds || {}); /* 非主动进列表，不更新基线防吞红点 */
         })();
         break;
