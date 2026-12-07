@@ -5535,6 +5535,111 @@ section.blk { contain: layout style; }
   .ed-pillar-btn { font-size: 12px; padding: 0 1px; }
 }
 
+/* =========================================================================
+   1980s Japanese Graphic Design Editorial Refinement (借骨不借皮)
+   - JAGDA 1986: precision tabular numbers, micro-tick accents, crisp ledger headers
+   - Osaka 1983: crisp typographic contrast & square-grid chapter index tags
+   - Hiroshima 1989: single-focus whitespace on Quote / Poem / Moon Almanac
+   Zero gradients, zero glow, zero Screen-1 height bloat, AA/AAA light & dark.
+   ========================================================================= */
+/* 1. Precision Dateline & JAGDA Micro-Tick */
+.issue-date {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+@media (min-width: 861px) {
+  .issue-head {
+    position: relative;
+    padding-left: 18px;
+  }
+  .issue-head::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 2px;
+    background: var(--accent);
+  }
+}
+
+/* 2. Osaka 1983 Square-Grid Chapter Divider & Section Index */
+.cat-head .cat-name {
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.cat-head .cat-range {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.blk-head .no,
+.blk-head .sec-num {
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
+
+/* 3. Precision Ledger Dial for Finance Tables & 5-City Temp Band */
+section.blk.lang-ledger .fin th {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  border-bottom: 1.5px solid var(--ink);
+}
+section.blk.lang-ledger .fin td.num,
+section.blk.lang-ledger .fin .val,
+section.blk.lang-ledger .fin .chg {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.wx-band-bar {
+  border-radius: 2px;
+}
+
+/* 4. Hiroshima 1989 Single-Focus Quiet Whitespace (Quote / Poem / Moon) */
+section.blk.lang-supplement .quote-card {
+  position: relative;
+  text-align: center;
+  padding: 26px 22px 22px;
+}
+section.blk.lang-supplement .quote-card::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--accent);
+  margin: 0 auto 16px;
+}
+section.blk.lang-supplement .quote-card .q {
+  letter-spacing: .06em;
+}
+section.blk.lang-supplement .quote-card .from {
+  letter-spacing: .08em;
+  font-size: 12.5px;
+}
+.moon-plate {
+  border-top: 2px solid var(--ink);
+  border-radius: 2px;
+}
+@media (max-width: 860px) {
+  /* Keep mobile vertical rhythm tight so total scroll length does not grow */
+  section.blk.lang-supplement .quote-card {
+    padding: 18px 12px 16px;
+  }
+  section.blk.lang-supplement .quote-card::before {
+    margin-bottom: 12px;
+  }
+}
+
 /* --- prefers-reduced-motion：动画/过渡压到 0.01ms，滚动改 auto --- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -258,7 +258,7 @@ assert.match(part17, /if \(insidePanel\) \{ triggerBtn\.focus\(\); \}/,
   'O245 conditional focus return');
 assert.match(part17, /validateCollectionsDeep\(c\); \/\* R2-O243/,
   'O243 wired before DOM');
-assert.match(part17, /catch \(e\) \{\s*setLoadErrorNotes\(\);/,
+assert.match(part17, /__collState = 'failed';\s*setLoadErrorNotes\(\);/,
   'O243 monolith catch');
 assert.match(part05, /window\.__verifyFragmentHash = verifyFragmentHash/,
   'O242 verifier exposed');
