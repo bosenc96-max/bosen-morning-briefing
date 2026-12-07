@@ -142,13 +142,15 @@
             var aboutSecs = aboutBox.querySelectorAll('section.about, section.brief');
             for (var ab = 0; ab < aboutSecs.length; ab++) {
               var aSec = aboutSecs[ab];
+              var abId = srId(aSec, 'sr-about');
+              if (domIndexedIds['about|' + abId]) { continue; } domIndexedIds['about|' + abId] = true;
               var aH = aSec.querySelector('h2');
               var aName = aH ? norm(aH.textContent) : '刊记与人';
               var aText = norm(aSec.textContent);
               if (!aText) { continue; }
               index.push({
                 type: 'about', sortKey: '0000-about-' + ab,
-                date: '刊记与人', name: aName, id: srId(aSec, 'sr-about'),
+                date: '刊记与人', name: aName, id: abId,
                 text: aText, lower: aText.toLowerCase()
               });
             }
@@ -293,6 +295,7 @@
         var domIndexedIds = {};
         function buildDomIndex() {
           domIndexBuilt = true;
+          var _beforeLen = index.length;
         var containers = [];
         var latest = document.getElementById('view-latest');
         if (latest) { containers.push(latest); }
@@ -306,11 +309,12 @@
           var sections = box.querySelectorAll('section.blk[id]');
           for (var j = 0; j < sections.length; j++) {
             var sec = sections[j];
+            if (domIndexedIds[sec.id]) { continue; }
             var h2 = sec.querySelector('.blk-head h2');
             var name = h2 ? norm(h2.textContent) : '';
             var text = norm(sec.textContent);
             if (!text) { continue; }
-            if (domIndexedIds[sec.id]) { continue; } domIndexedIds[sec.id] = true;
+            domIndexedIds[sec.id] = true;
             index.push({
               type: 'issue', sortKey: date,
               date: date, name: name, id: sec.id,
@@ -322,6 +326,7 @@
         var brkItems = document.querySelectorAll('#breaking-detail .brk-item[id]');
         for (var bi = 0; bi < brkItems.length; bi++) {
           var brk = brkItems[bi];
+          if (domIndexedIds['breaking|' + brk.id]) { continue; } domIndexedIds['breaking|' + brk.id] = true;
           var bh = brk.querySelector('h2, h3, .brk-title');
           var bname = bh ? norm(bh.textContent) : brk.id;
           var bdm = brk.id.match(/(\d{4}-\d{2}-\d{2})/);
@@ -361,13 +366,15 @@
             var cRows = grp.el.querySelectorAll('.coll-item');
             for (var cr = 0; cr < cRows.length; cr++) {
               var cRow = cRows[cr];
+              var cId = srId(cRow, 'sr-coll');
+              if (domIndexedIds['collection|' + cId]) { continue; } domIndexedIds['collection|' + cId] = true;
               var cT = cRow.querySelector('.coll-title');
               var cName = cT ? norm(cT.textContent) : norm(cRow.textContent);
               var cText = norm(cRow.textContent);
               if (!cText) { continue; }
               var cEntry = {
                 type: 'collection', sortKey: '0000-coll',
-                date: '清赏雅集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: srId(cRow, 'sr-coll'),
+                date: '清赏雅集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: cId,
                 text: cText, lower: cText.toLowerCase()
               };
               if (grp.more) { cEntry.moreBtnId = srId(grp.more, 'sr-more'); }
@@ -380,13 +387,15 @@
           var aRows = animeRoot.querySelectorAll('.coll-item');
           for (var ar2 = 0; ar2 < aRows.length; ar2++) {
             var aRow = aRows[ar2];
+            var aId = srId(aRow, 'sr-anime');
+            if (domIndexedIds['anime|' + aId]) { continue; } domIndexedIds['anime|' + aId] = true;
             var aT = aRow.querySelector('.coll-title');
             var aName2 = aT ? norm(aT.textContent) : norm(aRow.textContent);
             var aText2 = norm(aRow.textContent);
             if (!aText2) { continue; }
             index.push({
               type: 'anime', sortKey: '0000-anime',
-              date: '番影留帧', name: aName2, id: srId(aRow, 'sr-anime'),
+              date: '番影留帧', name: aName2, id: aId,
               text: aText2, lower: aText2.toLowerCase()
             });
           }
@@ -396,17 +405,20 @@
           var gRows = agentRoot.querySelectorAll('.coll-item');
           for (var gr2 = 0; gr2 < gRows.length; gr2++) {
             var gRow = gRows[gr2];
+            var gId = srId(gRow, 'sr-agent');
+            if (domIndexedIds['agent|' + gId]) { continue; } domIndexedIds['agent|' + gId] = true;
             var gT = gRow.querySelector('.coll-title');
             var gName = gT ? norm(gT.textContent) : norm(gRow.textContent);
             var gText = norm(gRow.textContent);
             if (!gText) { continue; }
             index.push({
               type: 'agent', sortKey: '0000-agent',
-              date: 'Agent 课札', name: gName, id: srId(gRow, 'sr-agent'),
+              date: 'Agent 课札', name: gName, id: gId,
               text: gText, lower: gText.toLowerCase()
             });
           }
         }
+        if (index.length === _beforeLen) { return; }
         /* D037-16: incremental DOM rebuilds must not duplicate any type */
         var seenKeys = {}, deduped = [];
         for (var di = 0; di < index.length; di++) {
@@ -735,9 +747,10 @@
            确定性一次＋requestAnimationFrame 后一次；滚动不再等 420ms。
            注意令牌时序：归档/标签点击会触发文档监听的 clearSearch（它也 bump
            hitToken），所以 token 须在同步点击之后、异步等待之前取。 */
-        function waitForRow(id, done) {
+        function waitForRow(id, done, isStale) {
           var start = Date.now();
           (function poll() {
+            if (isStale && isStale()) { return; }
             var el = document.getElementById(id);
             if (el) { done(el); return; }
             if (Date.now() - start > 16000) { done(null); return; }
@@ -886,7 +899,7 @@
                 if (mb && rowEl.hidden) { mb.click(); }
               }
               finish();
-            });
+            }, stale);
           } else {
             /* 期数条目：点归档条目（沿用旧机制：归档点击触发异步 showIssue
                切换，并把 issueOrigin 置为 archive），再 await 同一份

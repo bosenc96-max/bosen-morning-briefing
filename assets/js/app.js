@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-a20e741e";
+window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -6099,12 +6099,19 @@ window.__APP_JS_VERSION__ = "v6-a-a20e741e";
           if (/^#coll-anime-/.test(hash)) return '#anime';
           if (/^#coll-agent-/.test(hash)) return '#agent';
           if (/^#coll-/.test(hash)) return '#collections';
+          var latestBtn = (typeof document !== 'undefined') ? document.querySelector('#view-latest .copy-link-btn[data-copy-date]') : null;
+          var latestDate = latestBtn ? latestBtn.getAttribute('data-copy-date') : null;
           var m = hash.match(/^#d(\d{4})(\d{2})(\d{2})-/);
-          if (m) return '#' + m[1] + '-' + m[2] + '-' + m[3];
+          if (m) {
+            var full = m[1] + '-' + m[2] + '-' + m[3];
+            return full === latestDate ? '#latest' : '#' + full;
+          }
           var m2 = hash.match(/^#d(\d{2})(\d{2})-/);
           if (m2) {
-            var panel = getVisiblePanel();
-            return panel && panel.id === 'view-latest' ? '#latest' : '#2026-' + m2[1] + '-' + m2[2];
+            if (latestDate && latestDate.slice(5) === m2[1] + '-' + m2[2]) return '#latest';
+            var yr = latestDate ? parseInt(latestDate.slice(0, 4), 10) : 2026;
+            if (latestDate && (m2[1] + '-' + m2[2]) > latestDate.slice(5)) yr -= 1;
+            return '#' + yr + '-' + m2[1] + '-' + m2[2];
           }
           return null;
         }
@@ -6211,6 +6218,7 @@ window.__APP_JS_VERSION__ = "v6-a-a20e741e";
         window.__invalidateRoute = function () {
           routeToken++;
           suppressHistory = false;
+          window.__pendingEntryScroll = null;
         };
         /* Route-synthesised clicks run under __routeDriving so the nav
            funnels do not invalidate the route driving them. */
