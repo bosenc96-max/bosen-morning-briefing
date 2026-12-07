@@ -1904,6 +1904,12 @@ asyncio.run(main())</code></pre>
      TOC version entries (desktop rail + mobile drawer) — expand and sync
      the deep link. openFromHash (passive restore) never rewrites the hash,
      so section deep links (#tut-sec-...) are preserved. */
+  window.__tutEnsureVersion = function (ver) {
+    for (var i = 0; i < panels.length; i++) {
+      if (panels[i].ver === ver) { showPanel(panels[i], false); return true; }
+    }
+    return false;
+  };
   function openVersion(p) {
     showPanel(p, true);
     if (p.ver && history.replaceState) {

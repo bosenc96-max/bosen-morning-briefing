@@ -321,6 +321,17 @@
     a.title = item.label;
     a.addEventListener('click', function (e) {
       e.preventDefault();
+      var vm = /^tut-sec-([abc])/.exec(item.id);
+      if (vm) {
+        if (typeof window.__tutEnsureVersion === 'function') { window.__tutEnsureVersion(vm[1]); }
+        else {
+          var vbody = document.getElementById('tut-' + vm[1]);
+          var vb = document.getElementById('tut-open-' + vm[1]);
+          if (vb && vbody && vbody.hidden) { vb.click(); }
+        }
+      }
+      var det = item.el.closest ? item.el.closest('details') : null;
+      if (det) { det.open = true; }
       tocPop.hidden = true;
       tocBtn.setAttribute('aria-expanded', 'false');
       var topH = parseFloat(window.getComputedStyle(root).getPropertyValue('--tabs-h')) || 52;
@@ -330,6 +341,9 @@
       if (window.history && window.history.replaceState) {
         try { window.history.replaceState(null, '', '#' + item.id); } catch (_) {}
       }
+      if (!item.el.hasAttribute('tabindex')) { item.el.setAttribute('tabindex', '-1'); }
+      try { item.el.focus({ preventScroll: true }); } catch (_) {}
+      setActive(item.id);
     });
     return a;
   }
@@ -355,6 +369,23 @@
     var open = tocPop.hidden;
     tocPop.hidden = !open;
     tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var curLink = tocPop.querySelector('a.is-active') || tocPop.querySelector('a');
+      if (curLink) { try { curLink.focus({ preventScroll: true }); } catch (_) {} }
+    }
+  });
+  tocPop.addEventListener('focusout', function (e) {
+    if (!e.relatedTarget || (!tocPop.contains(e.relatedTarget) && e.relatedTarget !== tocBtn)) {
+      tocPop.hidden = true;
+      tocBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !tocPop.hidden) {
+      tocPop.hidden = true;
+      tocBtn.setAttribute('aria-expanded', 'false');
+      try { tocBtn.focus({ preventScroll: true }); } catch (_) {}
+    }
   });
   document.addEventListener('click', function (e) {
     if (!tocPop.hidden && !tocPop.contains(e.target) && e.target !== tocBtn) {
@@ -363,15 +394,32 @@
     }
   });
 
+  function setActive(id) {
+    for (var j = 0; j < linkGroups.length; j++) {
+      var act = linkGroups[j].id === id;
+      for (var m = 0; m < linkGroups[j].links.length; m++) {
+        linkGroups[j].links[m].classList.toggle('is-active', act);
+        if (act) { linkGroups[j].links[m].setAttribute('aria-current', 'location'); }
+        else { linkGroups[j].links[m].removeAttribute('aria-current'); }
+      }
+    }
+  }
   var spyQueued = false;
   function runSpy() {
     spyQueued = false;
     var topH = parseFloat(window.getComputedStyle(root).getPropertyValue('--tabs-h')) || 52;
     var subH = (subbar.offsetParent !== null ? subbar.offsetHeight : 0);
     var line = topH + subH + 28;
-    var cur = 0;
+    var cur = -1;
+    var lastVisible = -1;
     for (var i = 0; i < linkGroups.length; i++) {
-      if (linkGroups[i].el.getBoundingClientRect().top <= line) { cur = i; }
+      var r = linkGroups[i].el.getBoundingClientRect();
+      if (!r.width && !r.height) { continue; }
+      lastVisible = i;
+      if (r.top <= line) { cur = i; }
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      cur = lastVisible;
     }
     for (var j = 0; j < linkGroups.length; j++) {
       var act = j === cur;
@@ -386,5 +434,17 @@
   window.addEventListener('scroll', function () {
     if (!spyQueued) { spyQueued = true; window.requestAnimationFrame(runSpy); }
   }, { passive: true });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth >= 1280 && !tocPop.hidden) {
+      tocPop.hidden = true;
+      tocBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!spyQueued) { spyQueued = true; window.requestAnimationFrame(runSpy); }
+  }, { passive: true });
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      if (!spyQueued) { spyQueued = true; window.requestAnimationFrame(runSpy); }
+    }).observe(mainEl, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  }
   runSpy();
 })();

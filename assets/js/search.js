@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-52488b07";
+window.__SEARCH_JS_VERSION__ = "v6-a-590faeaf";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -789,7 +789,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-52488b07";
             var el = document.getElementById(entry.id);
             if (el) {
               if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(el); }
+              if (typeof window.__clearPillarLock === 'function') { window.__clearPillarLock(); }
               el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+              if (el.id && window.history && window.history.replaceState) { try { window.history.replaceState(null, '', '#' + el.id); } catch (_) {} }
+              window.setTimeout(function () { if (stale()) { return; } var sm = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 96; var t = el.getBoundingClientRect().top + window.pageYOffset - sm; window.scrollTo({ top: Math.max(0, t), behavior: 'auto' }); }, 80);
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
             if (hits === 0 && typeof window.__showLoadStatus === 'function') {
@@ -881,7 +884,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-52488b07";
                最后高亮＋滚动。面板加载失败时 part-05 已出失败提示/回归档，
                这里不再重复提示。 */
             var arch = document.querySelector('.arch-item[data-open-date="' + entry.date + '"]');
-            if (arch) { arch.click(); }
+            window.__routeDriving = true;
+            try { if (arch) { arch.click(); } } finally { window.__routeDriving = false; }
             lastQuery = q;
             token = ++hitToken; captureEpoch();
             var showP = (typeof window.__showIssue === 'function')
