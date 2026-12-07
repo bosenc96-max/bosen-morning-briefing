@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-46cda272";
+window.__SEARCH_JS_VERSION__ = "v6-a-deaf1fca";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3697,13 +3697,20 @@ window.__SEARCH_JS_VERSION__ = "v6-a-46cda272";
             clearAllPillarFocus();
             if (!entry) { return; }
             if (entry.type === 'breaking') {
-              var bt = document.getElementById('tab-breaking');
-              if (bt) { bt.click(); } captureEpoch();
-              window.setTimeout(function () {
+              var brkP2 = (typeof window.__ensureExtraPanel === 'function') ? Promise.resolve(window.__ensureExtraPanel('breaking')) : Promise.resolve(null);
+              brkP2.then(function (panel) {
                 if (staleNav()) { return; }
-                var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
-                if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
-              }, 160);
+                var bt = document.getElementById('tab-breaking');
+                var row = document.querySelector('[data-brk-open="' + (entry.id || entry.anchorId || '') + '"]');
+                window.__routeDriving = true;
+                try { if (bt) { bt.click(); } captureEpoch(); if (row) { row.click(); } }
+                finally { window.__routeDriving = false; }
+                window.setTimeout(function () {
+                  if (staleNav()) { return; }
+                  var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
+                  if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
+                }, 160);
+              });
               return;
             }
             if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date || '')) {
