@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-a8d784a9";
+window.__SEARCH_JS_VERSION__ = "v6-a-46cda272";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3722,8 +3722,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-a8d784a9";
                   if (el2.scrollIntoView) { el2.scrollIntoView({ block: 'start' }); }
                   return;
                 }
-                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到目标，请重试。'); } return; }
-                if (++tries < 50) { window.setTimeout(waitEl, 300); } else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '加载超时，请重试。'); }
+                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。', function () { jumpCmdkItem(entry); }); } return; } if (window.__collState === 'loaded') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到目标，请重试。'); } return; }
+                if (++tries < 50) { window.setTimeout(waitEl, 300); } else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '加载超时，请重试。', function () { jumpCmdkItem(entry); }); }
               };
               window.setTimeout(waitEl, 300);
               return;

@@ -2268,8 +2268,8 @@
                   if (el2.scrollIntoView) { el2.scrollIntoView({ block: 'start' }); }
                   return;
                 }
-                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到目标，请重试。'); } return; }
-                if (++tries < 50) { window.setTimeout(waitEl, 300); } else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '加载超时，请重试。'); }
+                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。', function () { jumpCmdkItem(entry); }); } return; } if (window.__collState === 'loaded') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到目标，请重试。'); } return; }
+                if (++tries < 50) { window.setTimeout(waitEl, 300); } else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '加载超时，请重试。', function () { jumpCmdkItem(entry); }); }
               };
               window.setTimeout(waitEl, 300);
               return;
