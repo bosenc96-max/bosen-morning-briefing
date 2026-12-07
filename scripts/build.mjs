@@ -2107,6 +2107,11 @@ function main() {
           { recursive: true }).sort()
         .filter((f) => fs.statSync(path.join(ROOT, 'images', f)).isFile())
         .map((f) => `images/${f.split(path.sep).join('/')}`) : []),
+    ...(fs.existsSync(path.join(ROOT, 'assets/fonts'))
+      ? fs.readdirSync(path.join(ROOT, 'assets/fonts'),
+          { recursive: true }).sort()
+        .filter((f) => fs.statSync(path.join(ROOT, 'assets/fonts', f)).isFile() && /\.(woff2?|ttf|otf)$/i.test(f))
+        .map((f) => `assets/fonts/${f.split(path.sep).join('/')}`) : []),
   ];
   const contentMap = new Map(outputs.map((o) => [o.rel, o.content]));
   const fileRecords = trackedFiles.map((rel) => {
@@ -2114,7 +2119,7 @@ function main() {
       ? Buffer.from(contentMap.get(rel), 'utf8')
       : fs.readFileSync(path.join(ROOT, rel));
     const text = buf.toString('utf8');
-    const isBinary = /\.(png|jpe?g|webp|gif|ico)$/i.test(rel);
+    const isBinary = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf)$/i.test(rel);
     return { path: rel, lines: isBinary ? null : countLines(text), bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
   });
   let logicalLines = 0, totalLinks = 0, totalAnchors = 0, totalBylines = 0;

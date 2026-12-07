@@ -204,6 +204,110 @@
     { num: '特3', name: '英伟达二十三天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
     { num: '档', name: '追番档案', sub: '统计与精选', href: 'anime-archive.html', active: pageType === 'anime' }
   ]));
+
+  /* Zero-Backend Lightweight Sync Code (YM1-...) mirrored on standalone pages */
+  (function () {
+    function toB64Url(str) {
+      var bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (_, p1) {
+        return String.fromCharCode(parseInt(p1, 16));
+      });
+      return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function fromB64Url(b64) {
+      var s = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) { s += '='; }
+      var bin = atob(s);
+      var out = '';
+      for (var i = 0; i < bin.length; i++) {
+        out += '%' + ('00' + bin.charCodeAt(i).toString(16)).slice(-2);
+      }
+      return decodeURIComponent(out);
+    }
+    function exportCode() {
+      var payload = { v: 1 };
+      try {
+        var th = localStorage.getItem('briefing-theme');
+        if (th === 'dark' || th === 'light') { payload.t = th; }
+        var hm = localStorage.getItem('bosen-wx-home');
+        if (hm) { payload.h = hm; }
+        var tcRaw = localStorage.getItem('bosen-tut-check-v1');
+        if (tcRaw) {
+          var tcObj = JSON.parse(tcRaw);
+          var doneIdx = [];
+          for (var k in tcObj) {
+            if (tcObj[k]) {
+              var km = /^tc-(\d+)$/.exec(k);
+              if (km) { doneIdx.push(parseInt(km[1], 10)); }
+            }
+          }
+          if (doneIdx.length) { payload.c = doneIdx; }
+        }
+      } catch (_) {}
+      return 'YM1-' + toB64Url(JSON.stringify(payload));
+    }
+    function importCode(raw) {
+      var clean = String(raw || '').trim();
+      if (clean.indexOf('YM1-') !== 0) { return { ok: false, msg: '格式不正确：应以 YM1- 开头。' }; }
+      var data = null;
+      try { data = JSON.parse(fromB64Url(clean.slice(4))); } catch (_) { data = null; }
+      if (!data || typeof data !== 'object' || data.v !== 1) { return { ok: false, msg: '同步码解析失败。' }; }
+      var applied = [];
+      try {
+        if (data.t === 'dark' || data.t === 'light') {
+          localStorage.setItem('briefing-theme', data.t);
+          applySavedTheme();
+          applied.push(data.t === 'dark' ? '深色主题' : '浅色主题');
+        }
+        if (typeof data.h === 'string' && data.h.length <= 12) {
+          localStorage.setItem('bosen-wx-home', data.h);
+          applied.push('常驻城市「' + data.h + '」');
+        }
+        if (Array.isArray(data.c)) {
+          var tcMap = {};
+          for (var ci = 0; ci < data.c.length; ci++) {
+            if (typeof data.c[ci] === 'number' && data.c[ci] >= 0 && data.c[ci] < 500) { tcMap['tc-' + data.c[ci]] = true; }
+          }
+          localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
+          applied.push('教程进度 ' + data.c.length + ' 项');
+        }
+      } catch (_) {}
+      return { ok: true, msg: applied.length ? ('已同步：' + applied.join(' · ')) : '同步码有效' };
+    }
+    var grp = document.createElement('div');
+    grp.className = 'ed-cat-group';
+    var det = document.createElement('details');
+    det.className = 'ed-sync-panel';
+    var sum = document.createElement('summary');
+    sum.textContent = '叁 · 跨设备轻量同步（零账号）';
+    var body = document.createElement('div');
+    body.className = 'ed-sync-body';
+    body.innerHTML =
+      '<p class="ed-sync-desc">纯本地编码，不上传服务器。同步深浅主题、常驻城市与教程进度。</p>' +
+      '<div class="ed-sync-row"><button type="button" class="ed-sync-btn ed-sync-export">生成并复制同步码</button></div>' +
+      '<input type="text" class="ed-sync-code-out" readonly aria-label="当前设备同步码" placeholder="点击生成 YM1-... 同步码" />' +
+      '<div class="ed-sync-row"><input type="text" class="ed-sync-code-in" aria-label="粘贴同步码" placeholder="粘贴 YM1-... 同步码" /><button type="button" class="ed-sync-btn ed-sync-import">应用</button></div>' +
+      '<div class="ed-sync-status" aria-live="polite"></div>';
+    var outInp = body.querySelector('.ed-sync-code-out');
+    var inInp = body.querySelector('.ed-sync-code-in');
+    var statEl = body.querySelector('.ed-sync-status');
+    body.querySelector('.ed-sync-export').addEventListener('click', function () {
+      var code = exportCode();
+      outInp.value = code;
+      outInp.select();
+      var done = function () { statEl.textContent = '已生成并复制同步码（' + code.length + ' 字符）'; statEl.className = 'ed-sync-status is-ok'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done, done); } else { done(); }
+    });
+    body.querySelector('.ed-sync-import').addEventListener('click', function () {
+      var res = importCode(inInp.value);
+      statEl.textContent = res.msg;
+      statEl.className = 'ed-sync-status ' + (res.ok ? 'is-ok' : 'is-err');
+    });
+    det.appendChild(sum);
+    det.appendChild(body);
+    grp.appendChild(det);
+    drawer.appendChild(grp);
+  })();
+
   document.body.appendChild(scrim);
   document.body.appendChild(drawer);
 

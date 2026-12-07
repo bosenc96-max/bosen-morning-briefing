@@ -4,6 +4,20 @@
    tutorial-antigravity.html, anime-archive.html, 404.html
    Zero external fonts, zero gradients/glow/backdrop-filter, AA/AAA, reduced-motion.
    ========================================================================= */
+@font-face {
+  font-family: "Yumeng Serif";
+  src: url("../fonts/yumeng-serif-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Yumeng Serif";
+  src: url("../fonts/yumeng-serif-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --bg: #f6f4ee;
   --surface: #ffffff;
@@ -24,7 +38,7 @@
   --link-hover-underline: #1c1e21;
   --radius: 10px;
   --radius-sm: 6px;
-  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --serif: "Yumeng Serif", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --tabs-h: 52px;
@@ -840,6 +854,68 @@ html[data-ed-page="nvidia"] .brk-quote {
   font-family: var(--serif);
 }
 
+/* Zero-Backend Lightweight Sync Code Panel (.ed-sync-panel) */
+.ed-sync-panel {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg);
+  padding: 6px 10px;
+}
+.ed-sync-panel > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+}
+.ed-sync-panel > summary::-webkit-details-marker { display: none; }
+.ed-sync-panel > summary::after { content: "▾"; font-size: 11px; color: var(--ink-3); }
+.ed-sync-panel[open] > summary::after { content: "▴"; }
+.ed-sync-body {
+  padding-top: 8px;
+  margin-top: 6px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ed-sync-desc { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+.ed-sync-row { display: flex; gap: 6px; align-items: center; }
+.ed-sync-code-out,
+.ed-sync-code-in {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.ed-sync-btn {
+  appearance: none;
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ed-sync-status { font-size: 11.5px; min-height: 16px; color: var(--ink-3); }
+.ed-sync-status.is-ok { color: var(--mint); font-weight: 600; }
+.ed-sync-status.is-err { color: var(--accent); font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
@@ -850,6 +926,6 @@ html[data-ed-page="nvidia"] .brk-quote {
   html { scroll-behavior: auto; }
 }
 @media print {
-  .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat { display: none !important; }
+  .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat, .ed-sync-panel { display: none !important; }
   body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
 }

@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
+window.__SEARCH_JS_VERSION__ = "v6-a-62aa0a71";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2066,6 +2066,56 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           var right = document.createElement('div');
           right.className = 'fp-col-right';
 
+          /* Daily Minimalist Visual Plate (1 bespoke MUJI print per issue, deterministic SVG seal fallback) */
+          var BESPOKE_COVERS = {
+            '037': { src: './images/covers/037.webp', caption: '大雪 · 五城冬晨版画', alt: '第 037 期 大雪五城冬晨极简版画' }
+          };
+          var issueDateEl = panel.querySelector('.issue-date');
+          var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
+          var numMatch = issueDateTxt.match(/第\s*(\d{2,3})\s*期/);
+          var dateMatch = issueDateTxt.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+          var issueNo = numMatch ? numMatch[1].padStart(3, '0') : '';
+          if (!issueNo && dateMatch) { var dnum = Math.round((Date.UTC(+dateMatch[1], +dateMatch[2] - 1, +dateMatch[3]) - Date.UTC(2026, 10, 1)) / 86400000) + 1; if (dnum > 0) { issueNo = String(dnum).padStart(3, '0'); } }
+          var dateShort = (issueDateTxt.match(/\d{4}[-年]\d{1,2}[-月]\d{1,2}/) || [''])[0];
+          if (issueNo && !fp.querySelector('.ed-issue-plate')) {
+            var plate = document.createElement('figure');
+            plate.className = 'ed-issue-plate';
+            var bespoke = BESPOKE_COVERS[issueNo];
+            if (bespoke) {
+              var img = document.createElement('img');
+              img.className = 'ed-plate-img';
+              img.src = bespoke.src;
+              img.width = 960;
+              img.height = 380;
+              img.alt = bespoke.alt;
+              img.loading = 'eager';
+              img.decoding = 'async';
+              plate.appendChild(img);
+            } else {
+              /* Deterministic pure-MUJI geometric woodblock seal (zero external assets) */
+              var seed = parseInt(issueNo, 10) || 1;
+              var sunX = 110 + ((seed * 73) % 420);
+              var peak1 = 150 + ((seed * 37) % 140);
+              var peak2 = 340 + ((seed * 53) % 180);
+              var svgBox = document.createElement('div');
+              svgBox.className = 'ed-plate-svg-wrap';
+              svgBox.setAttribute('aria-hidden', 'true');
+              svgBox.innerHTML =
+                '<svg class="ed-plate-svg" viewBox="0 0 640 160" width="640" height="160" preserveAspectRatio="xMidYMid slice">' +
+                  '<rect x="0" y="0" width="640" height="160" class="ed-plate-bg"></rect>' +
+                  '<circle cx="' + sunX + '" cy="48" r="15" class="ed-plate-sun"></circle>' +
+                  '<path d="M 36 134 L ' + peak1 + ' 78 L ' + (peak1 + 96) + ' 112 L ' + peak2 + ' 64 L 604 134" fill="none" class="ed-plate-ink" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>' +
+                  '<line x1="36" y1="134" x2="604" y2="134" class="ed-plate-rule" stroke-width="1"></line>' +
+                '</svg>';
+              plate.appendChild(svgBox);
+            }
+            var cap = document.createElement('figcaption');
+            cap.className = 'ed-plate-cap';
+            cap.innerHTML = '<span>版画 · 第 ' + issueNo + ' 期</span><span>' + (bespoke ? bespoke.caption : (dateShort || '朝间印记')) + '</span>';
+            plate.appendChild(cap);
+            fp.appendChild(plate);
+          }
+
           var prevNote = anchor.previousElementSibling;
           anchor.parentNode.insertBefore(fp, anchor);
           if (prevNote && prevNote.classList && prevNote.classList.contains('sec-note-details')) {
@@ -2716,6 +2766,147 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           secNote.appendChild(colDet);
           drawer.appendChild(secNote);
 
+          /* Chapter 4: Zero-Backend Lightweight Sync Code (YM1-...) */
+          function toB64Url(str) {
+            var bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (_, p1) {
+              return String.fromCharCode(parseInt(p1, 16));
+            });
+            return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          }
+          function fromB64Url(b64) {
+            var s = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+            while (s.length % 4) { s += '='; }
+            var bin = atob(s);
+            var out = '';
+            for (var i = 0; i < bin.length; i++) {
+              out += '%' + ('00' + bin.charCodeAt(i).toString(16)).slice(-2);
+            }
+            return decodeURIComponent(out);
+          }
+          function exportSyncCode() {
+            var payload = { v: 1 };
+            try {
+              var th = localStorage.getItem('briefing-theme');
+              if (th === 'dark' || th === 'light') { payload.t = th; }
+              var hm = localStorage.getItem('bosen-wx-home');
+              if (hm) { payload.h = hm; }
+              var tcRaw = localStorage.getItem('bosen-tut-check-v1');
+              if (tcRaw) {
+                var tcObj = JSON.parse(tcRaw);
+                var doneIdx = [];
+                for (var k in tcObj) {
+                  if (tcObj[k]) {
+                    var km = /^tc-(\d+)$/.exec(k);
+                    if (km) { doneIdx.push(parseInt(km[1], 10)); }
+                  }
+                }
+                if (doneIdx.length) { payload.c = doneIdx; }
+              }
+              /* Keep the single most recent reading position */
+              var posKeys = [];
+              for (var li = 0; li < localStorage.length; li++) {
+                var lk = localStorage.key(li);
+                if (lk && lk.indexOf('bosen-read-pos:') === 0) { posKeys.push(lk); }
+              }
+              posKeys.sort(function (a, b) { var da = (a.match(/\d{4}-\d{2}-\d{2}/) || [''])[0], db = (b.match(/\d{4}-\d{2}-\d{2}/) || [''])[0]; return da < db ? -1 : (da > db ? 1 : (a < b ? -1 : 1)); });
+              if (posKeys.length) {
+                var lastK = posKeys[posKeys.length - 1];
+                payload.p = [lastK.slice('bosen-read-pos:'.length), localStorage.getItem(lastK) || ''];
+              }
+            } catch (_) {}
+            return 'YM1-' + toB64Url(JSON.stringify(payload));
+          }
+          function importSyncCode(raw) {
+            var clean = String(raw || '').trim();
+            if (clean.indexOf('YM1-') !== 0) {
+              return { ok: false, msg: '格式不正确：同步码应以 YM1- 开头。' };
+            }
+            var data = null;
+            try { data = JSON.parse(fromB64Url(clean.slice(4))); } catch (_) { data = null; }
+            if (!data || typeof data !== 'object' || data.v !== 1) {
+              return { ok: false, msg: '同步码解析失败，请检查是否完整复制。' };
+            }
+            var applied = [];
+            try {
+              if (data.t === 'dark' || data.t === 'light') {
+                localStorage.setItem('briefing-theme', data.t);
+                document.documentElement.classList.toggle('dark', data.t === 'dark');
+                document.documentElement.classList.toggle('light', data.t !== 'dark');
+                paintMobTheme();
+                applied.push(data.t === 'dark' ? '深色主题' : '浅色主题');
+              }
+              if (typeof data.h === 'string' && data.h.length <= 12) {
+                localStorage.setItem('bosen-wx-home', data.h);
+                home = data.h;
+                markHome(home, document);
+                syncWxBandHome(home);
+                applied.push('常驻城市「' + data.h + '」');
+              }
+              if (Array.isArray(data.c)) {
+                var tcMap = {};
+                for (var ci = 0; ci < data.c.length; ci++) {
+                  if (typeof data.c[ci] === 'number' && data.c[ci] >= 0 && data.c[ci] < 500) {
+                    tcMap['tc-' + data.c[ci]] = true;
+                  }
+                }
+                localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
+                applied.push('教程进度 ' + data.c.length + ' 项');
+              }
+              if (Array.isArray(data.p) && data.p.length === 2 && data.p[0] && data.p[1]) {
+                localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1]));
+                applied.push('上次阅读位置');
+              }
+            } catch (_) {}
+            return {
+              ok: true,
+              msg: applied.length ? ('已同步：' + applied.join(' · ')) : '同步码有效（当前无额外偏好项）'
+            };
+          }
+          function buildSyncPanelEl() {
+            var det = document.createElement('details');
+            det.className = 'ed-sync-panel';
+            var sum = document.createElement('summary');
+            sum.textContent = '肆 · 跨设备轻量同步（零账号）';
+            var body = document.createElement('div');
+            body.className = 'ed-sync-body';
+            body.innerHTML =
+              '<p class="ed-sync-desc">纯本地编码，不上传任何服务器。可同步深浅主题、常驻城市、阅读位置与教程勾选进度。</p>' +
+              '<div class="ed-sync-row">' +
+                '<button type="button" class="ed-sync-btn ed-sync-export">生成并复制同步码</button>' +
+              '</div>' +
+              '<input type="text" class="ed-sync-code-out" readonly aria-label="当前设备同步码" placeholder="点击上方按钮生成 YM1-... 同步码" />' +
+              '<div class="ed-sync-row">' +
+                '<input type="text" class="ed-sync-code-in" aria-label="粘贴其他设备的同步码" placeholder="粘贴 YM1-... 同步码" />' +
+                '<button type="button" class="ed-sync-btn ed-sync-import">应用</button>' +
+              '</div>' +
+              '<div class="ed-sync-status" aria-live="polite"></div>';
+            var outInp = body.querySelector('.ed-sync-code-out');
+            var inInp = body.querySelector('.ed-sync-code-in');
+            var statEl = body.querySelector('.ed-sync-status');
+            body.querySelector('.ed-sync-export').addEventListener('click', function () {
+              var code = exportSyncCode();
+              outInp.value = code;
+              outInp.select();
+              var done = function () { statEl.textContent = '已生成并复制同步码（' + code.length + ' 字符）'; statEl.className = 'ed-sync-status is-ok'; };
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(done, done);
+              } else { done(); }
+            });
+            body.querySelector('.ed-sync-import').addEventListener('click', function () {
+              var res = importSyncCode(inInp.value);
+              statEl.textContent = res.msg;
+              statEl.className = 'ed-sync-status ' + (res.ok ? 'is-ok' : 'is-err');
+            });
+            det.appendChild(sum);
+            det.appendChild(body);
+            return det;
+          }
+          window.__bosenSyncCode = { exportCode: exportSyncCode, importCode: importSyncCode, buildUI: buildSyncPanelEl };
+          var secSync = document.createElement('div');
+          secSync.className = 'ed-cat-group ed-cat-group--foot';
+          secSync.appendChild(buildSyncPanelEl());
+          drawer.appendChild(secSync);
+
           document.body.appendChild(scrim);
           document.body.appendChild(drawer);
 
@@ -2931,6 +3122,16 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           return m ? (SUF_TO_PILLAR[m[1]] || null) : null;
         }
 
+        var FOLD_A_SET = { cities: true, news_market: true, life: true };
+        var FOLD_B_SET = { study: true, astro_art: true };
+
+        function matchesFocusTarget(secPid, focusId) {
+          if (!focusId || focusId === 'all') { return true; }
+          if (focusId === 'fold-a') { return !!FOLD_A_SET[secPid]; }
+          if (focusId === 'fold-b') { return !!FOLD_B_SET[secPid]; }
+          return secPid === focusId;
+        }
+
         function applyPillarFocus(panel, pid, scrollToFirst) {
           if (!panel || !panel.querySelectorAll) { return; }
           var key = panel.id || 'view-latest';
@@ -2943,7 +3144,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           for (var i = 0; i < secs.length; i++) {
             var sec = secs[i];
             var secPid = getSectionPillarId(sec);
-            var show = (nextPid === 'all') || (secPid === nextPid);
+            var show = matchesFocusTarget(secPid, nextPid);
             sec.classList.toggle('ed-focus-hidden', !show);
             if (show) {
               sec.removeAttribute('aria-hidden');
@@ -2953,7 +3154,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
             }
           }
 
-          /* Sync chapter dividers (.cat-head) so only active pillar dividers remain visible */
+          /* Sync chapter dividers (.cat-head) so only active pillar/fold dividers remain visible */
           var cats = panel.querySelectorAll('.cat-head');
           for (var c = 0; c < cats.length; c++) {
             if (nextPid === 'all') {
@@ -2973,6 +3174,34 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
             cats[c].classList.toggle('ed-focus-hidden', !hasVisible);
             if (hasVisible) { cats[c].removeAttribute('aria-hidden'); }
             else { cats[c].setAttribute('aria-hidden', 'true'); }
+          }
+
+          /* Update A/B fold switcher & turn-page card */
+          var foldBar = panel.querySelector('.ed-fold-switch');
+          if (foldBar) {
+            var fBtns = foldBar.querySelectorAll('.ed-fold-btn');
+            for (var fb = 0; fb < fBtns.length; fb++) {
+              var fAct = fBtns[fb].getAttribute('data-fold') === nextPid;
+              fBtns[fb].classList.toggle('is-active', fAct);
+              fBtns[fb].setAttribute('aria-pressed', fAct ? 'true' : 'false');
+            }
+          }
+          var turnCard = panel.querySelector('.ed-fold-turn');
+          if (turnCard) {
+            if (nextPid === 'fold-a' || nextPid === 'fold-b') {
+              turnCard.hidden = false;
+              var tMsg = turnCard.querySelector('.ed-fold-turn-msg');
+              var tNext = turnCard.querySelector('.ed-fold-turn-next');
+              if (nextPid === 'fold-a') {
+                if (tMsg) { tMsg.textContent = 'A 叠 · 晨间主刊（五城 / 世声 / 起居）已阅完'; }
+                if (tNext) { tNext.textContent = '翻至 B 叠 · 午后副刊 →'; tNext.setAttribute('data-next-fold', 'fold-b'); }
+              } else {
+                if (tMsg) { tMsg.textContent = 'B 叠 · 午后副刊（开卷 / 星影）已阅完'; }
+                if (tNext) { tNext.textContent = '← 回到 A 叠 · 晨间主刊'; tNext.setAttribute('data-next-fold', 'fold-a'); }
+              }
+            } else {
+              turnCard.hidden = true;
+            }
           }
 
           /* Update focus bar buttons & mobile 1-tap focus button inside panel */
@@ -3037,10 +3266,69 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           var secs = panel.querySelectorAll('section.blk[id]');
           if (secs.length < 4) { return; }
 
-          var counts = { all: secs.length };
+          var counts = { all: secs.length, 'fold-a': 0, 'fold-b': 0 };
           for (var i = 0; i < secs.length; i++) {
             var pid = getSectionPillarId(secs[i]);
-            if (pid) { counts[pid] = (counts[pid] || 0) + 1; }
+            if (pid) {
+              counts[pid] = (counts[pid] || 0) + 1;
+              if (FOLD_A_SET[pid]) { counts['fold-a']++; }
+              if (FOLD_B_SET[pid]) { counts['fold-b']++; }
+            }
+          }
+
+          /* A/B Fold Newspaper Switcher (全刊 | A 叠 · 晨间主刊 | B 叠 · 午后副刊) */
+          if (!panel.querySelector('.ed-fold-switch') && counts['fold-a'] > 0 && counts['fold-b'] > 0) {
+            var foldSw = document.createElement('div');
+            foldSw.className = 'ed-fold-switch';
+            foldSw.setAttribute('role', 'group');
+            foldSw.setAttribute('aria-label', '主副刊分叠阅读');
+            var foldDefs = [
+              { id: 'all', label: '全刊', sub: counts.all + '栏' },
+              { id: 'fold-a', label: 'A 叠 · 晨间主刊', sub: '五城·世声·起居' },
+              { id: 'fold-b', label: 'B 叠 · 午后副刊', sub: '开卷·星影' }
+            ];
+            for (var fd = 0; fd < foldDefs.length; fd++) {
+              var fBtn = document.createElement('button');
+              fBtn.type = 'button';
+              fBtn.className = 'ed-fold-btn' + (foldDefs[fd].id === 'all' ? ' is-active' : '');
+              fBtn.setAttribute('data-fold', foldDefs[fd].id);
+              fBtn.setAttribute('aria-pressed', foldDefs[fd].id === 'all' ? 'true' : 'false');
+              fBtn.innerHTML = '<span class="ed-fold-name">' + foldDefs[fd].label + '</span><span class="ed-fold-sub">' + foldDefs[fd].sub + '</span>';
+              fBtn.addEventListener('click', (function (targetPanel, fid) {
+                return function () {
+                  applyPillarFocus(targetPanel, fid, fid !== 'all');
+                };
+              })(panel, foldDefs[fd].id));
+              foldSw.appendChild(fBtn);
+            }
+            var fpAnchor = panel.querySelector('.fp-grid');
+            if (fpAnchor && fpAnchor.parentNode) {
+              fpAnchor.parentNode.insertBefore(foldSw, fpAnchor.nextSibling);
+            }
+
+            /* Editorial Turn-Page Card at bottom of panel when in A/B fold mode */
+            if (!panel.querySelector('.ed-fold-turn')) {
+              var turnEl = document.createElement('div');
+              turnEl.className = 'ed-fold-turn';
+              turnEl.hidden = true;
+              turnEl.innerHTML =
+                '<span class="ed-fold-turn-msg"></span>' +
+                '<div class="ed-fold-turn-actions">' +
+                  '<button type="button" class="ed-fold-turn-next" data-next-fold="fold-b">翻至 B 叠 · 午后副刊 →</button>' +
+                  '<button type="button" class="ed-fold-turn-all">查看全刊</button>' +
+                '</div>';
+              turnEl.querySelector('.ed-fold-turn-next').addEventListener('click', function () {
+                var nf = this.getAttribute('data-next-fold') || 'fold-b';
+                applyPillarFocus(panel, nf, true);
+              });
+              turnEl.querySelector('.ed-fold-turn-all').addEventListener('click', function () {
+                applyPillarFocus(panel, 'all', false);
+              });
+              var lastSec = secs[secs.length - 1];
+              if (lastSec && lastSec.parentNode) {
+                lastSec.parentNode.insertBefore(turnEl, lastSec.nextSibling);
+              }
+            }
           }
 
           var bar = document.createElement('div');
@@ -3089,9 +3377,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           }
           bar.appendChild(track);
 
-          var fp = panel.querySelector('.fp-grid');
-          if (fp && fp.parentNode) {
-            fp.parentNode.insertBefore(bar, fp.nextSibling);
+          var anchorAfter = panel.querySelector('.ed-fold-switch') || panel.querySelector('.fp-grid');
+          if (anchorAfter && anchorAfter.parentNode) {
+            anchorAfter.parentNode.insertBefore(bar, anchorAfter.nextSibling);
           } else {
             var firstCat = panel.querySelector('.cat-head, section.blk');
             if (firstCat && firstCat.parentNode) {
@@ -3205,6 +3493,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
               window.scrollTo({ top: y, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') });
             }
             pill.hidden = true;
+            if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); }
+            try { target.focus({ preventScroll: true }); } catch (_) {}
           });
           var dismiss = document.createElement('button');
           dismiss.type = 'button';
@@ -3213,6 +3503,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           dismiss.textContent = '×';
           dismiss.addEventListener('click', function () {
             pill.hidden = true;
+            var fbs = document.querySelectorAll('.ed-mob-search-toggle, #special-link');
+            for (var fbi = 0; fbi < fbs.length; fbi++) { if (fbs[fbi].offsetParent !== null) { try { fbs[fbi].focus(); } catch (_) {} break; } }
             try { localStorage.removeItem('bosen-read-pos:' + issueKey); } catch (_) {}
           });
           pill.appendChild(goBtn);
@@ -3256,7 +3548,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
           cmdkDlg.innerHTML =
             '<div class="ed-cmdk-head">' +
               '<svg class="ed-cmdk-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
-              '<input id="ed-cmdk-input" class="ed-cmdk-input" type="search" autocomplete="off" spellcheck="false" placeholder="检索全部 37 期与号外：关键词、城市、日期、诗句…" aria-label="输入关键词检索全站" />' +
+              '<input id="ed-cmdk-input" class="ed-cmdk-input" type="search" autocomplete="off" spellcheck="false" placeholder="检索全部期数与号外：关键词、城市、日期、诗句…" aria-label="输入关键词检索全站" role="combobox" aria-expanded="true" aria-controls="ed-cmdk-list" aria-autocomplete="list" />' +
               '<button type="button" class="ed-cmdk-close" aria-label="关闭快捷检索">Esc</button>' +
             '</div>' +
             '<div class="ed-cmdk-facets" role="group" aria-label="按板块筛选">' +
@@ -3327,18 +3619,30 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
 
           function ensureCmdkIndex() {
             if (cmdkIndex || cmdkLoading) { return; }
-            if (typeof window.fetch !== 'function') { return; }
+            if (typeof window.fetch !== 'function') { cmdkMeta.textContent = '当前浏览器不支持快捷检索，请用站内搜索。'; return; }
             cmdkLoading = true;
             cmdkMeta.textContent = '正在载入全站索引…';
-            window.fetch('./data/search-index.json', { cache: 'default' })
-              .then(function (res) { return res.ok ? res.json() : []; })
+            var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+            var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 15000) : null;
+            window.fetch('./data/search-index.json', { cache: 'default', signal: ctl ? ctl.signal : undefined })
+              .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } return res.json(); })
               .then(function (data) {
+                if (to) { window.clearTimeout(to); }
                 cmdkLoading = false;
-                cmdkIndex = Array.isArray(data) ? data : (data && (data.items || data.entries || data.records)) || [];
+                if (!data || !Array.isArray(data.entries) || !data.entries.length ||
+                    ('totalEntries' in data && data.totalEntries !== data.entries.length) ||
+                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
+                    (window.__BUILD_VERSION__ && data.buildVersion !== window.__BUILD_VERSION__)) {
+                  cmdkIndex = null;
+                  cmdkMeta.textContent = '索引版本不匹配，请刷新后重试。';
+                  return;
+                }
+                cmdkIndex = data.entries;
                 runCmdkSearch();
               })
               .catch(function () {
-                cmdkLoading = false;
+                if (to) { window.clearTimeout(to); }
+                cmdkLoading = false; cmdkIndex = null;
                 cmdkMeta.textContent = '索引加载失败，请稍后重试或使用顶栏搜索。';
               });
           }
@@ -3361,32 +3665,73 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
             var start = Math.max(0, pos - 28);
             var end = Math.min(clean.length, start + 110);
             var seg = (start > 0 ? '…' : '') + clean.slice(start, end) + (end < clean.length ? '…' : '');
-            var safe = escHtml(seg);
+            var ranges = [];
+            var lowSeg = seg.toLowerCase();
             for (var k = 0; k < terms.length; k++) {
               if (!terms[k]) { continue; }
-              var re = new RegExp('(' + terms[k].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
-              safe = safe.replace(re, '<mark>$1</mark>');
+              var from = 0, hit;
+              while ((hit = lowSeg.indexOf(terms[k], from)) >= 0) { ranges.push([hit, hit + terms[k].length]); from = hit + terms[k].length; }
             }
-            return safe;
+            ranges.sort(function (a, b) { return a[0] - b[0]; });
+            var outHtml = '', cursor = 0;
+            var merged = [];
+            for (var mi = 0; mi < ranges.length; mi++) {
+              if (merged.length && ranges[mi][0] <= merged[merged.length - 1][1]) { merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], ranges[mi][1]); }
+              else { merged.push([ranges[mi][0], ranges[mi][1]]); }
+            }
+            ranges = merged;
+            for (var r = 0; r < ranges.length; r++) {
+              if (ranges[r][0] < cursor) { continue; }
+              outHtml += escHtml(seg.slice(cursor, ranges[r][0])) + '<mark>' + escHtml(seg.slice(ranges[r][0], ranges[r][1])) + '</mark>';
+              cursor = ranges[r][1];
+            }
+            outHtml += escHtml(seg.slice(cursor));
+            return outHtml;
           }
 
+          var cmdkNavToken = 0;
           function jumpCmdkItem(entry) {
+            var myToken = ++cmdkNavToken; var startEpoch = undefined; var captureEpoch = function () { startEpoch = (typeof window.__getNavEpoch === 'function') ? window.__getNavEpoch() : undefined; }; var staleNav = function () { return myToken !== cmdkNavToken || (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' && window.__getNavEpoch() !== startEpoch); };
             closeCmdk(false);
             clearAllPillarFocus();
             if (!entry) { return; }
             if (entry.type === 'breaking') {
               var bt = document.getElementById('tab-breaking');
-              if (bt) { bt.click(); }
+              if (bt) { bt.click(); } captureEpoch();
               window.setTimeout(function () {
+                if (staleNav()) { return; }
                 var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
                 if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
               }, 160);
               return;
             }
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date || '')) {
+              var tabId = entry.type === 'anime' ? 'tab-anime' : (entry.type === 'agent' ? 'tab-agent' :
+                (entry.type === 'extra' ? ('tab-' + String(entry.viewId || '').replace(/^view-/, '')) : 'tab-collections'));
+              var tb = document.getElementById(tabId);
+              if (tb) { tb.click(); } captureEpoch();
+              if ((entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') && typeof window.__loadCollections === 'function') { try { window.__loadCollections(); } catch (_) {} }
+              var tries = 0;
+              var waitEl = function () {
+                if (staleNav()) { return; }
+                var el2 = entry.anchorId ? document.getElementById(entry.anchorId) : null;
+                if (el2) {
+                  var more = el2.closest ? el2.closest('[hidden]') : null;
+                  if (more && entry.moreBtnId) { var mb = document.getElementById(entry.moreBtnId); if (mb) { mb.click(); } }
+                  if (el2.scrollIntoView) { el2.scrollIntoView({ block: 'start' }); }
+                  return;
+                }
+                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { return; }
+                if (++tries < 50) { window.setTimeout(waitEl, 300); }
+              };
+              window.setTimeout(waitEl, 300);
+              return;
+            }
             if (entry.date && typeof window.__showIssue === 'function') {
-              Promise.resolve(window.__showIssue(entry.date)).then(function () {
+              var showP = window.__showIssue(entry.date); captureEpoch(); Promise.resolve(showP).then(function (panel) { if (panel === null) { return; }
                 window.setTimeout(function () {
-                  var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
+                  if (staleNav()) { return; }
+                  var el = entry.anchorId ? ((panel && panel.querySelector) ? panel.querySelector('#' + CSS.escape(entry.anchorId)) : document.getElementById(entry.anchorId)) : null;
                   if (el) {
                     if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(el); }
                     var topH = 0;
@@ -3408,13 +3753,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
               rows[i].classList.toggle('is-active', act);
               rows[i].setAttribute('aria-selected', act ? 'true' : 'false');
               if (act && rows[i].scrollIntoView) { rows[i].scrollIntoView({ block: 'nearest' }); }
+              if (act) { if (!rows[i].id) { rows[i].id = 'ed-cmdk-row-' + i; } cmdkInput.setAttribute('aria-activedescendant', rows[i].id); }
             }
           }
 
           function runCmdkSearch() {
             if (!cmdkIndex) {
               ensureCmdkIndex();
-              cmdkMeta.textContent = '正在载入全站索引…';
+              if (typeof window.fetch === 'function') { cmdkMeta.textContent = '正在载入全站索引…'; }
               return;
             }
             var q = (cmdkInput.value || '').trim().toLowerCase();
@@ -3453,7 +3799,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
             }
             var total = out.length;
             cmdkMatches = out.slice(0, 24);
-            cmdkCursor = cmdkMatches.length ? 0 : -1;
+            cmdkCursor = cmdkMatches.length ? 0 : -1; if (!cmdkMatches.length) { cmdkInput.removeAttribute('aria-activedescendant'); }
             cmdkMeta.textContent = terms.length
               ? ('找到 ' + total + ' 条相关内容' + (total > 24 ? '（显示前 24 条）' : ''))
               : ('已就绪 · 共索引 ' + cmdkIndex.length + ' 条内容，输入关键词即时筛选');
@@ -3489,6 +3835,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
               li.appendChild(btn);
               cmdkList.appendChild(li);
             }
+            renderCmdkCursor();
           }
 
           function openCmdk(triggerEl) {
@@ -3544,6 +3891,17 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
             }
             if (cmdkDlg.hidden) { return; }
             if (e.key === 'Escape') { e.preventDefault(); closeCmdk(true); return; }
+            if (e.key === 'Tab') {
+              var foc = cmdkDlg.querySelectorAll('button:not([disabled]), input:not([disabled])');
+              var vis = [];
+              for (var fi = 0; fi < foc.length; fi++) { if (foc[fi].offsetParent !== null) { vis.push(foc[fi]); } }
+              if (vis.length) {
+                var first = vis[0], last = vis[vis.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+              }
+              return;
+            }
             if (e.key === 'ArrowDown') {
               e.preventDefault();
               if (cmdkMatches.length) { cmdkCursor = (cmdkCursor + 1) % cmdkMatches.length; renderCmdkCursor(); }
@@ -3604,6 +3962,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
             var fBox = marginRail.querySelector('#ed-mr-focus');
             if (fBox) {
               var curF = panel.getAttribute('data-ed-focus') || 'all';
+              var hadFocusInBox = fBox.contains(document.activeElement);
               fBox.innerHTML = '';
               var opts = [{ id: 'all', label: '全部' }];
               for (var p = 0; p < ED_PILLARS.length; p++) {
@@ -3623,6 +3982,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f875f4dd";
                   };
                 })(panel, opts[i].id));
                 fBox.appendChild(b);
+              }
+              if (hadFocusInBox) {
+                var nb = fBox.querySelector('.is-active') || fBox.querySelector('button');
+                if (nb) { try { nb.focus(); } catch (_) {} }
               }
             }
 
