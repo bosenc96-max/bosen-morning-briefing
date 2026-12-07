@@ -304,7 +304,7 @@
         function loadCollections() {
           window.__loadCollections = loadCollections;
           if (collLoading || collLoaded) { return; }
-          if (typeof window.fetch !== 'function') { setLoadErrorNotes(); return; }
+          if (typeof window.fetch !== 'function') { window.__collState = 'failed'; setLoadErrorNotes(); return; }
           collLoading = true; window.__collState = 'loading';
           setLoadingNotes();
           var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
@@ -318,7 +318,7 @@
             collLoading = false;
             if (!c || typeof c.buildVersion !== 'string' ||
                 c.buildVersion !== window.__BUILD_VERSION__) {
-              setLoadErrorNotes(); /* R2-O118: version conflict = failure */
+              window.__collState = 'failed'; setLoadErrorNotes(); /* R2-O118: version conflict = failure */
               return;
             }
             renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
@@ -1629,7 +1629,9 @@
              error note, not abort the rest of this IIFE. */
           try {
             renderFromCollections(window.__COLLECTIONS_DATA__);
+            collLoaded = true; window.__collState = 'loaded';
           } catch (e) {
+            window.__collState = 'failed';
             setLoadErrorNotes();
           }
         } else if (window.location.protocol === 'file:') {

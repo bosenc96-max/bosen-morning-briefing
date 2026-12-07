@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
+window.__APP_JS_VERSION__ = "v6-a-1875fdcd";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -3302,7 +3302,7 @@ window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
         function loadCollections() {
           window.__loadCollections = loadCollections;
           if (collLoading || collLoaded) { return; }
-          if (typeof window.fetch !== 'function') { setLoadErrorNotes(); return; }
+          if (typeof window.fetch !== 'function') { window.__collState = 'failed'; setLoadErrorNotes(); return; }
           collLoading = true; window.__collState = 'loading';
           setLoadingNotes();
           var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
@@ -3316,7 +3316,7 @@ window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
             collLoading = false;
             if (!c || typeof c.buildVersion !== 'string' ||
                 c.buildVersion !== window.__BUILD_VERSION__) {
-              setLoadErrorNotes(); /* R2-O118: version conflict = failure */
+              window.__collState = 'failed'; setLoadErrorNotes(); /* R2-O118: version conflict = failure */
               return;
             }
             renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
@@ -4627,7 +4627,9 @@ window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
              error note, not abort the rest of this IIFE. */
           try {
             renderFromCollections(window.__COLLECTIONS_DATA__);
+            collLoaded = true; window.__collState = 'loaded';
           } catch (e) {
+            window.__collState = 'failed';
             setLoadErrorNotes();
           }
         } else if (window.location.protocol === 'file:') {
@@ -6108,10 +6110,8 @@ window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
           }
           var m2 = hash.match(/^#d(\d{2})(\d{2})-/);
           if (m2) {
-            if (latestDate && latestDate.slice(5) === m2[1] + '-' + m2[2]) return '#latest';
-            var yr = latestDate ? parseInt(latestDate.slice(0, 4), 10) : 2026;
-            if (latestDate && (m2[1] + '-' + m2[2]) > latestDate.slice(5)) yr -= 1;
-            return '#' + yr + '-' + m2[1] + '-' + m2[2];
+            var oldDate = '2026-' + m2[1] + '-' + m2[2];
+            return oldDate === latestDate ? '#latest' : '#' + oldDate;
           }
           return null;
         }
@@ -6301,6 +6301,7 @@ window.__APP_JS_VERSION__ = "v6-a-51fcfcb2";
                     resolve({ status: 'loaded' }); return;
                   }
                   if (window.__collState === 'loaded') { resolve({ status: 'missing' }); return; }
+                  if (window.__collState === 'failed') { resolve({ status: 'unavailable' }); return; }
                   if (Date.now() - start > 16000) { resolve({ status: 'unavailable' }); return; }
                   window.requestAnimationFrame(poll);
                 })();

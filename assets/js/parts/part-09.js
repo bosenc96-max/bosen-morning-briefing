@@ -143,11 +143,10 @@
             for (var ab = 0; ab < aboutSecs.length; ab++) {
               var aSec = aboutSecs[ab];
               var abId = srId(aSec, 'sr-about');
-              if (domIndexedIds['about|' + abId]) { continue; } domIndexedIds['about|' + abId] = true;
-              var aH = aSec.querySelector('h2');
+              if (domIndexedIds['about|' + abId]) { continue; }               var aH = aSec.querySelector('h2');
               var aName = aH ? norm(aH.textContent) : '刊记与人';
               var aText = norm(aSec.textContent);
-              if (!aText) { continue; }
+              if (!aText) { continue; } domIndexedIds['about|' + abId] = true;
               index.push({
                 type: 'about', sortKey: '0000-about-' + ab,
                 date: '刊记与人', name: aName, id: abId,
@@ -326,13 +325,12 @@
         var brkItems = document.querySelectorAll('#breaking-detail .brk-item[id]');
         for (var bi = 0; bi < brkItems.length; bi++) {
           var brk = brkItems[bi];
-          if (domIndexedIds['breaking|' + brk.id]) { continue; } domIndexedIds['breaking|' + brk.id] = true;
-          var bh = brk.querySelector('h2, h3, .brk-title');
+          if (domIndexedIds['breaking|' + brk.id]) { continue; }           var bh = brk.querySelector('h2, h3, .brk-title');
           var bname = bh ? norm(bh.textContent) : brk.id;
           var bdm = brk.id.match(/(\d{4}-\d{2}-\d{2})/);
           var bdate = bdm ? bdm[1] : '2026-11-01';
           var btext = norm(brk.textContent);
-          if (!btext) { continue; }
+          if (!btext) { continue; } domIndexedIds['breaking|' + brk.id] = true;
           index.push({
             type: 'breaking', sortKey: bdate,
             date: '号外 · ' + bdate.slice(5), name: bname, id: brk.id,
@@ -367,11 +365,10 @@
             for (var cr = 0; cr < cRows.length; cr++) {
               var cRow = cRows[cr];
               var cId = srId(cRow, 'sr-coll');
-              if (domIndexedIds['collection|' + cId]) { continue; } domIndexedIds['collection|' + cId] = true;
-              var cT = cRow.querySelector('.coll-title');
+              if (domIndexedIds['collection|' + cId]) { continue; }               var cT = cRow.querySelector('.coll-title');
               var cName = cT ? norm(cT.textContent) : norm(cRow.textContent);
               var cText = norm(cRow.textContent);
-              if (!cText) { continue; }
+              if (!cText) { continue; } domIndexedIds['collection|' + cId] = true;
               var cEntry = {
                 type: 'collection', sortKey: '0000-coll',
                 date: '清赏雅集' + (grp.group ? ' · ' + grp.group : ''), name: cName, id: cId,
@@ -388,11 +385,10 @@
           for (var ar2 = 0; ar2 < aRows.length; ar2++) {
             var aRow = aRows[ar2];
             var aId = srId(aRow, 'sr-anime');
-            if (domIndexedIds['anime|' + aId]) { continue; } domIndexedIds['anime|' + aId] = true;
-            var aT = aRow.querySelector('.coll-title');
+            if (domIndexedIds['anime|' + aId]) { continue; }             var aT = aRow.querySelector('.coll-title');
             var aName2 = aT ? norm(aT.textContent) : norm(aRow.textContent);
             var aText2 = norm(aRow.textContent);
-            if (!aText2) { continue; }
+            if (!aText2) { continue; } domIndexedIds['anime|' + aId] = true;
             index.push({
               type: 'anime', sortKey: '0000-anime',
               date: '番影留帧', name: aName2, id: aId,
@@ -406,11 +402,10 @@
           for (var gr2 = 0; gr2 < gRows.length; gr2++) {
             var gRow = gRows[gr2];
             var gId = srId(gRow, 'sr-agent');
-            if (domIndexedIds['agent|' + gId]) { continue; } domIndexedIds['agent|' + gId] = true;
-            var gT = gRow.querySelector('.coll-title');
+            if (domIndexedIds['agent|' + gId]) { continue; }             var gT = gRow.querySelector('.coll-title');
             var gName = gT ? norm(gT.textContent) : norm(gRow.textContent);
             var gText = norm(gRow.textContent);
-            if (!gText) { continue; }
+            if (!gText) { continue; } domIndexedIds['agent|' + gId] = true;
             index.push({
               type: 'agent', sortKey: '0000-agent',
               date: 'Agent 课札', name: gName, id: gId,

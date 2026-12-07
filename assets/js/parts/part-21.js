@@ -1280,10 +1280,8 @@
           }
           var m2 = hash.match(/^#d(\d{2})(\d{2})-/);
           if (m2) {
-            if (latestDate && latestDate.slice(5) === m2[1] + '-' + m2[2]) return '#latest';
-            var yr = latestDate ? parseInt(latestDate.slice(0, 4), 10) : 2026;
-            if (latestDate && (m2[1] + '-' + m2[2]) > latestDate.slice(5)) yr -= 1;
-            return '#' + yr + '-' + m2[1] + '-' + m2[2];
+            var oldDate = '2026-' + m2[1] + '-' + m2[2];
+            return oldDate === latestDate ? '#latest' : '#' + oldDate;
           }
           return null;
         }
@@ -1473,6 +1471,7 @@
                     resolve({ status: 'loaded' }); return;
                   }
                   if (window.__collState === 'loaded') { resolve({ status: 'missing' }); return; }
+                  if (window.__collState === 'failed') { resolve({ status: 'unavailable' }); return; }
                   if (Date.now() - start > 16000) { resolve({ status: 'unavailable' }); return; }
                   window.requestAnimationFrame(poll);
                 })();
