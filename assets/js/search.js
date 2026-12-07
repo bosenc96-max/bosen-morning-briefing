@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-1e2b2b61";
+window.__SEARCH_JS_VERSION__ = "v6-a-4cc2bcf5";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2845,7 +2845,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1e2b2b61";
               if (Array.isArray(data.c)) {
                 var tcMap = {};
                 for (var ci = 0; ci < data.c.length; ci++) {
-                  if (typeof data.c[ci] === 'number' && data.c[ci] >= 0 && data.c[ci] < 500) {
+                  if (Number.isInteger(data.c[ci]) && data.c[ci] >= 0 && data.c[ci] < 500) {
                     tcMap['tc-' + data.c[ci]] = true;
                   }
                 }

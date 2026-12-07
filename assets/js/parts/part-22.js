@@ -1391,7 +1391,7 @@
               if (Array.isArray(data.c)) {
                 var tcMap = {};
                 for (var ci = 0; ci < data.c.length; ci++) {
-                  if (typeof data.c[ci] === 'number' && data.c[ci] >= 0 && data.c[ci] < 500) {
+                  if (Number.isInteger(data.c[ci]) && data.c[ci] >= 0 && data.c[ci] < 500) {
                     tcMap['tc-' + data.c[ci]] = true;
                   }
                 }
