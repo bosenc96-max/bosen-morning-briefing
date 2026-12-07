@@ -1266,7 +1266,21 @@
            hash/浏览器前进后退打开的单篇不满足（applyRouteHash 的 #brk- 分支会
            按 history.state 把它清零）。返回按钮据此决定用 history.back()
            （前进仍可逐级回到单篇）还是 replaceState（不新增记录）。 */
-                var entrySeq = 0;
+                function anchorOwnerHash(hash) {
+          if (!hash) return null;
+          if (/^#coll-anime-/.test(hash)) return '#anime';
+          if (/^#coll-agent-/.test(hash)) return '#agent';
+          if (/^#coll-/.test(hash)) return '#collections';
+          var m = hash.match(/^#d(\d{4})(\d{2})(\d{2})-/);
+          if (m) return '#' + m[1] + '-' + m[2] + '-' + m[3];
+          var m2 = hash.match(/^#d(\d{2})(\d{2})-/);
+          if (m2) {
+            var panel = getVisiblePanel();
+            return panel && panel.id === 'view-latest' ? '#latest' : '#2026-' + m2[1] + '-' + m2[2];
+          }
+          return null;
+        }
+        var entrySeq = 0;
         var currentEntryId = null;
         window.__entryScroll = window.__entryScroll || {};
         function newEntryId() {
@@ -1278,8 +1292,10 @@
           /* D037-18: during a view switch the canonical hash no longer
              matches the recorded entry; never let the new view's scroll
              overwrite the outgoing entry. */
-          if (typeof getCurrentCanonicalHash === 'function' &&
-              getCurrentCanonicalHash() !== lastRecordedHash) return;
+          if (typeof getCurrentCanonicalHash === 'function') {
+            var canon = getCurrentCanonicalHash();
+            if (canon !== lastRecordedHash && anchorOwnerHash(lastRecordedHash) !== canon) return;
+          }
           var prev = window.__entryScroll[currentEntryId];
           if (prev && prev.view !== window.__scrollView) return;
           window.__entryScroll[currentEntryId] = { view: window.__scrollView, y: window.scrollY };
@@ -1325,6 +1341,8 @@
             if (suppressHistory) return;
             var nextHash = getCurrentCanonicalHash();
             if (nextHash === lastRecordedHash) return;
+            if (anchorOwnerHash(lastRecordedHash) === nextHash &&
+                window.location.hash === lastRecordedHash) return;
             if (historyWriteCooling()) return; /* R2-O240: no MO storm */
             var prevHash = lastRecordedHash;
             if (window.location.hash === nextHash) {
@@ -1411,6 +1429,13 @@
              明确区分三种结果：missing=锚点确实不存在，可静默清理；
              unavailable=归档条目存在但暂时加载失败，必须保留原锚点供重试；
              loaded=该期面板已加载，再由调用方确认 section 是否存在。 */
+          function revealCollTarget(el) {
+            if (!el || !el.hidden) return;
+            var m = el.id.match(/^coll-([a-z]+)-/);
+            var more = m ? document.getElementById('coll-more-' + m[1]) : null;
+            if (more && more.getAttribute('aria-expanded') !== 'true') { more.click(); }
+            if (el.hidden) { el.hidden = false; }
+          }
           function ensureOwnerPanel(secId) {
             /* R2-O009 dual-format: new dYYYYMMDD- anchors match the exact
                date; legacy dMMDD- anchors always mean the 2026 issue, so
@@ -1428,19 +1453,18 @@
               if (!collTab) return Promise.resolve({ status: 'missing' });
               var ctb = document.getElementById(collTab);
               if (ctb) drive(function () { ctb.click(); });
+              if (typeof window.__loadCollections === 'function') { window.__loadCollections(); }
+              var myToken = routeToken;
               return new Promise(function (resolve) {
                 var start = Date.now();
                 (function poll() {
+                  if (routeToken !== myToken) { resolve({ status: 'stale' }); return; }
                   var el = document.getElementById(secId);
                   if (el) {
-                    if (el.hidden) {
-                      var list = el.closest ? el.closest('.coll-list') : null;
-                      var more = list && list.parentNode ? list.parentNode.querySelector('.coll-more-btn') : null;
-                      if (more) { more.click(); }
-                      if (el.hidden) { el.hidden = false; }
-                    }
+                    revealCollTarget(el);
                     resolve({ status: 'loaded' }); return;
                   }
+                  if (window.__collState === 'loaded') { resolve({ status: 'missing' }); return; }
                   if (Date.now() - start > 16000) { resolve({ status: 'unavailable' }); return; }
                   window.requestAnimationFrame(poll);
                 })();
@@ -1457,6 +1481,7 @@
             }).catch(function () { return { status: 'unavailable', date: ds }; });
           }
           function routeToSection(targetEl) {
+            revealCollTarget(targetEl);
             var ownerPanel = targetEl.closest ? targetEl.closest('[role="tabpanel"]') : null;
             if (ownerPanel && ownerPanel.hidden) {
               /* R2-O237: bind the skip to the current nav epoch. Route-
@@ -1486,7 +1511,8 @@
                        already explains, scrolling a hidden panel is
                        the old O-564 inconsistency. */
                     if (!panel || ownerPanel.hidden) { clearSkip(); finish(); return; } /* R2-O237 */
-                    scrollToEl(targetEl);
+                    var pend1 = window.__pendingEntryScroll;
+                    if (pend1 && typeof pend1.y === 'number') { window.__pendingEntryScroll = null; window.scrollTo({top:pend1.y,left:0,behavior:'instant'}); } else { scrollToEl(targetEl); }
                     finish();
                   });
                   return;
@@ -1517,7 +1543,8 @@
                     !/^view-\d{4}-\d{2}-\d{2}$/.test(opId)) { clearSkip(); }
                 finish(); return;
               }
-              scrollToEl(targetEl);
+              var pend2 = window.__pendingEntryScroll;
+              if (pend2 && typeof pend2.y === 'number') { window.__pendingEntryScroll = null; window.scrollTo({top:pend2.y,left:0,behavior:'instant'}); } else { scrollToEl(targetEl); }
               finish();
             });
           }
@@ -1664,7 +1691,7 @@
                 ensureOwnerPanel(id).then(function (result) {
                   if (isStale()) return;
                   if (!result || result.status === 'missing') {
-                    history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
+                    history.replaceState(window.history.state,'',location.pathname+location.search); lastRecordedHash = getCurrentCanonicalHash(); /* 旧锚点静默清理 */
                     finish(); return;
                   }
                   if (result.status === 'unavailable') {
@@ -1679,7 +1706,7 @@
                   var el2 = document.getElementById(id);
                   if (el2) { routeToSection(el2); }
                   else {
-                    history.replaceState(null,'',location.pathname+location.search); /* 旧锚点静默清理 */
+                    history.replaceState(window.history.state,'',location.pathname+location.search); lastRecordedHash = getCurrentCanonicalHash(); /* 旧锚点静默清理 */
                     finish();
                   }
                 });
@@ -1832,24 +1859,32 @@
            and still route; genuine repeat navigation passes through an
            intermediate hash or a later window, so it is never swallowed. */
         var pendingPopHash = null;
-        var pendingPopAt = 0;
+        var pendingPopEntryId = null;
+        function ensureEntryId() {
+          if (!(window.history.state && window.history.state.entryId)) {
+            currentEntryId = newEntryId();
+            try { window.history.replaceState({ viewHash: window.location.hash, entryId: currentEntryId }, '', window.location.hash || '#latest'); } catch (e) {}
+          } else { currentEntryId = window.history.state.entryId; }
+        }
         window.addEventListener('popstate', function () {
           saveEntryScroll();
+          ensureEntryId();
           var pst = window.history.state || {};
           currentEntryId = pst.entryId || null;
           var saved = currentEntryId ? window.__entryScroll[currentEntryId] : null;
           window.__pendingEntryScroll = saved || null;
           pendingPopHash = window.location.hash;
-          pendingPopAt = performance.now();
+          pendingPopEntryId = currentEntryId;
           applyRouteHash(window.location.hash, false);
         });
         window.addEventListener('hashchange', function () {
+          ensureEntryId();
           if (pendingPopHash !== null && window.location.hash === pendingPopHash &&
-              performance.now() - pendingPopAt < 50) {
-            pendingPopHash = null;
+              pendingPopEntryId && pendingPopEntryId === currentEntryId) {
+            pendingPopHash = null; pendingPopEntryId = null;
             return;
           }
-          pendingPopHash = null;
+          pendingPopHash = null; pendingPopEntryId = null;
           /* D037-24: native hash navigation entry gets its own id */
           if (!(window.history.state && window.history.state.entryId)) {
             currentEntryId = newEntryId();

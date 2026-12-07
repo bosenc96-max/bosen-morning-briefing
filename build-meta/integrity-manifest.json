@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-1f5a9f0e",
+  "buildVersion": "v6-a-a20e741e",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 37,
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1783,
       "bytes": 194517,
-      "md5": "d2bb87775ff48aac2ef4271bd78815e7",
-      "sha256": "740001bb183d4d8c42a96dc7926b2c33f4843b15a61c8619caab56f4cf15ddd1"
+      "md5": "015ff89018b3b68b48e4e079c15cfe19",
+      "sha256": "3dffc938af5665c2aa9ad6873a7acceaed6ceac3ee3030e43a0241d45bd14ee9"
     },
     {
       "path": "feed.xml",
       "lines": 276,
       "bytes": 32653,
-      "md5": "032d1d3b9e336a6f2430c1d7e9304fb7",
-      "sha256": "6839b7f53ddbca73df4bdf0f6984f96e181cce6d52100ecf2f613adce5285f67"
+      "md5": "0032ee5db6e06248e6a98454d9e48a01",
+      "sha256": "124f8bb5f7f1707b35e2f1e8ce47abfa96487375a5a4b199c7288ad7e37c06e4"
     },
     {
       "path": "sitemap.xml",
@@ -180,10 +180,10 @@
     },
     {
       "path": "assets/js/parts/part-17.js",
-      "lines": 1644,
-      "bytes": 82587,
-      "md5": "f31bb987f8c28bc5f626b4e91af6253e",
-      "sha256": "4c7416eda90070f60eca75ca8a5af0d5dd0097466ef25a5d574c697d837d363a"
+      "lines": 1645,
+      "bytes": 82656,
+      "md5": "0c68f7fffcfdad7e1900be109c95cec4",
+      "sha256": "0a53e5008b395a7cee2167e3b446c4a39c4e907d5a0f3db45ba49ea1580acd0f"
     },
     {
       "path": "assets/js/parts/part-18.js",
@@ -208,10 +208,10 @@
     },
     {
       "path": "assets/js/parts/part-21.js",
-      "lines": 1862,
-      "bytes": 96857,
-      "md5": "f39455fa1039213d283d8421f984bda6",
-      "sha256": "d2129aeff5ae3de09ce8d4277df06d2973706920adc482187cf005614e331469"
+      "lines": 1897,
+      "bytes": 99194,
+      "md5": "7fff943edc1570d6d41ac9415fdf3295",
+      "sha256": "b4c34fac48a40bbce13839fb800f7098fd1bf474f49ae0505041ea24d56a2d95"
     },
     {
       "path": "assets/js/parts/part-22.js",
@@ -222,45 +222,45 @@
     },
     {
       "path": "assets/js/app.js",
-      "lines": 6769,
-      "bytes": 359575,
-      "md5": "5afa1f38b3e28fd058aa11bb767f5115",
-      "sha256": "f9a6090306056b364632dcd477dce1e6a1a0402bd81c08f779e80e3083edfd9b"
+      "lines": 6805,
+      "bytes": 361981,
+      "md5": "3985a38572b70347f2bc6a8618cb8e06",
+      "sha256": "fb166a2f27d97a0ca8ecc428a78fcb03164431c581b1ade77ccf818cf1992277"
     },
     {
       "path": "assets/js/search.js",
       "lines": 3361,
       "bytes": 171612,
-      "md5": "932b96448ff27c1528eddaa759f84d55",
-      "sha256": "faafa696fe43b3933ad19cce39566ca44c7e6412355ea857fc98ad034b8f719e"
+      "md5": "325c50d491c2d85893ff7874d5d90405",
+      "sha256": "10f54e61eeae39ea214a99f3418ada6769b412244230b72603d331eedfc73ef2"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2348,
       "bytes": 54358,
-      "md5": "5c5b7e139d48c3aaa951bd47ac24053b",
-      "sha256": "b3e9ae7f7d9054b95e6ccc2442f36f406de756fa4230b54c83d952f83f8690c9"
+      "md5": "7713e962fde0dc69dda3bb261272c1d0",
+      "sha256": "78a2bc4286c1e512b349c93360aa83aeaca5f5b3b9147046adddced055b66db2"
     },
     {
       "path": "data/search-index.json",
       "lines": 10080,
       "bytes": 2167968,
-      "md5": "0be825663df6f00b108020e4cf29b0c7",
-      "sha256": "69bdb1bb20c4cc36f7cfc01795b63c43a689ea048770aeb3bcbcb9d53d56ddd3"
+      "md5": "d2c4ce70de5830695de31601916d3542",
+      "sha256": "7fbac84b7539a37926d5b947d4ba1fc13d896c5adeaf6bd1143311f1aea6994d"
     },
     {
       "path": "data/collections.json",
       "lines": 2711,
       "bytes": 100563,
-      "md5": "4e376e2b3b8ccf392176d7575f9a25a3",
-      "sha256": "85bde423b6ed6d8f99cfbd6c5f8c9a327d7a04776ef833493c245dba46ab3fe8"
+      "md5": "d4ce38b9e6241408c43bae1592afbed8",
+      "sha256": "7048a6c69e5389abcb1e35cc9905c52429c067c42572ec815337edc2a53fc066"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 183,
       "bytes": 7487,
-      "md5": "4b7af43216b3efbda08a7bd34587ee12",
-      "sha256": "0d73ea6ce9e0fb064ff5311385af658a6541e6b3a693a1f0ef8ec063f22ae25a"
+      "md5": "2088c418f2a9c7df9da6299eeb0d438c",
+      "sha256": "5274d0296e2be5a8d581e896ea24fdfd367d5136baa6b181d6d4cdfe1e1a24ad"
     },
     {
       "path": "assets/js/update-notice.js",

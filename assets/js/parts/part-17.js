@@ -302,9 +302,10 @@
         var collLoading = false;
         var collLoaded = false;
         function loadCollections() {
+          window.__loadCollections = loadCollections;
           if (collLoading || collLoaded) { return; }
           if (typeof window.fetch !== 'function') { setLoadErrorNotes(); return; }
-          collLoading = true;
+          collLoading = true; window.__collState = 'loading';
           setLoadingNotes();
           var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
             ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
@@ -321,10 +322,10 @@
               return;
             }
             renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
-            collLoaded = true; /* only after a clean render */
+            collLoaded = true; window.__collState = 'loaded';
           }).catch(function () {
             collLoading = false;
-            collLoaded = false; /* R2-O119: never lock out the retry button */
+            collLoaded = false; window.__collState = 'failed';
             setLoadErrorNotes();
           });
         }

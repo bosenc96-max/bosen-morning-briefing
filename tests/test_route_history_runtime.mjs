@@ -21,7 +21,7 @@ function extract(src, startMark, endMark) {
 /* O240: state commits only after a successful history write;
    failures keep the old state and cool down 2s. */
 {
-  const seg = extract(part21, 'var entrySeq = 0;',
+  const seg = extract(part21, 'function anchorOwnerHash(hash) {',
     '/* [95+ L2] 异步路由');
   let now = 100000;
   const FakeDate = { now: () => now };
