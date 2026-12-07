@@ -1355,7 +1355,8 @@
                 if (lk && lk.indexOf('bosen-read-pos:') === 0) { posKeys.push(lk); }
               }
               posKeys.sort(function (a, b) { var da = (a.match(/\d{4}-\d{2}-\d{2}/) || [''])[0], db = (b.match(/\d{4}-\d{2}-\d{2}/) || [''])[0]; return da < db ? -1 : (da > db ? 1 : (a < b ? -1 : 1)); });
-              if (posKeys.length) {
+              try { var rl = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl && rl.k) { payload.p = [rl.k, rl.s || '']; } } catch (_) {}
+              if (!payload.p && posKeys.length) {
                 var lastK = posKeys[posKeys.length - 1];
                 payload.p = [lastK.slice('bosen-read-pos:'.length), localStorage.getItem(lastK) || ''];
               }
