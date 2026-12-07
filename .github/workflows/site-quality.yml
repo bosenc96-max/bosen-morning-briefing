@@ -1,5 +1,11 @@
 name: Site Quality (read-only)
+# R2-O182/O183/O184: CI mirrors the local strict gate on the real
+# publish path (push to main, not only PRs), and the uploaded
+# artifact is this run's own audit output (ci-quality-report.json),
+# never the committed quality-report.json it verifies.
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -19,12 +25,26 @@ jobs:
           python-version: '3.13'
       - name: Unit tests for structural audit
         run: python -m unittest discover -s tests -v
-      - name: Offline structural audit
-        run: python scripts/site_quality.py --root . --report quality-report.json
-      - name: Upload structured audit report
+      # R2-O203: the .mjs runtime tests are not reachable from the
+      # Python suite; run every one explicitly (non-zero blocks CI).
+      - name: Run JS runtime tests
+        run: |
+          for f in tests/*.mjs; do
+            echo "== $f"
+            node "$f"
+          done
+      - name: Offline structural audit (strict, verify committed report)
+        if: always()
+        run: |
+          set +e
+          python scripts/site_quality.py --root . --report quality-report.json --verify-report --strict > ci-quality-report.json
+          code=$?
+          cat ci-quality-report.json
+          exit $code
+      - name: Upload this run's audit report
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: site-quality-report
-          path: quality-report.json
+          path: ci-quality-report.json
           if-no-files-found: warn
