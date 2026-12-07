@@ -1346,7 +1346,7 @@
                     if (km) { doneIdx.push(parseInt(km[1], 10)); }
                   }
                 }
-                if (doneIdx.length) { payload.c = doneIdx; }
+                payload.c = doneIdx;
               }
               /* Keep the single most recent reading position */
               var posKeys = [];

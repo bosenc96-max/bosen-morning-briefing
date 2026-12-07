@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-c0dbf114";
+window.__SEARCH_JS_VERSION__ = "v6-a-1e2b2b61";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2800,7 +2800,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c0dbf114";
                     if (km) { doneIdx.push(parseInt(km[1], 10)); }
                   }
                 }
-                if (doneIdx.length) { payload.c = doneIdx; }
+                payload.c = doneIdx;
               }
               /* Keep the single most recent reading position */
               var posKeys = [];

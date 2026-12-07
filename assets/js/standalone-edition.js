@@ -240,7 +240,7 @@
               if (km) { doneIdx.push(parseInt(km[1], 10)); }
             }
           }
-          if (doneIdx.length) { payload.c = doneIdx; }
+          payload.c = doneIdx;
         }
       } catch (_) {}
       return 'YM1-' + toB64Url(JSON.stringify(payload));
