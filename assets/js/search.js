@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-4d4450f8";
+window.__SEARCH_JS_VERSION__ = "v6-a-7fd10c78";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -4113,7 +4113,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-4d4450f8";
                 lastSavedSec = activeSec.id;
                 var ikey = getPanelIssueKey(panel);
                 if (ikey && window.scrollY > 360) {
-                  try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); } catch (_) {}
+                  try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); localStorage.setItem('bosen-read-last', JSON.stringify({k:ikey,s:activeSec.id,t:Date.now()})); } catch (_) {}
                 }
               }
             } else {

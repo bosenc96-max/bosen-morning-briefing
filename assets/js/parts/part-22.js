@@ -2659,7 +2659,7 @@
                 lastSavedSec = activeSec.id;
                 var ikey = getPanelIssueKey(panel);
                 if (ikey && window.scrollY > 360) {
-                  try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); } catch (_) {}
+                  try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); localStorage.setItem('bosen-read-last', JSON.stringify({k:ikey,s:activeSec.id,t:Date.now()})); } catch (_) {}
                 }
               }
             } else {
