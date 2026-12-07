@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-1875fdcd";
+window.__SEARCH_JS_VERSION__ = "v6-a-8b15cdae";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -205,7 +205,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1875fdcd";
           index = [];
           srN = 0;
           tutIndexed = false;
-          tutFetchInFlight = false;
+          domIndexBuilt = false;
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             var text = norm(e.text || '');
@@ -673,7 +673,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1875fdcd";
           var scnt = document.createElement('span');
           scnt.className = 'search-count';
           scnt.setAttribute('aria-live', 'polite');
-          scnt.textContent = matches.length ? ('找到 ' + matches.length + ' 条结果') : '搜索结果';
+          scnt.textContent = (matches.length ? ('找到 ' + matches.length + ' 条结果') : '搜索结果') + (domIndexBuilt ? '（完整索引暂不可用，仅搜索已加载内容）' : '');
           var scancel = document.createElement('button');
           scancel.type = 'button';
           scancel.className = 'search-cancel';
@@ -745,10 +745,12 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1875fdcd";
            hitToken），所以 token 须在同步点击之后、异步等待之前取。 */
         function waitForRow(id, done, isStale) {
           var start = Date.now();
+          if (typeof window.__loadCollections === 'function') { window.__loadCollections(); }
           (function poll() {
             if (isStale && isStale()) { return; }
             var el = document.getElementById(id);
             if (el) { done(el); return; }
+            if (window.__collState === 'failed' || window.__collState === 'loaded') { done(null); return; }
             if (Date.now() - start > 16000) { done(null); return; }
             window.requestAnimationFrame(poll);
           })();
@@ -889,7 +891,12 @@ window.__SEARCH_JS_VERSION__ = "v6-a-1875fdcd";
                等行出现再继续，2 秒等不到则失败提示。 */
             waitForRow(entry.id, function (rowEl) {
               if (stale()) { return; }
-              if (!rowEl) { showGotoFailure(); return; }
+              if (!rowEl) {
+                if (window.__collState === 'failed' && typeof window.__showLoadStatus === 'function') {
+                  window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。');
+                } else { showGotoFailure(); }
+                return;
+              }
               if (entry.type === 'collection' && entry.moreBtnId) {
                 var mb = document.getElementById(entry.moreBtnId);
                 if (mb && rowEl.hidden) { mb.click(); }

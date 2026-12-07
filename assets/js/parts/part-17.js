@@ -1637,11 +1637,11 @@
         } else if (window.location.protocol === 'file:') {
           /* file:// 下 fetch 不支持 file: 协议（会报控制台错误），与
              manifest / search-index 的守护一致：不发请求，直接显示提示。 */
-          setLoadErrorNotes();
+          window.__collState = 'failed'; setLoadErrorNotes();
         } else if (typeof window.fetch === 'function') {
           loadCollections(); /* R2-O118/O119 */
         } else {
-          setLoadErrorNotes();
+          window.__collState = 'failed'; setLoadErrorNotes();
         }
 
       })();
