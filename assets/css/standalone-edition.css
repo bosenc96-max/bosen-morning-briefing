@@ -587,6 +587,77 @@ html[data-ed-page="404"] main {
   }
 }
 
+/* =========================================================================
+   1980s Japanese Graphic Design Editorial Refinement (借骨不借皮)
+   Osaka 1983 masthead contrast + JAGDA precision ticks + Tokyo-Madrid timeline rule
+   ========================================================================= */
+html[data-ed-page="specials"] .specials-hero {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+html[data-ed-page="specials"] .specials-hero h1 {
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+html[data-ed-page="buffett"] h1 {
+  border-left: 0;
+  padding-left: 0;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+  letter-spacing: .04em;
+}
+html[data-ed-page="buffett"] h1::before {
+  content: "人物特稿";
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+html[data-ed-page="buffett"] .blk h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html[data-ed-page="buffett"] .blk h2::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 12px;
+  height: 2px;
+  background: var(--accent);
+}
+html[data-ed-page="nvidia"] .brk-title {
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: .03em;
+}
+html[data-ed-page="nvidia"] .brk-badge {
+  font-family: var(--mono);
+  letter-spacing: .1em;
+  border-radius: 2px !important;
+}
+html[data-ed-page="nvidia"] .brk-body ul,
+html[data-ed-page="nvidia"] .brk-body ol {
+  border-left: 1px solid var(--line-strong);
+  padding-left: 18px;
+  margin-left: 4px;
+}
+html[data-ed-page="tutorial"] .tut h2[id],
+html[data-ed-page="anime"] .blk h2 {
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+html[data-ed-page="anime"] .stat-val,
+html[data-ed-page="anime"] .num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
