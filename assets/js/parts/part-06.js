@@ -30,9 +30,18 @@
            (107px / 119px). Hidden bar (desktop rail) keeps the old 78px. */
         function readLine(nav) {
           var navH = (nav && nav.offsetHeight) || 0;
-          var tabsH = 0;
-          if (navH) { var tabs = document.querySelector('.tabs'); tabsH = (tabs && tabs.offsetHeight) || 0; }
-          return (navH || 52) + tabsH + 26;
+          var topH = 0;
+          if (navH) {
+            if (typeof window !== 'undefined' && window.getComputedStyle) {
+              var cssH = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h'));
+              if (!isNaN(cssH) && cssH > 0) { topH = cssH; }
+            }
+            if (!topH) {
+              var tabs = document.querySelector('.tabs');
+              topH = (tabs && tabs.offsetHeight) || 0;
+            }
+          }
+          return (navH || 52) + topH + 20;
         }
         var PAD_L = 10; /* the strip's left padding (CSS). Snap targets no longer derive from it — see snapTargets (batch-6). */
         /* Batch-7: the strip's end position is the TRUE maximum
@@ -177,6 +186,11 @@
              reaches the top — the pill's own glide still softens the
              highlight change itself. */
           nav.scrollTo({ left: target, behavior: 'auto' });
+          updateFade(nav);
+          if (typeof window.__refreshSecnavFade === 'function') {
+            window.__refreshSecnavFade(nav);
+            window.setTimeout(function () { window.__refreshSecnavFade(nav); }, 80);
+          }
         }
         /* Scroll the bar only when the active link is (partly) out of view. */
         function revealLink(nav, link) {
@@ -214,7 +228,12 @@
           link.classList.add('active');
           link.setAttribute('aria-current', 'location'); /* R2-O259 */
           state.activeLink = link;
-          placePill(state, link, animate === undefined ? state.placed : animate);
+          if (!state.scroller || state.scroller.offsetWidth > 2) {
+            placePill(state, link, animate === undefined ? state.placed : animate);
+          }
+          if (typeof window !== 'undefined' && typeof window.__syncActivePillar === 'function') {
+            window.__syncActivePillar(state.nav, link);
+          }
           return true;
         }
         var states = [];
@@ -250,6 +269,7 @@
                   state.refs.push(resolveRef(target));
                   link.addEventListener('click', function () {
                     if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008: in-page jump supersedes pending deep link */
+                    if (target && typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(target); }
                     state.clickedAt = Date.now();
                     setActive(state, link);
                     centerLink(scroller, link);
@@ -604,21 +624,20 @@
               if (gesturing) { return; }
               if (Date.now() - (state.lastStripAt || 0) < 600) { return; }
               if (Date.now() - state.clickedAt < 700) { return; }
-              var left = link.offsetLeft;
-              var right = left + link.offsetWidth;
-              var viewL = scroller.scrollLeft;
-              var viewR = viewL + scroller.clientWidth;
-              if (left >= viewL + 4 && right <= viewR - 4) { return; }
               var max = scroller.scrollWidth - scroller.clientWidth;
-              if (max < 0) { max = 0; }
-              var target = left < viewL ? left - 8 : right - scroller.clientWidth + 8;
+              if (max <= 0) { return; }
+              var target = link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2;
               if (target < 0) { target = 0; }
               if (target > max) { target = max; }
-              if (Math.abs(target - scroller.scrollLeft) < 1) { return; }
+              if (Math.abs(target - scroller.scrollLeft) < 6) { return; }
               scroller._progTarget = target;
               scroller._progAt = Date.now();
               scroller._userDriven = false;
               scroller.scrollTo({ left: target, behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth') }); /* R2-O044 */
+              if (typeof window.__refreshSecnavFade === 'function') {
+                window.__refreshSecnavFade(scroller);
+                window.setTimeout(function () { window.__refreshSecnavFade(scroller); }, 340);
+              }
             }
             state.followLink = followLink;
             state.requestSettle = requestSettle;
@@ -688,7 +707,7 @@
                after a link tap, whose centerLink landing governs),
                so it never fights a drag. No snap or alignment is
                involved — the strip still rests wherever it stops. */
-            if (link && setActive(st, link, false) && st.followLink) { st.followLink(link); }
+            if (link && setActive(st, link, false) && st.followLink && (!st.scroller || st.scroller.offsetWidth > 2)) { st.followLink(link); }
           }
         }
         var endTimer = null;
@@ -745,11 +764,32 @@
           }
           spy();
           reseatPills();
+          if (typeof window.__syncActivePillar === 'function') { window.__syncActivePillar(); }
         };
         window.syncSecnavSpy = function () {
           spy();
           reseatPills();
+          if (typeof window.__syncActivePillar === 'function') { window.__syncActivePillar(); }
         };
+        /* Re-sync scrollspy whenever any <details> expands/collapses and changes page height */
+        var toggleSpyQueued = false;
+        document.addEventListener('toggle', function () {
+          if (toggleSpyQueued) { return; }
+          toggleSpyQueued = true;
+          var run = function () {
+            toggleSpyQueued = false;
+            spy();
+            if (typeof window.__syncActivePillar === 'function') { window.__syncActivePillar(); }
+          };
+          if (typeof window.requestAnimationFrame === 'function') { window.requestAnimationFrame(run); }
+          else { run(); }
+        }, true);
+        if ('onscrollend' in window) {
+          window.addEventListener('scrollend', function () {
+            spy();
+            if (typeof window.__syncActivePillar === 'function') { window.__syncActivePillar(); }
+          }, { passive: true });
+        }
         window.addEventListener('load', reseatPills);
         spy();
       })();

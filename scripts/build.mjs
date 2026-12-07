@@ -2065,6 +2065,8 @@ function main() {
     'index.html', 'feed.xml', 'sitemap.xml', 'src/index.template.html',
     ...(themesCss ? ['assets/css/themes.css'] : []),
     'assets/css/main.css', 'assets/css/flcalc.css',
+    ...(fs.existsSync(path.join(ROOT, 'assets/css/standalone-edition.css')) ? ['assets/css/standalone-edition.css'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'assets/js/standalone-edition.js')) ? ['assets/js/standalone-edition.js'] : []),
     ...parts.map((p) => p.file),
     'assets/js/app.js', 'assets/js/search.js',
     'data/issues-manifest.json', 'data/search-index.json', 'data/collections.json',

@@ -35,7 +35,7 @@
           spacer.className = 'secnav-pin-spacer';
           spacer.setAttribute('aria-hidden', 'true');
           nav.parentNode.insertBefore(spacer, nav);
-          items.push({ nav: nav, spacer: spacer, pinned: false });
+          items.push({ nav: nav, spacer: spacer, pinned: false, lastLeft: '', lastWidth: '' });
         }
         window.__pinSecnav = pinSecnav;
         /* R2-O150/O276: idempotent unregister for hydration
@@ -61,19 +61,23 @@
               it.nav.style.width = '';
             }
             it.pinned = false;
+            it.lastLeft = '';
+            it.lastWidth = '';
             return false;
           });
         };
         for (var i = 0; i < navs.length; i++) {
           pinSecnav(navs[i]);
         }
-        function getTabsH() {
+        var cachedTabsH = 0;
+        function refreshTabsH() {
           var v = window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h');
           var n = parseFloat(v);
-          return isNaN(n) ? 0 : n;
+          cachedTabsH = isNaN(n) ? 0 : n;
         }
+        refreshTabsH();
         function update() {
-          var tabsH = getTabsH();
+          var tabsH = cachedTabsH;
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
             if (it.spacer.getClientRects().length === 0) {
@@ -83,11 +87,13 @@
                 it.nav.style.width = '';
                 it.spacer.style.height = '0px';
                 it.pinned = false;
+                it.lastLeft = '';
+                it.lastWidth = '';
               }
               continue;
             }
-            var top = it.spacer.getBoundingClientRect().top;
-            if (top <= tabsH + 0.5) {
+            var rect = it.spacer.getBoundingClientRect();
+            if (rect.top <= tabsH + 0.5) {
               if (!it.pinned) {
                 var cs = window.getComputedStyle(it.nav);
                 /* R2-O277 maintenance note: .secnav height/margins
@@ -102,15 +108,18 @@
                 it.nav.classList.add('pinned');
                 it.pinned = true;
               }
-              var rect = it.spacer.getBoundingClientRect();
-              it.nav.style.left = rect.left + 'px';
-              it.nav.style.width = rect.width + 'px';
+              var leftPx = rect.left + 'px';
+              var widthPx = rect.width + 'px';
+              if (leftPx !== it.lastLeft) { it.nav.style.left = leftPx; it.lastLeft = leftPx; }
+              if (widthPx !== it.lastWidth) { it.nav.style.width = widthPx; it.lastWidth = widthPx; }
             } else if (it.pinned) {
               it.nav.classList.remove('pinned');
               it.nav.style.left = '';
               it.nav.style.width = '';
               it.spacer.style.height = '0px';
               it.pinned = false;
+              it.lastLeft = '';
+              it.lastWidth = '';
             }
           }
         }
@@ -121,6 +130,9 @@
             window.requestAnimationFrame(function () { queued = false; update(); });
           }
         }, { passive: true });
-        window.addEventListener('resize', update);
+        window.addEventListener('resize', function () {
+          refreshTabsH();
+          update();
+        });
         update();
       })();

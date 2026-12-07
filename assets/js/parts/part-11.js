@@ -104,7 +104,11 @@
             if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
                 window.__getNavEpoch() !== startEpoch) { return; }
             if (!sec.isConnected || (sec.closest && sec.closest('[hidden]'))) { return; }
+            if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(sec); }
             sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+            if (sec.id && window.history && typeof window.history.replaceState === 'function') {
+              try { window.history.replaceState(null, '', '#' + sec.id); } catch (_) {}
+            }
             if (typeof window.__focusSection === 'function') { window.__focusSection(sec); } /* R2-O040 */
           }, 40);
         }

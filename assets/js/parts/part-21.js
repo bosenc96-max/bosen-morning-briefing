@@ -12,15 +12,13 @@
         var wrap = document.querySelector('main.wrap');
         if (!wrap) return;
 
+        /* Bosen 2026-12-07: desktop rail unified with mobile 5 pillars */
         var LOGICAL_CHAPTERS = [
           { name: '五城晨事', suffixes: ['-weather', '-news', '-events', '-campus'] },
-          { name: '时闻与市潮', suffixes: ['-headlines', '-highlights', '-finance'] },
-          { name: '赛场与光影', suffixes: ['-sports', '-gossip'] },
-          { name: '起居与三餐', suffixes: ['-wellness', '-meal'] },
-          { name: '案头日课', suffixes: ['-english', '-ai', '-agent'] },
-          { name: '诗书一隅', suffixes: ['-history', '-quote', '-poem', '-reading'] },
-          { name: '观星与清占', suffixes: ['-astronomy', '-astro', '-tarot'] },
-          { name: '清音与番影', suffixes: ['-song', '-anime', '-flashnews'] }
+          { name: '世声市潮', suffixes: ['-headlines', '-highlights', '-finance', '-sports', '-gossip'] },
+          { name: '起居三餐', suffixes: ['-wellness', '-meal'] },
+          { name: '案头开卷', suffixes: ['-english', '-ai', '-agent', '-history', '-quote', '-poem', '-reading'] },
+          { name: '观星番影', suffixes: ['-astronomy', '-astro', '-tarot', '-song', '-anime', '-flashnews'] }
         ];
 
         var HINTS = {
@@ -41,7 +39,7 @@
           return idx >= 0 ? id.slice(idx) : id;
         }
 
-        /* 1) Reorder all 30 issue panels into 7 logical chapters */
+        /* 1) Reorder issue panels into the unified 5 pillars */
         /* [95+ L2] 单面板重排：ensurePanel 水合新加载的期面板时复用同一逻辑；
            data-reordered 守卫使重复调用无副作用。 */
         function reorderPanel(panel) {
@@ -250,8 +248,270 @@
               if (sn && sn.nodeType === 3) sn.nodeValue = sn.nodeValue.replace(/^[：:]\s*/, '');
             }
           }
+
+          // D) Mobile stacked key-value cards: stamp data-label from thead th onto every tbody td
+          var tables = panel.querySelectorAll('table.price-table');
+          for (var ti = 0; ti < tables.length; ti++) {
+            var tbl = tables[ti];
+            if (tbl.getAttribute('data-table-labeled')) continue;
+            var ths = tbl.querySelectorAll('thead tr th');
+            if (!ths || !ths.length) continue;
+            tbl.setAttribute('data-table-labeled', '1');
+            var headers = [];
+            for (var hi = 0; hi < ths.length; hi++) {
+              headers.push(ths[hi].textContent.replace(/\s+/g, ' ').trim());
+            }
+            var rows = tbl.querySelectorAll('tbody tr');
+            for (var ri = 0; ri < rows.length; ri++) {
+              var cells = rows[ri].children;
+              for (var ci = 0; ci < cells.length; ci++) {
+                if (cells[ci].tagName === 'TD' && headers[ci]) {
+                  cells[ci].setAttribute('data-label', headers[ci]);
+                }
+              }
+            }
+          }
+
+          // E) Long-section folding with strictly synchronized top/bottom labels
+          wireLongSectionFolds(panel);
+
+          // F) Express jump from 3-minute Quickread tags to matching sections (zero copy changed)
+          wireQuickreadJumps(panel);
+
+          // G) Batch 1 New Edition: 4 editorial layout languages across all 36 issues (001-032 24-sec, 033 17-sec, 034+ 18-sec)
+          applyEditorialLanguages(panel);
         }
+
+        var EDITORIAL_LANG_MAP = {
+          news: 'lang-broadsheet', headlines: 'lang-broadsheet', highlights: 'lang-broadsheet',
+          events: 'lang-broadsheet', campus: 'lang-broadsheet', history: 'lang-broadsheet',
+          sports: 'lang-broadsheet', gossip: 'lang-broadsheet', flashnews: 'lang-broadsheet',
+          weather: 'lang-ledger', finance: 'lang-ledger', astro: 'lang-ledger', tarot: 'lang-ledger',
+          wellness: 'lang-supplement', english: 'lang-supplement', quote: 'lang-supplement',
+          poem: 'lang-supplement', reading: 'lang-supplement', astronomy: 'lang-supplement',
+          song: 'lang-supplement', anime: 'lang-supplement',
+          meal: 'lang-notebook', ai: 'lang-notebook', agent: 'lang-notebook'
+        };
+
+        function applyEditorialLanguages(panel) {
+          var secs = panel.querySelectorAll('section.blk[id]');
+          for (var i = 0; i < secs.length; i++) {
+            var sec = secs[i];
+            if (sec.getAttribute('data-ed-lang')) continue;
+            var suf = (getSuffix(sec.id) || '').replace(/^-/, '');
+            var lang = EDITORIAL_LANG_MAP[suf] || 'lang-broadsheet';
+            sec.setAttribute('data-ed-lang', lang);
+            sec.classList.add(lang);
+          }
+        }
+
+        var QUICKREAD_TAG_MAP = {
+          '天气': 'weather',
+          '国内': 'headlines',
+          '国际': 'headlines',
+          '科技': 'headlines',
+          '要闻': 'headlines',
+          '热搜': 'headlines',
+          '城事': 'events',
+          '活动': 'events',
+          '日程': 'events',
+          '金融': 'finance',
+          '早市': 'finance',
+          '市场': 'finance',
+          '体育': 'sports',
+          '赛场': 'sports',
+          '娱乐': 'gossip',
+          '艺闻': 'gossip',
+          '天文': 'astro',
+          '月相': 'astro',
+          '观星': 'astro',
+          'AI': 'ai',
+          '番剧': 'anime'
+        };
+
+        function wireQuickreadJumps(panel) {
+          var tags = panel.querySelectorAll('.quickread-item > .quickread-tag');
+          for (var i = 0; i < tags.length; i++) {
+            var tag = tags[i];
+            if (tag.getAttribute('data-qr-jump')) continue;
+            var label = (tag.textContent || '').replace(/\s+/g, '').trim();
+            var suf = QUICKREAD_TAG_MAP[label];
+            if (!suf) continue;
+            var scope = tag.closest ? (tag.closest('.issue-panel, #view-latest') || panel) : panel;
+            var target = scope.querySelector('section.blk[id$="-' + suf + '"]');
+            if (!target) continue;
+            tag.setAttribute('data-qr-jump', target.id);
+            tag.classList.add('is-jumpable');
+            tag.setAttribute('role', 'button');
+            tag.setAttribute('tabindex', '0');
+            tag.setAttribute('title', '点击直达对应栏目');
+            var jump = (function (sec) {
+              return function () {
+                if (typeof window.__userNav === 'function') { window.__userNav(); }
+                expandSectionIfFolded(sec);
+                sec.scrollIntoView({
+                  behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'),
+                  block: 'start'
+                });
+                if (typeof window.__focusSection === 'function') { window.__focusSection(sec); }
+              };
+            })(target);
+            tag.addEventListener('click', jump);
+            tag.addEventListener('keydown', (function (fn) {
+              return function (e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                  e.preventDefault();
+                  fn();
+                }
+              };
+            })(jump));
+          }
+        }
+
+        function setSectionFolded(sec, folded) {
+          if (!sec || !sec.classList) return;
+          var isFolded = !!folded;
+          sec.classList.toggle('is-folded', isFolded);
+          var h2 = sec.querySelector(':scope > .blk-head h2');
+          var title = h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : '本栏';
+          var topBtn = sec.querySelector(':scope > .blk-head > .blk-fold-btn');
+          if (topBtn) {
+            topBtn.textContent = isFolded ? '展开' : '收起';
+            topBtn.setAttribute('aria-expanded', isFolded ? 'false' : 'true');
+            topBtn.setAttribute('aria-label', title + (isFolded ? '：展开全文' : '：收起长栏'));
+          }
+          var moreBtn = sec.querySelector(':scope > .blk-fold-more');
+          if (moreBtn) {
+            moreBtn.hidden = !isFolded;
+            moreBtn.setAttribute('aria-expanded', isFolded ? 'false' : 'true');
+            moreBtn.textContent = '已收起「' + title + '」· 点击展开';
+          }
+          if (typeof window.syncSecnavSpy === 'function') {
+            if (typeof window.requestAnimationFrame === 'function') {
+              window.requestAnimationFrame(function () { window.syncSecnavSpy(); });
+            } else {
+              window.syncSecnavSpy();
+            }
+          }
+        }
+
+        function expandSectionIfFolded(target) {
+          if (!target) return;
+          var sec = (target.matches && target.matches('section.blk'))
+            ? target
+            : (target.closest ? target.closest('section.blk') : null);
+          if (sec && sec.classList && sec.classList.contains('is-folded')) {
+            setSectionFolded(sec, false);
+          }
+        }
+
+        function cleanSectionCharCount(sec) {
+          var total = 0;
+          function walk(node) {
+            if (!node) return;
+            var nt = node.nodeType;
+            if (nt === 3) {
+              var s = node.nodeValue;
+              if (s) total += s.replace(/\s+/g, '').length;
+              return;
+            }
+            if (nt !== 1) return;
+            var tag = node.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE') return;
+            if (node !== sec && node.classList &&
+                (node.classList.contains('blk-head') ||
+                 node.classList.contains('blk-hint') ||
+                 node.classList.contains('blk-fold-more'))) {
+              return;
+            }
+            for (var c = node.firstChild; c; c = c.nextSibling) {
+              walk(c);
+            }
+          }
+          walk(sec);
+          return total;
+        }
+
+        function wireLongSectionFolds(panel) {
+          var secs = panel.querySelectorAll('section.blk[id]');
+          for (var i = 0; i < secs.length; i++) {
+            var sec = secs[i];
+            if (sec.getAttribute('data-fold-wired')) continue;
+            if (/-weather$/.test(sec.id)) continue; /* Weather has its own 5-city expand/collapse */
+            var head = sec.querySelector(':scope > .blk-head');
+            if (!head) continue;
+            var chars = cleanSectionCharCount(sec);
+            if (chars < 1200) continue;
+
+            sec.setAttribute('data-fold-wired', '1');
+            var h2 = head.querySelector('h2');
+            var title = h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : '本栏';
+            var body = document.createElement('div');
+            body.className = 'blk-fold-body';
+            var bodyId = sec.id + '-fold-body';
+            body.id = bodyId;
+
+            var child = head.nextSibling;
+            while (child) {
+              var next = child.nextSibling;
+              if (child.nodeType === 1 && child.classList && child.classList.contains('blk-hint')) {
+                child = next;
+                continue;
+              }
+              body.appendChild(child);
+              child = next;
+            }
+            sec.appendChild(body);
+
+            var topBtn = document.createElement('button');
+            topBtn.type = 'button';
+            topBtn.className = 'blk-fold-btn';
+            topBtn.setAttribute('aria-controls', bodyId);
+            topBtn.addEventListener('click', (function (s) {
+              return function () {
+                setSectionFolded(s, !s.classList.contains('is-folded'));
+              };
+            })(sec));
+            head.appendChild(topBtn);
+
+            var moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'blk-fold-more';
+            moreBtn.setAttribute('aria-controls', bodyId);
+            moreBtn.textContent = '已收起「' + title + '」· 点击展开';
+            moreBtn.addEventListener('click', (function (s) {
+              return function () {
+                setSectionFolded(s, false);
+              };
+            })(sec));
+            sec.appendChild(moreBtn);
+
+            /* All long sections start expanded on both desktop and mobile
+               (zero extra clicks, zero mid-paragraph truncation); readers who
+               want to skip a long section tap the header "收起" button. */
+            setSectionFolded(sec, false);
+          }
+        }
+
+        window.__setSectionFolded = setSectionFolded;
+        window.__expandSectionIfFolded = expandSectionIfFolded;
         window.__enhancePanel = enhanceScannability;
+
+        /* Auto-expand folded section on hash jump or in-page anchor click */
+        window.addEventListener('hashchange', function () {
+          var h = (window.location.hash || '').slice(1);
+          if (!h) return;
+          var t = document.getElementById(h);
+          if (t) expandSectionIfFolded(t);
+        });
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+          if (!a) return;
+          var h = (a.getAttribute('href') || '').slice(1);
+          if (!h) return;
+          var t = document.getElementById(h);
+          if (t) expandSectionIfFolded(t);
+        });
 
         /* 3) Plain-Chinese micro-hints for first-time readers */
         /* [95+ L2] 单面板版：panel 为 Document（首屏解析）或期面板（水合）；
@@ -628,6 +888,7 @@
               if (typeof window.__userNav === 'function') { window.__userNav(); } /* R2-O008 */
               if (t) {
                 window.setTimeout(function () {
+                  if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(t); }
                   t.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
                   if (typeof window.__focusSection === 'function') { window.__focusSection(t); } /* R2-O040 */
                 }, 40);
@@ -651,6 +912,7 @@
 
         function updateScroll() {
           if (!activeSecs.length) return;
+          if (!rail || rail.offsetParent === null) return;
           var docH = document.documentElement.scrollHeight - window.innerHeight;
           var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
           if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */

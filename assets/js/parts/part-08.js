@@ -27,7 +27,11 @@
           var fabLbl = document.getElementById('fab-theme-label');
           if (fabLbl) { fabLbl.textContent = dark ? '浅色模式' : '深色模式'; }
           var metas = document.querySelectorAll('meta[name="theme-color"]');
-          for (var mi = 0; mi < metas.length; mi++) { metas[mi].setAttribute('content', dark ? '#16181d' : '#f7f3ea'); }
+          var bgColor = '';
+          try { bgColor = window.getComputedStyle(root).getPropertyValue('--bg').trim(); } catch (_) {}
+          if (!bgColor) { bgColor = dark ? '#16181d' : '#f7f3ea'; }
+          for (var mi = 0; mi < metas.length; mi++) { metas[mi].setAttribute('content', bgColor); }
+          if (typeof window.__syncMobThemeIcon === 'function') { window.__syncMobThemeIcon(); }
         }
         function syncSiteTheme() {
           var saved = null;

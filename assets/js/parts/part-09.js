@@ -787,6 +787,7 @@
             });
             var el = document.getElementById(entry.id);
             if (el) {
+              if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(el); }
               el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }

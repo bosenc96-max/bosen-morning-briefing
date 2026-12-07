@@ -1,0 +1,390 @@
+/* =========================================================================
+   雨梦 · 朝间读物 — 独立页统一新格局交互壳（刊目模态抽屉 / 本页目录轨 / 深浅色同步）
+   Shared by: specials.html, buffett.html, nvidia.html,
+   tutorial-antigravity.html, anime-archive.html, 404.html
+   Zero content mutation; full WCAG modal focus trap & body-children isolation.
+   ========================================================================= */
+(function () {
+  if (typeof document === 'undefined' || !document.body) { return; }
+  var root = document.documentElement;
+  var pathName = (window.location && window.location.pathname) || '';
+  var file = pathName.split('/').pop() || '';
+  var pageType = 'specials';
+  var pageLabel = '精选特刊';
+  if (/buffett/i.test(file)) { pageType = 'buffett'; pageLabel = '人物特稿'; }
+  else if (/nvidia/i.test(file)) { pageType = 'nvidia'; pageLabel = '事件深读'; }
+  else if (/tutorial/i.test(file)) { pageType = 'tutorial'; pageLabel = '实战手册'; }
+  else if (/anime/i.test(file)) { pageType = 'anime'; pageLabel = '追番档案'; }
+  else if (/404/i.test(file) || !document.querySelector('header.masthead')) { pageType = '404'; pageLabel = '未找到页面'; }
+  root.setAttribute('data-ed-page', pageType);
+
+  var is404 = pageType === '404';
+  var base = is404 ? '/bosen-morning-briefing/' : '';
+
+  /* 1. Unified Theme Sync + I-31 meta[name="theme-color"] reading --bg */
+  var ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+  var ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+
+  var themeBtnEl = null;
+  function isDarkNow() { return root.classList.contains('dark'); }
+  function syncThemeMeta() {
+    var dark = isDarkNow();
+    var bg = '';
+    try { bg = window.getComputedStyle(root).getPropertyValue('--bg').trim(); } catch (_) {}
+    if (!bg) { bg = dark ? '#14161b' : '#f6f2ea'; }
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    if (!metas.length) {
+      var m = document.createElement('meta');
+      m.name = 'theme-color';
+      m.content = bg;
+      document.head.appendChild(m);
+    } else {
+      for (var i = 0; i < metas.length; i++) { metas[i].setAttribute('content', bg); }
+    }
+    if (themeBtnEl) {
+      themeBtnEl.innerHTML = dark ? ICON_SUN : ICON_MOON;
+      themeBtnEl.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+      themeBtnEl.title = dark ? '切换到浅色模式' : '切换到深色模式';
+    }
+  }
+  function applySavedTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem('briefing-theme'); } catch (_) {}
+    var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.classList.toggle('dark', dark);
+    root.classList.toggle('light', !dark);
+    syncThemeMeta();
+  }
+  function toggleTheme() {
+    var dark = !isDarkNow();
+    root.classList.toggle('dark', dark);
+    root.classList.toggle('light', !dark);
+    try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (_) {}
+    syncThemeMeta();
+  }
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key === null || e.key === 'briefing-theme') { applySavedTheme(); }
+  });
+
+  /* 2. Unified Minimal Sticky Masthead (Layer 1) */
+  var mast = document.querySelector('header.masthead');
+  if (!mast) {
+    mast = document.createElement('header');
+    mast.className = 'masthead';
+    document.body.insertBefore(mast, document.body.firstChild);
+  }
+  /* Hide legacy header children safely without removing DOM IDs tests may query */
+  for (var hc = 0; hc < mast.children.length; hc++) {
+    mast.children[hc].setAttribute('hidden', '');
+    mast.children[hc].style.display = 'none';
+  }
+  var bar = document.createElement('div');
+  bar.className = 'ed-sp-bar-inner';
+
+  var brandWrap = document.createElement('div');
+  brandWrap.className = 'ed-sp-brand-wrap';
+  var brandA = document.createElement('a');
+  brandA.className = 'ed-sp-brand';
+  brandA.href = base + 'index.html';
+  brandA.textContent = '雨梦 · 朝间读物';
+  var tagSp = document.createElement('span');
+  tagSp.className = 'ed-sp-brand-tag';
+  tagSp.textContent = pageLabel;
+  brandWrap.appendChild(brandA);
+  brandWrap.appendChild(tagSp);
+
+  var ctrls = document.createElement('div');
+  ctrls.className = 'ed-sp-controls';
+
+  themeBtnEl = document.createElement('button');
+  themeBtnEl.type = 'button';
+  themeBtnEl.className = 'ed-sp-icon-btn';
+  themeBtnEl.addEventListener('click', toggleTheme);
+
+  var catBtn = document.createElement('button');
+  catBtn.type = 'button';
+  catBtn.id = 'ed-sp-catalog-toggle';
+  catBtn.className = 'ed-sp-icon-btn ed-sp-cat-btn';
+  catBtn.setAttribute('aria-label', '打开全站刊目');
+  catBtn.setAttribute('aria-expanded', 'false');
+  catBtn.setAttribute('aria-controls', 'ed-sp-catalog');
+  var catLbl = document.createElement('span');
+  catLbl.textContent = '刊目';
+  catBtn.appendChild(catLbl);
+  catBtn.insertAdjacentHTML('beforeend', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>');
+
+  ctrls.appendChild(themeBtnEl);
+  ctrls.appendChild(catBtn);
+  bar.appendChild(brandWrap);
+  bar.appendChild(ctrls);
+  mast.appendChild(bar);
+  document.body.classList.add('ed-sp-ready');
+  applySavedTheme();
+
+  var syncHeaderH = function () {
+    var h = Math.max(48, Math.ceil(mast.getBoundingClientRect().height || 50));
+    root.style.setProperty('--tabs-h', h + 'px');
+  };
+  syncHeaderH();
+  if (typeof window.ResizeObserver === 'function') {
+    new window.ResizeObserver(syncHeaderH).observe(mast);
+  }
+  window.addEventListener('resize', syncHeaderH);
+
+  /* 3. MUJI Modal Catalog Drawer (full S-07 modal semantics & focus trap) */
+  var scrim = document.createElement('div');
+  scrim.className = 'ed-mob-scrim';
+  scrim.hidden = true;
+
+  var drawer = document.createElement('div');
+  drawer.id = 'ed-sp-catalog';
+  drawer.className = 'ed-mob-catalog';
+  drawer.setAttribute('role', 'dialog');
+  drawer.setAttribute('aria-modal', 'true');
+  drawer.setAttribute('aria-labelledby', 'ed-sp-cat-title');
+  drawer.hidden = true;
+
+  var dHead = document.createElement('div');
+  dHead.className = 'ed-cat-head';
+  var dTitle = document.createElement('span');
+  dTitle.id = 'ed-sp-cat-title';
+  dTitle.className = 'ed-cat-kicker';
+  dTitle.textContent = '全站刊目';
+  var dClose = document.createElement('button');
+  dClose.type = 'button';
+  dClose.className = 'ed-cat-close';
+  dClose.setAttribute('aria-label', '关闭全站刊目');
+  dClose.textContent = '×';
+  dHead.appendChild(dTitle);
+  dHead.appendChild(dClose);
+  drawer.appendChild(dHead);
+
+  function buildCatGroup(title, items) {
+    var g = document.createElement('div');
+    g.className = 'ed-cat-group';
+    var gt = document.createElement('div');
+    gt.className = 'ed-cat-group-title';
+    gt.textContent = title;
+    g.appendChild(gt);
+    var ul = document.createElement('ul');
+    ul.className = 'ed-cat-list';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.className = 'ed-cat-row' + (it.active ? ' is-active' : '');
+      a.href = base + it.href;
+      if (it.active) { a.setAttribute('aria-current', 'page'); }
+      var n = document.createElement('span'); n.className = 'ed-cat-num'; n.textContent = it.num;
+      var nm = document.createElement('span'); nm.className = 'ed-cat-name'; nm.textContent = it.name;
+      var sb = document.createElement('span'); sb.className = 'ed-cat-sub'; sb.textContent = it.sub;
+      var ar = document.createElement('span'); ar.className = 'ed-cat-arr'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '›';
+      a.appendChild(n); a.appendChild(nm); a.appendChild(sb); a.appendChild(ar);
+      li.appendChild(a);
+      ul.appendChild(li);
+    }
+    g.appendChild(ul);
+    return g;
+  }
+
+  drawer.appendChild(buildCatGroup('壹 · 刊物视图', [
+    { num: '01', name: '今朝新刊', sub: '当期完整简报', href: 'index.html#latest' },
+    { num: '02', name: '号外急笺', sub: '突发与追踪', href: 'index.html#breaking' },
+    { num: '03', name: '七日回望', sub: '每周精选', href: 'index.html#weekly' },
+    { num: '04', name: '往期藏卷', sub: '全部归档', href: 'index.html#archive' },
+    { num: '05', name: '清赏雅集', sub: '金句诗书番', href: 'index.html#collections' },
+    { num: '06', name: '番影留帧', sub: '追番记录', href: 'index.html#anime' },
+    { num: '07', name: 'Agent 课札', sub: 'AI 手札', href: 'index.html#agent' },
+    { num: '08', name: '刊记与人', sub: '关于本站', href: 'index.html#about' }
+  ]));
+  drawer.appendChild(buildCatGroup('贰 · 精选特刊与专页', [
+    { num: '总', name: '精选特刊总览', sub: '特刊索引', href: 'specials.html', active: pageType === 'specials' },
+    { num: '特1', name: '股神巴菲特传奇的一生', sub: '人物特稿', href: 'buffett.html', active: pageType === 'buffett' },
+    { num: '特2', name: 'Antigravity 实战教程', sub: '教程手册', href: 'tutorial-antigravity.html', active: pageType === 'tutorial' },
+    { num: '特3', name: '英伟达二十三天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
+    { num: '档', name: '追番档案', sub: '统计与精选', href: 'anime-archive.html', active: pageType === 'anime' }
+  ]));
+  document.body.appendChild(scrim);
+  document.body.appendChild(drawer);
+
+  var savedBg = [];
+  function isolateBg(on) {
+    if (on) {
+      if (savedBg.length) { return; }
+      var kids = document.body.children;
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        if (!el || el === scrim || el === drawer) { continue; }
+        savedBg.push({ el: el, hadAria: el.hasAttribute('aria-hidden'), ariaVal: el.getAttribute('aria-hidden'), inertVal: !!el.inert });
+        el.setAttribute('aria-hidden', 'true');
+        try { el.inert = true; } catch (_) {}
+      }
+    } else {
+      for (var j = 0; j < savedBg.length; j++) {
+        var r = savedBg[j];
+        if (r.hadAria) { r.el.setAttribute('aria-hidden', r.ariaVal); } else { r.el.removeAttribute('aria-hidden'); }
+        try { r.el.inert = r.inertVal; } catch (_) {}
+      }
+      savedBg = [];
+    }
+  }
+  function closeDrawer(restoreFocus) {
+    if (drawer.hidden) { return; }
+    drawer.hidden = true;
+    scrim.hidden = true;
+    document.body.classList.remove('ed-mob-lock');
+    isolateBg(false);
+    catBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && catBtn.focus) { catBtn.focus(); }
+  }
+  catBtn.addEventListener('click', function () {
+    if (!drawer.hidden) { closeDrawer(true); return; }
+    drawer.hidden = false;
+    scrim.hidden = false;
+    document.body.classList.add('ed-mob-lock');
+    isolateBg(true);
+    catBtn.setAttribute('aria-expanded', 'true');
+    if (dClose.focus) { dClose.focus(); }
+  });
+  dClose.addEventListener('click', function () { closeDrawer(true); });
+  scrim.addEventListener('click', function () { closeDrawer(true); });
+  document.addEventListener('keydown', function (e) {
+    if (drawer.hidden) { return; }
+    if (e.key === 'Escape') { closeDrawer(true); return; }
+    if (e.key === 'Tab') {
+      var nodes = drawer.querySelectorAll('a[href], button:not([disabled]), summary');
+      var vis = [];
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].offsetParent !== null && !nodes[i].hidden && !nodes[i].inert) { vis.push(nodes[i]); }
+      }
+      if (!vis.length) { return; }
+      if (e.shiftKey && document.activeElement === vis[0]) { e.preventDefault(); vis[vis.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === vis[vis.length - 1]) { e.preventDefault(); vis[0].focus(); }
+    }
+  });
+
+  /* 4. Layer 2 Sticky Chapter Bar (<1280px) + Desktop Left Rail (>=1280px) */
+  if (is404) { return; }
+  var mainEl = document.querySelector('main');
+  if (!mainEl) { return; }
+  var rawTargets = mainEl.querySelectorAll('section.blk[id], section.special-col[aria-labelledby], h2[id], h3[id^="nv-sec-"]');
+  var headings = [];
+  var seenIds = {};
+  for (var h = 0; h < rawTargets.length; h++) {
+    var node = rawTargets[h];
+    var id = node.id || node.getAttribute('aria-labelledby') || '';
+    if (!id || seenIds[id]) { continue; }
+    var targetEl = document.getElementById(id) || node;
+    var lblNode = node.matches && node.matches('section') ? (node.querySelector('h2, h3') || node) : node;
+    var lbl = (lblNode.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!lbl || lbl.length > 48) { lbl = lbl.slice(0, 26) + (lbl.length > 26 ? '…' : ''); }
+    if (!lbl) { continue; }
+    seenIds[id] = true;
+    var lb = node.getAttribute && node.getAttribute('aria-labelledby');
+    if (lb) { seenIds[lb] = true; }
+    headings.push({ id: id, label: lbl, el: targetEl });
+  }
+  if (headings.length < 2) { return; }
+
+  var subbar = document.createElement('nav');
+  subbar.className = 'ed-sp-subbar';
+  subbar.setAttribute('aria-label', '本页章节目录');
+  var scroller = document.createElement('div');
+  scroller.className = 'ed-sp-subbar-scroll';
+
+  var tocBtn = document.createElement('button');
+  tocBtn.type = 'button';
+  tocBtn.className = 'ed-sp-toc-btn';
+  tocBtn.setAttribute('aria-expanded', 'false');
+  tocBtn.setAttribute('aria-controls', 'ed-sp-toc-pop');
+  tocBtn.textContent = '目录 ▾';
+
+  var tocPop = document.createElement('div');
+  tocPop.id = 'ed-sp-toc-pop';
+  tocPop.className = 'ed-sp-toc-pop';
+  tocPop.hidden = true;
+
+  var rail = document.createElement('aside');
+  rail.className = 'ed-sp-rail';
+  rail.setAttribute('aria-label', '本页目录轨');
+  var rTitle = document.createElement('div');
+  rTitle.className = 'ed-sp-rail-title';
+  rTitle.textContent = '本页目录 · ' + headings.length + ' 节';
+  rail.appendChild(rTitle);
+
+  var linkGroups = [];
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function makeNavLink(item, isShort) {
+    var a = document.createElement('a');
+    a.href = '#' + item.id;
+    a.textContent = isShort && item.label.length > 10 ? item.label.slice(0, 10) + '…' : item.label;
+    a.title = item.label;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      tocPop.hidden = true;
+      tocBtn.setAttribute('aria-expanded', 'false');
+      var topH = parseFloat(window.getComputedStyle(root).getPropertyValue('--tabs-h')) || 52;
+      var subH = (subbar.offsetParent !== null ? subbar.offsetHeight : 0);
+      var y = Math.max(0, Math.round(window.scrollY + item.el.getBoundingClientRect().top - (topH + subH + 14)));
+      window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+      if (window.history && window.history.replaceState) {
+        try { window.history.replaceState(null, '', '#' + item.id); } catch (_) {}
+      }
+    });
+    return a;
+  }
+
+  for (var k = 0; k < headings.length; k++) {
+    var a1 = makeNavLink(headings[k], true);
+    var a2 = makeNavLink(headings[k], false);
+    var a3 = makeNavLink(headings[k], false);
+    scroller.appendChild(a1);
+    tocPop.appendChild(a2);
+    rail.appendChild(a3);
+    linkGroups.push({ id: headings[k].id, el: headings[k].el, links: [a1, a2, a3] });
+  }
+  subbar.appendChild(scroller);
+  subbar.appendChild(tocBtn);
+  mast.parentNode.insertBefore(subbar, mast.nextSibling);
+  document.body.appendChild(tocPop);
+  var railAnchor = (mainEl.closest && mainEl.closest('.feat-shell')) || mainEl;
+  document.body.insertBefore(rail, railAnchor);
+  document.body.classList.add('ed-sp-has-rail');
+
+  tocBtn.addEventListener('click', function () {
+    var open = tocPop.hidden;
+    tocPop.hidden = !open;
+    tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    if (!tocPop.hidden && !tocPop.contains(e.target) && e.target !== tocBtn) {
+      tocPop.hidden = true;
+      tocBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  var spyQueued = false;
+  function runSpy() {
+    spyQueued = false;
+    var topH = parseFloat(window.getComputedStyle(root).getPropertyValue('--tabs-h')) || 52;
+    var subH = (subbar.offsetParent !== null ? subbar.offsetHeight : 0);
+    var line = topH + subH + 28;
+    var cur = 0;
+    for (var i = 0; i < linkGroups.length; i++) {
+      if (linkGroups[i].el.getBoundingClientRect().top <= line) { cur = i; }
+    }
+    for (var j = 0; j < linkGroups.length; j++) {
+      var act = j === cur;
+      for (var m = 0; m < linkGroups[j].links.length; m++) {
+        var lnk = linkGroups[j].links[m];
+        lnk.classList.toggle('is-active', act);
+        if (act) { lnk.setAttribute('aria-current', 'location'); }
+        else { lnk.removeAttribute('aria-current'); }
+      }
+    }
+  }
+  window.addEventListener('scroll', function () {
+    if (!spyQueued) { spyQueued = true; window.requestAnimationFrame(runSpy); }
+  }, { passive: true });
+  runSpy();
+})();

@@ -1,0 +1,602 @@
+/* =========================================================================
+   雨梦 · 朝间读物 — 独立页统一新格局样式（纸白朱砂单焦点 / 去红 / MUJI 刊目 / 4版式）
+   Applies cleanly to: specials.html, buffett.html, nvidia.html,
+   tutorial-antigravity.html, anime-archive.html, 404.html
+   Zero external fonts, zero gradients/glow/backdrop-filter, AA/AAA, reduced-motion.
+   ========================================================================= */
+:root {
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --surface-2: #eeebe2;
+  --ink: #1c1e21;
+  --ink-2: #484b52;
+  --ink-3: #5d616a;
+  --line: #e2ddd2;
+  --line-strong: #cdc7b9;
+  --accent: #a63223;
+  --accent-soft: #f7eae7;
+  --mint: #2c6b5b;
+  --mint-soft: #e7f2ef;
+  --link: #4c4942;
+  --link-underline: #b8b0a0;
+  --link-inline-underline: #6e685c;
+  --link-hover: #14161a;
+  --link-hover-underline: #1c1e21;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --tabs-h: 52px;
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #131417;
+  --surface: #1b1d21;
+  --surface-2: #23262c;
+  --ink: #eae6de;
+  --ink-2: #b8bbc3;
+  --ink-3: #989da8;
+  --line: #2c2f37;
+  --line-strong: #3d414c;
+  --accent: #df6c55;
+  --accent-soft: rgba(216, 101, 84, 0.16);
+  --mint: #68a895;
+  --mint-soft: rgba(100, 179, 159, 0.14);
+  --link: #c2beb5;
+  --link-underline: #59554d;
+  --link-inline-underline: #9c9587;
+  --link-hover: #f5f1e8;
+  --link-hover-underline: #eae6de;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    color-scheme: dark;
+    --bg: #131417;
+    --surface: #1b1d21;
+    --surface-2: #23262c;
+    --ink: #eae6de;
+    --ink-2: #b8bbc3;
+    --ink-3: #989da8;
+    --line: #2c2f37;
+    --line-strong: #3d414c;
+    --accent: #df6c55;
+    --accent-soft: rgba(216, 101, 84, 0.16);
+    --mint: #68a895;
+    --mint-soft: rgba(100, 179, 159, 0.14);
+    --link: #c2beb5;
+    --link-underline: #59554d;
+    --link-inline-underline: #9c9587;
+    --link-hover: #f5f1e8;
+    --link-hover-underline: #eae6de;
+  }
+}
+
+/* Base paper & typography */
+html, body {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Unified de-reddened links across all standalone page content */
+main a, article a, .feat a, .specials-wrap a, .blk a, footer a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-inline-underline);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color .14s ease, text-decoration-color .14s ease;
+}
+main a:hover, main a:focus-visible,
+article a:hover, article a:focus-visible,
+footer a:hover, footer a:focus-visible {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover-underline);
+}
+/* Preserve explicit card/button links without redundant underline */
+.special-card, .special-card:hover,
+.ed-sp-brand, .ed-sp-brand:hover,
+.ed-cat-row, .ed-cat-row:hover,
+.ed-sp-rail a, .ed-sp-subbar a,
+.ed-404-btn, .ed-404-btn:hover {
+  text-decoration: none;
+}
+
+/* Remove any legacy glass/blur/gradient clutter */
+.masthead, .ed-sp-subbar, .ed-sp-rail, .brk-backbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* =========================================================================
+   Layer 1: Unified Sticky Minimal Masthead (Desktop + Mobile)
+   ========================================================================= */
+body.ed-sp-ready .masthead {
+  position: sticky;
+  top: 0;
+  z-index: 64;
+  min-height: 50px;
+  height: auto;
+  padding: 4px 16px;
+  margin: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+body.ed-sp-ready .masthead .mast-date,
+body.ed-sp-ready .masthead .mast-colophon,
+body.ed-sp-ready .masthead .mast-sub,
+body.ed-sp-ready .masthead .special-menu,
+body.ed-sp-ready .masthead > .theme-toggle,
+body.ed-sp-ready .masthead .mast-actions > .theme-toggle {
+  display: none !important;
+}
+body.ed-sp-ready .masthead .mast-row,
+body.ed-sp-ready .masthead .mast-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 0;
+}
+.ed-sp-bar-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ed-sp-brand-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.ed-sp-brand {
+  font-family: var(--serif);
+  font-size: clamp(16px, 4.2vw, 19px);
+  font-weight: 900;
+  letter-spacing: .05em;
+  color: var(--ink) !important;
+  white-space: nowrap;
+}
+.ed-sp-brand-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-sp-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.ed-sp-icon-btn {
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.ed-sp-icon-btn:hover,
+.ed-sp-icon-btn[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.ed-sp-icon-btn:focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; }
+.ed-sp-cat-btn { color: var(--ink); padding: 0 10px; }
+
+/* =========================================================================
+   Layer 2: Sticky Hairline Page Chapter Bar (Mobile/Tablet <1280px)
+   ========================================================================= */
+.ed-sp-subbar {
+  position: sticky;
+  top: var(--tabs-h, 52px);
+  z-index: 56;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  height: 42px;
+  display: flex;
+  align-items: stretch;
+  padding: 0 12px;
+  gap: 6px;
+}
+.ed-sp-subbar-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ed-sp-subbar-scroll::-webkit-scrollbar { display: none; }
+.ed-sp-subbar a {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.ed-sp-subbar a:hover { color: var(--ink); }
+.ed-sp-subbar a.is-active {
+  color: var(--ink);
+  font-weight: 800;
+  border-bottom-color: var(--accent);
+}
+.ed-sp-toc-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ed-sp-toc-btn:hover,
+.ed-sp-toc-btn[aria-expanded="true"] { color: var(--accent); }
+.ed-sp-toc-pop {
+  position: fixed;
+  top: calc(var(--tabs-h, 52px) + 44px);
+  right: 12px;
+  z-index: 62;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--tabs-h, 52px) - 60px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 26px rgba(20, 22, 25, 0.16);
+  padding: 8px;
+}
+.ed-sp-toc-pop[hidden] { display: none; }
+.ed-sp-toc-pop a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.ed-sp-toc-pop a:hover { background: var(--surface-2); color: var(--ink); }
+.ed-sp-toc-pop a.is-active {
+  background: var(--surface-2);
+  color: var(--accent);
+  font-weight: 700;
+  border-left: 3px solid var(--accent);
+}
+
+/* =========================================================================
+   Desktop (>=1280px) Sticky Left Directory Rail + Centered Reading Column
+   ========================================================================= */
+.ed-sp-rail { display: none; }
+@media (min-width: 1280px) {
+  .ed-sp-subbar { display: none; }
+  body.ed-sp-has-rail {
+    display: grid;
+    grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  body.ed-sp-has-rail > .masthead {
+    grid-column: 1 / -1;
+    margin: 0 -24px;
+    padding: 6px 24px;
+  }
+  body.ed-sp-has-rail > .update-banner { grid-column: 1 / -1; }
+  body.ed-sp-has-rail > .ed-sp-rail {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky;
+    top: calc(var(--tabs-h, 52px) + 18px);
+    align-self: start;
+    max-height: calc(100vh - var(--tabs-h, 52px) - 36px);
+    overflow-y: auto;
+    padding: 12px 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    scrollbar-width: thin;
+  }
+  body.ed-sp-has-rail > .feat-shell { grid-column: 2; grid-row: 2; min-width: 0; }
+  body.ed-sp-has-rail .page-rail { display: none !important; }
+  body.ed-sp-has-rail > main {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    max-width: 820px;
+    margin: 20px 0 40px;
+    padding: 0;
+  }
+  body.ed-sp-has-rail > footer {
+    grid-column: 1 / -1;
+  }
+  .ed-sp-rail-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: var(--ink-3);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ed-sp-rail a {
+    display: block;
+    padding: 6px 8px;
+    margin: 1px 0;
+    border-left: 2px solid transparent;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .ed-sp-rail a:hover { background: var(--surface-2); color: var(--ink); }
+  .ed-sp-rail a.is-active {
+    border-left-color: var(--accent);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 700;
+  }
+}
+
+/* =========================================================================
+   MUJI Modal Catalog Drawer (S-07 parity with index.html)
+   ========================================================================= */
+body.ed-mob-lock { overflow: hidden; }
+.ed-mob-scrim {
+  position: fixed;
+  inset: var(--tabs-h, 50px) 0 0 0;
+  z-index: 58;
+  background: rgba(20, 22, 25, 0.36);
+}
+.ed-mob-scrim[hidden] { display: none; }
+.ed-mob-catalog {
+  position: fixed;
+  top: var(--tabs-h, 50px);
+  right: 0;
+  left: 0;
+  margin-left: auto;
+  width: min(440px, 100%);
+  z-index: 60;
+  max-height: calc(100dvh - var(--tabs-h, 50px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: 0 12px 28px rgba(28, 30, 33, 0.16);
+  padding: 0 18px 18px;
+}
+.ed-mob-catalog[hidden] { display: none; }
+.ed-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.ed-cat-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: var(--ink-2);
+}
+.ed-cat-close {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 22px;
+  cursor: pointer;
+}
+.ed-cat-close:hover { background: var(--surface-2); color: var(--ink); }
+.ed-cat-group { padding-top: 12px; }
+.ed-cat-group-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--ink-2);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.ed-cat-list { list-style: none; margin: 0; padding: 0; }
+.ed-cat-list li { border-bottom: 1px dashed var(--line); }
+.ed-cat-list li:last-child { border-bottom: none; }
+.ed-cat-row {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+.ed-cat-row:hover { background: var(--surface-2); }
+.ed-cat-row.is-active {
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+  background: var(--surface-2);
+}
+.ed-cat-row.is-active .ed-cat-name { color: var(--accent); font-weight: 800; }
+.ed-cat-num { flex: 0 0 26px; font-size: 11.5px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ed-cat-name { flex: 1 1 auto; font-size: 14px; font-weight: 600; color: var(--ink); }
+.ed-cat-sub { font-size: 12px; color: var(--ink-2); }
+.ed-cat-arr { flex: 0 0 auto; color: var(--ink-3); font-size: 14px; }
+
+/* =========================================================================
+   4 Editorial Page Personalities (Supplement / Broadsheet / Notebook / Ledger)
+   ========================================================================= */
+section[id], h2[id], article[id] {
+  scroll-margin-top: calc(var(--tabs-h, 52px) + 54px);
+}
+@media (min-width: 1280px) {
+  section[id], h2[id], article[id] {
+    scroll-margin-top: calc(var(--tabs-h, 52px) + 18px);
+  }
+}
+
+/* 1. buffett.html — Literary Supplement (副刊慢读) */
+html[data-ed-page="buffett"] main.feat {
+  max-width: 740px;
+  padding: 20px 18px 48px;
+}
+html[data-ed-page="buffett"] .blk {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 22px 0 8px !important;
+}
+html[data-ed-page="buffett"] h1 {
+  font-family: var(--serif);
+  font-size: clamp(22px, 4.8vw, 30px);
+  line-height: 1.4;
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+}
+
+/* 2. nvidia.html — Broadsheet Feature (宽报要闻) */
+html[data-ed-page="nvidia"] main.feat {
+  max-width: 780px;
+  padding: 20px 18px 48px;
+}
+html[data-ed-page="nvidia"] .brk-item {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 18px 0 8px !important;
+}
+html[data-ed-page="nvidia"] .brk-badge {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border-radius: 4px !important;
+}
+
+/* 3. tutorial-antigravity.html — Technical Notebook (工具手札) */
+html[data-ed-page="tutorial"] main.feat {
+  max-width: 820px;
+  padding: 18px 16px 48px;
+}
+html[data-ed-page="tutorial"] .tut pre,
+html[data-ed-page="tutorial"] .tut blockquote {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--mint);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  overflow-x: auto;
+  max-width: 100%;
+}
+html[data-ed-page="tutorial"] .tut table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* 4. specials.html & anime-archive.html — Almanac Ledger (历书账本) */
+html[data-ed-page="specials"] .special-card,
+html[data-ed-page="anime"] .blk,
+html[data-ed-page="anime"] .filter-card,
+html[data-ed-page="anime"] .core-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: none !important;
+}
+html[data-ed-page="specials"] .special-col {
+  border-top: 2px solid var(--ink);
+  padding-top: 12px;
+}
+
+/* 5. 404.html — Minimal Editorial 404 */
+html[data-ed-page="404"] main {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 28px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+/* Mobile 360/390/412 overflow safety */
+@media (max-width: 640px) {
+  .ed-sp-brand-tag { display: none; }
+  main, article, section, pre, code, table, p, li {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  html[data-ed-page="specials"] .specials-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html { scroll-behavior: auto; }
+}
+@media print {
+  .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog { display: none !important; }
+  body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
+}

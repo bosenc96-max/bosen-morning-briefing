@@ -12,22 +12,41 @@
         var handlers = (typeof WeakMap === 'function') ? new WeakMap() : null;
         function bindStrip(s) {
           if (handlers && handlers.has(s)) { return; }
-          var h = function () { upd(s); };
+          var settle = null;
+          var h = function () {
+            upd(s);
+            if (settle) { window.clearTimeout(settle); }
+            settle = window.setTimeout(function () { settle = null; upd(s); }, 180);
+          };
+          h._clear = function () { if (settle) { window.clearTimeout(settle); settle = null; } };
           if (handlers) { handlers.set(s, h); }
           s.addEventListener('scroll', h, { passive: true });
+          s.addEventListener('scrollend', h, { passive: true });
         }
         function unbindStrip(s) {
           if (!handlers) { return; }
           var h = handlers.get(s);
-          if (h) { s.removeEventListener('scroll', h); handlers.delete(s); }
+          if (h) {
+            if (h._clear) { h._clear(); }
+            s.removeEventListener('scroll', h);
+            s.removeEventListener('scrollend', h);
+            handlers.delete(s);
+          }
         }
         function upd(s) {
-          var end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 2;
+          var noOverflow = s.scrollWidth <= s.clientWidth + 4;
+          var start = noOverflow || s.scrollLeft <= 6;
+          var end = noOverflow || s.scrollLeft + s.clientWidth >= s.scrollWidth - 6;
+          s.classList.toggle('no-overflow', noOverflow);
+          s.classList.toggle('at-start', start);
           s.classList.toggle('at-end', end);
         }
         function refresh() {
           for (var i = 0; i < strips.length; i++) { upd(strips[i]); }
         }
+        window.__refreshSecnavFade = function (strip) {
+          if (strip) { upd(strip); } else { refresh(); }
+        };
         function init() {
           strips = Array.prototype.slice.call(document.querySelectorAll('.secnav-scroll'));
           for (var i = 0; i < strips.length; i++) { bindStrip(strips[i]); }
