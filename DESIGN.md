@@ -1,46 +1,242 @@
-# DESIGN.md — 雨梦 · 朝间读物视觉令牌与实用交互规范
+---
+version: alpha
+name: 雨梦 · 朝间读物
+description: MUJI 克制纸面晨报。温纸白底、墨色正文、朱砂深红唯一焦点；细线分隔、大留白、无玻璃无发光无装饰渐变。令牌源自 97 版现站 assets/css/main.css 的 :root 与深色变量（2026-12-08 本地提取）。
+colors:
+  primary: "#a63223"
+  light:
+    bg: "#f6f4ee"
+    surface: "#ffffff"
+    surface-2: "#eeebe2"
+    ink: "#1c1e21"
+    ink-2: "#484b52"
+    ink-3: "#5d616a"
+    line: "#e2ddd2"
+    line-strong: "#cdc7b9"
+    accent: "#a63223"
+    accent-soft: "#f7eae7"
+    link: "#4c4942"
+    link-underline: "#b5ae9f"
+    link-inline-underline: "#877a66"
+    mint: "#2c6b5b"
+    mint-soft: "#e7f2ef"
+    gold: "#946d14"
+    gold-soft: "#f5edd7"
+    blue: "#224f77"
+    blue-soft: "#e9eff5"
+    green: "#2c693f"
+    wx-track: "#ebe6db"
+    wx-zero: "#9c9586"
+    wx-cold: "#4a6f8f"
+    wx-cool: "#4d8076"
+    wx-mild: "#b38334"
+    wx-warm: "#b5543c"
+  dark:
+    bg: "#131417"
+    surface: "#1b1d21"
+    surface-2: "#23262c"
+    ink: "#eae6de"
+    ink-2: "#b8bbc3"
+    ink-3: "#989da8"
+    line: "#2c2f37"
+    line-strong: "#3d414c"
+    accent: "#df6c55"
+    accent-soft: "#33221e"
+    link: "#c2beb5"
+    link-underline: "#5e626e"
+    link-inline-underline: "#8f96a6"
+    mint: "#68a895"
+    mint-soft: "#1c2c28"
+    gold: "#d4ad4e"
+    gold-soft: "#2d281a"
+    blue: "#7fa9cf"
+    blue-soft: "#1c2633"
+    green: "#79b889"
+    seal: "#b93b2a"
+    wx-track: "#262930"
+    wx-zero: "#6e7380"
+    wx-cold: "#6b95b8"
+    wx-cool: "#68a895"
+    wx-mild: "#cfa255"
+    wx-warm: "#d9775f"
+typography:
+  masthead:
+    fontFamily: "Yumeng Serif, Noto Serif SC, Songti SC, serif"
+    fontSize: 34px
+    fontWeight: 900
+    lineHeight: 1.2
+    letterSpacing: 0.08em
+  headline:
+    fontFamily: "Yumeng Serif, Noto Serif SC, Songti SC, serif"
+    fontSize: 24px
+    fontWeight: 900
+    lineHeight: 1.35
+    letterSpacing: 0.04em
+  body:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.85
+  body-serif:
+    fontFamily: "Yumeng Serif, Noto Serif SC, Songti SC, serif"
+    fontSize: 16.5px
+    fontWeight: 400
+    lineHeight: 1.85
+  caption:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: 12.5px
+    fontWeight: 400
+    lineHeight: 1.65
+  label:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, Microsoft YaHei, sans-serif"
+    fontSize: 11px
+    fontWeight: 700
+    lineHeight: 1.4
+    letterSpacing: 0.12em
+  mono:
+    fontFamily: "ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.55
+rounded:
+  sm: 6px
+  md: 10px
+  pill: 999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  xxl: 28px
+  section: 40px
+  touch: 44px
+  tabs-h: 59px
+  rail-w: 224px
+  read-w: 820px
+  shell-w: 1160px
+components:
+  page:
+    backgroundColor: "{colors.light.bg}"
+    textColor: "{colors.light.ink}"
+    typography: "{typography.body}"
+  page-dark:
+    backgroundColor: "{colors.dark.bg}"
+    textColor: "{colors.dark.ink}"
+    typography: "{typography.body}"
+  card:
+    backgroundColor: "{colors.light.surface}"
+    textColor: "{colors.light.ink}"
+    rounded: "{rounded.md}"
+    padding: 16px
+  card-dark:
+    backgroundColor: "{colors.dark.surface}"
+    textColor: "{colors.dark.ink}"
+    rounded: "{rounded.md}"
+    padding: 16px
+  card-muted:
+    backgroundColor: "{colors.light.surface-2}"
+    textColor: "{colors.light.ink-2}"
+    rounded: "{rounded.sm}"
+    padding: 12px
+  meta-text:
+    backgroundColor: "{colors.light.bg}"
+    textColor: "{colors.light.ink-3}"
+    typography: "{typography.caption}"
+  meta-text-dark:
+    backgroundColor: "{colors.dark.bg}"
+    textColor: "{colors.dark.ink-3}"
+    typography: "{typography.caption}"
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "#ffffff"
+    rounded: "{rounded.sm}"
+    padding: 12px
+    height: 44px
+  seal-dark:
+    backgroundColor: "{colors.dark.seal}"
+    textColor: "#ffffff"
+    rounded: "{rounded.sm}"
+    padding: 8px
+  badge-accent:
+    backgroundColor: "{colors.light.accent-soft}"
+    textColor: "{colors.light.accent}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: 8px
+  badge-accent-dark:
+    backgroundColor: "{colors.dark.accent-soft}"
+    textColor: "{colors.dark.accent}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: 8px
+  nav-focus:
+    backgroundColor: "{colors.light.mint-soft}"
+    textColor: "{colors.light.mint}"
+    rounded: "{rounded.pill}"
+    padding: 8px
+  nav-focus-dark:
+    backgroundColor: "{colors.dark.mint-soft}"
+    textColor: "{colors.dark.mint}"
+    rounded: "{rounded.pill}"
+    padding: 8px
+  callout-gold:
+    backgroundColor: "{colors.light.gold-soft}"
+    textColor: "{colors.light.ink}"
+    rounded: "{rounded.sm}"
+    padding: 12px
+  callout-blue:
+    backgroundColor: "{colors.light.blue-soft}"
+    textColor: "{colors.light.blue}"
+    rounded: "{rounded.sm}"
+    padding: 12px
+  callout-green:
+    backgroundColor: "{colors.light.bg}"
+    textColor: "{colors.light.green}"
+    rounded: "{rounded.sm}"
+    padding: 12px
+  link-text:
+    backgroundColor: "{colors.light.bg}"
+    textColor: "{colors.light.link}"
+    typography: "{typography.body}"
+  link-text-dark:
+    backgroundColor: "{colors.dark.bg}"
+    textColor: "{colors.dark.link}"
+    typography: "{typography.body}"
+---
 
-> 本文件记录公开站的色彩令牌（浅/深两套）、对比度标准与五项实用增量设计口径。实现源文件位于 `assets/css/main.css` 与 `assets/js/parts/`。
+## Overview
 
-## 1. 令牌色板（浅/深两套，WCAG AA+）
+一本晨间纸刊，不是科技产品页。读者第一眼要分清栏目、卡片、段落：界限靠细线和留白，不靠色块堆叠。布局不紧凑，宁可长一点也不能挤。所有新组件先问：它帮读者读得更快、更清吗？不能就不要。
 
-全部语义色彩通过 `:root` / `html.light` / `html.dark` / `@media (prefers-color-scheme: dark)` 统一定义，不使用外部字体、玻璃拟态或发光渐变。
+## Colors
 
-| 令牌 | 浅色模式（纸面） | 深色模式（夜读） | 用途与对比度（对 `--bg` / `--surface`） |
-| --- | --- | --- | --- |
-| `--bg` | `#f6f4ee` | `#131417` | 页面底色（温纸白 / 深炭灰） |
-| `--surface` | `#ffffff` | `#1b1d21` | 卡片表面 |
-| `--surface-2` | `#eeebe2` | `#23262c` | 次级底块、表头、悬浮态 |
-| `--ink` | `#1c1e21` | `#eae6de` | 主标题与正文主字（≥ 14.5:1，AAA） |
-| `--ink-2` | `#484b52` | `#b8bbc3` | 次级正文与说明（≥ 7.8:1，AAA） |
-| `--ink-3` | `#5d616a` | `#989da8` | 元信息、时间戳、表头键名（≥ 5.0:1，AA） |
-| `--line` | `#e2ddd2` | `#2c2f37` | 常规分割线与边框 |
-| `--line-strong` | `#cdc7b9` | `#3d414c` | 强调边框与折叠按钮描边 |
-| `--accent` | `#a63223` | `#df6c55` | **唯一主焦点（朱砂深红）**（≥ 5.5:1，AA+） |
-| `--accent-soft` | `#f7eae7` | `#33221e` | 朱砂浅底（栏号徽章、精选特刊入口） |
-| `--link` | `#4c4942` | `#c2beb5` | 正文与来源链接文字（≥ 8.1:1，AAA） |
-| `--link-underline` | `#b5ae9f` | `#5e626e` | 括号来源引用淡暖灰下划线（1px，降噪不抢眼） |
-| `--link-inline-underline` | `#877a66` | `#8f96a6` | 正文非括号外链清晰暖褐/冷灰下划线（1.5px，深色低亮度仍清晰可辨） |
-| `--link-hover` | `#1c1e21` | `#eae6de` | 链接悬停/聚焦文字 |
-| `--link-hover-underline` | `#a63223` | `#df6c55` | 链接悬停/聚焦下划线 |
-| `--mint` | `#2c6b5b` | `#68a895` | 导航聚焦、进度条、常驻城市与计算器交互态 |
-| `--wx-track` | `#ebe6db` | `#262930` | 五城温差带轨道底色 |
-| `--wx-zero` | `#9c9586` | `#6e7380` | 0°C 冰点虚线参照 |
-| `--wx-cold` | `#4a6f8f` | `#6b95b8` | 温差带：均温 ≤ 0°C |
-| `--wx-cool` | `#4d8076` | `#68a895` | 温差带：0–10°C |
-| `--wx-mild` | `#b38334` | `#cfa255` | 温差带：10–20°C |
-| `--wx-warm` | `#b5543c` | `#d9775f` | 温差带：> 20°C |
+浅色是温纸白 `#f6f4ee` 配墨 `#1c1e21`（15.19:1），深色是深炭 `#131417` 配暖白 `#eae6de`（14.80:1），两套同名令牌一一对应，改一处必须两套一起核对。朱砂深红是唯一主焦点，只给栏号徽章、导语左竖线、站内互引、号外与精选特刊入口；正文链接用暖中性墨色加下划线（括号来源 1px 淡下划线、正文外链 1.5px 清晰下划线），绝不把链接刷红。`mint` 只管导航聚焦、进度与交互态；`gold`、`blue`、`green` 是语义辅助色（金句/天文、信息、涨跌与成功态），面积必须小。五城温差带 `wx-*` 是数据填充色，永不作文字色。CSS 里的 `--up/--down`（同 accent/green）、`--link-hover/--link-hover-underline`（同 ink/accent）是别名，不重复进令牌；深色 `seal #b93b2a` 是印章底色硬编码值。已知问题：浅色 `gold` 小字在纸面底 4.28:1、浅金底 4.03:1，低于 WCAG AA 4.5:1——不得新增金色小字，存量待单独裁决后再改，本文件不擅自改色。
 
-## 2. 链接去红与单焦点原则
+## Typography
 
-- **括号来源引用**：使用 `--link` 暖中性墨色 + `1px` `--link-underline` 淡暖灰下划线，百余条括号来源静默退居背景。
-- **正文非括号外链**：使用 `--link` + `1.5px` `--link-inline-underline`，深色模式与低亮度手机屏下依然一眼可辨可点，同时零红字干扰。
-- **朱砂深红唯一焦点**：仅保留给栏号徽章（`.blk-head .no`）、导语左竖线（`.lead-in`）、站内互引（`a.xref`）、号外与精选特刊入口等结构焦点。
+标题与文学性正文用本地子集衬线 Yumeng Serif（零 CDN、font-display swap，400 与 700–900 两档），界面与数据正文用系统无衬线，等宽只给数字、日期、代码感元信息。正文 15px/1.85 是阅读基线，不得为了塞内容缩小字号或压行高；元信息最小 11px 且只给标签类短文本。字重对比做层级，不靠颜色和字号爆炸。
 
-## 3. 五项实用增量规范
+## Layout
 
-1. **手机表格堆叠卡（≤640px）**：`part-21.js` 自动从 `<thead>` 写入 `td[data-label]`，移动端所有 `.price-table` 转为「上行 11px 键名 + 下行 100% 满宽键值」竖排卡，长短表头皆不挤占正文，360/390/412px 零横滚。
-2. **五城历书温差带**：固定序「鞍山、卡尔加里、沈阳、京都、海斯」；五城共尺绘制，两端即真实最低/最高且只标两端数字，跨 0°C 时顶部留出专属空间标 `0°C` 冰点虚线；未查到最高/最低的城市不画带、不拼区间，如实标注；视觉行高紧凑压回首屏，同时以 `::after` 扩展热区保持 ≥44px 触控面积，点击城市行直达并展开对应天气卡；全 36 期已由 `tests/test_weather_band_36issues_runtime.mjs` 批量单测覆盖。
-3. **手机目录双侧渐隐 + 当前栏自动居中**：`part-19.js` 维护 `at-start` / `at-end` / `no-overflow` 双侧渐隐态（左右端 6px 容差 + `scrollend` + `180ms` iOS Safari 兜底补刷，滑到末栏右渐隐彻底消失）；`part-06.js` 滚动监听自动将当前栏横向居中于 `.secnav-scroll`，绝不劫持页面竖向滚动。
-4. **长栏折叠与快读直达**：原有 9 处子块/工具折叠全部保留；超长栏（≥1200 字，天气栏除外）桌面与手机均**默认全部展开**（零多余点击、零 230px 硬裁），顶栏保留手动「收起」按钮，状态与底栏提示条严格同步；同时将「3 分钟快读」标签升级为一键直达对应栏目的快捷电梯，大幅减少长页竖滑。
-5. **无障碍与降噪兜底**：支持 `prefers-reduced-motion: reduce`、`forced-colors: active` 与 `@media print`（打印时自动展开折叠栏与天气详情并强制浅色纸面色板）。
+桌面壳宽 1160px、阅读栏 820px、目录轨 224px；断点以 860px（单栏切换）与 640px（手机表格堆叠卡）为主，1280px 以上宽屏布局。手机 360/390/412px 零横滚是硬线：表格堆叠成卡、目录横滑带双侧渐隐、触控热区不小于 44px。间距只用 4/8/12/16/24/28/40 阶梯，栏目之间留足呼吸，禁止把卡片贴满。
+
+## Elevation & Depth
+
+纸面没有悬浮感：阴影只用极淡两档（静止与 hover），靠 1px `--line` 分隔线和底色差分层。禁止玻璃拟态、发光、霓虹、装饰渐变；`linear-gradient` 只许作目录边缘渐隐遮罩这类功能性用途。
+
+## Shapes
+
+圆角只有三档：6px 小件、10px 卡片、999px 胶囊（仅短标签，胶囊包多行长文会漏字，长文高亮改块级 6px 圆角加内边距）。边框 1px 细线，强调边框用 line-strong，不用粗描边抢焦点。
+
+## Motion
+
+动效只服务定位与反馈：140–180ms ease，进度条、目录居中、折叠展开。必须尊重 `prefers-reduced-motion`；禁止视差、弹跳、入场表演。滚动行为不得劫持页面竖向滚动。
+
+## Components
+
+组件令牌见上方 YAML。新增组件必须先复用现有令牌，确需新色先说明语义并给出浅/深两套值与对比度，再进本文件。数据图形必须带真实数据（如五城温差带同尺绘制、只标两端、查不到不画带不拼区间），装饰性图形一律不要；版画每期一张、三色木版画风（纸白/墨/朱砂）。
+
+## Do's and Don'ts
+
+Do：细线分隔、大留白、单焦点朱砂、链接去红、深浅双套同改、手机零横滚、热区 44px、对比度过 AA（正文目标 AAA）。Don't：玻璃/发光/渐变底、满屏红链接、紧凑堆叠、外部字体 CDN、装饰图表、把温差带色或金色用作小字、凭感觉新造色值。改版前先跑 design.md lint 与 diff，报错摘要回传，不让执行者自己试错。
