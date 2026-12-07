@@ -446,5 +446,176 @@
       if (!spyQueued) { spyQueued = true; window.requestAnimationFrame(runSpy); }
     }).observe(mainEl, { attributes: true, attributeFilter: ['hidden'], subtree: true });
   }
+  /* 5. MUJI 93-Point Genre-Specific Standalone Reader Upgrades */
+  var spReadBar = document.createElement('div');
+  spReadBar.className = 'ed-sp-readbar';
+  spReadBar.setAttribute('aria-hidden', 'true');
+  var spReadFill = document.createElement('i');
+  spReadBar.appendChild(spReadFill);
+  document.body.appendChild(spReadBar);
+
+  /* Live reading % + estimated reading minutes in left rail & mobile subbar */
+  var railMeta = document.createElement('div');
+  railMeta.className = 'ed-sp-rail-meta';
+  var chars = (mainEl.textContent || '').replace(/\s+/g, '').length;
+  var mins = Math.max(1, Math.round(chars / 420));
+  var pctSpan = document.createElement('span');
+  pctSpan.className = 'ed-sp-rail-pct';
+  pctSpan.textContent = '0%';
+  var timeSpan = document.createElement('span');
+  timeSpan.textContent = '约 ' + mins + ' 分钟';
+  railMeta.appendChild(timeSpan);
+  railMeta.appendChild(pctSpan);
+  rail.insertBefore(railMeta, rTitle.nextSibling);
+
+  if (pageType === 'buffett' || pageType === 'nvidia' || pageType === 'tutorial') {
+    var subTime = document.createElement('span');
+    subTime.className = 'ed-sp-subtime';
+    subTime.textContent = '约' + mins + '分';
+    subbar.insertBefore(subTime, tocBtn);
+  }
+
+  function updateSpProgress() {
+    var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var pct = Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100)));
+    spReadFill.style.width = pct + '%';
+    pctSpan.textContent = pct + '%';
+  }
+  window.addEventListener('scroll', function () {
+    window.requestAnimationFrame(updateSpProgress);
+  }, { passive: true });
+  updateSpProgress();
+
+  /* Tutorial Handbook: one-click MUJI copy buttons on <pre> + CLI <code> & persistent .tut-check progress */
+  if (pageType === 'tutorial') {
+    function copyRawText(raw, btnEl, origLabel) {
+      var done = function () {
+        btnEl.textContent = '已复制';
+        btnEl.classList.add('is-copied');
+        window.setTimeout(function () {
+          btnEl.textContent = origLabel;
+          btnEl.classList.remove('is-copied');
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(done, done);
+      } else {
+        done();
+      }
+    }
+
+    var pres = mainEl.querySelectorAll('pre');
+    for (var pi = 0; pi < pres.length; pi++) {
+      var pre = pres[pi];
+      if (pre.querySelector('.ed-sp-copy-btn')) { continue; }
+      pre.classList.add('ed-sp-pre-wrap');
+      var cBtn = document.createElement('button');
+      cBtn.type = 'button';
+      cBtn.className = 'ed-sp-copy-btn';
+      cBtn.textContent = '复制';
+      cBtn.setAttribute('aria-label', '复制代码块内容');
+      cBtn.addEventListener('click', (function (targetPre, btnEl) {
+        return function () {
+          var codeEl = targetPre.querySelector('code');
+          var raw = (codeEl ? codeEl.textContent : targetPre.textContent || '').replace(/复制$|已复制$/, '').trim();
+          copyRawText(raw, btnEl, '复制');
+        };
+      })(pre, cBtn));
+      pre.appendChild(cBtn);
+    }
+
+    /* Standalone CLI command <code> snippets */
+    var cliRe = /^(git |npm |npx |node |python3? |pip3? |curl |brew |cd |chmod |export |gh |sudo |winget |code |antigravity )/i;
+    var codes = mainEl.querySelectorAll('code');
+    for (var ci = 0; ci < codes.length; ci++) {
+      var cd = codes[ci];
+      if (cd.closest('pre') || cd.getAttribute('data-ed-copy') === '1') { continue; }
+      var cTxt = (cd.textContent || '').trim();
+      if (cTxt.length < 12 || !cliRe.test(cTxt)) { continue; }
+      cd.setAttribute('data-ed-copy', '1');
+      var icBtn = document.createElement('button');
+      icBtn.type = 'button';
+      icBtn.className = 'ed-sp-inline-copy';
+      icBtn.textContent = '复制';
+      icBtn.setAttribute('aria-label', '复制命令 ' + cTxt.slice(0, 24));
+      icBtn.addEventListener('click', (function (rawCmd, bEl) {
+        return function () { copyRawText(rawCmd, bEl, '复制'); };
+      })(cTxt, icBtn));
+      cd.parentNode.insertBefore(icBtn, cd.nextSibling);
+    }
+
+    /* Interactive persistent progress on existing label.tut-check checkboxes */
+    var CHECK_KEY = 'bosen-tut-check-v1';
+    var savedChecks = {};
+    try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) { savedChecks = {}; }
+    var tutBodies = mainEl.querySelectorAll('.tut-body, .tut');
+    var allChecks = mainEl.querySelectorAll('label.tut-check input[type="checkbox"]');
+    if (allChecks.length && !mainEl.querySelector('.ed-tut-check-stat')) {
+      var stat = document.createElement('div');
+      stat.className = 'ed-tut-check-stat';
+      stat.setAttribute('aria-live', 'polite');
+      var anchorHost = mainEl.querySelector('.tut-versions') || tutBodies[0] || mainEl;
+      if (anchorHost && anchorHost.parentNode) {
+        anchorHost.parentNode.insertBefore(stat, anchorHost.nextSibling);
+      }
+      var updateStat = function () {
+        var done = 0;
+        for (var b = 0; b < allChecks.length; b++) { if (allChecks[b].checked) { done++; } }
+        stat.textContent = '手册实操清单进度：已完成 ' + done + ' / ' + allChecks.length + ' 项（自动本地保存）';
+      };
+      for (var cIdx = 0; cIdx < allChecks.length; cIdx++) {
+        var cb = allChecks[cIdx];
+        var lblEl = cb.closest('label.tut-check');
+        var key = 'tc-' + cIdx;
+        cb.classList.add('ed-tut-cb');
+        if (savedChecks[key]) { cb.checked = true; }
+        if (lblEl) { lblEl.classList.toggle('is-done', !!cb.checked); }
+        cb.addEventListener('change', (function (itemKey, boxEl, rowEl) {
+          return function () {
+            savedChecks[itemKey] = !!boxEl.checked;
+            if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); }
+            try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); } catch (_) {}
+            updateStat();
+          };
+        })(key, cb, lblEl));
+      }
+      updateStat();
+    }
+  }
+
+  /* Anime Archive: Compact / Detailed view density toggle */
+  if (pageType === 'anime') {
+    var filterRow = mainEl.querySelector('.filter-row');
+    if (filterRow && !document.getElementById('ed-anime-density')) {
+      var dBar = document.createElement('div');
+      dBar.id = 'ed-anime-density';
+      dBar.className = 'ed-sp-density-bar';
+      dBar.setAttribute('role', 'group');
+      dBar.setAttribute('aria-label', '列表密度切换');
+      var bStd = document.createElement('button');
+      bStd.type = 'button';
+      bStd.className = 'ed-sp-dens-btn is-active';
+      bStd.textContent = '详细卡片';
+      bStd.setAttribute('aria-pressed', 'true');
+      var bCmp = document.createElement('button');
+      bCmp.type = 'button';
+      bCmp.className = 'ed-sp-dens-btn';
+      bCmp.textContent = '紧凑列表';
+      bCmp.setAttribute('aria-pressed', 'false');
+      var setCompact = function (on) {
+        mainEl.classList.toggle('ed-anime-compact', on);
+        bStd.classList.toggle('is-active', !on);
+        bStd.setAttribute('aria-pressed', on ? 'false' : 'true');
+        bCmp.classList.toggle('is-active', on);
+        bCmp.setAttribute('aria-pressed', on ? 'true' : 'false');
+      };
+      bStd.addEventListener('click', function () { setCompact(false); });
+      bCmp.addEventListener('click', function () { setCompact(true); });
+      dBar.appendChild(bStd);
+      dBar.appendChild(bCmp);
+      filterRow.parentNode.insertBefore(dBar, filterRow);
+    }
+  }
+
   runSpy();
 })();

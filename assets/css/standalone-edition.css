@@ -578,6 +578,7 @@ html[data-ed-page="404"] main {
 /* Mobile 360/390/412 overflow safety */
 @media (max-width: 640px) {
   .ed-sp-brand-tag { display: none; }
+  .page-fab { display: none !important; }
   main, article, section, pre, code, table, p, li {
     max-width: 100%;
     overflow-wrap: anywhere;
@@ -658,6 +659,187 @@ html[data-ed-page="anime"] .num {
   font-variant-numeric: tabular-nums;
 }
 
+/* =========================================================================
+   MUJI 93-Point Genre-Specific Standalone Reader Styles
+   ========================================================================= */
+.ed-sp-readbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 260;
+  pointer-events: none;
+}
+.ed-sp-readbar > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width .1s linear;
+}
+.ed-sp-rail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  padding: 0 2px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.ed-sp-rail-pct {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Tutorial copy button */
+.ed-sp-pre-wrap {
+  position: relative;
+  padding-top: 34px !important;
+}
+.ed-sp-copy-btn {
+  appearance: none;
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  min-height: 24px;
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ed-sp-copy-btn:hover { border-color: var(--ink); color: var(--ink); }
+.ed-sp-copy-btn.is-copied { border-color: var(--accent); color: var(--accent); }
+
+/* Anime archive density toggle */
+.ed-sp-density-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.ed-sp-dens-btn {
+  appearance: none;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ed-sp-dens-btn.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+main.ed-anime-compact .pick-card {
+  padding: 10px 14px !important;
+}
+main.ed-anime-compact .pick-card p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mobile/tablet subbar reading time pill */
+.ed-sp-subtime {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  padding: 0 8px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tutorial inline CLI copy pill & persistent checklist progress */
+.ed-sp-inline-copy {
+  appearance: none;
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 6px;
+  min-height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.ed-sp-inline-copy:hover { border-color: var(--ink); color: var(--ink); }
+.ed-sp-inline-copy.is-copied { border-color: var(--accent); color: var(--accent); }
+.ed-tut-check-stat {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin: 4px 0 8px;
+  padding: 4px 10px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--accent);
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.ed-tut-check-li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  list-style: none;
+}
+.ed-tut-cb {
+  margin-top: 4px;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.ed-tut-check-li.is-done {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+/* specials.html — MUJI Exhibition Catalog Presentation */
+html[data-ed-page="specials"] .special-card {
+  border-top: 2px solid var(--ink) !important;
+  border-radius: 2px !important;
+  padding: 20px 20px 18px !important;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+html[data-ed-page="specials"] .special-card:hover {
+  border-color: var(--ink) !important;
+  background: var(--surface-2) !important;
+}
+
+/* Long-form feature reading rhythm (buffett / nvidia) */
+html[data-ed-page="buffett"] .excerpt,
+html[data-ed-page="nvidia"] .brk-quote {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 2px solid var(--accent) !important;
+  border-radius: 0 !important;
+  padding: 4px 0 4px 16px !important;
+  font-family: var(--serif);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
@@ -668,6 +850,6 @@ html[data-ed-page="anime"] .num {
   html { scroll-behavior: auto; }
 }
 @media print {
-  .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog { display: none !important; }
+  .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat { display: none !important; }
   body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
 }
