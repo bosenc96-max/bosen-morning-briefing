@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-4cc2bcf5";
+window.__SEARCH_JS_VERSION__ = "v6-a-4d4450f8";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2844,13 +2844,13 @@ window.__SEARCH_JS_VERSION__ = "v6-a-4cc2bcf5";
               }
               if (Array.isArray(data.c)) {
                 var tcMap = {};
-                for (var ci = 0; ci < data.c.length; ci++) {
+                for (var ci = 0; ci < Object.keys(tcMap).length; ci++) {
                   if (Number.isInteger(data.c[ci]) && data.c[ci] >= 0 && data.c[ci] < 500) {
                     tcMap['tc-' + data.c[ci]] = true;
                   }
                 }
                 localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
-                applied.push('教程进度 ' + data.c.length + ' 项');
+                applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
               }
               if (Array.isArray(data.p) && data.p.length === 2 && data.p[0] && data.p[1]) {
                 localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1]));

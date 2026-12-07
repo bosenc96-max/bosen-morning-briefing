@@ -264,11 +264,11 @@
         }
         if (Array.isArray(data.c)) {
           var tcMap = {};
-          for (var ci = 0; ci < data.c.length; ci++) {
+          for (var ci = 0; ci < Object.keys(tcMap).length; ci++) {
             if (Number.isInteger(data.c[ci]) && data.c[ci] >= 0 && data.c[ci] < 500) { tcMap['tc-' + data.c[ci]] = true; }
           }
           localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
-          applied.push('教程进度 ' + data.c.length + ' 项');
+          applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
         }
       } catch (_) {}
       return { ok: true, msg: applied.length ? ('已同步：' + applied.join(' · ')) : '同步码有效' };
