@@ -120,7 +120,7 @@
               var added = indexTutorialFromDoc(doc);
               if (added > 0) {
                 tutLastFailAt = 0;
-                if (input.value.trim()) { runSearch(); }
+                if (input.value.trim() && panelOpen) { runSearch(); }
               } else {
                 /* R2-O226: empty extraction (page structure drift)
                    counts as a failure: cool down, then retry on a
@@ -249,7 +249,7 @@
         function upgradeIndexFromJson(idx) {
           if (jsonIndexBuilt) { return true; }
           if (!buildJsonIndex(idx)) { return false; }
-          if (input.value.trim()) { runSearch(); }
+          if (input.value.trim() && panelOpen) { runSearch(); }
           return true;
         }
         /* [95+ L2] 懒加载触发：focus/input/FAB/页脚四处共用同一份 Promise
@@ -261,14 +261,14 @@
           jsonFetchPending = true;
           window.ensureSearchIndex().then(function (idx) {
             jsonFetchPending = false;
-            if (!(idx && upgradeIndexFromJson(idx)) && input.value.trim()) { runSearch(); }
+            if (!(idx && upgradeIndexFromJson(idx)) && input.value.trim() && panelOpen) { runSearch(); }
           });
         }
         /* [95+ L2] 升级感知的 buildIndex：JSON 可用时走 JSON 分支；JSON 还在
            路上时返回 false（runSearch 显示加载态，不走 DOM 分支抢跑）；
            否则走现有 DOM 分支。返回 true 表示索引已就绪。 */
         function buildIndex() {
-          if (jsonIndexBuilt || domIndexBuilt) {
+          if (jsonIndexBuilt) {
             /* R2-O226: a later search is the retry trigger for a
                failed tutorial fetch (in-flight lock and 45s
                cooldown inside loadExternalTutorialIndex keep this
@@ -286,12 +286,12 @@
             buildDomIndex();
             return true;
           }
-          if (jsonFetchPending) { return false; }
+          if (jsonFetchPending && !domIndexBuilt) { return false; }
           buildDomIndex();
           return true;
         }
+        var domIndexedIds = {};
         function buildDomIndex() {
-          if (domIndexBuilt) { return; }
           domIndexBuilt = true;
         var containers = [];
         var latest = document.getElementById('view-latest');
@@ -310,6 +310,7 @@
             var name = h2 ? norm(h2.textContent) : '';
             var text = norm(sec.textContent);
             if (!text) { continue; }
+            if (domIndexedIds[sec.id]) { continue; } domIndexedIds[sec.id] = true;
             index.push({
               type: 'issue', sortKey: date,
               date: date, name: name, id: sec.id,
@@ -406,6 +407,15 @@
             });
           }
         }
+        /* D037-16: incremental DOM rebuilds must not duplicate any type */
+        var seenKeys = {}, deduped = [];
+        for (var di = 0; di < index.length; di++) {
+          var dk = index[di].type + '|' + index[di].id;
+          if (seenKeys[dk]) { continue; }
+          seenKeys[dk] = true; deduped.push(index[di]);
+        }
+        index.length = 0;
+        for (var dj = 0; dj < deduped.length; dj++) { index.push(deduped[dj]); }
         /* newest issue/breaking first, then tutorial sections */
         index.sort(function (a, b) {
           if (a.sortKey === b.sortKey) { return 0; }
@@ -471,8 +481,9 @@
           return (start > 0 ? '…' : '') + html + (end < entry.text.length ? '…' : '');
         }
 
-        function setPanelOpen(open) { panel.hidden = !open; input.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-        function hidePanel() { setPanelOpen(false); panel.innerHTML = ''; }
+        var panelOpen = false;
+        function setPanelOpen(open) { panelOpen = !!open; panel.hidden = !open; input.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+        function hidePanel() { if (typeof timer !== 'undefined' && timer) { clearTimeout(timer); timer = null; } setPanelOpen(false); panel.innerHTML = ''; }
         /* R2-O258: unified close hook for other modules (part-11 toc
            panel) so hiding search always syncs aria-expanded and
            clears stale results through this state machine. */
@@ -725,11 +736,11 @@
            注意令牌时序：归档/标签点击会触发文档监听的 clearSearch（它也 bump
            hitToken），所以 token 须在同步点击之后、异步等待之前取。 */
         function waitForRow(id, done) {
-          var tries = 0;
+          var start = Date.now();
           (function poll() {
             var el = document.getElementById(id);
             if (el) { done(el); return; }
-            if (++tries > 120) { done(null); return; }
+            if (Date.now() - start > 16000) { done(null); return; }
             window.requestAnimationFrame(poll);
           })();
         }
@@ -790,7 +801,7 @@
               if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(el); }
               if (typeof window.__clearPillarLock === 'function') { window.__clearPillarLock(); }
               el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
-              if (el.id && window.history && window.history.replaceState) { try { window.history.replaceState(null, '', '#' + el.id); } catch (_) {} }
+              if (el.id && typeof window.__replaceHistoryHash === 'function') { window.__replaceHistoryHash('#' + el.id); }
               window.setTimeout(function () { if (stale()) { return; } var sm = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 96; var t = el.getBoundingClientRect().top + window.pageYOffset - sm; window.scrollTo({ top: Math.max(0, t), behavior: 'auto' }); }, 80);
               if (typeof window.__focusSection === 'function') { window.__focusSection(el); } /* R2-O040 */
             }
@@ -911,6 +922,7 @@
         });
         input.addEventListener('focus', function () {
           triggerJsonIndex();
+          /* D037-20: reader actively refocusing restores results */
           if (input.value.trim()) { runSearch(); }
         });
         input.addEventListener('keydown', function (e) {

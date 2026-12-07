@@ -251,6 +251,12 @@
              仍由浏览器恢复（part-07 / 模板 head 的守卫不变）。 */
           var mem = window.__scrollMemory || {};
           var y = (typeof mem[key] === 'number') ? mem[key] : 0;
+          /* D037-18: browser back/forward restores that entry's own
+             position, not the view's latest. */
+          var pend = window.__pendingEntryScroll;
+          if (pend && pend.view === key && typeof pend.y === 'number') {
+            y = pend.y; window.__pendingEntryScroll = null;
+          }
           function apply() {
             try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
             catch (e) { window.scrollTo(0, y); }

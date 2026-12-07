@@ -21,7 +21,7 @@ function extract(src, startMark, endMark) {
 /* O240: state commits only after a successful history write;
    failures keep the old state and cool down 2s. */
 {
-  const seg = extract(part21, 'var brkPrevIsList = false;',
+  const seg = extract(part21, 'var entrySeq = 0;',
     '/* [95+ L2] 异步路由');
   let now = 100000;
   const FakeDate = { now: () => now };
@@ -37,12 +37,12 @@ function extract(src, startMark, endMark) {
     location: { hash: '#breaking' },
     history: {
       pushState(st, _t, hash) {
-        writes.push(['push', hash]);
+        writes.push(['push', hash, st && st.entryId]);
         if (failWrites) throw new Error('SecurityError');
         win.location.hash = hash;
       },
       replaceState(st, _t, hash) {
-        writes.push(['replace', hash]);
+        writes.push(['replace', hash, st && st.entryId]);
         if (failWrites) throw new Error('SecurityError');
         win.location.hash = hash;
       },
@@ -68,6 +68,7 @@ function extract(src, startMark, endMark) {
   assert.equal(api.recorded(), '#brk-demo');
   assert.equal(api.canBack(), true, 'prev was list');
   assert.equal(win.location.hash, '#brk-demo');
+  assert.ok(writes.some((w) => w[0] === 'push' && w[2]), 'push carries entryId');
 
   // failed replace keeps recorded hash and brkPrevIsList
   failWrites = true;

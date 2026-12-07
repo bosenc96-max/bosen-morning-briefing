@@ -1266,6 +1266,24 @@
            hash/浏览器前进后退打开的单篇不满足（applyRouteHash 的 #brk- 分支会
            按 history.state 把它清零）。返回按钮据此决定用 history.back()
            （前进仍可逐级回到单篇）还是 replaceState（不新增记录）。 */
+                var entrySeq = 0;
+        var currentEntryId = null;
+        window.__entryScroll = window.__entryScroll || {};
+        function newEntryId() {
+          try { if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID(); } catch (e) {}
+          return 'e' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '-' + (++entrySeq);
+        }
+        function saveEntryScroll() {
+          if (!currentEntryId || !window.__scrollView) return;
+          /* D037-18: during a view switch the canonical hash no longer
+             matches the recorded entry; never let the new view's scroll
+             overwrite the outgoing entry. */
+          if (typeof getCurrentCanonicalHash === 'function' &&
+              getCurrentCanonicalHash() !== lastRecordedHash) return;
+          var prev = window.__entryScroll[currentEntryId];
+          if (prev && prev.view !== window.__scrollView) return;
+          window.__entryScroll[currentEntryId] = { view: window.__scrollView, y: window.scrollY };
+        }
         var brkPrevIsList = false;
         window.__brkCanHistoryBack = function () { return brkPrevIsList; };
         /* R2-O240: a failed history write (file://, sandboxed iframe,
@@ -1287,7 +1305,8 @@
              R2-O240: explicit replaces always attempt (return button /
              normalisation are user-visible, low-frequency); only the
              state commit waits for success. */
-          var st = { viewHash: hash };
+          if (!currentEntryId) { currentEntryId = newEntryId(); }
+          var st = { viewHash: hash, entryId: currentEntryId };
           if (hash.indexOf('#brk-') === 0) { st.brkFromList = !!brkPrevIsList; }
           if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
           try {
@@ -1314,7 +1333,8 @@
             }
             /* R2-O112/O114: bind return sources to this history entry,
                not to globals a later visit can overwrite. */
-            var st = { viewHash: nextHash };
+            var nid = newEntryId();
+            var st = { viewHash: nextHash, entryId: nid };
             var nextBrkPrevIsList = brkPrevIsList;
             if (nextHash.indexOf('#brk-') === 0) {
               nextBrkPrevIsList = (prevHash === '#breaking');
@@ -1323,6 +1343,7 @@
             if (typeof window.__getIssueOrigin === 'function') { st.issueOrigin = window.__getIssueOrigin(); }
             try {
               window.history.pushState(st, '', nextHash);
+              currentEntryId = nid;
               /* R2-O240: commit only after the write succeeds. */
               lastRecordedHash = nextHash;
               brkPrevIsList = nextBrkPrevIsList;
@@ -1399,7 +1420,32 @@
             var mOld = mNew ? null : secId.match(/^d(\d{2})(\d{2})-/);
             if (mNew) { dsExact = mNew[1] + '-' + mNew[2] + '-' + mNew[3]; }
             else if (mOld) { dsExact = '2026-' + mOld[1] + '-' + mOld[2]; }
-            else return Promise.resolve({ status: 'missing' });
+            else {
+              /* D037-19: collection/anime/agent anchors cold-start */
+              var collTab = /^coll-anime-/.test(secId) ? 'tab-anime'
+                : /^coll-agent-/.test(secId) ? 'tab-agent'
+                : /^coll-/.test(secId) ? 'tab-collections' : null;
+              if (!collTab) return Promise.resolve({ status: 'missing' });
+              var ctb = document.getElementById(collTab);
+              if (ctb) drive(function () { ctb.click(); });
+              return new Promise(function (resolve) {
+                var start = Date.now();
+                (function poll() {
+                  var el = document.getElementById(secId);
+                  if (el) {
+                    if (el.hidden) {
+                      var list = el.closest ? el.closest('.coll-list') : null;
+                      var more = list && list.parentNode ? list.parentNode.querySelector('.coll-more-btn') : null;
+                      if (more) { more.click(); }
+                      if (el.hidden) { el.hidden = false; }
+                    }
+                    resolve({ status: 'loaded' }); return;
+                  }
+                  if (Date.now() - start > 16000) { resolve({ status: 'unavailable' }); return; }
+                  window.requestAnimationFrame(poll);
+                })();
+              });
+            }
             var item = document.querySelector('.arch-item[data-open-date="' + dsExact + '"]');
             if (!item) return Promise.resolve({ status: 'missing' });
             var ds = item.getAttribute('data-open-date');
@@ -1624,7 +1670,7 @@
                   if (result.status === 'unavailable') {
                     /* 有效锚点暂时加载失败：保留 hash，状态条提供原地重试。 */
                     if (typeof window.__showLoadStatus === 'function') {
-                      window.__showLoadStatus('error', '加载失败：' + result.date + ' 的简报无法加载，请重试。', function () {
+                      window.__showLoadStatus('error', result.date ? ('加载失败：' + result.date + ' 的简报无法加载，请重试。') : '目标内容加载失败，链接已保留，请重试。', function () {
                         applyRouteHash('#' + id, false);
                       });
                     }
@@ -1655,7 +1701,7 @@
         window.addEventListener('scroll', function () {
           if (!ticking) {
             ticking = true;
-            window.requestAnimationFrame(function () { ticking = false; updateScroll(); });
+            window.requestAnimationFrame(function () { ticking = false; updateScroll(); saveEntryScroll(); });
           }
           /* Scroll-end re-check (batch 1, 2026-12-01, D12): a smooth
              anchor jump's last frame can move a section across the
@@ -1768,12 +1814,17 @@
 
         lastRecordedHash = getCurrentCanonicalHash();
         if (window.location.hash && window.location.hash !== '#') {
+          if (!(window.history.state && window.history.state.entryId)) {
+            currentEntryId = newEntryId();
+            try { window.history.replaceState({ viewHash: window.location.hash, entryId: currentEntryId }, '', window.location.hash); } catch (e) {}
+          } else { currentEntryId = window.history.state.entryId; }
           applyRouteHash(window.location.hash, true);
         } else if (!window.location.hash) {
           /* [95+ P3-patch F1] 入口无 hash 时把首条记录归一化为 #latest：否则“后退
              两级回最新”会落在空 hash '' 而非设计 §3.2 要求的 #latest。
              replaceState 不新增记录、不触发 popstate/hashchange。 */
-          try { window.history.replaceState({ viewHash: '#latest' }, '', '#latest'); } catch (e) {}
+          if (!currentEntryId) { currentEntryId = newEntryId(); }
+          try { window.history.replaceState({ viewHash: '#latest', entryId: currentEntryId }, '', '#latest'); } catch (e) {}
         }
         /* R2-O113: one history traversal fires both popstate and
            hashchange; merge the companion hashchange (same hash within
@@ -1783,6 +1834,11 @@
         var pendingPopHash = null;
         var pendingPopAt = 0;
         window.addEventListener('popstate', function () {
+          saveEntryScroll();
+          var pst = window.history.state || {};
+          currentEntryId = pst.entryId || null;
+          var saved = currentEntryId ? window.__entryScroll[currentEntryId] : null;
+          window.__pendingEntryScroll = saved || null;
           pendingPopHash = window.location.hash;
           pendingPopAt = performance.now();
           applyRouteHash(window.location.hash, false);
@@ -1794,6 +1850,11 @@
             return;
           }
           pendingPopHash = null;
+          /* D037-24: native hash navigation entry gets its own id */
+          if (!(window.history.state && window.history.state.entryId)) {
+            currentEntryId = newEntryId();
+            try { window.history.replaceState({ viewHash: window.location.hash, entryId: currentEntryId }, '', window.location.hash); } catch (e) {}
+          } else { currentEntryId = window.history.state.entryId; }
           applyRouteHash(window.location.hash, false);
         });
 
