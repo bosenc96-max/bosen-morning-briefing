@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-deaf1fca";
+window.__SEARCH_JS_VERSION__ = "v6-a-3417e966";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2479,32 +2479,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-deaf1fca";
           var tools = nav.querySelector('.secnav-tools');
           if (tools) {
             nav.insertBefore(strip, tools);
-            /* Mobile 1-tap Focus toggle inside .secnav-tools (eliminates duplicate 5-pillar row) */
-            if (!tools.querySelector('.ed-mob-focus-btn')) {
-              var mfBtn = document.createElement('button');
-              mfBtn.type = 'button';
-              mfBtn.className = 'ed-mob-focus-btn';
-              mfBtn.textContent = '聚焦';
-              mfBtn.setAttribute('aria-pressed', 'false');
-              mfBtn.setAttribute('aria-label', '只看当前板块');
-              mfBtn.addEventListener('click', (function (targetPanel, stripEl) {
-                return function () {
-                  var cur = targetPanel.getAttribute('data-ed-focus') || 'all';
-                  if (cur !== 'all') {
-                    if (typeof window.__applyPillarFocus === 'function') {
-                      window.__applyPillarFocus(targetPanel, 'all', false);
-                    }
-                    return;
-                  }
-                  var actBtn = stripEl.querySelector('.ed-pillar-btn.is-active') || stripEl.querySelector('.ed-pillar-btn');
-                  var pid = actBtn ? actBtn.getAttribute('data-pillar') : 'cities';
-                  if (typeof window.__applyPillarFocus === 'function') {
-                    window.__applyPillarFocus(targetPanel, pid, true);
-                  }
-                };
-              })(panel, strip));
-              tools.insertBefore(mfBtn, tools.firstChild);
-            }
           }
           else { nav.appendChild(strip); }
 
