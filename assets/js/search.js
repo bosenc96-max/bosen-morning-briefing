@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-e3a4efd1";
+window.__SEARCH_JS_VERSION__ = "v6-a-5c95a80b";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2854,7 +2854,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e3a4efd1";
                 applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
               }
               if (Array.isArray(data.p) && data.p.length === 2 && data.p[0] && data.p[1]) {
-                localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1]));
+                localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:String(data.p[0]),s:String(data.p[1]),t:Date.now()}));
                 applied.push('上次阅读位置');
               }
             } catch (_) {}

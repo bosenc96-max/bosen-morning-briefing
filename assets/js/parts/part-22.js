@@ -1400,7 +1400,7 @@
                 applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
               }
               if (Array.isArray(data.p) && data.p.length === 2 && data.p[0] && data.p[1]) {
-                localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1]));
+                localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:String(data.p[0]),s:String(data.p[1]),t:Date.now()}));
                 applied.push('上次阅读位置');
               }
             } catch (_) {}
