@@ -1,839 +1,851 @@
 {
-  "baselineMd5": "cc45daa49341587d188b8abf1c28bcf9",
-  "baselineSha256": "c773c282c82c866f5141cd7c0feefd536807996b1a701d2c073e630ebb76a867",
-  "commitSha": "unknown",
-  "totalLines": 27836,
-  "issuesOrder": [
-    "data/issues/021.html",
-    "data/issues/022.html",
-    "data/issues/023.html",
-    "data/issues/024.html",
-    "data/issues/025.html",
-    "data/issues/026.html",
-    "data/issues/027.html",
-    "data/issues/028.html",
-    "data/issues/029.html",
-    "data/issues/030.html",
-    "data/issues/031.html",
-    "data/issues/032.html",
-    "data/issues/033.html",
-    "data/issues/034.html",
-    "data/issues/035.html",
-    "data/issues/036.html",
-    "data/issues/020.html",
-    "data/issues/019.html",
-    "data/issues/018.html",
-    "data/issues/017.html",
-    "data/issues/016.html",
-    "data/issues/015.html",
-    "data/issues/014.html",
-    "data/issues/013.html",
-    "data/issues/012.html",
-    "data/issues/011.html",
-    "data/issues/010.html",
-    "data/issues/009.html",
-    "data/issues/008.html",
-    "data/issues/007.html",
-    "data/issues/006.html",
-    "data/issues/005.html",
-    "data/issues/004.html",
-    "data/issues/003.html",
-    "data/issues/002.html",
-    "data/issues/001.html"
-  ],
-  "issues": [
-    {
-      "issueNum": 21,
-      "date": "2026-11-21",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-21",
-      "file": "data/issues/021.html",
-      "startLine": 2533,
-      "endLine": 3041,
-      "fileLines": 510
-    },
-    {
-      "issueNum": 22,
-      "date": "2026-11-22",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-22",
-      "file": "data/issues/022.html",
-      "startLine": 3043,
-      "endLine": 3584,
-      "fileLines": 542,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 23,
-      "date": "2026-11-23",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-23",
-      "file": "data/issues/023.html",
-      "startLine": 3585,
-      "endLine": 4175,
-      "fileLines": 591
-    },
-    {
-      "issueNum": 24,
-      "date": "2026-11-24",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-24",
-      "file": "data/issues/024.html",
-      "startLine": 4176,
-      "endLine": 4699,
-      "fileLines": 524
-    },
-    {
-      "issueNum": 25,
-      "date": "2026-11-25",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-25",
-      "file": "data/issues/025.html",
-      "startLine": 4700,
-      "endLine": 5216,
-      "fileLines": 517
-    },
-    {
-      "issueNum": 26,
-      "date": "2026-11-26",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-26",
-      "file": "data/issues/026.html",
-      "startLine": 5217,
-      "endLine": 5745,
-      "fileLines": 529,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 27,
-      "date": "2026-11-27",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-27",
-      "file": "data/issues/027.html",
-      "startLine": 5746,
-      "endLine": 6275,
-      "fileLines": 530,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 28,
-      "date": "2026-11-28",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-28",
-      "file": "data/issues/028.html",
-      "startLine": 6276,
-      "endLine": 6803,
-      "fileLines": 528
-    },
-    {
-      "issueNum": 29,
-      "date": "2026-11-29",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-29",
-      "file": "data/issues/029.html",
-      "startLine": 6804,
-      "endLine": 7344,
-      "fileLines": 541
-    },
-    {
-      "issueNum": 30,
-      "date": "2026-11-30",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-30",
-      "file": "data/issues/030.html",
-      "startLine": 7345,
-      "endLine": 8022,
-      "fileLines": 678
-    },
-    {
-      "issueNum": 31,
-      "date": "2026-12-01",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-12-01",
-      "file": "data/issues/031.html",
-      "startLine": 8023,
-      "endLine": 8562,
-      "fileLines": 540,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 32,
-      "date": "2026-12-02",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-12-02",
-      "file": "data/issues/032.html",
-      "startLine": 8563,
-      "endLine": 9068,
-      "fileLines": 506,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 33,
-      "date": "2026-12-03",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-12-03",
-      "file": "data/issues/033.html",
-      "startLine": 9069,
-      "endLine": 10068,
-      "fileLines": 1000,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 34,
-      "date": "2026-12-04",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-12-04",
-      "file": "data/issues/034.html",
-      "startLine": 7178,
-      "endLine": 8221,
-      "fileLines": 1044,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 35,
-      "date": "2026-12-05",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-12-05",
-      "file": "data/issues/035.html",
-      "startLine": 0,
-      "endLine": 0,
-      "fileLines": 1026,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 36,
-      "date": "2026-12-06",
-      "cutoffLabel": "11:00",
-      "panelId": "view-latest",
-      "file": "data/issues/036.html",
-      "startLine": 0,
-      "endLine": 0,
-      "fileLines": 1095,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 20,
-      "date": "2026-11-20",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-20",
-      "file": "data/issues/020.html",
-      "startLine": 10069,
-      "endLine": 10551,
-      "fileLines": 484
-    },
-    {
-      "issueNum": 19,
-      "date": "2026-11-19",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-19",
-      "file": "data/issues/019.html",
-      "startLine": 10553,
-      "endLine": 11039,
-      "fileLines": 488
-    },
-    {
-      "issueNum": 18,
-      "date": "2026-11-18",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-18",
-      "file": "data/issues/018.html",
-      "startLine": 11041,
-      "endLine": 11520,
-      "fileLines": 481
-    },
-    {
-      "issueNum": 17,
-      "date": "2026-11-17",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-17",
-      "file": "data/issues/017.html",
-      "startLine": 11522,
-      "endLine": 12001,
-      "fileLines": 481
-    },
-    {
-      "issueNum": 16,
-      "date": "2026-11-16",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-16",
-      "file": "data/issues/016.html",
-      "startLine": 12003,
-      "endLine": 12494,
-      "fileLines": 492
-    },
-    {
-      "issueNum": 15,
-      "date": "2026-11-15",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-15",
-      "file": "data/issues/015.html",
-      "startLine": 12495,
-      "endLine": 12991,
-      "fileLines": 498
-    },
-    {
-      "issueNum": 14,
-      "date": "2026-11-14",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-14",
-      "file": "data/issues/014.html",
-      "startLine": 12993,
-      "endLine": 13503,
-      "fileLines": 512
-    },
-    {
-      "issueNum": 13,
-      "date": "2026-11-13",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-13",
-      "file": "data/issues/013.html",
-      "startLine": 13505,
-      "endLine": 14004,
-      "fileLines": 501
-    },
-    {
-      "issueNum": 12,
-      "date": "2026-11-12",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-12",
-      "file": "data/issues/012.html",
-      "startLine": 14006,
-      "endLine": 14501,
-      "fileLines": 497
-    },
-    {
-      "issueNum": 11,
-      "date": "2026-11-11",
-      "cutoffLabel": "11:00",
-      "panelId": "view-2026-11-11",
-      "file": "data/issues/011.html",
-      "startLine": 14503,
-      "endLine": 14981,
-      "fileLines": 480
-    },
-    {
-      "issueNum": 10,
-      "date": "2026-11-10",
-      "cutoffLabel": "08:10",
-      "panelId": "view-2026-11-10",
-      "file": "data/issues/010.html",
-      "startLine": 14983,
-      "endLine": 15446,
-      "fileLines": 465,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 9,
-      "date": "2026-11-09",
-      "cutoffLabel": "事后整理",
-      "panelId": "view-2026-11-09",
-      "file": "data/issues/009.html",
-      "startLine": 15448,
-      "endLine": 16017,
-      "fileLines": 571,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 8,
-      "date": "2026-11-08",
-      "cutoffLabel": "17:00",
-      "panelId": "view-2026-11-08",
-      "file": "data/issues/008.html",
-      "startLine": 16019,
-      "endLine": 16493,
-      "fileLines": 476,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 7,
-      "date": "2026-11-07",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-07",
-      "file": "data/issues/007.html",
-      "startLine": 16495,
-      "endLine": 16966,
-      "fileLines": 473,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 6,
-      "date": "2026-11-06",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-06",
-      "file": "data/issues/006.html",
-      "startLine": 16968,
-      "endLine": 17423,
-      "fileLines": 457,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 5,
-      "date": "2026-11-05",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-05",
-      "file": "data/issues/005.html",
-      "startLine": 17425,
-      "endLine": 17877,
-      "fileLines": 454,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 4,
-      "date": "2026-11-04",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-04",
-      "file": "data/issues/004.html",
-      "startLine": 17879,
-      "endLine": 18339,
-      "fileLines": 462,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 3,
-      "date": "2026-11-03",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-03",
-      "file": "data/issues/003.html",
-      "startLine": 18341,
-      "endLine": 18802,
-      "fileLines": 463,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 2,
-      "date": "2026-11-02",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-02",
-      "file": "data/issues/002.html",
-      "startLine": 18804,
-      "endLine": 19337,
-      "fileLines": 535,
-      "contentModifiedAt": "2026-12-06"
-    },
-    {
-      "issueNum": 1,
-      "date": "2026-11-01",
-      "cutoffLabel": "历史补录",
-      "panelId": "view-2026-11-01",
-      "file": "data/issues/001.html",
-      "startLine": 19339,
-      "endLine": 19775,
-      "fileLines": 438,
-      "contentModifiedAt": "2026-12-06"
-    }
-  ],
-  "extras": [
-    {
-      "key": "archive",
-      "file": "data/extras/archive.html",
-      "startLine": 19777,
-      "endLine": 19976,
-      "fileLines": 200
-    },
-    {
-      "key": "collections",
-      "file": "data/extras/collections.html",
-      "startLine": 19987,
-      "endLine": 19995,
-      "fileLines": 9
-    },
-    {
-      "key": "weekly",
-      "file": "data/extras/weekly.html",
-      "startLine": 20002,
-      "endLine": 20016,
-      "fileLines": 15
-    },
-    {
-      "key": "breaking",
-      "file": "data/extras/breaking.html",
-      "startLine": 20031,
-      "endLine": 20838,
-      "fileLines": 808
-    },
-    {
-      "key": "anime",
-      "file": "data/extras/anime.html",
-      "startLine": 20849,
-      "endLine": 20857,
-      "fileLines": 9
-    },
-    {
-      "key": "agent",
-      "file": "data/extras/agent.html",
-      "startLine": 20866,
-      "endLine": 20874,
-      "fileLines": 9
-    },
-    {
-      "key": "about",
-      "file": "data/extras/about.html",
-      "startLine": 20881,
-      "endLine": 21450,
-      "fileLines": 570
-    }
-  ],
-  "extrasAssembly": [
-    {
-      "type": "view",
-      "key": "archive",
-      "file": "data/extras/archive.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        "    ",
-        "",
-        "      <!-- ================= 清赏雅集：读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 =================",
-        "           The seven lists are filled at runtime by the collections",
-        "           script at the end of the body, generated from each issue's",
-        "           sections — a new issue adds its entries automatically.",
-        "           （「看过」已于 2026-11-12 移出：一帧好番另有独立标签页",
-        "           「番影留帧」，见下方 view-anime；「Agent 课札」已于",
-        "           2026-11-19 移出：另有独立标签页「Agent 课札」，见下方",
-        "           view-agent。） -->"
-      ]
-    },
-    {
-      "type": "view",
-      "key": "collections",
-      "file": "data/extras/collections.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        "",
-        "      <!-- ================= 七日回望 =================",
-        "           Filled at runtime by the same script: every complete",
-        "           Monday–Sunday week whose seven issues are all on this",
-        "           page, with a week picker at the top of the view; the",
-        "           most recent complete week shows by default. -->"
-      ]
-    },
-    {
-      "type": "view",
-      "key": "weekly",
-      "file": "data/extras/weekly.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        "",
-        "      <!-- ================= 号外急笺 =================",
-        "           突发新闻号外（加急短讯）的独立合集，与读过 / 听过 / 看过",
-        "           合集分开收录。2026-11-12 起改为列表式：条目按时间倒序",
-        "           （最新在最前），一篇一行，只显示红色「号外」徽章 +",
-        "           标题 + 日期 + 一句话摘要（行样式与合集 .coll-item",
-        "           同一套）；点哪篇才展开哪篇全文（#breaking-detail，",
-        "           全文仍是 .brk-item 卡片，上下各有一个「← 返回号外",
-        "           急笺」，其中顶部那个装在吸顶条 .brk-backbar 里，全文",
-        "           再长也常驻在视口顶端，随时能点回列表）。新增号外时：",
-        "           在 #breaking-list 里照样加一行",
-        "           （data-brk-open 指向新文章的 id），并把新文章",
-        "           <article class=\"brk-item\" id=\"brk-日期\"> 放进",
-        "           #breaking-root，两处都按最新在最前排列。 -->"
-      ]
-    },
-    {
-      "type": "view",
-      "key": "breaking",
-      "file": "data/extras/breaking.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        "",
-        "      <!-- ================= 番影留帧 =================",
-        "           §23 一帧好番的独立合集（2026-11-12 应作者要求单独成页，",
-        "           合集里的「看过」组同时移除，避免两处重复）：一行一期",
-        "           —— 日期 + 片名 + 出品/原作行，最新在最前，右侧",
-        "           「阅读全文 →」在原地展开那一期的 §23 全文。行由文末的合集脚本从",
-        "           各期数据对象自动生成（字段 entry.anime，与原「看过」",
-        "           组同一字段），计数也由脚本写入；每日新增一期时本页",
-        "           自动多一行，无需手工维护。§24 新番快讯是新闻，不收",
-        "           入本页。 -->"
-      ]
-    },
-    {
-      "type": "view",
-      "key": "anime",
-      "file": "data/extras/anime.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        "",
-        "      <!-- ============ Agent 课札（独立标签页）============",
-        "           §19 Agent 每日一课的独立合集（2026-11-19 应作者要求单独成页，",
-        "           合集里的「Agent 合集」组同时移除，避免两处重复）：一行一期",
-        "           —— 日期 + 课名，最新在最前，右侧「阅读全文 →」在原地展开",
-        "           那一期的 §19 全文。行由文末的合集脚本从各期数据对象自动",
-        "           生成（字段 entry.agent，与原「Agent 合集」组同一字段），",
-        "           计数也由脚本写入；每日新增一期时本页自动多一行，无需手工维护。 -->"
-      ]
-    },
-    {
-      "type": "view",
-      "key": "agent",
-      "file": "data/extras/agent.html"
-    },
-    {
-      "type": "raw",
-      "lines": [
-        "",
-        "      <!-- ============ 刊记与人（独立视图）============",
-        "           原页脚上方的 About 区整体搬入：头像、笔名、四段",
-        "           自我介绍、Lemon 那句、审查说明与发刊说明，文字与",
-        "           顺序一字未改。点顶栏「刊记与人」像其他标签一样切换到",
-        "           本视图，不再整页滑到页脚。 -->"
-      ]
-    },
-    {
-      "type": "view",
-      "key": "about",
-      "file": "data/extras/about.html"
-    }
-  ],
-  "styles": [
-    {
-      "file": "assets/css/main.css",
-      "startLine": 46,
-      "endLine": 2435,
-      "openTagLine": "    <style>",
-      "closeTagLine": "    </style>",
-      "lines": 2388
-    },
-    {
-      "file": "assets/css/flcalc.css",
-      "startLine": 2436,
-      "endLine": 2449,
-      "openTagLine": "  <style id=\"flcalc-style\">",
-      "closeTagLine": "</style>",
-      "lines": 12
-    }
-  ],
-  "scriptParts": [
-    {
-      "file": "assets/js/parts/part-01.js",
-      "startLine": 22823,
-      "endLine": 22928,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 104,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-02.js",
-      "startLine": 22929,
-      "endLine": 22974,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 44,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-03.js",
-      "startLine": 22975,
-      "endLine": 23043,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 67,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-04.js",
-      "startLine": 23044,
-      "endLine": 23097,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 52,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-05.js",
-      "startLine": 23098,
-      "endLine": 23241,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 142,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-06.js",
-      "startLine": 23242,
-      "endLine": 23972,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 729,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-07.js",
-      "startLine": 23973,
-      "endLine": 23989,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 15,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-08.js",
-      "startLine": 23990,
-      "endLine": 24177,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 186,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-09.js",
-      "startLine": 24178,
-      "endLine": 24738,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 559,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-10.js",
-      "startLine": 24739,
-      "endLine": 24797,
-      "openTagLine": "      <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 57,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-11.js",
-      "startLine": 24798,
-      "endLine": 24944,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 145,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-12.js",
-      "startLine": 24945,
-      "endLine": 25079,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 133,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-13.js",
-      "startLine": 25080,
-      "endLine": 25153,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 72,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-14.js",
-      "startLine": 25154,
-      "endLine": 25241,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 86,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-15.js",
-      "startLine": 25242,
-      "endLine": 25329,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 86,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-16.js",
-      "startLine": 25330,
-      "endLine": 25418,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 87,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-17.js",
-      "startLine": 25419,
-      "endLine": 26327,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 907,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-18.js",
-      "startLine": 26328,
-      "endLine": 26385,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 56,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-19.js",
-      "startLine": 26386,
-      "endLine": 26417,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 30,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-20.js",
-      "startLine": 26418,
-      "endLine": 26520,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 101,
-      "gapAfter": 1,
-      "gapAfterLines": [
-        "  "
-      ]
-    },
-    {
-      "file": "assets/js/parts/part-21.js",
-      "startLine": 26522,
-      "endLine": 27613,
-      "openTagLine": "    <script id=\"mint-arch-shell\">",
-      "closeTagLine": "    </script>",
-      "jsLines": 1090,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    },
-    {
-      "file": "assets/js/parts/part-22.js",
-      "startLine": 27614,
-      "endLine": 27834,
-      "openTagLine": "    <script>",
-      "closeTagLine": "    </script>",
-      "jsLines": 219,
-      "gapAfter": 0,
-      "gapAfterLines": []
-    }
-  ]
+ "baselineMd5": "cc45daa49341587d188b8abf1c28bcf9",
+ "baselineSha256": "c773c282c82c866f5141cd7c0feefd536807996b1a701d2c073e630ebb76a867",
+ "commitSha": "unknown",
+ "totalLines": 27836,
+ "issuesOrder": [
+  "data/issues/021.html",
+  "data/issues/022.html",
+  "data/issues/023.html",
+  "data/issues/024.html",
+  "data/issues/025.html",
+  "data/issues/026.html",
+  "data/issues/027.html",
+  "data/issues/028.html",
+  "data/issues/029.html",
+  "data/issues/030.html",
+  "data/issues/031.html",
+  "data/issues/032.html",
+  "data/issues/033.html",
+  "data/issues/034.html",
+  "data/issues/035.html",
+  "data/issues/036.html",
+  "data/issues/037.html",
+  "data/issues/020.html",
+  "data/issues/019.html",
+  "data/issues/018.html",
+  "data/issues/017.html",
+  "data/issues/016.html",
+  "data/issues/015.html",
+  "data/issues/014.html",
+  "data/issues/013.html",
+  "data/issues/012.html",
+  "data/issues/011.html",
+  "data/issues/010.html",
+  "data/issues/009.html",
+  "data/issues/008.html",
+  "data/issues/007.html",
+  "data/issues/006.html",
+  "data/issues/005.html",
+  "data/issues/004.html",
+  "data/issues/003.html",
+  "data/issues/002.html",
+  "data/issues/001.html"
+ ],
+ "issues": [
+  {
+   "issueNum": 21,
+   "date": "2026-11-21",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-21",
+   "file": "data/issues/021.html",
+   "startLine": 2533,
+   "endLine": 3041,
+   "fileLines": 510
+  },
+  {
+   "issueNum": 22,
+   "date": "2026-11-22",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-22",
+   "file": "data/issues/022.html",
+   "startLine": 3043,
+   "endLine": 3584,
+   "fileLines": 542,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 23,
+   "date": "2026-11-23",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-23",
+   "file": "data/issues/023.html",
+   "startLine": 3585,
+   "endLine": 4175,
+   "fileLines": 591
+  },
+  {
+   "issueNum": 24,
+   "date": "2026-11-24",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-24",
+   "file": "data/issues/024.html",
+   "startLine": 4176,
+   "endLine": 4699,
+   "fileLines": 524
+  },
+  {
+   "issueNum": 25,
+   "date": "2026-11-25",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-25",
+   "file": "data/issues/025.html",
+   "startLine": 4700,
+   "endLine": 5216,
+   "fileLines": 517
+  },
+  {
+   "issueNum": 26,
+   "date": "2026-11-26",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-26",
+   "file": "data/issues/026.html",
+   "startLine": 5217,
+   "endLine": 5745,
+   "fileLines": 529,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 27,
+   "date": "2026-11-27",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-27",
+   "file": "data/issues/027.html",
+   "startLine": 5746,
+   "endLine": 6275,
+   "fileLines": 530,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 28,
+   "date": "2026-11-28",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-28",
+   "file": "data/issues/028.html",
+   "startLine": 6276,
+   "endLine": 6803,
+   "fileLines": 528
+  },
+  {
+   "issueNum": 29,
+   "date": "2026-11-29",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-29",
+   "file": "data/issues/029.html",
+   "startLine": 6804,
+   "endLine": 7344,
+   "fileLines": 541
+  },
+  {
+   "issueNum": 30,
+   "date": "2026-11-30",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-30",
+   "file": "data/issues/030.html",
+   "startLine": 7345,
+   "endLine": 8022,
+   "fileLines": 678
+  },
+  {
+   "issueNum": 31,
+   "date": "2026-12-01",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-12-01",
+   "file": "data/issues/031.html",
+   "startLine": 8023,
+   "endLine": 8562,
+   "fileLines": 540,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 32,
+   "date": "2026-12-02",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-12-02",
+   "file": "data/issues/032.html",
+   "startLine": 8563,
+   "endLine": 9068,
+   "fileLines": 506,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 33,
+   "date": "2026-12-03",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-12-03",
+   "file": "data/issues/033.html",
+   "startLine": 9069,
+   "endLine": 10068,
+   "fileLines": 1000,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 34,
+   "date": "2026-12-04",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-12-04",
+   "file": "data/issues/034.html",
+   "startLine": 7178,
+   "endLine": 8221,
+   "fileLines": 1044,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 35,
+   "date": "2026-12-05",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-12-05",
+   "file": "data/issues/035.html",
+   "startLine": 0,
+   "endLine": 0,
+   "fileLines": 1026,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 36,
+   "date": "2026-12-06",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-12-06",
+   "file": "data/issues/036.html",
+   "startLine": 0,
+   "endLine": 0,
+   "fileLines": 1095,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 37,
+   "date": "2026-12-07",
+   "cutoffLabel": "11:00",
+   "panelId": "view-latest",
+   "file": "data/issues/037.html",
+   "startLine": 0,
+   "endLine": 0,
+   "fileLines": 1238,
+   "contentModifiedAt": "2026-12-07"
+  },
+  {
+   "issueNum": 20,
+   "date": "2026-11-20",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-20",
+   "file": "data/issues/020.html",
+   "startLine": 10069,
+   "endLine": 10551,
+   "fileLines": 484
+  },
+  {
+   "issueNum": 19,
+   "date": "2026-11-19",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-19",
+   "file": "data/issues/019.html",
+   "startLine": 10553,
+   "endLine": 11039,
+   "fileLines": 488
+  },
+  {
+   "issueNum": 18,
+   "date": "2026-11-18",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-18",
+   "file": "data/issues/018.html",
+   "startLine": 11041,
+   "endLine": 11520,
+   "fileLines": 481
+  },
+  {
+   "issueNum": 17,
+   "date": "2026-11-17",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-17",
+   "file": "data/issues/017.html",
+   "startLine": 11522,
+   "endLine": 12001,
+   "fileLines": 481
+  },
+  {
+   "issueNum": 16,
+   "date": "2026-11-16",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-16",
+   "file": "data/issues/016.html",
+   "startLine": 12003,
+   "endLine": 12494,
+   "fileLines": 492
+  },
+  {
+   "issueNum": 15,
+   "date": "2026-11-15",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-15",
+   "file": "data/issues/015.html",
+   "startLine": 12495,
+   "endLine": 12991,
+   "fileLines": 498
+  },
+  {
+   "issueNum": 14,
+   "date": "2026-11-14",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-14",
+   "file": "data/issues/014.html",
+   "startLine": 12993,
+   "endLine": 13503,
+   "fileLines": 512
+  },
+  {
+   "issueNum": 13,
+   "date": "2026-11-13",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-13",
+   "file": "data/issues/013.html",
+   "startLine": 13505,
+   "endLine": 14004,
+   "fileLines": 501
+  },
+  {
+   "issueNum": 12,
+   "date": "2026-11-12",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-12",
+   "file": "data/issues/012.html",
+   "startLine": 14006,
+   "endLine": 14501,
+   "fileLines": 497
+  },
+  {
+   "issueNum": 11,
+   "date": "2026-11-11",
+   "cutoffLabel": "11:00",
+   "panelId": "view-2026-11-11",
+   "file": "data/issues/011.html",
+   "startLine": 14503,
+   "endLine": 14981,
+   "fileLines": 480
+  },
+  {
+   "issueNum": 10,
+   "date": "2026-11-10",
+   "cutoffLabel": "08:10",
+   "panelId": "view-2026-11-10",
+   "file": "data/issues/010.html",
+   "startLine": 14983,
+   "endLine": 15446,
+   "fileLines": 465,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 9,
+   "date": "2026-11-09",
+   "cutoffLabel": "事后整理",
+   "panelId": "view-2026-11-09",
+   "file": "data/issues/009.html",
+   "startLine": 15448,
+   "endLine": 16017,
+   "fileLines": 571,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 8,
+   "date": "2026-11-08",
+   "cutoffLabel": "17:00",
+   "panelId": "view-2026-11-08",
+   "file": "data/issues/008.html",
+   "startLine": 16019,
+   "endLine": 16493,
+   "fileLines": 476,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 7,
+   "date": "2026-11-07",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-07",
+   "file": "data/issues/007.html",
+   "startLine": 16495,
+   "endLine": 16966,
+   "fileLines": 473,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 6,
+   "date": "2026-11-06",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-06",
+   "file": "data/issues/006.html",
+   "startLine": 16968,
+   "endLine": 17423,
+   "fileLines": 457,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 5,
+   "date": "2026-11-05",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-05",
+   "file": "data/issues/005.html",
+   "startLine": 17425,
+   "endLine": 17877,
+   "fileLines": 454,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 4,
+   "date": "2026-11-04",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-04",
+   "file": "data/issues/004.html",
+   "startLine": 17879,
+   "endLine": 18339,
+   "fileLines": 462,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 3,
+   "date": "2026-11-03",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-03",
+   "file": "data/issues/003.html",
+   "startLine": 18341,
+   "endLine": 18802,
+   "fileLines": 463,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 2,
+   "date": "2026-11-02",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-02",
+   "file": "data/issues/002.html",
+   "startLine": 18804,
+   "endLine": 19337,
+   "fileLines": 535,
+   "contentModifiedAt": "2026-12-06"
+  },
+  {
+   "issueNum": 1,
+   "date": "2026-11-01",
+   "cutoffLabel": "历史补录",
+   "panelId": "view-2026-11-01",
+   "file": "data/issues/001.html",
+   "startLine": 19339,
+   "endLine": 19775,
+   "fileLines": 438,
+   "contentModifiedAt": "2026-12-06"
+  }
+ ],
+ "extras": [
+  {
+   "key": "archive",
+   "file": "data/extras/archive.html",
+   "startLine": 19777,
+   "endLine": 19976,
+   "fileLines": 200
+  },
+  {
+   "key": "collections",
+   "file": "data/extras/collections.html",
+   "startLine": 19987,
+   "endLine": 19995,
+   "fileLines": 9
+  },
+  {
+   "key": "weekly",
+   "file": "data/extras/weekly.html",
+   "startLine": 20002,
+   "endLine": 20016,
+   "fileLines": 15
+  },
+  {
+   "key": "breaking",
+   "file": "data/extras/breaking.html",
+   "startLine": 20031,
+   "endLine": 20838,
+   "fileLines": 808
+  },
+  {
+   "key": "anime",
+   "file": "data/extras/anime.html",
+   "startLine": 20849,
+   "endLine": 20857,
+   "fileLines": 9
+  },
+  {
+   "key": "agent",
+   "file": "data/extras/agent.html",
+   "startLine": 20866,
+   "endLine": 20874,
+   "fileLines": 9
+  },
+  {
+   "key": "about",
+   "file": "data/extras/about.html",
+   "startLine": 20881,
+   "endLine": 21450,
+   "fileLines": 570
+  }
+ ],
+ "extrasAssembly": [
+  {
+   "type": "view",
+   "key": "archive",
+   "file": "data/extras/archive.html"
+  },
+  {
+   "type": "raw",
+   "lines": [
+    "    ",
+    "",
+    "      <!-- ================= 清赏雅集：读过 / 听过 / 英语 / 一诗 / AI 一招 · Agent 课 / 金句 / 天文 =================",
+    "           The seven lists are filled at runtime by the collections",
+    "           script at the end of the body, generated from each issue's",
+    "           sections — a new issue adds its entries automatically.",
+    "           （「看过」已于 2026-11-12 移出：一帧好番另有独立标签页",
+    "           「番影留帧」，见下方 view-anime；「Agent 课札」已于",
+    "           2026-11-19 移出：另有独立标签页「Agent 课札」，见下方",
+    "           view-agent。） -->"
+   ]
+  },
+  {
+   "type": "view",
+   "key": "collections",
+   "file": "data/extras/collections.html"
+  },
+  {
+   "type": "raw",
+   "lines": [
+    "",
+    "      <!-- ================= 七日回望 =================",
+    "           Filled at runtime by the same script: every complete",
+    "           Monday–Sunday week whose seven issues are all on this",
+    "           page, with a week picker at the top of the view; the",
+    "           most recent complete week shows by default. -->"
+   ]
+  },
+  {
+   "type": "view",
+   "key": "weekly",
+   "file": "data/extras/weekly.html"
+  },
+  {
+   "type": "raw",
+   "lines": [
+    "",
+    "      <!-- ================= 号外急笺 =================",
+    "           突发新闻号外（加急短讯）的独立合集，与读过 / 听过 / 看过",
+    "           合集分开收录。2026-11-12 起改为列表式：条目按时间倒序",
+    "           （最新在最前），一篇一行，只显示红色「号外」徽章 +",
+    "           标题 + 日期 + 一句话摘要（行样式与合集 .coll-item",
+    "           同一套）；点哪篇才展开哪篇全文（#breaking-detail，",
+    "           全文仍是 .brk-item 卡片，上下各有一个「← 返回号外",
+    "           急笺」，其中顶部那个装在吸顶条 .brk-backbar 里，全文",
+    "           再长也常驻在视口顶端，随时能点回列表）。新增号外时：",
+    "           在 #breaking-list 里照样加一行",
+    "           （data-brk-open 指向新文章的 id），并把新文章",
+    "           <article class=\"brk-item\" id=\"brk-日期\"> 放进",
+    "           #breaking-root，两处都按最新在最前排列。 -->"
+   ]
+  },
+  {
+   "type": "view",
+   "key": "breaking",
+   "file": "data/extras/breaking.html"
+  },
+  {
+   "type": "raw",
+   "lines": [
+    "",
+    "      <!-- ================= 番影留帧 =================",
+    "           §23 一帧好番的独立合集（2026-11-12 应作者要求单独成页，",
+    "           合集里的「看过」组同时移除，避免两处重复）：一行一期",
+    "           —— 日期 + 片名 + 出品/原作行，最新在最前，右侧",
+    "           「阅读全文 →」在原地展开那一期的 §23 全文。行由文末的合集脚本从",
+    "           各期数据对象自动生成（字段 entry.anime，与原「看过」",
+    "           组同一字段），计数也由脚本写入；每日新增一期时本页",
+    "           自动多一行，无需手工维护。§24 新番快讯是新闻，不收",
+    "           入本页。 -->"
+   ]
+  },
+  {
+   "type": "view",
+   "key": "anime",
+   "file": "data/extras/anime.html"
+  },
+  {
+   "type": "raw",
+   "lines": [
+    "",
+    "      <!-- ============ Agent 课札（独立标签页）============",
+    "           §19 Agent 每日一课的独立合集（2026-11-19 应作者要求单独成页，",
+    "           合集里的「Agent 合集」组同时移除，避免两处重复）：一行一期",
+    "           —— 日期 + 课名，最新在最前，右侧「阅读全文 →」在原地展开",
+    "           那一期的 §19 全文。行由文末的合集脚本从各期数据对象自动",
+    "           生成（字段 entry.agent，与原「Agent 合集」组同一字段），",
+    "           计数也由脚本写入；每日新增一期时本页自动多一行，无需手工维护。 -->"
+   ]
+  },
+  {
+   "type": "view",
+   "key": "agent",
+   "file": "data/extras/agent.html"
+  },
+  {
+   "type": "raw",
+   "lines": [
+    "",
+    "      <!-- ============ 刊记与人（独立视图）============",
+    "           原页脚上方的 About 区整体搬入：头像、笔名、四段",
+    "           自我介绍、Lemon 那句、审查说明与发刊说明，文字与",
+    "           顺序一字未改。点顶栏「刊记与人」像其他标签一样切换到",
+    "           本视图，不再整页滑到页脚。 -->"
+   ]
+  },
+  {
+   "type": "view",
+   "key": "about",
+   "file": "data/extras/about.html"
+  }
+ ],
+ "styles": [
+  {
+   "file": "assets/css/main.css",
+   "startLine": 46,
+   "endLine": 2435,
+   "openTagLine": "    <style>",
+   "closeTagLine": "    </style>",
+   "lines": 2388
+  },
+  {
+   "file": "assets/css/flcalc.css",
+   "startLine": 2436,
+   "endLine": 2449,
+   "openTagLine": "  <style id=\"flcalc-style\">",
+   "closeTagLine": "</style>",
+   "lines": 12
+  }
+ ],
+ "scriptParts": [
+  {
+   "file": "assets/js/parts/part-01.js",
+   "startLine": 22823,
+   "endLine": 22928,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 104,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-02.js",
+   "startLine": 22929,
+   "endLine": 22974,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 44,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-03.js",
+   "startLine": 22975,
+   "endLine": 23043,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 67,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-04.js",
+   "startLine": 23044,
+   "endLine": 23097,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 52,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-05.js",
+   "startLine": 23098,
+   "endLine": 23241,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 142,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-06.js",
+   "startLine": 23242,
+   "endLine": 23972,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 729,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-07.js",
+   "startLine": 23973,
+   "endLine": 23989,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 15,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-08.js",
+   "startLine": 23990,
+   "endLine": 24177,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 186,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-09.js",
+   "startLine": 24178,
+   "endLine": 24738,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 559,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-10.js",
+   "startLine": 24739,
+   "endLine": 24797,
+   "openTagLine": "      <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 57,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-11.js",
+   "startLine": 24798,
+   "endLine": 24944,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 145,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-12.js",
+   "startLine": 24945,
+   "endLine": 25079,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 133,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-13.js",
+   "startLine": 25080,
+   "endLine": 25153,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 72,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-14.js",
+   "startLine": 25154,
+   "endLine": 25241,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 86,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-15.js",
+   "startLine": 25242,
+   "endLine": 25329,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 86,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-16.js",
+   "startLine": 25330,
+   "endLine": 25418,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 87,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-17.js",
+   "startLine": 25419,
+   "endLine": 26327,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 907,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-18.js",
+   "startLine": 26328,
+   "endLine": 26385,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 56,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-19.js",
+   "startLine": 26386,
+   "endLine": 26417,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 30,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-20.js",
+   "startLine": 26418,
+   "endLine": 26520,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 101,
+   "gapAfter": 1,
+   "gapAfterLines": [
+    "  "
+   ]
+  },
+  {
+   "file": "assets/js/parts/part-21.js",
+   "startLine": 26522,
+   "endLine": 27613,
+   "openTagLine": "    <script id=\"mint-arch-shell\">",
+   "closeTagLine": "    </script>",
+   "jsLines": 1090,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-22.js",
+   "startLine": 27614,
+   "endLine": 27834,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 219,
+   "gapAfter": 0,
+   "gapAfterLines": []
+  }
+ ]
 }
