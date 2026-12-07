@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-5c95a80b",
+  "buildVersion": "v6-a-5ac6a772",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 37,
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1783,
       "bytes": 194551,
-      "md5": "c463949cb4208e5f5e31976410404672",
-      "sha256": "42d44864f34627b285e12a8227f2388010e6f0257964fdd71217239cd6185231"
+      "md5": "524f6ced1e2ecb5abff0a1ce623d9031",
+      "sha256": "f9c6a717dcb971b38e30f27d3ca95f1d00f7b9454793be77c1e1ec8c05954cb3"
     },
     {
       "path": "feed.xml",
       "lines": 276,
       "bytes": 32653,
-      "md5": "f129e8248af5259a06c3a8188d87c1af",
-      "sha256": "f9695613c393952147d6d22fed2ffe392e4b74a4f7602db47133a5228f6122d7"
+      "md5": "83aee44fdf781b94e012dfd984d32892",
+      "sha256": "ea19c23fcbb93a4d5aa40f10649e36278a09eced3a5355b84ee6cfc366d54b73"
     },
     {
       "path": "sitemap.xml",
@@ -216,51 +216,51 @@
     {
       "path": "assets/js/parts/part-22.js",
       "lines": 3066,
-      "bytes": 158115,
-      "md5": "f1f78164401e394e423d7010bd78ef4e",
-      "sha256": "d576af6c1a20663060bcf94f507a4a15d6c6f7099ae4193583443f5c62aefe5f"
+      "bytes": 158288,
+      "md5": "5ac3a29aaf9490b4aa64c408622e53fb",
+      "sha256": "d8103263fa94f4beeaaacd7b54e6fc14b9a84445e95474296dad31e80a79a6d5"
     },
     {
       "path": "assets/js/app.js",
       "lines": 6814,
       "bytes": 362660,
-      "md5": "9f89dd8442989dbe4c00a44bb6e1c0e6",
-      "sha256": "99162e14edcd2ccca162a68f283c7c77dbd53a2e9491b5efb4f0e203052e23a7"
+      "md5": "f7f563b35c7039fe44a5ff5e6c1ce6ad",
+      "sha256": "244d016b9ff784a74a7da57daeb62c561b268fdb9d81b932b131192677051ceb"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4754,
-      "bytes": 246679,
-      "md5": "5a9deddd5cac8dd4154b0fea02da75a6",
-      "sha256": "c1608fd80453db890d0282f1f0f2a164887e21b070de951e41e56794d7a1867d"
+      "bytes": 246852,
+      "md5": "c358a8e3ac7e77385be66ba0a9bea967",
+      "sha256": "97dd5e055dd906130b3f92975e0e9f6e4eb03ff42c683af93d5839d37207a9bd"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2348,
       "bytes": 54358,
-      "md5": "825c8d95721a9d47e2eff8bfd287e6c9",
-      "sha256": "301ea184e3f5f7f141657274fa3dec00e3ee4337e97018f0a7418e816149a7f8"
+      "md5": "136e830abe76273a6f318836ab80f63a",
+      "sha256": "4e0b5608e4de61d29bf45c83e6725084ac5fcedea4d0ed1c1ab3f25fb0e4ecf3"
     },
     {
       "path": "data/search-index.json",
       "lines": 10080,
       "bytes": 2168002,
-      "md5": "a032bb8e51b7e240ff056392fc44cdd0",
-      "sha256": "42d81de213820839b7ea6955c87b68078401965394ff3102c5ee004fc2970831"
+      "md5": "5dd7401b6de2b364a96178753d3efd4c",
+      "sha256": "6e22b67917c10bca08ef8b5e1e1955183114b8a7e1b971ddffa40f28811cc426"
     },
     {
       "path": "data/collections.json",
       "lines": 2711,
       "bytes": 100563,
-      "md5": "b481cde9b45e15ff2d06bb1c4432275f",
-      "sha256": "123f0764f07fb528c2033cbcb096c1a162d437930c57b8cebfc58f112946dcf5"
+      "md5": "535508e9b05ad0450140f520cfafdcf7",
+      "sha256": "7e691017a3d1a67aad11352959b1698669dda3a4ba36ef5857f986c458386279"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 183,
       "bytes": 7487,
-      "md5": "b0751bf35c34de372befff1ac35867c5",
-      "sha256": "6da490d859cf19a83e192efa38b7edf1571b64a5d876795874c9a343a50065ef"
+      "md5": "5e915d142c6b179d7484ca1fea38d202",
+      "sha256": "886c4e75db0ac7049148ed588318151d7fe975e9d82afc06aa283c44a1ef79ef"
     },
     {
       "path": "assets/js/update-notice.js",

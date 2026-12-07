@@ -2052,7 +2052,7 @@
             pill.hidden = true;
             var fbs = document.querySelectorAll('.ed-mob-search-toggle, #special-link');
             for (var fbi = 0; fbi < fbs.length; fbi++) { if (fbs[fbi].offsetParent !== null) { try { fbs[fbi].focus(); } catch (_) {} break; } }
-            try { localStorage.removeItem('bosen-read-pos:' + issueKey); } catch (_) {}
+            try { localStorage.removeItem('bosen-read-pos:' + issueKey); try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && rl2.k === issueKey) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
           });
           pill.appendChild(goBtn);
           pill.appendChild(dismiss);
