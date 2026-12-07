@@ -676,7 +676,7 @@
         if (lblEl) { lblEl.classList.toggle('is-done', !!cb.checked); }
         cb.addEventListener('change', (function (itemKey, boxEl, rowEl) {
           return function () {
-            savedChecks[itemKey] = !!boxEl.checked;
+            try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {} savedChecks[itemKey] = !!boxEl.checked;
             if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); }
             try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); } catch (_) {}
             updateStat();
