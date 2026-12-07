@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-5ac6a772";
+window.__SEARCH_JS_VERSION__ = "v6-a-318c358f";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3722,7 +3722,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-5ac6a772";
                   if (el2.scrollIntoView) { el2.scrollIntoView({ block: 'start' }); }
                   return;
                 }
-                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { return; }
+                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到目标，请重试。'); } return; }
                 if (++tries < 50) { window.setTimeout(waitEl, 300); }
               };
               window.setTimeout(waitEl, 300);

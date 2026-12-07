@@ -2268,7 +2268,7 @@
                   if (el2.scrollIntoView) { el2.scrollIntoView({ block: 'start' }); }
                   return;
                 }
-                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { return; }
+                if (window.__collState === 'failed') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '合集数据加载失败，请检查网络后重试。'); } return; } if (window.__collState === 'loaded') { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到目标，请重试。'); } return; }
                 if (++tries < 50) { window.setTimeout(waitEl, 300); }
               };
               window.setTimeout(waitEl, 300);
