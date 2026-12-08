@@ -67,7 +67,7 @@
   if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', applySavedTheme); else if (mq.addListener) mq.addListener(applySavedTheme); }
   window.addEventListener('pageshow', applySavedTheme);
   window.addEventListener('storage', function (e) {
-    if (!e || e.key === null || e.key === 'briefing-theme') { applySavedTheme(); } if (!e || e.key === null || e.key === 'bosen-tut-check-v1') { if (window.__refreshTutChecks) { window.__refreshTutChecks(); } }
+    if (!e || e.key === null || e.key === 'briefing-theme') { manualTheme = null; applySavedTheme(); } if (!e || e.key === null || e.key === 'bosen-tut-check-v1') { if (window.__refreshTutChecks) { window.__refreshTutChecks(); } }
   });
 
   /* 2. Unified Minimal Sticky Masthead (Layer 1) */
@@ -259,7 +259,7 @@
       try {
         if (data.t === 'dark' || data.t === 'light') {
           localStorage.setItem('briefing-theme', data.t);
-          applySavedTheme();
+          manualTheme = null; applySavedTheme();
           applied.push(data.t === 'dark' ? '深色主题' : '浅色主题');
         }
         if (['鞍山','卡尔加里','沈阳','京都','海斯'].indexOf(data.h) >= 0) {
