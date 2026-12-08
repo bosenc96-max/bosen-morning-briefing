@@ -31,7 +31,7 @@
         --link-hover-underline: #a63223;
         --mint: #2c6b5b;
         --mint-soft: #e7f2ef;
-        --gold: #946d14;
+        --gold: #8a640f;
         --gold-soft: #f5edd7;
         --blue: #224f77;
         --blue-soft: #e9eff5;
@@ -149,7 +149,7 @@
         --link-hover-underline: #a63223;
         --mint: #2c6b5b;
         --mint-soft: #e7f2ef;
-        --gold: #946d14;
+        --gold: #8a640f;
         --gold-soft: #f5edd7;
         --blue: #224f77;
         --blue-soft: #e9eff5;
@@ -6513,7 +6513,7 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
     --link: #1c1e21; --link-underline: #888888;
     --link-hover: #1c1e21; --link-hover-underline: #1c1e21;
     --mint: #2c6b5b; --mint-soft: #e7f2ef;
-    --gold: #946d14; --gold-soft: #f5edd7;
+    --gold: #8a640f; --gold-soft: #f5edd7;
     --blue: #224f77; --blue-soft: #e9eff5;
     --green: #2c693f; --up: #a63223; --down: #2c693f;
     --wx-track: #ebe6db; --wx-zero: #888888;
