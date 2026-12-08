@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-5883893f",
+  "buildVersion": "v6-a-7e00d69b",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 38,
@@ -13,16 +13,16 @@
     {
       "path": "index.html",
       "lines": 1791,
-      "bytes": 198485,
-      "md5": "2ba8b60b13fa179c64adcf3b5c0e1612",
-      "sha256": "0d0a3bf2466e803bf6a13696f0147549536653cb6b1e83068edc5f4b1ec05f13"
+      "bytes": 198447,
+      "md5": "142d873a4fd1bd9e73e7e567f9bc7254",
+      "sha256": "682873c587f25238c9da67a0ad86788414662804c8fbb0680b19e2753624709f"
     },
     {
       "path": "feed.xml",
       "lines": 283,
       "bytes": 33605,
-      "md5": "4cd86fc2c05016dab1d506cf2c83c0de",
-      "sha256": "48f9e85a6ced59dca01e5a89ff1d365f35c3dc64bd181d8b764d744b9cf7ac5b"
+      "md5": "d1e2cbae99761ab7eed6f3b1a0d6cfb4",
+      "sha256": "07d56e53b9ae4113eccf22136570584b70ea26a5fa30f0f37d29f577e046f861"
     },
     {
       "path": "sitemap.xml",
@@ -224,43 +224,43 @@
       "path": "assets/js/app.js",
       "lines": 6829,
       "bytes": 363364,
-      "md5": "3f42bedcba6d3dba302790d15de54913",
-      "sha256": "0fb473e923ad9e155553882caeb6464dc56e60ffe96f29096fe24c3ef5373431"
+      "md5": "4ce0201a8076407735ce8b7ee0ffdf18",
+      "sha256": "891a11b8c7deedcfe1cd6effa02573d54c1e449e8dc988b25817789f949fc1d1"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4655,
       "bytes": 248284,
-      "md5": "9329235466d09eff167e8f928303be00",
-      "sha256": "d26c13d3337011142fa7eb58775154572f0335367d4eb547796ac746bac70465"
+      "md5": "54ace75501da48da5da0d6b77842d35d",
+      "sha256": "a726e5607b5533f3ece6ab386c52db9765725442a77e256fcc892ca3362ca441"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2399,
       "bytes": 55524,
-      "md5": "c5ff88ded9c1f06422dcaa3372c731a0",
-      "sha256": "c71159dbb226d8d5a3005869623e1ce9f3aef89b8a48540336882857f1632a10"
+      "md5": "136e02dd1b4841afb0c1c3819229e74f",
+      "sha256": "cd8df6647aada553349d13a82186d5e21c702c2708e34a97debd064aeacc7228"
     },
     {
       "path": "data/search-index.json",
       "lines": 10308,
-      "bytes": 2231682,
-      "md5": "23a0bffd4760363c4911f62f4f8aa691",
-      "sha256": "947e94dd422e4997ada444b3fefb0567eabc3e42a56ba0377b8e74d50628a8d5"
+      "bytes": 2231644,
+      "md5": "6595f62ce1f559e1dc24d40f67769c07",
+      "sha256": "3839105c6182a4837d36b9abd8fe7abb0bf151530dcca51941b58147ee2c8d96"
     },
     {
       "path": "data/collections.json",
       "lines": 2813,
       "bytes": 105766,
-      "md5": "9dea1cfc9902126f155121f28775c30a",
-      "sha256": "607fe5a0304731bc5af577095e1404cb5b4f72cf26daf4f2e833b69435eba9c3"
+      "md5": "c515635df34c1a05b3de0cafa5c07a61",
+      "sha256": "3674599b4e9692217b7d519e878ca72397d9c8e26bdbf2593e1ef9ab9824ec3d"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 183,
       "bytes": 7487,
-      "md5": "c8dc8316aaf3fd135898239b91c4c851",
-      "sha256": "963aebc2e5da059a9611af65a2350c7109b7779881591403ff45eddb5cb972f8"
+      "md5": "88f5bf3a7b870a5c00d382ac27c1866d",
+      "sha256": "3e34c55c07bc6f0a0e6489312b13e66012c725473d00b008e6b6264763904047"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -419,9 +419,9 @@
     {
       "path": "data/issues/038.html",
       "lines": 1202,
-      "bytes": 149808,
-      "md5": "6198f8edeb039dd7b946a037d4f613e9",
-      "sha256": "c6d645c6cba1ff80c9ea36f3193b3c41f112f99c3d37ec57cce095d03e05afff"
+      "bytes": 149801,
+      "md5": "96c2631f9cf4dbf57dd1438a5f45e46f",
+      "sha256": "7bda41ff664aef6580a3f80fd0540874cb40fee9fa58b5983d266bca4bf110a4"
     },
     {
       "path": "data/issues/020.html",
@@ -566,9 +566,9 @@
     {
       "path": "data/extras/archive.html",
       "lines": 231,
-      "bytes": 22798,
-      "md5": "3a992244a3af83e2368e14450bcf989a",
-      "sha256": "ad9d79e69b8710f8e71ce3796b25bc625340905a45423570c6ac59ea2af5d893"
+      "bytes": 22767,
+      "md5": "d058ea58eb18b730619e22842272d3e4",
+      "sha256": "ee86fe1ee874707a6672e79c42fddd42fb0e25a384b826e8a6cd31b343c5cf3c"
     },
     {
       "path": "data/extras/collections.html",
