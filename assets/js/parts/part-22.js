@@ -1889,12 +1889,12 @@
             var stdVal = localStorage.getItem('bosen-read-pos:' + issueKey);
             if (stdVal) { candidates.push(stdVal); }
             var legacyKeys = ['view-' + issueKey, 'issue-' + issueKey, 'issue-' + issueKey.replace(/-(\d{2})-(\d{2})$/, '年$1月$2')];
-            for (var lk = 0; lk < legacyKeys.length; lk++) { var lv = localStorage.getItem('bosen-read-pos:' + legacyKeys[lk]); if (lv) { candidates.push(lv); } localStorage.removeItem('bosen-read-pos:' + legacyKeys[lk]); }
+            for (var lk = 0; lk < legacyKeys.length; lk++) { var lv = localStorage.getItem('bosen-read-pos:' + legacyKeys[lk]); if (lv) { candidates.push(lv); } }
           } catch (_) {}
           var saved = null; var target = null;
           for (var ci2 = 0; ci2 < candidates.length; ci2++) { var ct = document.getElementById(candidates[ci2]); if (ct && panel.contains(ct)) { saved = candidates[ci2]; target = ct; break; } }
           try {
-            if (saved) { localStorage.setItem('bosen-read-pos:' + issueKey, saved); } else { localStorage.removeItem('bosen-read-pos:' + issueKey); }
+            if (saved) { localStorage.setItem('bosen-read-pos:' + issueKey, saved); for (var li = 0; li < legacyKeys.length; li++) { localStorage.removeItem('bosen-read-pos:' + legacyKeys[li]); } } else { localStorage.removeItem('bosen-read-pos:' + issueKey); for (var li2 = 0; li2 < legacyKeys.length; li2++) { localStorage.removeItem('bosen-read-pos:' + legacyKeys[li2]); } }
             var rlM = JSON.parse(localStorage.getItem('bosen-read-last') || 'null');
             if (rlM && rlM.k) {
               var rm = String(rlM.k).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/);
