@@ -1890,7 +1890,7 @@
               for (var lk = 0; lk < legacyKeys.length && !saved; lk++) { saved = localStorage.getItem('bosen-read-pos:' + legacyKeys[lk]); if (saved) { localStorage.setItem('bosen-read-pos:' + issueKey, saved); localStorage.removeItem('bosen-read-pos:' + legacyKeys[lk]); } } }
           } catch (_) { saved = null; }
           try { var rlM = JSON.parse(localStorage.getItem('bosen-read-last') || 'null');
-            if (rlM && rlM.k && rlM.k !== issueKey && String(rlM.k).indexOf(issueKey) >= 0) { rlM.k = issueKey; localStorage.setItem('bosen-read-last', JSON.stringify(rlM)); }
+            if (rlM && rlM.k && rlM.k !== issueKey && (function(k){var m=String(k).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';})(rlM.k) === issueKey) { rlM.k = issueKey; localStorage.setItem('bosen-read-last', JSON.stringify(rlM)); }
           } catch (_) {}
           if (!saved) { return; }
           var target = document.getElementById(saved);
@@ -1934,7 +1934,7 @@
             pill.hidden = true;
             var fbs = document.querySelectorAll('.ed-mob-search-toggle, #special-link');
             for (var fbi = 0; fbi < fbs.length; fbi++) { if (fbs[fbi].offsetParent !== null) { try { fbs[fbi].focus(); } catch (_) {} break; } }
-            try { localStorage.removeItem('bosen-read-pos:' + issueKey); try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && (rl2.k === issueKey || String(rl2.k).indexOf(issueKey) >= 0)) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
+            try { localStorage.removeItem('bosen-read-pos:' + issueKey); try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && (rl2.k === issueKey || (function(k){var m=String(k).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';})(rl2.k) === issueKey)) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
           });
           pill.appendChild(goBtn);
           pill.appendChild(dismiss);
