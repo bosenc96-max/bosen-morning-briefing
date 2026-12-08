@@ -31,3 +31,7 @@
 | 12-19 | 六 | 入门 | AGENTS.md＋MCP：规矩与工具一次配齐 | AGENTS.md 进阶写法：分层规则、条件指令、团队共享一份；完成标准写进 AGENTS.md（验收课的延续）。MCP：服务器怎么配、接上之后 agent 能调什么外部工具；以当日官方文档为准。 | https://code.claude.com/docs/en/quickstart |
 | 12-20 | 日 | 上手 | Hooks：让 agent 在关键时刻自动干活 | 官方文档 Hooks 章节：什么事件能触发 hook、能自动做什么；写课时以当日官方文档为准，不凭旧知识写配置。 | https://code.claude.com/docs/en/quickstart |
 | 12-21 | 一 | 日常使用 | 自定义子代理：给 agent 写人设 | 子代理是带 YAML frontmatter 的 Markdown 文件，自定义系统提示、工具权限与用量；存放位置决定作用域：`.claude/agents/`（本项目）、`~/.claude/agents/`（全部项目）。 | https://code.claude.com/docs/en/sub-agents |
+
+## 2026-12-08 同步（Bosen 批准）
+- 五城最高必须查到换源裁决（6-189）、推送底本防盖回（6-190）；检查表 590 名义/560 有效/30 作废。版画等齐一起上小森严审；菜价取消。本文件与本次规则无直接条文冲突，已核。
+- 号外只由 Orange 审（2026-12-08 Bosen 新定，取代 lemon 本人审）：lemon 写、Orange 独立审过才发。
