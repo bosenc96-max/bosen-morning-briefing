@@ -1282,7 +1282,7 @@
               if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^(view-|issue-)?(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
                 var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2);
                 var pDate = new Date(pKey + 'T00:00:00Z'); var anchorOk = String(data.p[1]).indexOf('d' + pm[2].padStart(2,'0') + pm[3].padStart(2,'0') + '-') === 0;
-                if (isNaN(pDate.getTime()) || pDate.toISOString().slice(0,10) !== pKey || !anchorOk || pKey < '2026-11-01' || pDate.getTime() > Date.now() + 86400000) { applied.push('阅读位置无效已跳过'); } else { localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
+                if (isNaN(pDate.getTime()) || pDate.toISOString().slice(0,10) !== pKey || !anchorOk || pKey < '2026-11-01' || (function(){var b=document.querySelector('#view-latest .copy-link-btn[data-copy-date]');var ld=b?b.getAttribute('data-copy-date'):'';return !ld || pKey > ld;})()) { applied.push('阅读位置无效已跳过'); } else { localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
                 applied.push('上次阅读位置'); }
               }
             } catch (_) { storeFailed = true; }
