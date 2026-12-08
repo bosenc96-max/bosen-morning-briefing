@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-0b9d1fa4";
+window.__SEARCH_JS_VERSION__ = "v6-a-d1f04364";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2104,7 +2104,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0b9d1fa4";
             '034': { src: './images/covers/034.webp', caption: '12月4日第十三个国家宪法日。', alt: '第 034 期版画' },
             '035': { src: './images/covers/035.webp', caption: '12月5日世界最快高铁CR450完成设计定型。', alt: '第 035 期版画' },
             '036': { src: './images/covers/036.webp', caption: '12月6日天问二号首次成功对小行星采样。', alt: '第 036 期版画' },
-            '037': { src: './images/covers/037.webp', caption: '大雪 · 五城冬晨版画', alt: '第 037 期 大雪五城冬晨极简版画' }
+            '037': { src: './images/covers/037.webp', caption: '大雪 · 五城冬晨版画', alt: '第 037 期 大雪五城冬晨极简版画' },
+            '038': { src: './images/covers/038.webp', caption: '12月8日，大雪次日，仲冬初晨。', alt: '第 038 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
