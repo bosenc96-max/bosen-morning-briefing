@@ -966,7 +966,22 @@
           });
           var lastYm = '';
           items.forEach(function (btn) {
-            var ym = (btn.getAttribute('data-open-date') || '').slice(0, 7);
+            var ds = btn.getAttribute('data-open-date') || '';
+            var ym = ds.slice(0, 7);
+            if (!btn.querySelector('.arch-no')) {
+              var m = ds.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+              if (m) {
+                var dnum = Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(2026, 10, 1)) / 86400000) + 1;
+                if (dnum > 0) {
+                  var noEl = document.createElement('span');
+                  noEl.className = 'arch-no';
+                  noEl.textContent = '第 ' + String(dnum).padStart(3, '0') + ' 期';
+                  var goEl = btn.querySelector('.go');
+                  if (goEl) btn.insertBefore(noEl, goEl);
+                  else btn.appendChild(noEl);
+                }
+              }
+            }
             if (ym && ym !== lastYm) {
               lastYm = ym;
               var parts = ym.split('-');

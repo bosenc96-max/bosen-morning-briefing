@@ -1913,12 +1913,19 @@
       }
       .arch-item:hover { background: var(--surface); border-radius: var(--radius-sm); }
       .arch-item:hover::before { border-color: var(--mint); background: var(--mint); }
-      .arch-item .d { font-family: var(--serif); font-weight: 900; font-size: 16.5px; line-height: 1.45; white-space: nowrap; }
-      .arch-item .sum { font-size: 13.5px; color: var(--ink-2); line-height: 1.65; flex: 1 1 auto; }
-      .arch-item .go { margin-left: auto; color: var(--mint); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+      .arch-item .d { font-family: var(--serif); font-weight: 900; font-size: 16.5px; line-height: 1.45; white-space: nowrap; flex: 0 0 auto; }
+      .arch-item .sum { font-size: 13.5px; color: var(--ink-2); line-height: 1.65; flex: 1 1 auto; min-width: 0; }
+      .arch-item .arch-no {
+        font-family: var(--mono); font-size: 12px; font-weight: 500;
+        font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+        color: var(--ink-3); white-space: nowrap; flex: 0 0 auto;
+        transition: color .15s ease;
+      }
+      .arch-item:hover .arch-no { color: var(--ink-2); }
+      .arch-item .go { color: var(--mint); font-weight: 700; font-size: 12.5px; white-space: nowrap; flex: 0 0 auto; }
       .arch-item .badge {
         font-size: 11px; font-weight: 700; color: #fff; background: var(--accent);
-        border-radius: 4px; padding: 2px 7px; white-space: nowrap;
+        border-radius: 4px; padding: 2px 7px; white-space: nowrap; flex: 0 0 auto;
       }
       .arch-note { font-size: 12.5px; color: var(--ink-3); margin-top: 16px; }
 
@@ -3766,9 +3773,10 @@
            weather card reaches the first screen. */
         .issue-date { font-size: 15px; }
         .blk-head .note { margin-left: 0; width: 100%; text-align: left; }
-        .arch-item { flex-wrap: wrap; gap: 6px; }
+        .arch-item { flex-wrap: wrap; row-gap: 8px; column-gap: 10px; padding: 16px 8px; }
         .arch-item .d { white-space: normal; }
-        .arch-item .go { margin-left: 0; }
+        .arch-item .sum { flex: 1 1 100%; }
+        .arch-item .go { margin-left: auto; }
       }
       @media (max-width: 720px) {
         #view-about .comic-day, #view-about .mutual-grid { grid-template-columns: 1fr; gap: 22px; }

@@ -1716,11 +1716,47 @@ function main() {
     breaking: '      <div id="view-breaking" role="tabpanel" aria-labelledby="tab-breaking" hidden data-lazy-src="./data/extras/breaking.html"></div>\n',
     about: '            <div id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden data-lazy-src="./data/extras/about.html"></div>\n',
   };
+  const issueNoByDate = {};
+  const seenIssueNos = new Set();
+  for (const it of issuesData) {
+    const n = Number(it.issueNum);
+    if (!Number.isInteger(n) || n <= 0) {
+      fail(`往期期号：期次 ${it.date}（${it.file}）issueNum 不合法：${it.issueNum}`);
+    }
+    const padded = String(n).padStart(3, '0');
+    if (seenIssueNos.has(padded)) fail(`往期期号：issueNum 重复：${padded}`);
+    seenIssueNos.add(padded);
+    issueNoByDate[it.date] = padded;
+  }
+  const injectArchiveIssueNumbers = (html) => {
+    let injected = 0;
+    const out = html.replace(
+      /(<button\b[^>]*\bclass="[^"]*\barch-item\b[^"]*"[^>]*\bdata-open-date="([^"]+)"[^>]*>)([\s\S]*?)(<\/button>)/gi,
+      (full, openTag, ds, inner, closeTag) => {
+        const no = issueNoByDate[ds];
+        if (!no) fail(`往期期号：归档条目 ${ds} 在 extract-manifest 中找不到对应 issueNum`);
+        injected += 1;
+        if (/\bclass="[^"]*\barch-no\b[^"]*"/i.test(inner)) return full;
+        const badge = `<span class="arch-no">第 ${no} 期</span>`;
+        if (/<span\b[^>]*\bclass="[^"]*\bgo\b[^"]*"[^>]*>/i.test(inner)) {
+          return openTag + inner.replace(/([ \t]*)(<span\b[^>]*\bclass="[^"]*\bgo\b[^"]*"[^>]*>)/i, `$1${badge}\n$1$2`) + closeTag;
+        }
+        return openTag + inner + badge + closeTag;
+      }
+    );
+    if (injected !== issuesData.length) {
+      fail(`往期期号：注入条数 ${injected} 与期数清单 ${issuesData.length} 不一致`);
+    }
+    return out;
+  };
+
   let extrasContent = '';
   for (const seg of manifest.extrasAssembly) {
     if (seg.type === 'view') {
       if (!IS_MONOLITH && Object.prototype.hasOwnProperty.call(LAZY_EXTRAS, seg.key)) {
         extrasContent += LAZY_EXTRAS[seg.key];
+      } else if (seg.key === 'archive') {
+        extrasContent += injectArchiveIssueNumbers(extrasByKey[seg.key].html);
       } else {
         extrasContent += extrasByKey[seg.key].html;
       }
