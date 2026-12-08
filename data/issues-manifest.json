@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-0fed4743",
+  "buildVersion": "v6-a-f4f5725d",
   "deployMode": "split-static",
   "totalIssues": 38,
   "issues": [
@@ -1083,7 +1083,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "5d783658bc9dc3a005222b8d3fbb8d12c99f38857d9a3f24d343c210a28465db"
+      "sha256": "148c3cef2534c95dc95e1fb05f82af8bbfdf65fcbe3917cf57ae271ecfb14c44"
     },
     {
       "issueId": "020",
