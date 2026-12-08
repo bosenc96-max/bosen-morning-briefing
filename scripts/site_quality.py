@@ -2585,7 +2585,7 @@ def inspect(root, verify_report=True):
             REQUIRED_STATIC_CORE = (
                 'feed.xml', 'sitemap.xml', 'robots.txt',
                 'src/index.template.html', 'manifest.webmanifest',
-                'assets/css/flcalc.css',
+                'assets/css/flcalc.css', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css',
                 'data/anime-archive.json',
                 # R2-O190: authoritative business inputs that feed
                 # the buildVersion hash must be integrity-covered.

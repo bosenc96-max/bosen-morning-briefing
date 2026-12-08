@@ -1,9 +1,9 @@
 {
   "result": "pass",
   "buildVersion": "v6-a-6d1f27c8",
-  "generatedAt": "2026-12-08T05:37:08+00:00",
-  "integrityManifestSha256": "680260baa749c6e8aa07b0036d63484e5a26357bd2cc2cd116f8c84d44d85ce8",
-  "checkerSha256": "445137dbdb23676f8e1056ae6c912056b1da0e6eb4bc324854ae2fd3e6452837",
+  "generatedAt": "2026-12-08T05:40:02+00:00",
+  "integrityManifestSha256": "1067ef97b7e134fdc4fa65ad73f6bafbd0b9ef1532c5e4c380169d0825b7e9dc",
+  "checkerSha256": "a2e8559ba85eedae1111e9c2068e939117fcf02c3dfb08380c90f76682073f05",
   "failures": [],
   "warnings": [],
   "stats": {
