@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-3e599228",
+  "buildVersion": "v6-a-2cd89f6c",
   "deployMode": "split-static",
   "totalIssues": 38,
   "issues": [
@@ -954,7 +954,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "812a9ab064a3bfce3baf6980de9a109dfa324d22907c8deeac1a92f941d0b1fe"
+      "sha256": "4b49ec26541f36b84040014104c8da7d79bc4c3889f29117012a5536001acbff"
     },
     {
       "issueId": "037",
@@ -2314,7 +2314,7 @@
         "dj-open",
         "arch-random"
       ],
-      "sha256": "ee86fe1ee874707a6672e79c42fddd42fb0e25a384b826e8a6cd31b343c5cf3c"
+      "sha256": "68263eda056d74614c7c9823552e892e5646798aa723e5d89fff29377a78a8dc"
     },
     {
       "moduleId": "collections",

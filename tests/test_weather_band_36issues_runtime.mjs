@@ -72,9 +72,9 @@ test('36 issues batch audit: parseWxBandEntry parses every real weather card saf
 
       if (file === '036.html' && city === '海斯') {
         saw036Hays = true;
-        assert.equal(entry.missing, true, '036 海斯 must be flagged missing (当日最高未查到)');
-        assert.ok(entry.note.includes('最高未查到'), `036 海斯 note should state 最高未查到, got: ${entry.note}`);
-        assert.ok(entry.note.includes('2°C'), `036 海斯 note should keep known low 2°C, got: ${entry.note}`);
+        assert.equal(entry.missing, false, '036 海斯 high backfilled from KHYS actuals');
+        assert.equal(entry.hi, 9, `036 海斯 hi should be 9, got: ${entry.hi}`);
+        assert.equal(entry.lo, 2, `036 海斯 lo should be 2, got: ${entry.lo}`);
       }
     }
     // Check known 5-city fixed order subset when all 5 are present
