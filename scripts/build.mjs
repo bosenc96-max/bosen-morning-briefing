@@ -1479,8 +1479,8 @@ function main() {
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
   ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html',
-    'tutorial-antigravity.html', 'anime-archive.html', 'data/anime-archive.json',
-    'assets/js/update-notice.js']
+    'tutorial-antigravity.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
+    'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
     .map((rel) => normalizeStandaloneForHash(readUtf8(rel)));
   const hashInputs = [

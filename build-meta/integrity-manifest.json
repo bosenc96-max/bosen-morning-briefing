@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-e819c32f",
+  "buildVersion": "v6-a-6d1f27c8",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 38,
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1753,
       "bytes": 196395,
-      "md5": "9817ffc274b9f07579a574e044ae8a9d",
-      "sha256": "e57f7832dad441a39bde2a8e37bfea2637ad61d2d916e0c80dc91e08a7e49fb3"
+      "md5": "af749b6fea0e839529afa1b94267c5cf",
+      "sha256": "d981ed85e99ba820485bcb99e95d0b50938256df223f6caa520076bd74444882"
     },
     {
       "path": "feed.xml",
       "lines": 283,
       "bytes": 33605,
-      "md5": "dfcdd64c2da66e82522bb1c34d211ca7",
-      "sha256": "8771790481a888b479914cf46b213b35583dc623f1cc27492ac91086ef39915d"
+      "md5": "6d382405dfda84b25b5e0c958617ab81",
+      "sha256": "47d2680edc6f32cf342137c8ef4b92a87b8b4d212611a0fd530120a92bf1d1a5"
     },
     {
       "path": "sitemap.xml",
@@ -62,9 +62,9 @@
     {
       "path": "assets/js/standalone-edition.js",
       "lines": 734,
-      "bytes": 34253,
-      "md5": "58efdb693c3b5a260b9ecb57451e7e95",
-      "sha256": "8a76a874a436ed582bbfcc82e9aa45f5937fe714dd01ea01cdfb99c6fd6c689f"
+      "bytes": 34303,
+      "md5": "1e55b7c5ecaa62f0863dcab925a5b3ab",
+      "sha256": "f5a087a2505d504e81165dcc6f2097f04533598f62f08d8cb671c1738467d033"
     },
     {
       "path": "assets/js/parts/part-01.js",
@@ -216,51 +216,51 @@
     {
       "path": "assets/js/parts/part-22.js",
       "lines": 2966,
-      "bytes": 159584,
-      "md5": "164786afd8a228948977c227bd730ea2",
-      "sha256": "5d781b1c4f4a0a49fb4cd111e605b152355324d1eea1fa6a6a37d50d4cc98ead"
+      "bytes": 159583,
+      "md5": "2ad8824988315ed488606cb25f62f671",
+      "sha256": "7de7794654edbaed3b239b876e76c4d093a42c8189239fe0a74d4f9e18954bad"
     },
     {
       "path": "assets/js/app.js",
       "lines": 6814,
       "bytes": 362660,
-      "md5": "ce9fea5dffa42b74a3e6c974c2470d5e",
-      "sha256": "75d3aa940c67295990ed67467e186fe0b4b9dda9dee7ce235e0596420fedbc1e"
+      "md5": "bf4b240ba4966f9735e4eec85b6dd9a7",
+      "sha256": "cdf200b9ec27adaacefdd0f26c420f8521c530f960030ef18401661f39bbd0f4"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4654,
-      "bytes": 248148,
-      "md5": "7b8d08b00165225232ec1e485b626046",
-      "sha256": "fc2b525d2e666f5b99ea3a3cfa1c9dd315b03a2528c653ad5e8788b8ad88e149"
+      "bytes": 248147,
+      "md5": "b0e9f3c1086bd40ab71873d87ec34225",
+      "sha256": "880720a12e1b501bf7e167e5baf0b54bbe35b770d1d489aad5f34986519fbd9f"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2399,
       "bytes": 55524,
-      "md5": "3388fe199dce5e8d9eb210a1750663ae",
-      "sha256": "2b444210f64ffa7e6e6fc2de6f91c00776c5a47bd6c9b218bd03f66e147dd4d3"
+      "md5": "c83374ddca0b4c64a07b8fd64bb51422",
+      "sha256": "f7c9b0ac16ece236c30f596264f214fe8de0b0356613a6f090c0eac28e0c5305"
     },
     {
       "path": "data/search-index.json",
       "lines": 10308,
       "bytes": 2231682,
-      "md5": "6d69339d04f90eabf2e2771905ed4b84",
-      "sha256": "2ed01050388a3ec5de8d648f33f39b30acee2b16abdebb2ae749173ce3a11f89"
+      "md5": "e0c43058b5c6af57f19a37242c766cb0",
+      "sha256": "e020a5d062eff2f1dee958a6aa10ec672f1a9ebc0d0113420c560554bf54ece4"
     },
     {
       "path": "data/collections.json",
       "lines": 2813,
       "bytes": 105766,
-      "md5": "f50670d20161217ecf574cfecdb057d1",
-      "sha256": "5fd48a16f6e6817cd702e60cc8deabff68840958a11e04d634f3ec1d33a51ddc"
+      "md5": "10e8baa72d89210f79fa1b767b141194",
+      "sha256": "e1f3862c137e24b5639fa3b3b756a2416241262828c4b41db21b252ebd881d9d"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 183,
       "bytes": 7487,
-      "md5": "d381d4780b4ea3ec5f52f88e41a14ce9",
-      "sha256": "a423c69cba1dbe4e34cc4e94d166a8b5019c22707e61b9ad721f9aa84628a4d7"
+      "md5": "ba084141b9294fb328fa73be68394cbd",
+      "sha256": "185b272746118853f09fad3deba6bd5009e47885bb0c54ff7b719c88427eeb57"
     },
     {
       "path": "assets/js/update-notice.js",
