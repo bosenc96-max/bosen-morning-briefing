@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-118ff665";
+window.__SEARCH_JS_VERSION__ = "v6-a-0c6dfba8";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2734,7 +2734,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-118ff665";
                 }
               }
               if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^(view-|issue-)?(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
-                var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2); localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
+                var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2);
+                var pDate = new Date(pKey + 'T00:00:00Z'); var anchorOk = String(data.p[1]).indexOf('d' + pm[2].padStart(2,'0') + pm[3].padStart(2,'0') + '-') === 0;
+                if (isNaN(pDate.getTime()) || pDate.toISOString().slice(0,10) !== pKey || !anchorOk) { throw new Error('invalid read pos'); } localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
                 applied.push('上次阅读位置');
               }
             } catch (_) { storeFailed = true; }
@@ -3337,7 +3339,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-118ff665";
           var issueKey = getPanelIssueKey(panel);
           if (!issueKey) { return; }
           var saved = null;
-          try { saved = localStorage.getItem('bosen-read-pos:' + issueKey); } catch (_) { saved = null; }
+          try { saved = localStorage.getItem('bosen-read-pos:' + issueKey);
+            if (!saved) { var legacyKeys = ['view-' + issueKey, 'issue-' + issueKey, 'issue-' + issueKey.replace(/-(\d{2})-(\d{2})$/, '年$1月$2')];
+              for (var lk = 0; lk < legacyKeys.length && !saved; lk++) { saved = localStorage.getItem('bosen-read-pos:' + legacyKeys[lk]); if (saved) { localStorage.setItem('bosen-read-pos:' + issueKey, saved); localStorage.removeItem('bosen-read-pos:' + legacyKeys[lk]); } } }
+          } catch (_) { saved = null; }
           if (!saved) { return; }
           var target = document.getElementById(saved);
           if (!target || !panel.contains(target)) { return; }
@@ -3591,7 +3596,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-118ff665";
                     window.setTimeout(function () {
                       if (staleNav()) { return; }
                       var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
-                      if (el && detail && !detail.hidden && el.scrollIntoView) { el.scrollIntoView({ block: 'start' }); }
+                      if (el && detail && !detail.hidden && !el.hidden && el.getBoundingClientRect().height > 0 && el.scrollIntoView) { el.scrollIntoView({ block: 'start' }); }
                       else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外正文未能打开，请重试。', function () { jumpCmdkItem(entry); }); }
                     }, 160);
                     return;
