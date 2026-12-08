@@ -614,15 +614,15 @@
 
           /* Daily Minimalist Visual Plate (1 bespoke MUJI print per issue, deterministic SVG seal fallback) */
           var BESPOKE_COVERS = {
-            '001': { src: './images/covers/001.webp', caption: '11月1日辽宁正式开栓供热，窗外降温刮风，屋里第一次暖起来。未推仓库等Bosen醒后统一点。', alt: '第 001 期版画' },
+            '001': { src: './images/covers/001.webp', caption: '11月1日辽宁正式开栓供热，窗外降温刮风，屋里第一次暖起来。', alt: '第 001 期版画' },
             '002': { src: './images/covers/002.webp', caption: '11月2日京都小雨，秋雨落在寺院檐前的红枫上。', alt: '第 002 期版画' },
             '003': { src: './images/covers/003.webp', caption: '11月3日鞍山晴天回暖，候鸟向南，风筝也飞起来了。', alt: '第 003 期版画' },
             '004': { src: './images/covers/004.webp', caption: '11月4日沈阳回暖到18°C，南风把落叶卷上了天，明天就要降温了。', alt: '第 004 期版画' },
-            '005': { src: './images/covers/005.webp', caption: '11月5日冷锋过境，沈阳一天从13°C跌到零下，围巾该戴上了。小森提醒006起换构图类型。', alt: '第 005 期版画' },
+            '005': { src: './images/covers/005.webp', caption: '11月5日冷锋过境，沈阳一天从13°C跌到零下，围巾该戴上了。', alt: '第 005 期版画' },
             '006': { src: './images/covers/006.webp', caption: '11月6日霜降最后一天，沈阳晴天也只有2°C，窗角结了霜花，手套该戴上了。', alt: '第 006 期版画' },
             '007': { src: './images/covers/007.webp', caption: '11月7日立冬，沈阳全天零度上下，吃碗热饺子暖暖身子。', alt: '第 007 期版画' },
             '008': { src: './images/covers/008.webp', caption: '11月8日中国空间站将迎来首位外籍航天员，神舟二十四号任务有了新面孔。', alt: '第 008 期版画' },
-            '009': { src: './images/covers/009.webp', caption: '11月9日是全国消防日，灭火器放在哪儿、怎么用，今天都确认一遍。lemon块001-009完成。', alt: '第 009 期版画' },
+            '009': { src: './images/covers/009.webp', caption: '11月9日是全国消防日，灭火器放在哪儿、怎么用，今天都确认一遍。', alt: '第 009 期版画' },
             '010': { src: './images/covers/010.webp', caption: '11月10日晚金鸡奖颁奖典礼举行，今晚的舞台属于中国电影。', alt: '第 010 期版画' },
             '011': { src: './images/covers/011.webp', caption: '11月11日双十一，沈阳晴天回暖到17°C，包裹和暖阳一起到了。', alt: '第 011 期版画' },
             '012': { src: './images/covers/012.webp', caption: '11月12日纪念孙中山先生诞辰160周年大会在京举行。', alt: '第 012 期版画' },
