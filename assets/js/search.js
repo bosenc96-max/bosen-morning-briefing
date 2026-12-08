@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-0c6dfba8";
+window.__SEARCH_JS_VERSION__ = "v6-a-1e02a9fd";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2736,8 +2736,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0c6dfba8";
               if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^(view-|issue-)?(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
                 var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2);
                 var pDate = new Date(pKey + 'T00:00:00Z'); var anchorOk = String(data.p[1]).indexOf('d' + pm[2].padStart(2,'0') + pm[3].padStart(2,'0') + '-') === 0;
-                if (isNaN(pDate.getTime()) || pDate.toISOString().slice(0,10) !== pKey || !anchorOk) { throw new Error('invalid read pos'); } localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
-                applied.push('上次阅读位置');
+                if (isNaN(pDate.getTime()) || pDate.toISOString().slice(0,10) !== pKey || !anchorOk) { applied.push('阅读位置无效已跳过'); } else { localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
+                applied.push('上次阅读位置'); }
               }
             } catch (_) { storeFailed = true; }
             if (storeFailed) { return { ok: false, msg: '同步码有效，但未能保存到本机（存储不可用）。' }; }
@@ -3343,6 +3343,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0c6dfba8";
             if (!saved) { var legacyKeys = ['view-' + issueKey, 'issue-' + issueKey, 'issue-' + issueKey.replace(/-(\d{2})-(\d{2})$/, '年$1月$2')];
               for (var lk = 0; lk < legacyKeys.length && !saved; lk++) { saved = localStorage.getItem('bosen-read-pos:' + legacyKeys[lk]); if (saved) { localStorage.setItem('bosen-read-pos:' + issueKey, saved); localStorage.removeItem('bosen-read-pos:' + legacyKeys[lk]); } } }
           } catch (_) { saved = null; }
+          try { var rlM = JSON.parse(localStorage.getItem('bosen-read-last') || 'null');
+            if (rlM && rlM.k && rlM.k !== issueKey && String(rlM.k).indexOf(issueKey) >= 0) { rlM.k = issueKey; localStorage.setItem('bosen-read-last', JSON.stringify(rlM)); }
+          } catch (_) {}
           if (!saved) { return; }
           var target = document.getElementById(saved);
           if (!target || !panel.contains(target)) { return; }
@@ -3385,7 +3388,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0c6dfba8";
             pill.hidden = true;
             var fbs = document.querySelectorAll('.ed-mob-search-toggle, #special-link');
             for (var fbi = 0; fbi < fbs.length; fbi++) { if (fbs[fbi].offsetParent !== null) { try { fbs[fbi].focus(); } catch (_) {} break; } }
-            try { localStorage.removeItem('bosen-read-pos:' + issueKey); try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && rl2.k === issueKey) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
+            try { localStorage.removeItem('bosen-read-pos:' + issueKey); try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && (rl2.k === issueKey || String(rl2.k).indexOf(issueKey) >= 0)) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
           });
           pill.appendChild(goBtn);
           pill.appendChild(dismiss);
@@ -3962,10 +3965,9 @@ window.__SEARCH_JS_VERSION__ = "v6-a-0c6dfba8";
                 renderSectionMicroOutline(activeSec);
               }
               if (activeSec.id !== lastSavedSec) {
-                lastSavedSec = activeSec.id;
                 var ikey = getPanelIssueKey(panel);
                 if (ikey && window.scrollY > 360) {
-                  try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); localStorage.setItem('bosen-read-last', JSON.stringify({k:ikey,s:activeSec.id,t:Date.now()})); } catch (_) {}
+                  try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); localStorage.setItem('bosen-read-last', JSON.stringify({k:ikey,s:activeSec.id,t:Date.now()})); lastSavedSec = activeSec.id; } catch (_) {}
                 }
               }
             } else {
