@@ -251,26 +251,25 @@
       var data = null;
       try { data = JSON.parse(fromB64Url(clean.slice(4))); } catch (_) { data = null; }
       if (!data || typeof data !== 'object' || data.v !== 1) { return { ok: false, msg: '同步码解析失败。' }; }
-      var applied = [];
+      var applied = []; var storeFailed = false;
       try {
         if (data.t === 'dark' || data.t === 'light') {
           localStorage.setItem('briefing-theme', data.t);
           applySavedTheme();
           applied.push(data.t === 'dark' ? '深色主题' : '浅色主题');
         }
-        if (typeof data.h === 'string' && data.h.length <= 12) {
+        if (['鞍山','卡尔加里','沈阳','京都','海斯'].indexOf(data.h) >= 0) {
           localStorage.setItem('bosen-wx-home', data.h);
           applied.push('常驻城市「' + data.h + '」');
         }
-        if (Array.isArray(data.c)) {
+        if (Array.isArray(data.c) && data.c.every(function (v) { return Number.isInteger(v) && v >= 0 && v < 198; })) {
           var tcMap = {};
-          for (var ci = 0; ci < data.c.length; ci++) {
-            if (Number.isInteger(data.c[ci]) && data.c[ci] >= 0 && data.c[ci] < 500) { tcMap['tc-' + data.c[ci]] = true; }
-          }
+          for (var ci = 0; ci < data.c.length; ci++) { tcMap['tc-' + data.c[ci]] = true; }
           localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
           applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
         }
-      } catch (_) {}
+      } catch (_) { storeFailed = true; }
+      if (storeFailed) { return { ok: false, msg: '同步码有效，但未能保存到本机（存储不可用）。' }; }
       return { ok: true, msg: applied.length ? ('已同步：' + applied.join(' · ')) : '同步码有效' };
     }
     var grp = document.createElement('div');
@@ -295,7 +294,8 @@
       outInp.value = code;
       outInp.select();
       var done = function () { statEl.textContent = '已生成并复制同步码（' + code.length + ' 字符）'; statEl.className = 'ed-sync-status is-ok'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done, done); } else { done(); }
+      var copyFail = function () { statEl.textContent = '已生成同步码，自动复制失败，请手动复制上方同步码。'; statEl.className = 'ed-sync-status is-err'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done, copyFail); } else { copyFail(); }
     });
     body.querySelector('.ed-sync-import').addEventListener('click', function () {
       var res = importCode(inInp.value);
@@ -601,10 +601,14 @@
           btnEl.classList.remove('is-copied');
         }, 1500);
       };
+      var fail = function () {
+        btnEl.textContent = '复制失败，请手动复制';
+        window.setTimeout(function () { btnEl.textContent = origLabel; }, 2000);
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(raw).then(done, done);
+        navigator.clipboard.writeText(raw).then(done, fail);
       } else {
-        done();
+        fail();
       }
     }
 

@@ -1347,7 +1347,7 @@
             if (!data || typeof data !== 'object' || data.v !== 1) {
               return { ok: false, msg: '同步码解析失败，请检查是否完整复制。' };
             }
-            var applied = [];
+            var applied = []; var storeFailed = false;
             try {
               if (data.t === 'dark' || data.t === 'light') {
                 localStorage.setItem('briefing-theme', data.t);
@@ -1356,7 +1356,7 @@
                 paintMobTheme();
                 applied.push(data.t === 'dark' ? '深色主题' : '浅色主题');
               }
-              if (typeof data.h === 'string' && data.h.length <= 12) {
+              if (['鞍山','卡尔加里','沈阳','京都','海斯'].indexOf(data.h) >= 0) {
                 localStorage.setItem('bosen-wx-home', data.h);
                 home = data.h;
                 markHome(home, document);
@@ -1364,20 +1364,20 @@
                 applied.push('常驻城市「' + data.h + '」');
               }
               if (Array.isArray(data.c)) {
-                var tcMap = {};
-                for (var ci = 0; ci < data.c.length; ci++) {
-                  if (Number.isInteger(data.c[ci]) && data.c[ci] >= 0 && data.c[ci] < 500) {
-                    tcMap['tc-' + data.c[ci]] = true;
-                  }
+                var tcValid = data.c.every(function (v) { return Number.isInteger(v) && v >= 0 && v < 198; });
+                if (tcValid) {
+                  var tcMap = {};
+                  for (var ci = 0; ci < data.c.length; ci++) { tcMap['tc-' + data.c[ci]] = true; }
+                  localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
+                  applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
                 }
-                localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
-                applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
               }
-              if (Array.isArray(data.p) && data.p.length === 2 && data.p[0] && data.p[1]) {
+              if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
                 localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:String(data.p[0]),s:String(data.p[1]),t:Date.now()}));
                 applied.push('上次阅读位置');
               }
-            } catch (_) {}
+            } catch (_) { storeFailed = true; }
+            if (storeFailed) { return { ok: false, msg: '同步码有效，但未能保存到本机（存储不可用）。' }; }
             return {
               ok: true,
               msg: applied.length ? ('已同步：' + applied.join(' · ')) : '同步码有效（当前无额外偏好项）'
@@ -1409,9 +1409,10 @@
               outInp.value = code;
               outInp.select();
               var done = function () { statEl.textContent = '已生成并复制同步码（' + code.length + ' 字符）'; statEl.className = 'ed-sync-status is-ok'; };
+              var copyFail = function () { statEl.textContent = '已生成同步码，自动复制失败，请手动复制上方同步码。'; statEl.className = 'ed-sync-status is-err'; };
               if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(code).then(done, done);
-              } else { done(); }
+                navigator.clipboard.writeText(code).then(done, copyFail);
+              } else { copyFail(); }
             });
             body.querySelector('.ed-sync-import').addEventListener('click', function () {
               var res = importSyncCode(inInp.value);
@@ -2124,112 +2125,38 @@
 
           function itemFacetOf(entry) {
             if (!entry) { return 'other'; }
-            if (entry.type === 'breaking') { return 'breaking'; }
-            var aid = entry.anchorId || '';
-            var m = aid.match(/-([a-z0-9]+)$/);
-            return m ? (SUF_TO_PILLAR[m[1]] || 'other') : 'other';
-          }
-
-          function facetLabelOf(fid) {
-            if (fid === 'breaking') { return '号外'; }
-            for (var i = 0; i < ED_PILLARS.length; i++) {
-              if (ED_PILLARS[i].id === fid) { return ED_PILLARS[i].short; }
-            }
-            return '刊物';
-          }
-
-          function ensureCmdkIndex() {
-            if (cmdkIndex || cmdkLoading) { return; }
-            if (typeof window.fetch !== 'function') { cmdkMeta.textContent = '当前浏览器不支持快捷检索，请用站内搜索。'; return; }
-            cmdkLoading = true;
-            cmdkMeta.textContent = '正在载入全站索引…';
-            var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
-            var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 15000) : null;
-            window.fetch('./data/search-index.json', { cache: 'default', signal: ctl ? ctl.signal : undefined })
-              .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } return res.json(); })
-              .then(function (data) {
-                if (to) { window.clearTimeout(to); }
-                cmdkLoading = false;
-                if (!data || !Array.isArray(data.entries) || !data.entries.length ||
-                    ('totalEntries' in data && data.totalEntries !== data.entries.length) ||
-                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
-                    (window.__BUILD_VERSION__ && data.buildVersion !== window.__BUILD_VERSION__)) {
-                  cmdkIndex = null;
-                  cmdkMeta.textContent = '索引版本不匹配，请刷新后重试。';
-                  return;
-                }
-                cmdkIndex = data.entries;
-                runCmdkSearch();
-              })
-              .catch(function () {
-                if (to) { window.clearTimeout(to); }
-                cmdkLoading = false; cmdkIndex = null;
-                cmdkMeta.textContent = '索引加载失败，请稍后重试或使用顶栏搜索。';
-              });
-          }
-
-          function escHtml(s) {
-            return String(s || '').replace(/[&<>"']/g, function (ch) {
-              return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
-            });
-          }
-
-          function buildSnippet(text, terms) {
-            var clean = String(text || '').replace(/\s+/g, ' ').trim();
-            if (!clean) { return ''; }
-            var low = clean.toLowerCase();
-            var pos = -1;
-            for (var i = 0; i < terms.length; i++) {
-              var idx = low.indexOf(terms[i]);
-              if (idx >= 0 && (pos < 0 || idx < pos)) { pos = idx; }
-            }
-            var start = Math.max(0, pos - 28);
-            var end = Math.min(clean.length, start + 110);
-            var seg = (start > 0 ? '…' : '') + clean.slice(start, end) + (end < clean.length ? '…' : '');
-            var ranges = [];
-            var lowSeg = seg.toLowerCase();
-            for (var k = 0; k < terms.length; k++) {
-              if (!terms[k]) { continue; }
-              var from = 0, hit;
-              while ((hit = lowSeg.indexOf(terms[k], from)) >= 0) { ranges.push([hit, hit + terms[k].length]); from = hit + terms[k].length; }
-            }
-            ranges.sort(function (a, b) { return a[0] - b[0]; });
-            var outHtml = '', cursor = 0;
-            var merged = [];
-            for (var mi = 0; mi < ranges.length; mi++) {
-              if (merged.length && ranges[mi][0] <= merged[merged.length - 1][1]) { merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], ranges[mi][1]); }
-              else { merged.push([ranges[mi][0], ranges[mi][1]]); }
-            }
-            ranges = merged;
-            for (var r = 0; r < ranges.length; r++) {
-              if (ranges[r][0] < cursor) { continue; }
-              outHtml += escHtml(seg.slice(cursor, ranges[r][0])) + '<mark>' + escHtml(seg.slice(ranges[r][0], ranges[r][1])) + '</mark>';
-              cursor = ranges[r][1];
-            }
-            outHtml += escHtml(seg.slice(cursor));
-            return outHtml;
-          }
-
-          var cmdkNavToken = 0;
-          function jumpCmdkItem(entry) {
-            var myToken = ++cmdkNavToken; var startEpoch = undefined; var captureEpoch = function () { startEpoch = (typeof window.__getNavEpoch === 'function') ? window.__getNavEpoch() : undefined; }; var staleNav = function () { return myToken !== cmdkNavToken || (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' && window.__getNavEpoch() !== startEpoch); };
-            closeCmdk(false);
-            clearAllPillarFocus();
-            if (!entry) { return; }
             if (entry.type === 'breaking') {
+              captureEpoch();
+              var brkId = entry.id || entry.anchorId || '';
               var brkP2 = (typeof window.__ensureExtraPanel === 'function') ? Promise.resolve(window.__ensureExtraPanel('breaking')) : Promise.resolve(null);
               brkP2.then(function (panel) {
                 if (staleNav()) { return; }
+                if (!panel) { if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外加载失败，请检查网络后重试。', function () { jumpCmdkItem(entry); }); } return; }
                 var bt = document.getElementById('tab-breaking');
-                var row = document.querySelector('[data-brk-open="' + (entry.id || entry.anchorId || '') + '"]');
                 window.__routeDriving = true;
-                try { if (bt) { bt.click(); } captureEpoch(); if (row) { row.click(); } }
-                finally { window.__routeDriving = false; }
-                window.setTimeout(function () {
+                try { if (bt) { bt.click(); } } finally { window.__routeDriving = false; }
+                var brkTries = 0;
+                var waitRow = function () {
                   if (staleNav()) { return; }
-                  var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
-                  if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
-                }, 160);
+                  var row = document.querySelector('#breaking-list .brk-row[data-brk-open="' + brkId + '"]') || document.querySelector('[data-brk-open="' + brkId + '"]');
+                  var detail = document.getElementById('breaking-detail');
+                  if (row) {
+                    window.__routeDriving = true;
+                    try { row.click(); } finally { window.__routeDriving = false; }
+                    window.setTimeout(function () {
+                      if (staleNav()) { return; }
+                      var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
+                      if (el && detail && !detail.hidden && el.scrollIntoView) { el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
+                      else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外正文未能打开，请重试。', function () { jumpCmdkItem(entry); }); }
+                    }, 160);
+                    return;
+                  }
+                  if (++brkTries < 30) { window.setTimeout(waitRow, 150); }
+                  else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到该号外，请重试。', function () { jumpCmdkItem(entry); }); }
+                };
+                waitRow();
+              }, function () {
+                if (!staleNav() && typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外加载失败，请检查网络后重试。', function () { jumpCmdkItem(entry); }); }
               });
               return;
             }
@@ -2301,7 +2228,6 @@
               if (!terms.length) {
                 /* Empty query: show latest highlights from newest issues */
                 out.push({ item: it, score: 1, fac: fac });
-                if (out.length >= 18) { break; }
                 continue;
               }
               var hayTitle = String(it.title || '').toLowerCase();
@@ -2319,12 +2245,11 @@
               }
               if (ok) { out.push({ item: it, score: score, fac: fac }); }
             }
-            if (terms.length) {
-              out.sort(function (a, b) {
-                if (b.score !== a.score) { return b.score - a.score; }
-                return String(b.item.date || '').localeCompare(String(a.item.date || ''));
-              });
-            }
+            out.sort(function (a, b) {
+              if (terms.length && b.score !== a.score) { return b.score - a.score; }
+              return String(b.item.date || '').localeCompare(String(a.item.date || ''));
+            });
+            if (!terms.length) { out = out.slice(0, 18); }
             var total = out.length;
             cmdkMatches = out.slice(0, 24);
             cmdkCursor = cmdkMatches.length ? 0 : -1; if (!cmdkMatches.length) { cmdkInput.removeAttribute('aria-activedescendant'); }
