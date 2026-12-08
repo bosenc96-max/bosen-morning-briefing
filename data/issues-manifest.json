@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-b235c36b",
+  "buildVersion": "v6-a-29bfda46",
   "deployMode": "split-static",
   "totalIssues": 38,
   "issues": [
@@ -2365,7 +2365,7 @@
         "brk-2026-11-04-us-midterms",
         "brk-2026-11-03-pboc-fx-reserve"
       ],
-      "sha256": "85d6b2c1de66fb2136efc79ca26ccb28351027ca5dd05fc40b3fc72789c4ca20"
+      "sha256": "58386a4bcd1501e1f2a4b86710c731c547517ef81cf2dacd6d54492a7e884a7e"
     },
     {
       "moduleId": "anime",

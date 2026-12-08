@@ -63,7 +63,7 @@
     syncThemeMeta();
   }
   window.addEventListener('storage', function (e) {
-    if (!e || e.key === null || e.key === 'briefing-theme') { applySavedTheme(); }
+    if (!e || e.key === null || e.key === 'briefing-theme') { applySavedTheme(); } if (!e || e.key === null || e.key === 'bosen-tut-check-v1') { if (window.__refreshTutChecks) { window.__refreshTutChecks(); } }
   });
 
   /* 2. Unified Minimal Sticky Masthead (Layer 1) */
