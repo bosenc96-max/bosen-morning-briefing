@@ -669,7 +669,7 @@
       var updateStat = function () {
         var done = 0;
         for (var b = 0; b < allChecks.length; b++) { if (allChecks[b].checked) { done++; } }
-        stat.textContent = '手册实操清单进度：已完成 ' + done + ' / ' + allChecks.length + ' 项（自动本地保存）';
+        stat.textContent = '手册实操清单进度：已完成 ' + done + ' / ' + allChecks.length + ' 项' + (stat.dataset.saveFailed ? '（保存失败，进度尚未保存）' : '（自动本地保存）');
       };
       for (var cIdx = 0; cIdx < allChecks.length; cIdx++) {
         var cb = allChecks[cIdx];
@@ -682,7 +682,7 @@
           return function () {
             try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {} savedChecks[itemKey] = !!boxEl.checked;
             if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); }
-            try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); } catch (_) {}
+            try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); stat.dataset.saveFailed=''; } catch (_) { stat.dataset.saveFailed='1'; }
             updateStat();
           };
         })(key, cb, lblEl));
