@@ -247,6 +247,10 @@ class TestSiteQuality(unittest.TestCase):
             json.dumps({'name': 'T'}), encoding='utf-8')
         (p / 'assets' / 'css' / 'flcalc.css').write_text(
             '.x{}\n', encoding='utf-8')
+        (p / 'assets' / 'js' / 'standalone-edition.js').write_text(
+            '/*x*/\n', encoding='utf-8')
+        (p / 'assets' / 'css' / 'standalone-edition.css').write_text(
+            '.y{}\n', encoding='utf-8')
         (p / 'data' / 'anime-archive.json').write_text(
             json.dumps({'items': []}), encoding='utf-8')
         for icon in ('icon-192.png', 'icon-512.png',
@@ -270,7 +274,7 @@ class TestSiteQuality(unittest.TestCase):
                      'favicon-32.png',
                      # R2-O212 required static core
                      'src/index.template.html', 'manifest.webmanifest',
-                     'assets/css/flcalc.css', 'data/anime-archive.json',
+                     'assets/css/flcalc.css', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css', 'data/anime-archive.json',
                      'icon-192.png', 'icon-512.png',
                      'icon-maskable-512.png', 'apple-touch-icon.png',
                      'moments-header.png']
