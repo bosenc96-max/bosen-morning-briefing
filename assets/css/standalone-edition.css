@@ -769,16 +769,6 @@ main.ed-anime-compact .pick-card p {
 }
 
 /* Mobile/tablet subbar reading time pill */
-.ed-sp-subtime {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-3);
-  padding: 0 8px;
-  border-left: 1px solid var(--line);
-  white-space: nowrap;
-  flex: 0 0 auto;
-  font-variant-numeric: tabular-nums;
-}
 
 /* Tutorial inline CLI copy pill & persistent checklist progress */
 .ed-sp-inline-copy {
@@ -929,4 +919,3 @@ html[data-ed-page="nvidia"] .brk-quote {
   .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat, .ed-sync-panel { display: none !important; }
   body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
 }
-.ed-sp-subtime{display:none!important}

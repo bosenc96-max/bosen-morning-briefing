@@ -576,12 +576,6 @@
   railMeta.appendChild(pctSpan);
   rail.insertBefore(railMeta, rTitle.nextSibling);
 
-  if (pageType === 'buffett' || pageType === 'nvidia' || pageType === 'tutorial') {
-    var subTime = document.createElement('span');
-    subTime.className = 'ed-sp-subtime';
-    subTime.textContent = '约' + mins + '分';
-    subbar.insertBefore(subTime, tocBtn);
-  }
 
   function updateSpProgress() {
     var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -598,16 +592,19 @@
   if (pageType === 'tutorial') {
     function copyRawText(raw, btnEl, origLabel) {
       var done = function () {
+        if (btnEl._copyTimer) { clearTimeout(btnEl._copyTimer); }
         btnEl.textContent = '已复制';
         btnEl.classList.add('is-copied');
-        window.setTimeout(function () {
+        btnEl._copyTimer = window.setTimeout(function () {
           btnEl.textContent = origLabel;
           btnEl.classList.remove('is-copied');
         }, 1500);
       };
       var fail = function () {
+        if (btnEl._copyTimer) { clearTimeout(btnEl._copyTimer); }
+        btnEl.classList.remove('is-copied');
         btnEl.textContent = '复制失败，请手动复制';
-        window.setTimeout(function () { btnEl.textContent = origLabel; }, 2000);
+        btnEl._copyTimer = window.setTimeout(function () { btnEl.textContent = origLabel; }, 2000);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(raw).then(done, fail);
