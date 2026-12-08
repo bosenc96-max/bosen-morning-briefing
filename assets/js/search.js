@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
+window.__SEARCH_JS_VERSION__ = "v6-a-118ff665";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2191,99 +2191,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
             }
           }
 
-          /* 90-Second Morning Snapshot Strip: up to 3 market tickers + 2 top headlines (zero text invention) */
-          if (!panel.querySelector('.ed-morning-snap')) {
-            var snapTickers = [];
-            var finSec = panel.querySelector('section.blk[id$="-finance"]');
-            if (finSec) {
-              var fRows = finSec.querySelectorAll('.fin-row');
-              for (var fr = 0; fr < fRows.length && snapTickers.length < 3; fr++) {
-                var nEl = fRows[fr].querySelector('.fin-k, .fin-name, strong, dt');
-                var cEl = fRows[fr].querySelector('.fin-chg');
-                if (!nEl || !cEl) { continue; }
-                var nm = nEl.textContent.replace(/\s+/g, ' ').trim();
-                var chg = cEl.textContent.replace(/\s+/g, '').trim();
-                if (!nm || !chg) { continue; }
-                nm = nm.split(/[（(·\s]/)[0].slice(0, 8);
-                var dir = /涨|升|\+/.test(chg) ? 'is-up' : (/跌|降|-|\u2212/.test(chg) ? 'is-down' : '');
-                snapTickers.push({ name: nm, chg: chg, dir: dir });
-              }
-            }
-            var snapHeads = [];
-            var hlSec = panel.querySelector('section.blk[id$="-headlines"]');
-            if (hlSec) {
-              var hlLis = hlSec.querySelectorAll('li > b:first-child, li > strong:first-child');
-              for (var hi = 0; hi < hlLis.length && snapHeads.length < 2; hi++) {
-                var ht = (hlLis[hi].textContent || '').replace(/\s+/g, ' ').trim();
-                if (ht.length < 6) { continue; }
-                snapHeads.push({ text: ht, target: hlLis[hi].closest('li') || hlSec });
-              }
-            }
-            if (snapTickers.length || snapHeads.length) {
-              var snap = document.createElement('div');
-              snap.className = 'ed-morning-snap';
-              snap.setAttribute('aria-label', '晨间速览要点');
-              if (snapTickers.length && finSec) {
-                var tRow = document.createElement('button');
-                tRow.type = 'button';
-                tRow.className = 'ed-snap-tickers';
-                tRow.title = '直达早市观潮';
-                var tkLbl = document.createElement('span');
-                tkLbl.className = 'ed-snap-kicker';
-                tkLbl.textContent = '早市';
-                tRow.appendChild(tkLbl);
-                for (var st = 0; st < snapTickers.length; st++) {
-                  var tk = document.createElement('span');
-                  tk.className = 'ed-snap-tk';
-                  var tn = document.createElement('span');
-                  tn.textContent = snapTickers[st].name + ' ';
-                  var tc = document.createElement('em');
-                  tc.className = snapTickers[st].dir;
-                  tc.textContent = snapTickers[st].chg;
-                  tk.appendChild(tn);
-                  tk.appendChild(tc);
-                  tRow.appendChild(tk);
-                }
-                tRow.addEventListener('click', (function (sec) {
-                  return function () {
-                    if (typeof window.__userNav === 'function') { window.__userNav(); }
-                    if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(sec); }
-                    if (sec.scrollIntoView) { sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
-                  };
-                })(finSec));
-                snap.appendChild(tRow);
-              }
-              if (snapHeads.length && hlSec) {
-                var hList = document.createElement('div');
-                hList.className = 'ed-snap-heads';
-                for (var sh = 0; sh < snapHeads.length; sh++) {
-                  var hb = document.createElement('button');
-                  hb.type = 'button';
-                  hb.className = 'ed-snap-head-btn';
-                  var numSp = document.createElement('span');
-                  numSp.className = 'ed-snap-no';
-                  numSp.textContent = '0' + (sh + 1);
-                  var txtSp2 = document.createElement('span');
-                  txtSp2.className = 'ed-snap-htxt';
-                  txtSp2.textContent = snapHeads[sh].text;
-                  hb.appendChild(numSp);
-                  hb.appendChild(txtSp2);
-                  hb.addEventListener('click', (function (sec, itemEl) {
-                    return function () {
-                      if (typeof window.__userNav === 'function') { window.__userNav(); }
-                      if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(sec); }
-                      var dest = itemEl || sec;
-                      if (dest.scrollIntoView) { dest.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
-                    };
-                  })(hlSec, snapHeads[sh].target));
-                  hList.appendChild(hb);
-                }
-                snap.appendChild(hList);
-              }
-              left.appendChild(snap);
-            }
-          }
-
           fp.appendChild(left);
           if (bandPlate) {
             right.appendChild(bandPlate);
@@ -2826,8 +2733,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
                   applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
                 }
               }
-              if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
-                localStorage.setItem('bosen-read-pos:' + String(data.p[0]), String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:String(data.p[0]),s:String(data.p[1]),t:Date.now()}));
+              if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^(view-|issue-)?(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
+                var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2); localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
                 applied.push('上次阅读位置');
               }
             } catch (_) { storeFailed = true; }
@@ -3083,13 +2990,14 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
 
         function getPanelIssueKey(panel) {
           if (!panel) { return ''; }
-          if (panel.id && panel.id !== 'view-latest') { return panel.id; }
+          var idm = String(panel.id || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+          if (idm) { return idm[1] + '-' + idm[2] + '-' + idm[3]; }
           var dEl = panel.querySelector('.issue-date');
           if (dEl) {
-            var m = (dEl.textContent || '').match(/\d{4}[-年]\d{1,2}[-月]\d{1,2}/);
-            if (m) { return 'issue-' + m[0]; }
+            var m = (dEl.textContent || '').match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/);
+            if (m) { return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2); }
           }
-          return panel.id || 'view-latest';
+          return '';
         }
 
         function getSectionPillarId(sec) {
@@ -3190,15 +3098,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
               btns[b].setAttribute('aria-pressed', isAct ? 'true' : 'false');
             }
           }
-          var mfBtn = document.querySelector('.ed-mob-focus-btn');
-          if (mfBtn) {
-            var focused = nextPid !== 'all';
-            mfBtn.classList.toggle('is-active', focused);
-            mfBtn.setAttribute('aria-pressed', focused ? 'true' : 'false');
-            mfBtn.textContent = focused ? '全部' : '聚焦';
-            mfBtn.setAttribute('aria-label', focused ? '恢复显示全部栏目' : '只看当前板块');
-          }
-
           if (typeof syncMarginRailFn === 'function') { syncMarginRailFn(); }
           if (typeof window.refreshSecnavSpy === 'function') { window.refreshSecnavSpy(); }
 
@@ -3579,6 +3478,98 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
 
           function itemFacetOf(entry) {
             if (!entry) { return 'other'; }
+            if (entry.type === 'breaking') { return 'breaking'; }
+            var aid = entry.anchorId || '';
+            var m = aid.match(/-([a-z0-9]+)$/);
+            return m ? (SUF_TO_PILLAR[m[1]] || 'other') : 'other';
+          }
+
+          function facetLabelOf(fid) {
+            if (fid === 'breaking') { return '号外'; }
+            for (var i = 0; i < ED_PILLARS.length; i++) {
+              if (ED_PILLARS[i].id === fid) { return ED_PILLARS[i].short; }
+            }
+            return '刊物';
+          }
+
+          function ensureCmdkIndex() {
+            if (cmdkIndex || cmdkLoading) { return; }
+            if (typeof window.fetch !== 'function') { cmdkMeta.textContent = '当前浏览器不支持快捷检索，请用站内搜索。'; return; }
+            cmdkLoading = true;
+            cmdkMeta.textContent = '正在载入全站索引…';
+            var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+            var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 15000) : null;
+            window.fetch('./data/search-index.json', { cache: 'default', signal: ctl ? ctl.signal : undefined })
+              .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } return res.json(); })
+              .then(function (data) {
+                if (to) { window.clearTimeout(to); }
+                cmdkLoading = false;
+                if (!data || !Array.isArray(data.entries) || !data.entries.length ||
+                    ('totalEntries' in data && data.totalEntries !== data.entries.length) ||
+                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
+                    (window.__BUILD_VERSION__ && data.buildVersion !== window.__BUILD_VERSION__)) {
+                  cmdkIndex = null;
+                  cmdkMeta.textContent = '索引版本不匹配，请刷新后重试。';
+                  return;
+                }
+                cmdkIndex = data.entries;
+                runCmdkSearch();
+              })
+              .catch(function () {
+                if (to) { window.clearTimeout(to); }
+                cmdkLoading = false; cmdkIndex = null;
+                cmdkMeta.textContent = '索引加载失败，请稍后重试或使用顶栏搜索。';
+              });
+          }
+
+          function escHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, function (ch) {
+              return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+            });
+          }
+
+          function buildSnippet(text, terms) {
+            var clean = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!clean) { return ''; }
+            var low = clean.toLowerCase();
+            var pos = -1;
+            for (var i = 0; i < terms.length; i++) {
+              var idx = low.indexOf(terms[i]);
+              if (idx >= 0 && (pos < 0 || idx < pos)) { pos = idx; }
+            }
+            var start = Math.max(0, pos - 28);
+            var end = Math.min(clean.length, start + 110);
+            var seg = (start > 0 ? '…' : '') + clean.slice(start, end) + (end < clean.length ? '…' : '');
+            var ranges = [];
+            var lowSeg = seg.toLowerCase();
+            for (var k = 0; k < terms.length; k++) {
+              if (!terms[k]) { continue; }
+              var from = 0, hit;
+              while ((hit = lowSeg.indexOf(terms[k], from)) >= 0) { ranges.push([hit, hit + terms[k].length]); from = hit + terms[k].length; }
+            }
+            ranges.sort(function (a, b) { return a[0] - b[0]; });
+            var outHtml = '', cursor = 0;
+            var merged = [];
+            for (var mi = 0; mi < ranges.length; mi++) {
+              if (merged.length && ranges[mi][0] <= merged[merged.length - 1][1]) { merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], ranges[mi][1]); }
+              else { merged.push([ranges[mi][0], ranges[mi][1]]); }
+            }
+            ranges = merged;
+            for (var r = 0; r < ranges.length; r++) {
+              if (ranges[r][0] < cursor) { continue; }
+              outHtml += escHtml(seg.slice(cursor, ranges[r][0])) + '<mark>' + escHtml(seg.slice(ranges[r][0], ranges[r][1])) + '</mark>';
+              cursor = ranges[r][1];
+            }
+            outHtml += escHtml(seg.slice(cursor));
+            return outHtml;
+          }
+
+          var cmdkNavToken = 0;
+          function jumpCmdkItem(entry) {
+            var myToken = ++cmdkNavToken; var startEpoch = undefined; var captureEpoch = function () { startEpoch = (typeof window.__getNavEpoch === 'function') ? window.__getNavEpoch() : undefined; }; var staleNav = function () { return myToken !== cmdkNavToken || (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' && window.__getNavEpoch() !== startEpoch); };
+            closeCmdk(false);
+            clearAllPillarFocus();
+            if (!entry) { return; }
             if (entry.type === 'breaking') {
               captureEpoch();
               var brkId = entry.id || entry.anchorId || '';
@@ -3592,7 +3583,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
                 var brkTries = 0;
                 var waitRow = function () {
                   if (staleNav()) { return; }
-                  var row = document.querySelector('#breaking-list .brk-row[data-brk-open="' + brkId + '"]') || document.querySelector('[data-brk-open="' + brkId + '"]');
+                  var row = document.querySelector('[data-brk-open="' + brkId + '"]');
                   var detail = document.getElementById('breaking-detail');
                   if (row) {
                     window.__routeDriving = true;
@@ -3600,7 +3591,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
                     window.setTimeout(function () {
                       if (staleNav()) { return; }
                       var el = entry.anchorId ? document.getElementById(entry.anchorId) : null;
-                      if (el && detail && !detail.hidden && el.scrollIntoView) { el.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); }
+                      if (el && detail && !detail.hidden && el.scrollIntoView) { el.scrollIntoView({ block: 'start' }); }
                       else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外正文未能打开，请重试。', function () { jumpCmdkItem(entry); }); }
                     }, 160);
                     return;
@@ -3609,9 +3600,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
                   else if (typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '未找到该号外，请重试。', function () { jumpCmdkItem(entry); }); }
                 };
                 waitRow();
-              }, function () {
-                if (!staleNav() && typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外加载失败，请检查网络后重试。', function () { jumpCmdkItem(entry); }); }
-              });
+              }, function () { if (!staleNav() && typeof window.__showLoadStatus === 'function') { window.__showLoadStatus('error', '号外加载失败，请检查网络后重试。', function () { jumpCmdkItem(entry); }); } });
               return;
             }
             if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date || '')) {
@@ -3674,16 +3663,17 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
             }
             var q = (cmdkInput.value || '').trim().toLowerCase();
             var terms = q ? q.split(/\s+/).filter(Boolean) : [];
+            if (!terms.length) {
+              cmdkMatches = []; cmdkCursor = -1; cmdkInput.removeAttribute('aria-activedescendant');
+              cmdkMeta.textContent = '已就绪 · 共索引 ' + cmdkIndex.length + ' 条内容，输入关键词即时筛选';
+              cmdkList.innerHTML = '<li class="ed-cmdk-empty">输入关键词开始搜索。</li>';
+              return;
+            }
             var out = [];
             for (var i = 0; i < cmdkIndex.length; i++) {
               var it = cmdkIndex[i];
               var fac = itemFacetOf(it);
               if (cmdkFacet !== 'all' && fac !== cmdkFacet) { continue; }
-              if (!terms.length) {
-                /* Empty query: show latest highlights from newest issues */
-                out.push({ item: it, score: 1, fac: fac });
-                continue;
-              }
               var hayTitle = String(it.title || '').toLowerCase();
               var hayDate = String(it.date || '').toLowerCase();
               var hayText = String(it.text || '').toLowerCase();
@@ -3703,7 +3693,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
               if (terms.length && b.score !== a.score) { return b.score - a.score; }
               return String(b.item.date || '').localeCompare(String(a.item.date || ''));
             });
-            if (!terms.length) { out = out.slice(0, 18); }
             var total = out.length;
             cmdkMatches = out.slice(0, 24);
             cmdkCursor = cmdkMatches.length ? 0 : -1; if (!cmdkMatches.length) { cmdkInput.removeAttribute('aria-activedescendant'); }
@@ -3715,7 +3704,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
             if (!cmdkMatches.length) {
               var empty = document.createElement('li');
               empty.className = 'ed-cmdk-empty';
-              empty.textContent = '未找到匹配内容，可切换上方板块筛选或换个关键词试试。';
+              empty.textContent = terms.length ? '未找到匹配内容，可切换上方板块筛选或换个关键词试试。' : '输入关键词开始搜索。';
               cmdkList.appendChild(empty);
               return;
             }
@@ -3841,10 +3830,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
                 '<div class="ed-mr-kicker"><span>FOCUS · 板块聚焦</span></div>' +
                 '<div class="ed-mr-focus" id="ed-mr-focus"></div>' +
               '</div>' +
-              '<div class="ed-mr-card" id="ed-mr-wx-card" hidden>' +
-                '<div class="ed-mr-kicker"><span>FIVE CITIES · 五城温度</span></div>' +
-                '<ul class="ed-mr-wx-list" id="ed-mr-wx-list"></ul>' +
-              '</div>' +
               '<button type="button" class="ed-mr-cmdk" id="ed-mr-cmdk"><span>分面快捷检索</span><kbd>⌘K</kbd></button>';
             wrapEl.appendChild(marginRail);
             var mrCmdk = marginRail.querySelector('#ed-mr-cmdk');
@@ -3896,51 +3881,6 @@ window.__SEARCH_JS_VERSION__ = "v6-a-c5252020";
               }
             }
 
-            /* Sync 5-city compact temperature digest from .wx-band-row (preserves exact fixed city order) */
-            var wxCardEl = marginRail.querySelector('#ed-mr-wx-card');
-            var wxListEl = marginRail.querySelector('#ed-mr-wx-list');
-            var rows = panel.querySelectorAll('.wx-band-row');
-            if (wxCardEl && wxListEl && rows.length) {
-              wxListEl.innerHTML = '';
-              for (var r = 0; r < rows.length; r++) {
-                var cName = rows[r].querySelector('.wx-band-city');
-                var loNode = rows[r].querySelector('.wx-band-end--lo');
-                var hiNode = rows[r].querySelector('.wx-band-end--hi');
-                var missNode = rows[r].querySelector('.wx-band-missing-note');
-                if (!cName) { continue; }
-                var loTxt = loNode ? loNode.textContent.replace(/\s+/g, '').trim() : '';
-                var hiTxt = hiNode ? hiNode.textContent.replace(/\s+/g, '').trim() : '';
-                var rangeTxt = (loTxt && hiTxt)
-                  ? (loTxt + ' ~ ' + hiTxt)
-                  : (loTxt || hiTxt || (missNode ? missNode.textContent.trim() : ''));
-                var li = document.createElement('li');
-                var a = document.createElement('button');
-                a.type = 'button';
-                a.className = 'ed-mr-wx-row';
-                var sp1 = document.createElement('span');
-                sp1.className = 'ed-mr-wx-city';
-                sp1.textContent = cName.textContent.replace(/[★☆]/g, '').trim();
-                var sp2 = document.createElement('span');
-                sp2.className = 'ed-mr-wx-temp';
-                sp2.textContent = rangeTxt;
-                a.appendChild(sp1);
-                a.appendChild(sp2);
-                a.addEventListener('click', (function (targetPanel) {
-                  return function () {
-                    clearAllPillarFocus();
-                    var wSec = targetPanel.querySelector('section.blk[id$="-weather"]');
-                    if (wSec && wSec.scrollIntoView) {
-                      wSec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' });
-                    }
-                  };
-                })(panel));
-                li.appendChild(a);
-                wxListEl.appendChild(li);
-              }
-              wxCardEl.hidden = false;
-            } else if (wxCardEl) {
-              wxCardEl.hidden = true;
-            }
           };
 
           function renderSectionMicroOutline(activeSec) {
