@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
+window.__SEARCH_JS_VERSION__ = "v6-a-479d380e";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3517,6 +3517,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
           var cmdkFacets = cmdkDlg.querySelectorAll('.ed-cmdk-facet');
           var cmdkIndex = null;
           var cmdkLoading = false;
+          var cmdkFailed = false;
           var cmdkFacet = 'all';
           var cmdkMatches = [];
           var cmdkCursor = -1;
@@ -3561,13 +3562,13 @@ window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
           }
 
           function ensureCmdkIndex() {
-            if (cmdkIndex || cmdkLoading) { return; }
+            if (cmdkIndex || cmdkLoading || cmdkFailed) { return; }
             if (typeof window.fetch !== 'function') { cmdkMeta.textContent = '当前浏览器不支持快捷检索，请用站内搜索。'; return; }
             cmdkLoading = true;
             cmdkMeta.textContent = '正在载入全站索引…';
             var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
             var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 15000) : null;
-            window.fetch('./data/search-index.json', { cache: 'default', signal: ctl ? ctl.signal : undefined })
+            window.fetch('./data/search-index.json' + (window.__BUILD_VERSION__ ? '?v=' + encodeURIComponent(window.__BUILD_VERSION__) : ''), { cache: 'default', signal: ctl ? ctl.signal : undefined })
               .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } return res.json(); })
               .then(function (data) {
                 if (to) { window.clearTimeout(to); }
@@ -3576,7 +3577,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
                     ('totalEntries' in data && data.totalEntries !== data.entries.length) ||
                     data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
                     (window.__BUILD_VERSION__ && data.buildVersion !== window.__BUILD_VERSION__)) {
-                  cmdkIndex = null;
+                  cmdkIndex = null; cmdkFailed = true;
                   cmdkMeta.textContent = '索引版本不匹配，请刷新后重试。';
                   return;
                 }
@@ -3585,8 +3586,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
               })
               .catch(function () {
                 if (to) { window.clearTimeout(to); }
-                cmdkLoading = false; cmdkIndex = null;
-                cmdkMeta.textContent = '索引加载失败，请稍后重试或使用顶栏搜索。';
+                cmdkLoading = false; cmdkIndex = null; cmdkFailed = true;
+                cmdkMeta.textContent = '索引加载失败，请关闭后重新打开重试，或使用顶栏搜索。';
               });
           }
 
@@ -3726,7 +3727,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
           function runCmdkSearch() {
             if (!cmdkIndex) {
               ensureCmdkIndex();
-              if (typeof window.fetch === 'function') { cmdkMeta.textContent = '正在载入全站索引…'; }
+              if (cmdkLoading) { cmdkMeta.textContent = '正在载入全站索引…'; }
               return;
             }
             var q = (cmdkInput.value || '').trim().toLowerCase();
@@ -3809,6 +3810,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
             cmdkDlg.hidden = false;
             document.body.classList.add('ed-mob-lock');
             isolateCmdkBg(true);
+            cmdkFailed = false;
             ensureCmdkIndex();
             if (cmdkIndex) { runCmdkSearch(); }
             window.setTimeout(function () { if (cmdkInput && cmdkInput.focus) { cmdkInput.focus(); cmdkInput.select(); } }, 20);
