@@ -682,7 +682,7 @@
           return function () {
             try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {} savedChecks[itemKey] = !!boxEl.checked;
             if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); }
-            try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); stat.dataset.saveFailed=''; } catch (_) { stat.dataset.saveFailed='1'; }
+            try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); stat.dataset.saveFailed=''; } catch (_) { stat.dataset.saveFailed='1'; boxEl.checked = !boxEl.checked; if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); } }
             updateStat();
           };
         })(key, cb, lblEl));
