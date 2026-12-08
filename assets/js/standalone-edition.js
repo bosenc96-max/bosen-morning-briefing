@@ -384,7 +384,7 @@
     if (!id || seenIds[id]) { continue; }
     var targetEl = document.getElementById(id) || node;
     var lblNode = node.matches && node.matches('section') ? (node.querySelector('h2, h3') || node) : node;
-    var lbl = (lblNode.textContent || '').replace(/\s+/g, ' ').trim();
+    var lbl = ((node.getAttribute && node.getAttribute('aria-label')) || lblNode.textContent || '').replace(/\s+/g, ' ').trim();
     if (!lbl || lbl.length > 48) { lbl = lbl.slice(0, 26) + (lbl.length > 26 ? '…' : ''); }
     if (!lbl) { continue; }
     seenIds[id] = true;
@@ -438,6 +438,9 @@
           if (vb && vbody && vbody.hidden) { vb.click(); }
         }
       }
+      var liveEl = document.getElementById(item.id) || item.el;
+      if (!liveEl || !liveEl.isConnected) { return; }
+      item.el = liveEl;
       var det = item.el.closest ? item.el.closest('details') : null;
       if (det) { det.open = true; }
       tocPop.hidden = true;
@@ -472,6 +475,43 @@
   var railAnchor = (mainEl.closest && mainEl.closest('.feat-shell')) || mainEl;
   document.body.insertBefore(rail, railAnchor);
   document.body.classList.add('ed-sp-has-rail');
+
+  // D037-108: dynamic pages (anime archive) re-render era
+  // sections; rebuild directory links from live DOM on demand.
+  window.__refreshStandaloneToc = function () {
+    var fresh = [];
+    var seen = {};
+    var nodes = mainEl.querySelectorAll('section.blk[id], section.special-col[aria-labelledby], section.filter-card[id], section.era-section[id], h2[id], h3[id^="nv-sec-"]');
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var id = node.id || node.getAttribute('aria-labelledby') || '';
+      if (!id || seen[id]) { continue; }
+      var lblNode = node.matches && node.matches('section') ? (node.querySelector('h2, h3') || node) : node;
+      var lbl = ((node.getAttribute && node.getAttribute('aria-label')) || lblNode.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!lbl) { continue; }
+      if (lbl.length > 48) { lbl = lbl.slice(0, 26) + '…'; }
+      seen[id] = true;
+      var lb = node.getAttribute && node.getAttribute('aria-labelledby');
+      if (lb) { seen[lb] = true; }
+      fresh.push({ id: id, label: lbl, el: document.getElementById(id) || node });
+    }
+    if (fresh.length < 2) { return; }
+    scroller.textContent = '';
+    tocPop.textContent = '';
+    while (rail.children.length > 1) { rail.removeChild(rail.lastChild); }
+    rTitle.textContent = '本页目录 · ' + fresh.length + ' 节';
+    linkGroups = [];
+    for (var k2 = 0; k2 < fresh.length; k2++) {
+      var b1 = makeNavLink(fresh[k2], true);
+      var b2 = makeNavLink(fresh[k2], false);
+      var b3 = makeNavLink(fresh[k2], false);
+      scroller.appendChild(b1);
+      tocPop.appendChild(b2);
+      rail.appendChild(b3);
+      linkGroups.push({ id: fresh[k2].id, el: fresh[k2].el, links: [b1, b2, b3] });
+    }
+    if (typeof runSpy === 'function') { runSpy(); }
+  };
 
   tocBtn.addEventListener('click', function () {
     var open = tocPop.hidden;

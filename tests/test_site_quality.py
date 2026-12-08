@@ -251,6 +251,9 @@ class TestSiteQuality(unittest.TestCase):
             '/*x*/\n', encoding='utf-8')
         (p / 'assets' / 'css' / 'standalone-edition.css').write_text(
             '.y{}\n', encoding='utf-8')
+        (p / 'assets' / 'fonts').mkdir(parents=True, exist_ok=True)
+        for font in ('yumeng-serif-400.woff2', 'yumeng-serif-700.woff2'):
+            (p / 'assets' / 'fonts' / font).write_bytes(b'wOF2')
         (p / 'data' / 'anime-archive.json').write_text(
             json.dumps({'items': []}), encoding='utf-8')
         for icon in ('icon-192.png', 'icon-512.png',
@@ -275,6 +278,8 @@ class TestSiteQuality(unittest.TestCase):
                      # R2-O212 required static core
                      'src/index.template.html', 'manifest.webmanifest',
                      'assets/css/flcalc.css', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css', 'data/anime-archive.json',
+                     'assets/fonts/yumeng-serif-400.woff2',
+                     'assets/fonts/yumeng-serif-700.woff2',
                      'icon-192.png', 'icon-512.png',
                      'icon-maskable-512.png', 'apple-touch-icon.png',
                      'moments-header.png']
@@ -1475,7 +1480,11 @@ class TestSiteQuality(unittest.TestCase):
         for rel in ('data/rss-extras-meta.json',
                     'build-meta/extract-manifest.json',
                     'src/index.template.html',
-                    'data/anime-archive.json', 'moments-header.png'):
+                    'data/anime-archive.json', 'moments-header.png',
+                    'assets/fonts/yumeng-serif-400.woff2',
+                    'assets/fonts/yumeng-serif-700.woff2',
+                    'assets/js/standalone-edition.js',
+                    'assets/css/standalone-edition.css'):
             with TemporaryDirectory() as d:
                 p = Path(d); self.seed(p)
                 (p / rel).unlink()

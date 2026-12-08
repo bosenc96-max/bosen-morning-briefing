@@ -69,7 +69,9 @@ function md5(bufOrStr) {
 // stays in the hash inputs, so real changes still move it.
 function normalizeStandaloneForHash(text) {
   return text.replace(/update-notice\.js\?v=[a-f0-9]+/g,
-    'update-notice.js?v=STAMP');
+      'update-notice.js?v=STAMP')
+    .replace(/standalone-edition\.(js|css)\?v=[a-f0-9]+/g,
+      'standalone-edition.$1?v=STAMP');
 }
 
 // D3：wc -l 口径。
@@ -1495,6 +1497,14 @@ function main() {
     ...extrasData.map((e) => e.html),
     ...standaloneForHash,
     ...businessInputsForHash,
+    // D037-109: fonts, PWA manifest and icons move buildVersion
+    // too -- changing them must bust caches like any other asset.
+    ...['assets/fonts/yumeng-serif-400.woff2',
+      'assets/fonts/yumeng-serif-700.woff2', 'manifest.webmanifest',
+      'favicon-32.png', 'icon-192.png', 'icon-512.png',
+      'icon-maskable-512.png', 'apple-touch-icon.png']
+      .map((rel) => rel + ':' + (fs.existsSync(path.join(ROOT, rel))
+        ? sha256(fs.readFileSync(path.join(ROOT, rel))) : 'missing')),
   ].join('\n---BOUNDARY---\n');
   const buildHash = sha256(hashInputs).slice(0, 8);
   const deployMode = IS_MONOLITH ? 'monolith' : 'split-static';
@@ -1836,6 +1846,35 @@ function main() {
     if ((txt.match(re) || []).length !== 1) fail(page + ' update-notice 版本戳必须恰好 1 处');
     const next = txt.replace(re, 'update-notice.js?v=' + updateNoticeHash);
     if (next !== txt) pendingWrites.push({ rel: page, content: next });
+  }
+  // D037-109: shared standalone js/css carry content-hash stamps
+  // on all six standalone pages (404 uses absolute paths), same
+  // pendingWrites commit; normalizeStandaloneForHash keeps the
+  // build deterministic across re-stamps.
+  const standaloneHashes = {
+    js: sha256(readUtf8('assets/js/standalone-edition.js')).slice(0, 8),
+    css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
+  };
+  for (const page of ['buffett.html','nvidia.html','specials.html',
+      'tutorial-antigravity.html','anime-archive.html','404.html']) {
+    const fp = path.join(ROOT, page);
+    if (!fs.existsSync(fp)) continue;
+    let txt = fs.readFileSync(fp, 'utf8');
+    const prior = pendingWrites.findIndex((w) => w.rel === page);
+    if (prior >= 0) txt = pendingWrites[prior].content;
+    let next = txt;
+    for (const ext of ['js', 'css']) {
+      const re = new RegExp('standalone-edition\\.' + ext + '(\\?v=[a-f0-9]+)?', 'g');
+      if ((next.match(re) || []).length !== 1) {
+        fail(page + ' standalone-edition.' + ext + ' 引用必须恰好 1 处');
+      }
+      next = next.replace(re,
+        'standalone-edition.' + ext + '?v=' + standaloneHashes[ext]);
+    }
+    if (next !== txt) {
+      if (prior >= 0) pendingWrites[prior].content = next;
+      else pendingWrites.push({ rel: page, content: next });
+    }
   }
   // D11：替换后不得残留任何 {{...}} 占位符。
   if (compiledHtml.includes('{{')) {
