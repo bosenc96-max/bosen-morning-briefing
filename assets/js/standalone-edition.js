@@ -11,11 +11,11 @@
   var file = pathName.split('/').pop() || '';
   var pageType = 'specials';
   var pageLabel = '精选特刊';
-  if (/buffett/i.test(file)) { pageType = 'buffett'; pageLabel = '人物特稿'; }
+  if (/404/i.test(file) || !document.querySelector('header.masthead')) { pageType = '404'; pageLabel = '未找到页面'; }
+  else if (/buffett/i.test(file)) { pageType = 'buffett'; pageLabel = '人物特稿'; }
   else if (/nvidia/i.test(file)) { pageType = 'nvidia'; pageLabel = '事件深读'; }
   else if (/tutorial/i.test(file)) { pageType = 'tutorial'; pageLabel = '实战手册'; }
   else if (/anime/i.test(file)) { pageType = 'anime'; pageLabel = '追番档案'; }
-  else if (/404/i.test(file) || !document.querySelector('header.masthead')) { pageType = '404'; pageLabel = '未找到页面'; }
   root.setAttribute('data-ed-page', pageType);
 
   var is404 = pageType === '404';
