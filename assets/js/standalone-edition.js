@@ -371,7 +371,7 @@
   if (is404) { return; }
   var mainEl = document.querySelector('main');
   if (!mainEl) { return; }
-  var rawTargets = mainEl.querySelectorAll('section.blk[id], section.special-col[aria-labelledby], h2[id], h3[id^="nv-sec-"]');
+  var rawTargets = mainEl.querySelectorAll('section.blk[id], section.special-col[aria-labelledby], section.filter-card[id], section.era-section[id], h2[id], h3[id^="nv-sec-"]');
   var headings = [];
   var seenIds = {};
   for (var h = 0; h < rawTargets.length; h++) {
