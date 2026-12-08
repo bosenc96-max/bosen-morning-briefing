@@ -229,6 +229,33 @@ body.ed-sp-ready .masthead .mast-inner {
 }
 .ed-sp-icon-btn:focus-visible { outline: 2px solid var(--mint); outline-offset: -2px; }
 .ed-sp-cat-btn { color: var(--ink); padding: 0 10px; }
+.ed-sp-back-btn {
+  text-decoration: none !important;
+  color: var(--ink-2) !important;
+  padding: 0 10px;
+  gap: 5px;
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+.ed-sp-back-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink) !important;
+}
+.ed-sp-ctrl-sep {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: var(--line-strong);
+  margin: 0 4px;
+  flex: 0 0 auto;
+}
+.ed-sp-back-short { display: none; }
+@media (max-width: 640px) {
+  .ed-sp-back-btn { padding: 0 8px; gap: 4px; }
+  .ed-sp-back-full { display: none; }
+  .ed-sp-back-short { display: inline; }
+  .ed-sp-ctrl-sep { margin: 0 2px; }
+}
 
 /* =========================================================================
    Layer 2: Sticky Hairline Page Chapter Bar (Mobile/Tablet <1280px)
@@ -432,6 +459,25 @@ body.ed-sp-ready .masthead .mast-inner {
     background: var(--surface-2);
     color: var(--ink);
     font-weight: 700;
+  }
+  .ed-sp-rail-foot {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .ed-sp-rail a.ed-sp-rail-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-left: 0;
+    border-radius: var(--radius-sm);
+    padding: 7px 8px;
+  }
+  .ed-sp-rail a.ed-sp-rail-back:hover {
+    background: var(--surface-2);
+    color: var(--ink);
   }
 }
 

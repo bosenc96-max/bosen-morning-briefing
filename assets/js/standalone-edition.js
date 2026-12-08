@@ -97,8 +97,43 @@
   brandWrap.appendChild(brandA);
   brandWrap.appendChild(tagSp);
 
+  var backCfg = null;
+  if (!is404) {
+    if (pageType === 'buffett' || pageType === 'nvidia' || pageType === 'tutorial') {
+      backCfg = { href: base + 'specials.html', desktop: '精选特刊', full: '返回精选特刊' };
+    } else if (pageType === 'anime') {
+      backCfg = { href: base + 'index.html#anime', desktop: '番影留帧', full: '返回番影留帧' };
+    } else {
+      backCfg = { href: base + 'index.html', desktop: '晨间简报', full: '返回晨间简报' };
+    }
+  }
+  var ICON_BACK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+
   var ctrls = document.createElement('div');
   ctrls.className = 'ed-sp-controls';
+
+  if (backCfg) {
+    var backA = document.createElement('a');
+    backA.className = 'ed-sp-icon-btn ed-sp-back-btn';
+    backA.href = backCfg.href;
+    backA.setAttribute('aria-label', backCfg.full);
+    backA.title = backCfg.full;
+    backA.insertAdjacentHTML('beforeend', ICON_BACK);
+    var backFull = document.createElement('span');
+    backFull.className = 'ed-sp-back-full';
+    backFull.textContent = backCfg.desktop;
+    var backShort = document.createElement('span');
+    backShort.className = 'ed-sp-back-short';
+    backShort.textContent = '返回';
+    backA.appendChild(backFull);
+    backA.appendChild(backShort);
+    ctrls.appendChild(backA);
+
+    var sep = document.createElement('span');
+    sep.className = 'ed-sp-ctrl-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    ctrls.appendChild(sep);
+  }
 
   themeBtnEl = document.createElement('button');
   themeBtnEl.type = 'button';
@@ -460,6 +495,21 @@
     rail.appendChild(a3);
     linkGroups.push({ id: headings[k].id, el: headings[k].el, links: [a1, a2, a3] });
   }
+  var railFoot = null;
+  if (backCfg) {
+    railFoot = document.createElement('div');
+    railFoot.className = 'ed-sp-rail-foot';
+    var railBack = document.createElement('a');
+    railBack.className = 'ed-sp-rail-back';
+    railBack.href = backCfg.href;
+    railBack.insertAdjacentHTML('beforeend', ICON_BACK);
+    var railBackTxt = document.createElement('span');
+    railBackTxt.textContent = backCfg.full;
+    railBack.appendChild(railBackTxt);
+    railFoot.appendChild(railBack);
+    rail.appendChild(railFoot);
+  }
+
   subbar.appendChild(scroller);
   subbar.appendChild(tocBtn);
   mast.parentNode.insertBefore(subbar, mast.nextSibling);
@@ -502,6 +552,7 @@
       rail.appendChild(b3);
       linkGroups.push({ id: fresh[k2].id, el: fresh[k2].el, links: [b1, b2, b3] });
     }
+    if (railFoot) { rail.appendChild(railFoot); }
     if (typeof runSpy === 'function') { runSpy(); }
   };
 
