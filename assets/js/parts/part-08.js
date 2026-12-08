@@ -36,7 +36,7 @@
         function syncSiteTheme() {
           var saved = null;
           try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
-          var dark = saved ? saved === 'dark'
+          var dark = (saved === 'dark' || saved === 'light') ? saved === 'dark'
             : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           root.classList.toggle('dark', dark);
           root.classList.toggle('light', !dark);

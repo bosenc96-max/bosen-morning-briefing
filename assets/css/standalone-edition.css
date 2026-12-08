@@ -916,6 +916,7 @@ html[data-ed-page="nvidia"] .brk-quote {
   html { scroll-behavior: auto; }
 }
 @media print {
+  html, body { background: #fff !important; color: #111 !important; --ink: #111 !important; --bg: #fff !important; --paper: #fff !important; --muted: #444 !important; --line: #ccc !important; }
   .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat, .ed-sync-panel { display: none !important; }
   body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
 }

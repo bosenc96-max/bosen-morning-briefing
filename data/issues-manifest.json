@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-847c1283",
+  "buildVersion": "v6-a-63fca688",
   "deployMode": "split-static",
   "totalIssues": 38,
   "issues": [
@@ -624,7 +624,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "90a4f40f504bd424ced5accad8267fa6f020e1afc45a6be6beaa388af224b1e7"
+      "sha256": "2c11a0142c97dfb9e0b551c5ae0cc0f17e37df3026517d3230bd8ab5dec37d5c"
     },
     {
       "issueId": "031",
@@ -687,7 +687,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "76d3edbf3e9ff7c69522fdf6ea3400b9d18fac40e5fd029f4aed6d0068fd39d9"
+      "sha256": "edcea3a5910f824def77afb85179d1fb8ce9405c27ffd32ba351e77bd1932569"
     },
     {
       "issueId": "032",
@@ -750,7 +750,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "cd3d0bb73172e14f43381139a7d549c6d71e2a066eab750e38ed216e1596db7d"
+      "sha256": "d388e778bd5010d0e6308ce789fb807c3df4d11d2a446ed2b2b55acddecbc5a8"
     },
     {
       "issueId": "033",
@@ -2393,7 +2393,7 @@
       "anchors": [
         "view-about"
       ],
-      "sha256": "8c0c700cd195a24ee28b062f6b465cfa9abd41ef21a79af337edb5c868bbd8ba"
+      "sha256": "2845d2dec79c4c8bb26ea4e35b7140c8a52e7708ccb662da82b78c23c863d709"
     }
   ]
 }

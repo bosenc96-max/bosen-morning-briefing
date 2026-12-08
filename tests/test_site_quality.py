@@ -66,6 +66,7 @@ class TestSiteQuality(unittest.TestCase):
             f'<script src="assets/js/search.js"></script>'
             f'<script src="assets/js/update-notice.js?v={NOTICE_STAMP}"></script>',
             head=f'<meta name="build-version" content="{VERSION}" />'
+                 f'<link rel="canonical" href="{SITE}"><meta property="og:url" content="{SITE}">'
                  '<link rel="stylesheet" href="assets/css/main.css">')
         (p / 'index.html').write_text(index, encoding='utf-8')
         for name in STANDALONE:
@@ -74,7 +75,7 @@ class TestSiteQuality(unittest.TestCase):
                 # O206 seed: card special pages match the whitelist.
                 # O225 seed: dropdown items/head count/column cards and
                 # per-column counts all reconcile (2 total, 1 per col).
-                body += ('<div id="list"></div>'
+                body += ('<div id="list"></div><span id="cat-biography"></span><span id="cat-events"></span>'
                          '<div class="special-dropdown-head">'
                          '<span>精选特刊</span><span>共 2 篇</span></div>'
                          '<a class="special-item" role="menuitem" '
@@ -100,7 +101,7 @@ class TestSiteQuality(unittest.TestCase):
                 # R2-O214: carrier pages carry exactly one stamp.
                 body += (f'<script src="assets/js/update-notice.js'
                          f'?v={NOTICE_STAMP}"></script>')
-            (p / name).write_text(page(name, body), encoding='utf-8')
+            (p / name).write_text(page(name, body, head=f'<link rel="canonical" href="{SITE}{name}"><meta property="og:url" content="{SITE}{name}">'), encoding='utf-8')
         # R2-O303 seed: shared anchor baseline matching the seeded
         # tutorial headings above.
         (p / 'tests' / 'fixtures').mkdir(parents=True, exist_ok=True)
@@ -117,7 +118,7 @@ class TestSiteQuality(unittest.TestCase):
         (p / 'favicon-32.png').write_bytes(b'\x89PNG\r\n')
         (p / 'feed.xml').write_text(RSS, encoding='utf-8')
         (p / 'sitemap.xml').write_text(sitemap(SITEMAP_ENTRIES), encoding='utf-8')
-        (p / 'robots.txt').write_text('User-agent: *\nAllow: /', encoding='utf-8')
+        (p / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
         (p / 'assets' / 'js').mkdir(parents=True)
         (p / 'assets' / 'css').mkdir(parents=True)
         (p / 'assets' / 'js' / 'app.js').write_text(
@@ -243,8 +244,19 @@ class TestSiteQuality(unittest.TestCase):
             '<a class="special-item" role="menuitem" '
             'href="nvidia.html">n</a>'
             '</body></html>', encoding='utf-8')
-        (p / 'manifest.webmanifest').write_text(
-            json.dumps({'name': 'T'}), encoding='utf-8')
+        import struct as _struct
+        for _icon, _sz in (('icon-192.png', 192), ('icon-512.png', 512),
+                           ('icon-maskable-512.png', 512)):
+            (p / _icon).write_bytes(b'\x89PNG\r\n\x1a\n' + b'\x00\x00\x00\rIHDR'
+                                    + _struct.pack('>II', _sz, _sz) + b'\x08\x06\x00\x00\x00')
+        (p / 'manifest.webmanifest').write_text(json.dumps({
+            'name': 'T', 'start_url': '.', 'scope': '.',
+            'icons': [{'src': 'icon-192.png', 'sizes': '192x192'},
+                      {'src': 'icon-512.png', 'sizes': '512x512'},
+                      {'src': 'icon-maskable-512.png', 'sizes': '512x512',
+                       'purpose': 'maskable'}],
+            'shortcuts': [{'name': 's', 'url': 'specials.html'}]}),
+            encoding='utf-8')
         (p / 'assets' / 'css' / 'flcalc.css').write_text(
             '.x{}\n', encoding='utf-8')
         (p / 'assets' / 'js' / 'standalone-edition.js').write_text(
@@ -256,9 +268,7 @@ class TestSiteQuality(unittest.TestCase):
             (p / 'assets' / 'fonts' / font).write_bytes(b'wOF2')
         (p / 'data' / 'anime-archive.json').write_text(
             json.dumps({'items': []}), encoding='utf-8')
-        for icon in ('icon-192.png', 'icon-512.png',
-                     'icon-maskable-512.png', 'apple-touch-icon.png',
-                     'moments-header.png'):
+        for icon in ('apple-touch-icon.png', 'moments-header.png'):
             (p / icon).write_bytes(b'\x89PNG\r\n')
         self.refresh_integrity(p)
         self.refresh_report(p)

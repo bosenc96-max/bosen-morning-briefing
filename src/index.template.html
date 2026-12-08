@@ -53,7 +53,7 @@
       (function () {
         var saved = null;
         try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
-        var dark = saved ? saved === 'dark'
+        var dark = (saved === 'dark' || saved === 'light') ? saved === 'dark'
           : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.add(dark ? 'dark' : 'light');
       })();
