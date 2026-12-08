@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-21567f5b";
+window.__SEARCH_JS_VERSION__ = "v6-a-008a7aba";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3914,7 +3914,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-21567f5b";
           syncMarginRailFn = function () {
             if (!marginRail) { return; }
             var panel = getActiveIssuePanel();
-            if (!panel || !panel.querySelector('section.blk[id]')) {
+            var otherView = document.querySelector('#view-breaking:not([hidden]), #view-weekly:not([hidden]), #view-archive:not([hidden]), #view-collections:not([hidden]), #view-anime:not([hidden]), #view-agent:not([hidden]), #view-about:not([hidden])');
+            if (otherView || !panel || !panel.querySelector('section.blk[id]')) {
               marginRail.hidden = true;
               return;
             }
@@ -4057,6 +4058,11 @@ window.__SEARCH_JS_VERSION__ = "v6-a-21567f5b";
 
 
           syncMarginRailFn();
+          if (typeof MutationObserver === 'function') {
+            var viewObs = new MutationObserver(function () { syncMarginRailFn(); });
+            var viewIds = ['view-latest','view-breaking','view-weekly','view-archive','view-collections','view-anime','view-agent','view-about'];
+            for (var vi = 0; vi < viewIds.length; vi++) { var vv = document.getElementById(viewIds[vi]); if (vv) { viewObs.observe(vv, { attributes: true, attributeFilter: ['hidden'] }); } }
+          }
           onBroadsheetScroll();
         }
 
