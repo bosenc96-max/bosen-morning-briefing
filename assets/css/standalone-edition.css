@@ -376,6 +376,37 @@ body.ed-sp-ready .masthead .mast-inner {
   body.ed-sp-has-rail > footer {
     grid-column: 1 / -1;
   }
+  html[data-ed-page="anime"] body.ed-sp-has-rail {
+    max-width: 1220px;
+    grid-template-columns: 224px minmax(0, 1fr);
+    column-gap: 36px;
+  }
+  html[data-ed-page="anime"] body.ed-sp-has-rail > .masthead .ed-sp-bar-inner {
+    max-width: 1172px;
+  }
+  html[data-ed-page="anime"] body.ed-sp-has-rail > .feat-shell {
+    grid-column: 2;
+    grid-row: 2;
+    display: block;
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  html[data-ed-page="anime"] body.ed-sp-has-rail > .feat-shell > main.feat {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 28px 0 48px;
+  }
+  html[data-ed-page="anime"] body.ed-sp-has-rail > footer.feat-foot {
+    grid-column: 2;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 48px;
+  }
   .ed-sp-rail-title {
     font-size: 11px;
     font-weight: 800;
@@ -565,13 +596,22 @@ html[data-ed-page="tutorial"] .tut table {
 
 /* 4. specials.html & anime-archive.html — Almanac Ledger (历书账本) */
 html[data-ed-page="specials"] .special-card,
-html[data-ed-page="anime"] .blk,
 html[data-ed-page="anime"] .filter-card,
-html[data-ed-page="anime"] .core-card {
+html[data-ed-page="anime"] .core-card,
+html[data-ed-page="anime"] .pick-card,
+html[data-ed-page="anime"] .kpi-card,
+html[data-ed-page="anime"] .dash-panel {
   background: var(--surface) !important;
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-sm) !important;
   box-shadow: none !important;
+}
+html[data-ed-page="anime"] .kpi-card--accent,
+html[data-ed-page="anime"] .core-card {
+  border-top: 3px solid var(--accent) !important;
+}
+html[data-ed-page="anime"] .kpi-card--mint {
+  border-top: 3px solid var(--mint) !important;
 }
 html[data-ed-page="specials"] .special-col {
   border-top: 2px solid var(--ink);

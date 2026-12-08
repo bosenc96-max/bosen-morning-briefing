@@ -85,7 +85,7 @@
         color-scheme: light dark;
         --radius: 12px;
         --radius-sm: 6px;
-        --read-w: 880px;
+        --read-w: 920px;
         --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
         --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -99,6 +99,7 @@
         --mint: #68a895; --mint-soft: #1c2c28;
         --gold: #d4ad4e; --gold-soft: #2d281a;
         --blue: #6b9bc7; --blue-soft: #1d2935;
+        --plum: #a88bc0; --slate: #8c96a2;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
         --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
       }
@@ -111,6 +112,7 @@
         --mint: #2c6b5b; --mint-soft: #e7f2ef;
         --gold: #8a640f; --gold-soft: #f5edd7;
         --blue: #224f77; --blue-soft: #e9eff5;
+        --plum: #6c4f7d; --slate: #5c6670;
         --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
         --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
       }
@@ -164,22 +166,22 @@
 
       /* ---------- Page shell & left directory rail ---------- */
       .page-rail { display: none; }
-      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 38px 28px 56px; }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 56px; }
       @media (min-width: 1200px) {
-        .feat-shell {
+        body:not(.ed-sp-ready) .feat-shell {
           max-width: calc(236px + var(--read-w) + 96px);
           margin: 0 auto; padding: 0 28px;
           display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
           column-gap: 44px; align-items: start; justify-content: center;
         }
-        .feat-shell > .page-rail {
+        body:not(.ed-sp-ready) .feat-shell > .page-rail {
           display: block; grid-column: 1;
           position: sticky; top: 20px;
           max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
           padding: 10px 14px 18px; margin-top: 38px;
           border-left: 1px solid var(--line); scrollbar-width: thin;
         }
-        .feat-shell > main.feat {
+        body:not(.ed-sp-ready) .feat-shell > main.feat {
           grid-column: 2; max-width: none; width: 100%; margin: 0;
           padding-left: 0; padding-right: 0;
         }
@@ -350,21 +352,23 @@
       .fmt-c1 { background: var(--mint); }
       .fmt-c2 { background: var(--gold); }
       .fmt-c3 { background: var(--blue); }
+      .fmt-c4 { background: var(--plum); }
+      .fmt-c5 { background: var(--slate); }
       .fmt-list { display: flex; flex-direction: column; gap: 11px; }
       .fmt-row {
         display: flex; align-items: center; justify-content: space-between;
-        gap: 10px; font-size: 13.5px; padding: 6px 8px;
+        gap: 12px; font-size: 13.5px; padding: 7px 10px;
         background: var(--bg); border-radius: var(--radius-sm);
       }
-      .fmt-left { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; color: var(--ink); }
+      .fmt-left { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; color: var(--ink); min-width: 0; white-space: nowrap; }
       .fmt-dot { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
-      .fmt-num { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .fmt-num { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; flex: 0 0 auto; }
 
       /* ---------- ② Filter & View Mode Toolbar ---------- */
       .filter-card {
         background: var(--surface); border: 1px solid var(--line);
-        border-radius: var(--radius); padding: 20px 22px;
-        box-shadow: var(--shadow); margin-bottom: 30px; scroll-margin-top: 20px;
+        border-radius: var(--radius); padding: 22px 24px;
+        box-shadow: var(--shadow); margin-bottom: 44px; scroll-margin-top: 20px;
       }
       .filter-row {
         display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
@@ -710,7 +714,7 @@
 <meta name="twitter:description" content="覆盖 1970s–2020s 共 658 部完整追番记录的聚合统计大盘，搭配镇馆之作与四年代优选长廊。雨梦 · 朝间读物。">
 <meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
 <style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
-    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=26a7bf40">
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=f2198d14">
 </head>
 <body>
 <header class="masthead">
@@ -1149,7 +1153,7 @@
     var listHtml = '';
     for (var fi = 0; fi < fmtList.length; fi++) {
       var fItem = fmtList[fi];
-      var cls = 'fmt-c' + (fi % 4);
+      var cls = 'fmt-c' + (fi % 6);
       var share = fmtSum ? ((fItem.count / fmtSum) * 100) : 0;
       stackHtml += '<span class="stack-seg ' + cls + '" style="width:' + share.toFixed(2) + '%" title="' + esc(fItem.label) + ' ' + esc(fItem.count) + ' 部"></span>';
       listHtml += ''
@@ -1799,6 +1803,6 @@
   window.AnimeArchive.reload();
 })();
 </script>
-    <script src="assets/js/standalone-edition.js?v=a79657cd" defer></script>
+    <script src="assets/js/standalone-edition.js?v=50dfd125" defer></script>
 </body>
 </html>

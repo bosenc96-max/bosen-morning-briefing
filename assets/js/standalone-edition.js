@@ -732,7 +732,7 @@
   /* Anime Archive: Compact / Detailed view density toggle */
   if (pageType === 'anime') {
     var filterRow = mainEl.querySelector('.filter-row');
-    if (filterRow && !document.getElementById('ed-anime-density')) {
+    if (filterRow && !mainEl.querySelector('.view-switch') && !document.getElementById('ed-anime-density')) {
       var dBar = document.createElement('div');
       dBar.id = 'ed-anime-density';
       dBar.className = 'ed-sp-density-bar';
