@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-479d380e";
+window.__SEARCH_JS_VERSION__ = "v6-a-21567f5b";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3962,7 +3962,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-479d380e";
               subEl.hidden = true;
               return;
             }
-            var subNodes = activeSec.querySelectorAll('h3, .fin-title');
+            var subNodes = activeSec.querySelectorAll('h3, .fin-title, .sub-head');
+            if (!subNodes.length) { subNodes = activeSec.querySelectorAll('.ttl, .card-kicker, .flash-head'); }
+            if (!subNodes.length) { subNodes = activeSec.querySelectorAll('.mod ol > li > b, .mod ul > li > b, ol > li > b'); }
+            if (!subNodes.length) { subNodes = activeSec.querySelectorAll('p > b, p > strong'); }
             var items = [];
             for (var s = 0; s < subNodes.length && items.length < 5; s++) {
               var txt = (subNodes[s].textContent || '').replace(/\s+/g, ' ').trim();
