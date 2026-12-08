@@ -298,7 +298,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(done, copyFail); } else { copyFail(); }
     });
     body.querySelector('.ed-sync-import').addEventListener('click', function () {
-      var res = importCode(inInp.value);
+      var res = importCode(inInp.value); if (res.ok && window.__refreshTutChecks) { window.__refreshTutChecks(); }
       statEl.textContent = res.msg;
       statEl.className = 'ed-sync-status ' + (res.ok ? 'is-ok' : 'is-err');
     });
@@ -688,6 +688,11 @@
         })(key, cb, lblEl));
       }
       updateStat();
+      window.__refreshTutChecks = function () {
+        var sc = {}; try { sc = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {}
+        for (var ri = 0; ri < allChecks.length; ri++) { allChecks[ri].checked = !!sc['tc-' + ri]; var rl = allChecks[ri].closest('label.tut-check'); if (rl) { rl.classList.toggle('is-done', !!allChecks[ri].checked); } }
+        updateStat();
+      };
     }
   }
 

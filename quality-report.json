@@ -1,8 +1,8 @@
 {
   "result": "pass",
   "buildVersion": "v6-a-dcca242e",
-  "generatedAt": "2026-12-08T05:02:57+00:00",
-  "integrityManifestSha256": "38acc104829c7cc842dcdfac80739ce8d759c21bd900055448f9011385574851",
+  "generatedAt": "2026-12-08T05:08:48+00:00",
+  "integrityManifestSha256": "dd263d4d0f1975c55faef5e6d4a54f4cdbb2b3cc346e19e38e62232118fa6102",
   "checkerSha256": "445137dbdb23676f8e1056ae6c912056b1da0e6eb4bc324854ae2fd3e6452837",
   "failures": [],
   "warnings": [],
@@ -30,7 +30,7 @@
     "weeks_checked": 7,
     "search_entries_cross_checked": 1132,
     "derived_data_mismatches": 0,
-    "integrity_files_checked": 139
+    "integrity_files_checked": 175
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }
