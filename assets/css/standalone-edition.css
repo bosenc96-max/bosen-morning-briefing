@@ -592,7 +592,7 @@ html[data-ed-page="404"] main {
 /* Mobile 360/390/412 overflow safety */
 @media (max-width: 640px) {
   .ed-sp-brand-tag { display: none; }
-  .page-fab { display: none !important; }
+  body.ed-sp-ready .page-fab { display: none !important; } /* D037-116: only hide after shared script init; JS failure keeps original fab */
   main, article, section, pre, code, table, p, li {
     max-width: 100%;
     overflow-wrap: anywhere;
