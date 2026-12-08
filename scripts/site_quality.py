@@ -161,8 +161,9 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
 import sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
@@ -219,6 +220,10 @@ class SiteParser(HTMLParser):
         self.asset_refs = []
         self.dup_attrs = []
         self.blank_no_noopener = []
+        self.canonicals = []
+        self.og_urls = []
+        self.og_images = []
+        self.aria_refs = []
 
     def handle_starttag(self, tag, attrs):
         names = [k for k, _ in attrs]
@@ -260,6 +265,15 @@ class SiteParser(HTMLParser):
             self.in_title = True
         if tag == 'h1':
             self.masthead = True
+        if tag == 'link' and 'canonical' in (attrs.get('rel') or '').lower().split():
+            self.canonicals.append(attrs.get('href') or '')
+        if tag == 'meta' and (attrs.get('property') or '').lower() == 'og:url':
+            self.og_urls.append(attrs.get('content') or '')
+        if tag == 'meta' and (attrs.get('property') or '').lower() == 'og:image':
+            self.og_images.append(attrs.get('content') or '')
+        for _aa in ('aria-controls', 'aria-labelledby', 'aria-describedby'):
+            for _tok in (attrs.get(_aa) or '').split():
+                self.aria_refs.append((_aa, _tok))
         if 'id' in attrs:
             self.ids.append(attrs['id'])
         if tag == 'a' and 'href' in attrs:
@@ -1483,11 +1497,11 @@ def inspect(root, verify_report=True):
                             else:
                                 pubdates.append(dt.astimezone(timezone.utc))
                 if len(links) != len(set(links)):
-                    warn('rss_duplicate_links', 'Duplicate RSS item links')
+                    fail('rss_duplicate_links', 'Duplicate RSS item links')
                 if guids and len(guids) != len(set(guids)):
                     fail('rss_duplicate_guids', 'Duplicate RSS GUIDs')
                 if len(guids) < len(items):
-                    warn('rss_missing_guids', f'{len(items) - len(guids)} RSS items lack GUID')
+                    fail('rss_missing_guids', f'{len(items) - len(guids)} RSS items lack GUID')
                 if missing_pubdates:
                     fail('rss_missing_pubdate',
                          f'{missing_pubdates} RSS items lack pubDate')
@@ -1793,8 +1807,24 @@ def inspect(root, verify_report=True):
     broken_anchors = []
     unsafe_refs = []
     blank_no_noopener = []
+    aria_missing = []
+    aria_checked = 0
     for name, pg, kind in pages:
         own_ids = set(pg.ids)
+        if kind in ('index', 'standalone') and name != '404.html':
+            expected = SITE_BASE_URL if kind == 'index' else SITE_BASE_URL + name
+            if pg.canonicals != [expected]:
+                fail('canonical_mismatch', name + ' canonical ' + repr(pg.canonicals) + ' != ' + expected)
+            if pg.og_urls != [expected]:
+                fail('og_url_mismatch', name + ' og:url ' + repr(pg.og_urls) + ' != ' + expected)
+            for _img in pg.og_images:
+                if not _img.startswith(SITE_BASE_URL) or not (root / _img[len(SITE_BASE_URL):].split('#')[0].split('?')[0]).is_file():
+                    fail('og_image_missing', name + ' og:image ' + repr(_img))
+        allowed = own_ids if kind == 'standalone' else (own_ids | set(fragment_id_owner) if kind == 'index' else own_ids | ids)
+        for _attr, _tok in pg.aria_refs:
+            aria_checked += 1
+            if _tok not in allowed:
+                aria_missing.append(name + ' ' + _attr + '=' + _tok)
         blank_no_noopener.extend(name + ' -> ' + h
                                  for h in pg.blank_no_noopener)
         for ref in pg.resources:
@@ -1965,6 +1995,10 @@ def inspect(root, verify_report=True):
              + ', '.join(sorted(set(cdn_refs))[:10]))
     stats['external_cdn_assets'] = len(cdn_refs)
 
+    stats['aria_refs_checked'] = aria_checked
+    if aria_missing:
+        fail('aria_ref_missing', f'{len(aria_missing)} ARIA refs point at missing ids; examples: ' + ', '.join(aria_missing[:10]))
+
     # robots.txt content, not mere existence.
     robots = root / 'robots.txt'
     if robots.is_file():
@@ -1973,6 +2007,57 @@ def inspect(root, verify_report=True):
             fail('robots_empty', 'robots.txt is empty')
         elif re.search(r'(?im)^\s*Disallow:\s*/\s*$', txt):
             fail('robots_disallow_all', 'robots.txt disallows the whole site')
+        sitemaps = [ln.split('#', 1)[0].split(':', 1)[1].strip() for ln in txt.splitlines() if re.match(r'(?i)^\s*sitemap\s*:', ln.split('#', 1)[0])]
+        if sitemaps != [SITE_BASE_URL + 'sitemap.xml']:
+            fail('robots_bad_sitemap', 'robots.txt Sitemap ' + repr(sitemaps))
+
+    manifest = root / 'manifest.webmanifest'
+    if manifest.is_file():
+        try:
+            mani = json.loads(manifest.read_text(encoding='utf-8'))
+        except (OSError, UnicodeError, json.JSONDecodeError) as e:
+            fail('pwa_manifest_invalid', str(e)); mani = None
+        if isinstance(mani, dict):
+            base = SITE_BASE_URL + 'manifest.webmanifest'
+            start = urljoin(base, mani.get('start_url') or '')
+            scope = urljoin(base, mani.get('scope') or '.')
+            if not start.startswith(SITE_BASE_URL):
+                fail('pwa_bad_start_url', 'start_url outside site: ' + start)
+            else:
+                rel = start[len(SITE_BASE_URL):].split('#')[0].split('?')[0] or 'index.html'
+                if not (root / rel).is_file():
+                    fail('pwa_bad_start_url', 'start_url file missing: ' + rel)
+            if not scope.startswith(SITE_BASE_URL) or not start.startswith(scope):
+                fail('pwa_bad_scope', 'scope ' + scope + ' does not contain start_url ' + start)
+            for sc in mani.get('shortcuts') or []:
+                u = urljoin(base, (sc or {}).get('url') or '')
+                rel = u[len(SITE_BASE_URL):].split('#')[0].split('?')[0] if u.startswith(SITE_BASE_URL) else None
+                if rel == '': rel = 'index.html'
+                if not rel or not (root / rel).is_file():
+                    fail('pwa_bad_shortcut', 'shortcut url invalid: ' + u)
+            icons = mani.get('icons')
+            if not isinstance(icons, list) or not icons:
+                fail('pwa_bad_icon', 'manifest icons missing')
+            else:
+                actual_sizes = []
+                for ic in icons:
+                    src = (ic or {}).get('src') or ''
+                    if '://' in src or src.startswith('//') or '..' in src.split('/'):
+                        fail('pwa_bad_icon', 'icon src invalid: ' + src); continue
+                    f = root / src.lstrip('/')
+                    if not f.is_file():
+                        fail('pwa_bad_icon', 'icon file missing: ' + src); continue
+                    data = f.read_bytes()[:24]
+                    if data[:8] == b'\x89PNG\r\n\x1a\n' and len(data) >= 24:
+                        w, h = struct.unpack('>II', data[16:24]); actual_sizes.append((w, h))
+                        declared = (ic.get('sizes') or '').split()
+                        if f'{w}x{h}' not in declared and 'any' not in declared:
+                            fail('pwa_bad_icon', f'icon {src} declared {declared} actual {w}x{h}')
+                    purpose = (ic.get('purpose') or 'any').split()
+                    if any(t not in ('any', 'maskable', 'monochrome') for t in purpose):
+                        fail('pwa_bad_icon', 'icon purpose invalid: ' + repr(purpose))
+                if actual_sizes and not (any(w >= 192 and h >= 192 for w, h in actual_sizes) and any(w >= 512 and h >= 512 for w, h in actual_sizes)):
+                    fail('pwa_bad_icon', 'icons lack 192/512 sizes: ' + repr(actual_sizes))
 
     # Current data layer JSON (data/*.json), syntax + known required
     # keys. Required-set existence was checked above (O024); this loop

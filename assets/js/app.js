@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-847c1283";
+window.__APP_JS_VERSION__ = "v6-a-63fca688";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -2202,7 +2202,7 @@ window.__APP_JS_VERSION__ = "v6-a-847c1283";
         function syncSiteTheme() {
           var saved = null;
           try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
-          var dark = saved ? saved === 'dark'
+          var dark = (saved === 'dark' || saved === 'light') ? saved === 'dark'
             : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           root.classList.toggle('dark', dark);
           root.classList.toggle('light', !dark);
@@ -5942,14 +5942,21 @@ window.__APP_JS_VERSION__ = "v6-a-847c1283";
 
         function populateMoonPlate(el) {
           if (!el || el.getAttribute('data-moon-rendered')) return;
-          var illum = parseFloat(el.getAttribute('data-illum'));
-          if (isNaN(illum)) return;
-          var phase = (el.getAttribute('data-phase') || '').trim() || '月相';
-          var age = parseFloat(el.getAttribute('data-age'));
+          var illumRaw = (el.getAttribute('data-illum') || '').trim();
+          if (!/^\d+(?:\.\d+)?$/.test(illumRaw)) return;
+          var illum = parseFloat(illumRaw);
+          if (illum < 0 || illum > 100) return;
+          var illumApprox = el.getAttribute('data-illum-approx') === '1';
+          var phase = ((el.getAttribute('data-phase') || '').trim() || '月相').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          var ageRaw = (el.getAttribute('data-age') || '').trim();
+          var age = /^\d+(?:\.\d+)?$/.test(ageRaw) ? parseFloat(ageRaw) : NaN;
+          if (!isNaN(age) && (age < 0 || age > 29.53)) age = NaN;
+          var ageApprox = el.getAttribute('data-age-approx') === '1';
           var trend = inferTrend(phase, illum, age, (el.getAttribute('data-trend') || '').trim().toLowerCase());
-          var rise = (el.getAttribute('data-rise') || '').trim();
-          var transit = (el.getAttribute('data-transit') || '').trim();
-          var mset = (el.getAttribute('data-set') || '').trim();
+          var validTime = function (v) { var m = /^(次日 |昨夜 |约 )?(\d{1,2}):(\d{2})$/.exec(v); return m && +m[2] < 24 && +m[3] < 60 ? v : ''; };
+          var rise = validTime((el.getAttribute('data-rise') || '').trim());
+          var transit = validTime((el.getAttribute('data-transit') || '').trim());
+          var mset = validTime((el.getAttribute('data-set') || '').trim());
           var cyclePct = computeCyclePct(illum, trend, age);
           var trendLabel = trend === 'waxing' ? '盈 · 渐盈' : (trend === 'waning' ? '亏 · 渐亏' : (trend === 'full' ? '望 · 满月' : '朔 · 新月'));
 
@@ -5969,11 +5976,11 @@ window.__APP_JS_VERSION__ = "v6-a-847c1283";
               '<div class="moon-meta">' +
                 '<div class="moon-eyebrow">' +
                   '<span class="moon-trend">' + trendLabel + '</span>' +
-                  (!isNaN(age) ? '<span class="moon-age">月龄 ' + age + ' 天</span>' : '') +
+                  (!isNaN(age) ? '<span class="moon-age">月龄 ' + (ageApprox ? '约 ' : '') + age + ' 天</span>' : '') +
                 '</div>' +
                 '<div class="moon-headline">' +
                   '<span class="moon-phase-name">' + phase + '</span>' +
-                  '<span class="moon-illum-wrap"><span class="moon-illum-val">' + illum + '%</span><span class="moon-illum-lbl">照亮</span></span>' +
+                  '<span class="moon-illum-wrap"><span class="moon-illum-val">' + (illumApprox ? '约 ' : '') + illum + '%</span><span class="moon-illum-lbl">照亮</span></span>' +
                 '</div>' +
                 (timesHtml ? '<div class="moon-times">' + timesHtml + '</div>' : '') +
               '</div>' +
@@ -6010,23 +6017,26 @@ window.__APP_JS_VERSION__ = "v6-a-847c1283";
             var h3 = card.querySelector('h3');
             var raw = (card.textContent || '').replace(/\s+/g, ' ');
             var rawNoHead = h3 ? raw.replace(h3.textContent || '', '') : raw;
-            var illumM = rawNoHead.match(/(?:月照|照亮)(?:比例)?(?:约)?\s*([\d.]+)%/);
+            var illumM = rawNoHead.match(/(?:月照|照亮)(?:比例)?(约)?\s*(\d+(?:\.\d+)?)%/);
             if (!illumM) continue;
             var phaseM = rawNoHead.match(/(?:月相[：:\s]+)([^，。；\s（(]+)/) ||
                          rawNoHead.match(/(新月|娥眉月|峨眉月|上弦月|盈凸月|满月|亏凸月|下弦月|残月)/);
-            var ageM = rawNoHead.match(/月龄(?:约)?\s*([\d.]+)\s*天/);
-            var riseM = rawNoHead.match(/月出\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
-            var setM = rawNoHead.match(/月落\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
-            var transM = rawNoHead.match(/上中天\s*(?:次日|约)?\s*(\d{1,2}:\d{2})/);
+            var ageM = rawNoHead.match(/月龄(约)?\s*(\d+(?:\.\d+)?)\s*天/);
+            var riseM = rawNoHead.match(/次日(?:（[^）]*）)?月出\s*(\d{1,2}:\d{2})/);
+            if (riseM) { riseM = [riseM[0], '次日', riseM[1]]; } else { riseM = rawNoHead.match(/月出\s*(次日|昨夜|约)?\s*(\d{1,2}:\d{2})/); if (riseM && riseM[1] === '昨夜') riseM = null; }
+            var setM = rawNoHead.match(/月落\s*(次日|昨夜|约)?\s*(\d{1,2}:\d{2})/);
+            var transM = rawNoHead.match(/本日无月上中天（次日\s*(\d{1,2}:\d{2})/);
+            if (transM) { transM = [transM[0], '次日', transM[1]]; } else { transM = rawNoHead.match(/上中天\s*(次日|昨夜|约)?\s*(\d{1,2}:\d{2})/); }
 
             var plate = document.createElement('div');
             plate.className = 'moon-plate';
-            plate.setAttribute('data-illum', illumM[1]);
+            plate.setAttribute('data-illum', illumM[2]);
+            if (illumM[1]) plate.setAttribute('data-illum-approx', '1');
             plate.setAttribute('data-phase', phaseM ? phaseM[1] : '月相');
-            if (ageM) plate.setAttribute('data-age', ageM[1]);
-            if (riseM) plate.setAttribute('data-rise', riseM[1]);
-            if (transM) plate.setAttribute('data-transit', transM[1]);
-            if (setM) plate.setAttribute('data-set', setM[1]);
+            if (ageM) { plate.setAttribute('data-age', ageM[2]); if (ageM[1]) plate.setAttribute('data-age-approx', '1'); }
+            if (riseM) plate.setAttribute('data-rise', (riseM[1] ? riseM[1] + ' ' : '') + riseM[2]);
+            if (transM) plate.setAttribute('data-transit', (transM[1] ? transM[1] + ' ' : '') + transM[2]);
+            if (setM) plate.setAttribute('data-set', (setM[1] ? setM[1] + ' ' : '') + setM[2]);
             if (h3 && h3.parentNode === card) {
               card.insertBefore(plate, h3.nextSibling);
             } else {

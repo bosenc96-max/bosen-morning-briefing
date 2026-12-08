@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
+window.__SEARCH_JS_VERSION__ = "v6-a-63fca688";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1516,8 +1516,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
                 if (m) { approx = '约 '; value = m[1]; std = m[2]; end = m.index + m[0].length; }
               }
               if (!m) {
-                m = txt.match(/AQI\s*峰值\s*(\d+(?:\.\d+)?)/);
-                if (m) { label = 'AQI 峰值'; value = m[1]; end = m.index + m[0].length; }
+                m = txt.match(/AQI\s*(峰值|最高值|最大值)\s*(\d+(?:\.\d+)?)/);
+                if (m) { label = 'AQI ' + m[1]; value = m[2]; end = m.index + m[0].length; }
               }
               if (!m) {
                 m = txt.match(new RegExp(STD + '\\s*AQI\\s*报\\s*(\\d+(?:\\.\\d+)?)'));
@@ -1532,6 +1532,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
                  standard than the face value's (or any stated standard
                  when the face value states none). Same-standard second
                  sources keep the existing first-value-only behaviour. */
+              var qualM = (txt.slice(Math.max(0, m.index - 16), m.index) + ' ' + txt.slice(end, end + 32)).match(/(过去24小时|24小时|日均|均值|最大值|截至\d{1,2}:\d{2}|\d{1,2}:\d{2}\s*时刻值|今晨|午后)/);
+              if (qualM && label.indexOf('峰值') < 0) { face += '（' + qualM[1].replace(/\s+/g, '') + '）'; }
               var rest = txt.slice(end);
               var alt = rest.match(new RegExp(STD + '\\s*AQI\\s*(?:报\\s*)?(约\\s*)?(\\d+(?:\\.\\d+)?)')) ||
                         rest.match(new RegExp(STD + '\\s*(约\\s*)(\\d+(?:\\.\\d+)?)')) ||
@@ -1568,6 +1570,30 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
                harden into an exact figure on the face. Any contributing
                entry stated with 约 marks the merged range. */
             if (pm[2]) { approxByLabel[pm[1]] = true; }
+          }
+          {
+            var clauseRe = /(降水概率|降雪概率)((?:(?!降水概率|降雪概率)[^。；，,）)])*)/g, cm, invalidLabels = {};
+            while ((cm = clauseRe.exec(cond)) !== null) {
+              sawProb = true;
+              var rest = cm[2].split(/降水概率|降雪概率/)[0];
+              var vals = [], invalid = false, seg;
+              var segRe = /^\s*(约|仅)?\s*(?:\d{1,2}:\d{2}\s*起?|\d+\s*[–—\-~～]\s*\d+\s*时\s*起?|\d+\s*时\s*起?)?\s*(\d+(?:\.\d+)?)\s*%(?:\s*[–—\-~～至]\s*(\d+(?:\.\d+)?)\s*%?)?|^\s*(约|仅)?\s*(?:\d{1,2}:\d{2}\s*起?|\d+\s*[–—\-~～]\s*\d+\s*时\s*起?|\d+\s*时\s*起?)?\s*(\d+(?:\.\d+)?)\s*[–—\-~～至]\s*(\d+(?:\.\d+)?)\s*%/;
+              while ((seg = segRe.exec(rest)) !== null) {
+                var a = Number(seg[2] !== undefined ? seg[2] : seg[5]);
+                var b = Number(seg[3] !== undefined ? seg[3] : (seg[6] !== undefined ? seg[6] : a));
+                if (a >= 0 && a <= 100 && b >= 0 && b <= 100 && a <= b) { vals.push(a, b); } else { invalid = true; }
+                if (seg[1] === '约' || seg[4] === '约') { approxByLabel[cm[1]] = true; }
+                rest = rest.slice(seg[0].length);
+                var sep = /^\s*[、；;]\s*/.exec(rest);
+                if (!sep) { break; }
+                rest = rest.slice(sep[0].length);
+                if (/^(降水概率|降雪概率)/.test(rest)) { break; }
+              }
+              if (invalid) { invalidLabels[cm[1]] = true; }
+              else if (vals.length && !invalidLabels[cm[1]]) { if (!byLabel[cm[1]]) { byLabel[cm[1]] = []; labelOrder.push(cm[1]); } byLabel[cm[1]] = byLabel[cm[1]].concat(vals); }
+            }
+            for (var il in invalidLabels) { delete byLabel[il]; }
+            labelOrder = labelOrder.filter(function (l) { return byLabel[l] && byLabel[l].length; });
           }
           if (labelOrder.length) {
             return labelOrder.map(function (label) {
@@ -2127,6 +2153,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
               img.alt = bespoke.alt;
               img.loading = 'lazy';
               img.decoding = 'async';
+              img.onerror = function () { img.remove(); plate.classList.add('ed-plate-noimg'); var fb = document.createElement('div'); fb.className = 'ed-plate-svg-wrap'; fb.setAttribute('aria-hidden', 'true'); fb.innerHTML = '<svg class="ed-plate-svg" viewBox="0 0 640 160" width="640" height="160" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="640" height="160" class="ed-plate-bg"></rect><circle cx="320" cy="48" r="15" class="ed-plate-sun"></circle><path d="M 36 134 L 220 78 L 316 112 L 430 64 L 604 134" fill="none" class="ed-plate-ink" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><line x1="36" y1="134" x2="604" y2="134" class="ed-plate-rule" stroke-width="1"></line></svg>'; plate.insertBefore(fb, plate.firstChild); };
               plate.appendChild(img);
             } else {
               /* Deterministic pure-MUJI geometric woodblock seal (zero external assets) */
@@ -2167,17 +2194,17 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
             var skyCard = astroSec.querySelector('.sky-card');
             var skyEl = skyCard ? skyCard.querySelector('.sky') : null;
             if (skyEl) {
-              var sm = (skyEl.textContent || '').match(/综合评级[：:]\s*([^\s（(，。]+)/);
+              var sm = (skyEl.textContent || '').match(/综合评级[：:]\s*([^\s（(，。]+)/) || (skyEl.textContent || '').match(/今晚观星[：:]\s*(适合|一般|不适合)/);
               if (sm) {
-                var cloudM = (skyEl.textContent || '').match(/云量[^\d]{0,4}(\d+%)/);
+                var cloudM = (skyEl.textContent || '').match(/云量\s*(均值|最差值|最高|最低|峰值)?\s*(约|近|高达)?\s*(\d+(?:\.\d+)?%(?:\s*[–—\-~～]\s*\d+(?:\.\d+)?%?)?)/);
                 chips.push({
                   dot: 'is-mint',
-                  text: '当晚观星：' + sm[1] + (cloudM ? '（云量 ' + cloudM[1] + '）' : '') + ' ↓',
+                  text: '当晚观星：' + sm[1] + (cloudM ? '（云量' + (cloudM[1] || '') + (cloudM[2] || '') + ' ' + cloudM[3] + '）' : '') + ' ↓',
                   target: skyCard || astroSec
                 });
               }
             }
-            var guaEl = astroSec.querySelector('.astro--gua, .astro');
+            var guaEl = astroSec.querySelector('.astro--gua') || astroSec.querySelector('.astro');
             var guaH3 = guaEl ? guaEl.querySelector('h3') : null;
             var moonEl = astroSec.querySelector('.moon-plate');
             var guaName = '';
@@ -2732,56 +2759,33 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
                 var lastK = posKeys[posKeys.length - 1];
                 payload.p = [lastK.slice('bosen-read-pos:'.length), localStorage.getItem(lastK) || ''];
               }
-            } catch (_) {}
+            } catch (_) { return null; }
             return 'YM1-' + toB64Url(JSON.stringify(payload));
           }
           function importSyncCode(raw) {
             var clean = String(raw || '').trim();
-            if (clean.indexOf('YM1-') !== 0) {
-              return { ok: false, msg: '格式不正确：同步码应以 YM1- 开头。' };
-            }
+            if (clean.indexOf('YM1-') !== 0) { return { ok: false, msg: '格式不正确：同步码应以 YM1- 开头。' }; }
             var data = null;
             try { data = JSON.parse(fromB64Url(clean.slice(4))); } catch (_) { data = null; }
-            if (!data || typeof data !== 'object' || data.v !== 1) {
-              return { ok: false, msg: '同步码解析失败，请检查是否完整复制。' };
+            if (!data || typeof data !== 'object' || data.v !== 1) { return { ok: false, msg: '同步码解析失败，请检查是否完整复制。' }; }
+            var writes = []; var applied = []; var effects = []; var skipped = []; if ('t' in data && data.t !== 'dark' && data.t !== 'light') skipped.push('主题无效'); if ('h' in data && ['鞍山','卡尔加里','沈阳','京都','海斯'].indexOf(data.h) < 0) skipped.push('常驻城市无效'); if ('c' in data && !(Array.isArray(data.c) && data.c.every(function (v) { return Number.isInteger(v) && v >= 0 && v < 198; }))) skipped.push('教程进度无效'); if ('p' in data && !applied.length && writes.length === 0) {}
+            if (data.t === 'dark' || data.t === 'light') { writes.push(['briefing-theme', data.t]); applied.push(data.t === 'dark' ? '深色主题' : '浅色主题'); effects.push(function () { document.documentElement.classList.toggle('dark', data.t === 'dark'); document.documentElement.classList.toggle('light', data.t !== 'dark'); paintMobTheme(); }); }
+            if (['鞍山','卡尔加里','沈阳','京都','海斯'].indexOf(data.h) >= 0) { writes.push(['bosen-wx-home', data.h]); applied.push('常驻城市「' + data.h + '」'); effects.push(function () { home = data.h; markHome(home, document); syncWxBandHome(home); }); }
+            if (Array.isArray(data.c) && data.c.every(function (v) { return Number.isInteger(v) && v >= 0 && v < 198; })) { var tcMap = {}; for (var ci = 0; ci < data.c.length; ci++) { tcMap['tc-' + data.c[ci]] = true; } writes.push(['bosen-tut-check-v1', JSON.stringify(tcMap)]); applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项'); }
+            if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^(view-|issue-)?(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
+              var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2);
+              var pDate = new Date(pKey + 'T00:00:00Z'); var anchorOk = String(data.p[1]).indexOf('d' + pm[2].padStart(2,'0') + pm[3].padStart(2,'0') + '-') === 0;
+              var latestOk = (function(){var b=document.querySelector('#view-latest .copy-link-btn[data-copy-date]');var ld=b?b.getAttribute('data-copy-date'):'';return !!ld && pKey <= ld;})();
+              if (!isNaN(pDate.getTime()) && pDate.toISOString().slice(0,10) === pKey && anchorOk && pKey >= '2026-11-01' && latestOk) { writes.push(['bosen-read-pos:' + pKey, String(data.p[1])]); writes.push(['bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()})]); applied.push('上次阅读位置'); }
             }
-            var applied = []; var storeFailed = false;
-            try {
-              if (data.t === 'dark' || data.t === 'light') {
-                localStorage.setItem('briefing-theme', data.t);
-                document.documentElement.classList.toggle('dark', data.t === 'dark');
-                document.documentElement.classList.toggle('light', data.t !== 'dark');
-                paintMobTheme();
-                applied.push(data.t === 'dark' ? '深色主题' : '浅色主题');
-              }
-              if (['鞍山','卡尔加里','沈阳','京都','海斯'].indexOf(data.h) >= 0) {
-                localStorage.setItem('bosen-wx-home', data.h);
-                home = data.h;
-                markHome(home, document);
-                syncWxBandHome(home);
-                applied.push('常驻城市「' + data.h + '」');
-              }
-              if (Array.isArray(data.c)) {
-                var tcValid = data.c.every(function (v) { return Number.isInteger(v) && v >= 0 && v < 198; });
-                if (tcValid) {
-                  var tcMap = {};
-                  for (var ci = 0; ci < data.c.length; ci++) { tcMap['tc-' + data.c[ci]] = true; }
-                  localStorage.setItem('bosen-tut-check-v1', JSON.stringify(tcMap));
-                  applied.push('教程进度 ' + Object.keys(tcMap).length + ' 项');
-                }
-              }
-              if (Array.isArray(data.p) && data.p.length === 2 && typeof data.p[0] === 'string' && /^(view-|issue-)?(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/.test(data.p[0]) && typeof data.p[1] === 'string' && /^[\w-]{1,80}$/.test(data.p[1])) {
-                var pm = String(data.p[0]).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/); var pKey = pm[1] + '-' + ('0' + pm[2]).slice(-2) + '-' + ('0' + pm[3]).slice(-2);
-                var pDate = new Date(pKey + 'T00:00:00Z'); var anchorOk = String(data.p[1]).indexOf('d' + pm[2].padStart(2,'0') + pm[3].padStart(2,'0') + '-') === 0;
-                if (isNaN(pDate.getTime()) || pDate.toISOString().slice(0,10) !== pKey || !anchorOk || pKey < '2026-11-01' || (function(){var b=document.querySelector('#view-latest .copy-link-btn[data-copy-date]');var ld=b?b.getAttribute('data-copy-date'):'';return !ld || pKey > ld;})()) { applied.push('阅读位置无效已跳过'); } else { localStorage.setItem('bosen-read-pos:' + pKey, String(data.p[1])); localStorage.setItem('bosen-read-last', JSON.stringify({k:pKey,s:String(data.p[1]),t:Date.now()}));
-                applied.push('上次阅读位置'); }
-              }
-            } catch (_) { storeFailed = true; }
-            if (storeFailed) { return { ok: false, msg: '同步码有效，但未能保存到本机（存储不可用）。' }; }
-            return {
-              ok: true,
-              msg: applied.length ? ('已同步：' + applied.join(' · ')) : '同步码有效（当前无额外偏好项）'
-            };
+            if ('p' in data && applied.indexOf('上次阅读位置') < 0) skipped.push('阅读位置无效');
+            if (!writes.length) { return { ok: false, msg: '同步码中无可同步的有效项' + (skipped.length ? '（已跳过：' + skipped.join('、') + '）' : '') + '。' }; }
+            var snapshot = [];
+            try { for (var wi = 0; wi < writes.length; wi++) { snapshot.push(localStorage.getItem(writes[wi][0])); } } catch (_) { return { ok: false, msg: '同步码有效，但未能保存到本机（存储不可用）。' }; }
+            try { for (var wj = 0; wj < writes.length; wj++) { localStorage.setItem(writes[wj][0], writes[wj][1]); } }
+            catch (_) { var rbFail = false; for (var wk = writes.length - 1; wk >= 0; wk--) { try { if (snapshot[wk] === null) { localStorage.removeItem(writes[wk][0]); } else { localStorage.setItem(writes[wk][0], snapshot[wk]); } } catch (_) { rbFail = true; } } return { ok: false, msg: rbFail ? '保存失败，部分数据未能恢复。' : '保存失败，已恢复原数据。' }; }
+            for (var ei = 0; ei < effects.length; ei++) { effects[ei](); }
+            return { ok: true, msg: '已同步：' + applied.join(' · ') + (skipped.length ? '；已跳过：' + skipped.join('、') : '') };
           }
           function buildSyncPanelEl() {
             var det = document.createElement('details');
@@ -2806,6 +2810,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
             var statEl = body.querySelector('.ed-sync-status');
             body.querySelector('.ed-sync-export').addEventListener('click', function () {
               var code = exportSyncCode();
+              if (!code) { statEl.textContent = '读取本机数据失败，未生成同步码。'; statEl.className = 'ed-sync-status is-err'; return; }
               outInp.value = code;
               outInp.select();
               var done = function () { statEl.textContent = '已生成并复制同步码（' + code.length + ' 字符）'; statEl.className = 'ed-sync-status is-ok'; };
@@ -2816,6 +2821,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
             });
             body.querySelector('.ed-sync-import').addEventListener('click', function () {
               var res = importSyncCode(inInp.value);
+              if (res.ok) { window.dispatchEvent(new CustomEvent('bosen-sync-imported')); }
               statEl.textContent = res.msg;
               statEl.className = 'ed-sync-status ' + (res.ok ? 'is-ok' : 'is-err');
             });
@@ -3436,7 +3442,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
             pill.hidden = true;
             var fbs = document.querySelectorAll('.ed-mob-search-toggle, #special-link');
             for (var fbi = 0; fbi < fbs.length; fbi++) { if (fbs[fbi].offsetParent !== null) { try { fbs[fbi].focus(); } catch (_) {} break; } }
-            try { localStorage.removeItem('bosen-read-pos:' + issueKey); try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && (rl2.k === issueKey || (function(k){var m=String(k).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';})(rl2.k) === issueKey)) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
+            try { if (localStorage.getItem('bosen-read-pos:' + issueKey) === saved) { localStorage.removeItem('bosen-read-pos:' + issueKey); } try { var rl2 = JSON.parse(localStorage.getItem('bosen-read-last') || 'null'); if (rl2 && (rl2.k === issueKey || (function(k){var m=String(k).match(/(\d{4})[-年](\d{1,2})[-月](\d{1,2})/);return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';})(rl2.k) === issueKey) && rl2.s === saved) { localStorage.removeItem('bosen-read-last'); } } catch (_) {} } catch (_) {}
           });
           pill.appendChild(goBtn);
           pill.appendChild(dismiss);
@@ -3447,6 +3453,12 @@ window.__SEARCH_JS_VERSION__ = "v6-a-847c1283";
           }
         }
 
+        window.addEventListener('bosen-sync-imported', function () {
+          var pills = document.querySelectorAll('.ed-resume-pill');
+          for (var pi = 0; pi < pills.length; pi++) { pills[pi].remove(); }
+          var panels = document.querySelectorAll('.issue-panel, [id^="view-"]');
+          for (var pj = 0; pj < panels.length; pj++) { if (panels[pj].querySelector && panels[pj].querySelector('.fp-grid')) { wireReadingContinuity(panels[pj]); } }
+        });
         /* Global Broadsheet Chrome: Top Progress Bar + Desktop Right Margin Rail + Cmd/Ctrl+K Palette */
         var broadsheetChromeWired = false;
         function wireBroadsheetChrome() {

@@ -21,7 +21,7 @@
         function currentTheme() {
           var saved = null;
           try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
-          return saved ? saved
+          return (saved === 'dark' || saved === 'light') ? saved
             : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
         }
         function applyTheme() {
@@ -260,7 +260,7 @@
 <meta name="twitter:description" content="Antigravity 零基础入门（A 版）、进阶实战（B 版）与超全手册（C 版）三版本教程，Xiaosen（Gemini）执笔、Lemon（muse）审核。雨梦 · 朝间读物。">
 <meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
 <style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
-    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=70684ee1">
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=26a7bf40">
 </head>
 <body>
 <header class="masthead">
@@ -1984,6 +1984,6 @@ asyncio.run(main())</code></pre>
 })();
 </script>
     <script src="assets/js/update-notice.js?v=e0fdda5d" defer></script>
-      <script src="assets/js/standalone-edition.js?v=68bfe97a" defer></script>
+      <script src="assets/js/standalone-edition.js?v=a79657cd" defer></script>
 </body>
 </html>
