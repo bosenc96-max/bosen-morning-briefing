@@ -684,7 +684,7 @@
         if (lblEl) { lblEl.classList.toggle('is-done', !!cb.checked); }
         cb.addEventListener('change', (function (itemKey, boxEl, rowEl) {
           return function () {
-            try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {} savedChecks[itemKey] = !!boxEl.checked;
+            try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) { stat.dataset.saveFailed='1'; boxEl.checked = !boxEl.checked; if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); } updateStat(); return; } savedChecks[itemKey] = !!boxEl.checked;
             if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); }
             try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); stat.dataset.saveFailed=''; } catch (_) { stat.dataset.saveFailed='1'; boxEl.checked = !boxEl.checked; if (rowEl) { rowEl.classList.toggle('is-done', !!boxEl.checked); } }
             updateStat();
@@ -693,7 +693,7 @@
       }
       updateStat();
       window.__refreshTutChecks = function () {
-        var sc = {}; try { sc = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; } catch (_) {}
+        var sc = {}; try { sc = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}') || {}; savedChecks = sc; } catch (_) {}
         for (var ri = 0; ri < allChecks.length; ri++) { allChecks[ri].checked = !!sc['tc-' + ri]; var rl = allChecks[ri].closest('label.tut-check'); if (rl) { rl.classList.toggle('is-done', !!allChecks[ri].checked); } }
         updateStat();
       };
