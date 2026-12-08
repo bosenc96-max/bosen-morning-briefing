@@ -47,7 +47,9 @@
       themeBtnEl.title = dark ? '切换到浅色模式' : '切换到深色模式';
     }
   }
+  var manualTheme = null;
   function applySavedTheme() {
+    if (manualTheme) { var md = manualTheme === 'dark'; root.classList.toggle('dark', md); root.classList.toggle('light', !md); syncThemeMeta(); return; }
     var saved = null;
     try { saved = localStorage.getItem('briefing-theme'); } catch (_) {}
     var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -59,9 +61,11 @@
     var dark = !isDarkNow();
     root.classList.toggle('dark', dark);
     root.classList.toggle('light', !dark);
-    try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); } catch (_) {}
+    try { localStorage.setItem('briefing-theme', dark ? 'dark' : 'light'); manualTheme = null; } catch (_) { manualTheme = dark ? 'dark' : 'light'; }
     syncThemeMeta();
   }
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', applySavedTheme); else if (mq.addListener) mq.addListener(applySavedTheme); }
+  window.addEventListener('pageshow', applySavedTheme);
   window.addEventListener('storage', function (e) {
     if (!e || e.key === null || e.key === 'briefing-theme') { applySavedTheme(); } if (!e || e.key === null || e.key === 'bosen-tut-check-v1') { if (window.__refreshTutChecks) { window.__refreshTutChecks(); } }
   });
