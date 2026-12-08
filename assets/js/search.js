@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-e819c32f";
+window.__SEARCH_JS_VERSION__ = "v6-a-df932758";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2124,7 +2124,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e819c32f";
               img.width = 960;
               img.height = 380;
               img.alt = bespoke.alt;
-              img.loading = 'eager';
+              img.loading = 'lazy';
               img.decoding = 'async';
               plate.appendChild(img);
             } else {

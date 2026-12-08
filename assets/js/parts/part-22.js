@@ -670,7 +670,7 @@
               img.width = 960;
               img.height = 380;
               img.alt = bespoke.alt;
-              img.loading = 'eager';
+              img.loading = 'lazy';
               img.decoding = 'async';
               plate.appendChild(img);
             } else {
