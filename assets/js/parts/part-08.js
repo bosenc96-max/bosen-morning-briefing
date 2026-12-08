@@ -75,11 +75,17 @@
         var bar = document.getElementById('read-progress');
         var topBtn = document.getElementById('back-to-top');
         var ticking = false;
+        var lastBarPct = '';
+        var lastTopVis = null;
         function onScroll() {
           var doc = document.documentElement;
           var max = doc.scrollHeight - window.innerHeight;
           var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-          if (bar) { bar.style.width = (p * 100).toFixed(2) + '%'; }
+          var pctStr = (p * 100).toFixed(1) + '%';
+          if (bar && pctStr !== lastBarPct) {
+            lastBarPct = pctStr;
+            bar.style.width = pctStr;
+          }
           /* Back-to-top (2026-11-10, revised the same day at the
              reader's request): once the reader is ~400px down the
              button appears and STAYS — visible and tappable for as
@@ -89,8 +95,10 @@
              hides again only when they scroll back within ~400px
              of the top. Idle opacity stays the quiet 0.55 from the
              batch-11 CSS, full opacity on hover/touch. */
-          if (topBtn) {
-            if (window.scrollY > 400) { topBtn.classList.add('visible'); }
+          var topVis = window.scrollY > 400;
+          if (topBtn && topVis !== lastTopVis) {
+            lastTopVis = topVis;
+            if (topVis) { topBtn.classList.add('visible'); }
             else { topBtn.classList.remove('visible'); }
           }
           ticking = false;

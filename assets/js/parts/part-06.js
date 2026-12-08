@@ -683,11 +683,14 @@
            its top at the 68px scroll-margin, above the 78px line,
            so it registers as current the moment it lands. */
         function spy() {
-          var doc = document.documentElement;
-          var atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+          var atBottom = null;
           for (var s = 0; s < states.length; s++) {
             var st = states[s];
-            if (st.nav.getClientRects().length === 0) { continue; } /* hidden issue panel */
+            if (st.nav.getClientRects().length === 0) { continue; } /* hidden issue panel / desktop rail */
+            if (atBottom === null) {
+              var doc = document.documentElement;
+              atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+            }
             var current = 0;
             var line = readLine(st.nav);
             for (var i = 0; i < st.refs.length; i++) {

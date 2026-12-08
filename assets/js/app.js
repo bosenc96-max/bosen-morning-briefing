@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-008a7aba";
+window.__APP_JS_VERSION__ = "v6-a-b55c6263";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -2037,11 +2037,14 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
            its top at the 68px scroll-margin, above the 78px line,
            so it registers as current the moment it lands. */
         function spy() {
-          var doc = document.documentElement;
-          var atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+          var atBottom = null;
           for (var s = 0; s < states.length; s++) {
             var st = states[s];
-            if (st.nav.getClientRects().length === 0) { continue; } /* hidden issue panel */
+            if (st.nav.getClientRects().length === 0) { continue; } /* hidden issue panel / desktop rail */
+            if (atBottom === null) {
+              var doc = document.documentElement;
+              atBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 4;
+            }
             var current = 0;
             var line = readLine(st.nav);
             for (var i = 0; i < st.refs.length; i++) {
@@ -2241,11 +2244,17 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
         var bar = document.getElementById('read-progress');
         var topBtn = document.getElementById('back-to-top');
         var ticking = false;
+        var lastBarPct = '';
+        var lastTopVis = null;
         function onScroll() {
           var doc = document.documentElement;
           var max = doc.scrollHeight - window.innerHeight;
           var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-          if (bar) { bar.style.width = (p * 100).toFixed(2) + '%'; }
+          var pctStr = (p * 100).toFixed(1) + '%';
+          if (bar && pctStr !== lastBarPct) {
+            lastBarPct = pctStr;
+            bar.style.width = pctStr;
+          }
           /* Back-to-top (2026-11-10, revised the same day at the
              reader's request): once the reader is ~400px down the
              button appears and STAYS — visible and tappable for as
@@ -2255,8 +2264,10 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
              hides again only when they scroll back within ~400px
              of the top. Idle opacity stays the quiet 0.55 from the
              batch-11 CSS, full opacity on hover/touch. */
-          if (topBtn) {
-            if (window.scrollY > 400) { topBtn.classList.add('visible'); }
+          var topVis = window.scrollY > 400;
+          if (topBtn && topVis !== lastTopVis) {
+            lastTopVis = topVis;
+            if (topVis) { topBtn.classList.add('visible'); }
             else { topBtn.classList.remove('visible'); }
           }
           ticking = false;
@@ -3299,17 +3310,20 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
            bypasses this path entirely. */
         var collLoading = false;
         var collLoaded = false;
-        function loadCollections() {
+        function loadCollections(attempt) {
           window.__loadCollections = loadCollections;
+          var tries = typeof attempt === 'number' ? attempt : 0;
           if (collLoading || collLoaded) { return; }
           if (typeof window.fetch !== 'function') { window.__collState = 'failed'; setLoadErrorNotes(); return; }
           collLoading = true; window.__collState = 'loading';
-          setLoadingNotes();
+          if (tries === 0) { setLoadingNotes(); }
           var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
             ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
-          var fetcher = (typeof window.__fetchWithTimeout === 'function')
-            ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
-          fetcher('./data/collections.json' + _ver).then(function (res) {
+          var fetchUrl = './data/collections.json' + _ver;
+          var req = (typeof window.__fetchWithTimeout === 'function')
+            ? window.__fetchWithTimeout(fetchUrl, { cache: 'default' }, 25000)
+            : window.fetch(fetchUrl, { cache: 'default' }); /* R2-O110 */
+          req.then(function (res) {
             if (!res.ok) { throw new Error('HTTP ' + res.status); }
             return res.json();
           }).then(function (c) {
@@ -3321,9 +3335,17 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
             }
             renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
             collLoaded = true; window.__collState = 'loaded';
-          }).catch(function () {
+          }).catch(function (err) {
             collLoading = false;
-            collLoaded = false; window.__collState = 'failed';
+            collLoaded = false;
+            var isStructural = err && err.message === 'collections structure invalid';
+            if (!isStructural && tries < 1) {
+              window.setTimeout(function () {
+                if (!collLoaded && !collLoading) { loadCollections(tries + 1); }
+              }, 600);
+              return;
+            }
+            window.__collState = 'failed';
             setLoadErrorNotes();
           });
         }
@@ -3427,11 +3449,60 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
           validateCollectionsDeep(c); /* R2-O243: before any DOM change */
           closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
+          renderedViews = { coll: false, anime: false, agent: false, weekly: false };
+          idleRenderScheduled = false;
           buildDataFromCollections(c);
-          renderCollections();
-          renderAnime();
-          renderAgent();
-          renderWeekly();
+          if (window.__COLLECTIONS_DATA__) {
+            renderOneCollectionsView('coll');
+            renderOneCollectionsView('anime');
+            renderOneCollectionsView('agent');
+            renderOneCollectionsView('weekly');
+            return;
+          }
+          var vColl = document.getElementById('view-collections');
+          var vAnime = document.getElementById('view-anime');
+          var vAgent = document.getElementById('view-agent');
+          var vWk = document.getElementById('view-weekly');
+          if (vColl && !vColl.hidden) { renderOneCollectionsView('coll'); }
+          if (vAnime && !vAnime.hidden) { renderOneCollectionsView('anime'); }
+          if (vAgent && !vAgent.hidden) { renderOneCollectionsView('agent'); }
+          if (vWk && !vWk.hidden) { renderOneCollectionsView('weekly'); }
+          scheduleIdleCollectionsRender();
+        }
+        var renderedViews = { coll: false, anime: false, agent: false, weekly: false };
+        var idleRenderScheduled = false;
+        function renderOneCollectionsView(kind) {
+          if (!COLL || renderedViews[kind]) { return; }
+          if (kind === 'coll') { renderedViews.coll = true; renderCollections(); }
+          else if (kind === 'anime') { renderedViews.anime = true; renderAnime(); }
+          else if (kind === 'agent') { renderedViews.agent = true; renderAgent(); }
+          else if (kind === 'weekly') { renderedViews.weekly = true; renderWeekly(); }
+        }
+        window.__ensureCollectionsView = renderOneCollectionsView;
+        function scheduleIdleCollectionsRender() {
+          if (idleRenderScheduled || !COLL) { return; }
+          idleRenderScheduled = true;
+          var kinds = ['weekly', 'coll', 'anime', 'agent'];
+          var idx = 0;
+          function step() {
+            while (idx < kinds.length && renderedViews[kinds[idx]]) { idx++; }
+            if (idx >= kinds.length) { idleRenderScheduled = false; return; }
+            renderOneCollectionsView(kinds[idx++]);
+            if (idx < kinds.length) {
+              if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(step, { timeout: 2500 });
+              } else {
+                window.setTimeout(step, 80);
+              }
+            } else {
+              idleRenderScheduled = false;
+            }
+          }
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(step, { timeout: 2500 });
+          } else {
+            window.setTimeout(step, 400);
+          }
         }
 
         /* ---------- open an issue at a section (archive mechanism) ---------- */
@@ -4499,6 +4570,11 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
           for (var i = 0; i < _ps.length; i++) { _ps[i].hidden = true; }
           tabLatest.setAttribute('aria-selected', 'false');
           tabArchive.setAttribute('aria-selected', 'false');
+          var collKind = view === viewColl ? 'coll' : (view === viewWk ? 'weekly' : (view === viewAnime ? 'anime' : (view === viewAgent ? 'agent' : '')));
+          if (collKind) {
+            if (COLL) { renderOneCollectionsView(collKind); }
+            else if (!collLoaded && !collLoading && window.location.protocol !== 'file:' && typeof window.fetch === 'function') { loadCollections(0); }
+          }
           view.hidden = false;
           tab.setAttribute('aria-selected', 'true');
           settleScroll(view.id);
@@ -5744,16 +5820,12 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
           if (!activeSecs.length) return;
           if (!rail || rail.offsetParent === null) return;
           var docH = document.documentElement.scrollHeight - window.innerHeight;
-          var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
-          if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */
-            prevPct = pct;
-            if (pctEl) pctEl.textContent = pct + '%';
-            if (barEl) barEl.style.width = pct + '%';
-          }
+          var scrollY = window.scrollY;
+          var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((scrollY / docH) * 100))) : 0;
 
           var cur = 0;
           var offset = 120;
-          if (docH > 0 && window.scrollY >= docH - 60) {
+          if (docH > 0 && scrollY >= docH - 60) {
             cur = activeSecs.length - 1;
           } else {
             for (var i = 0; i < activeSecs.length; i++) {
@@ -5765,21 +5837,32 @@ window.__APP_JS_VERSION__ = "v6-a-008a7aba";
               cur = i;
             }
           }
+
+          var nextScrollDelta = 0;
+          if (cur !== prevCur) {
+            var activeLink = activeLinks[cur];
+            if (activeLink && rail.scrollHeight > rail.clientHeight + 2) {
+              var rRect = rail.getBoundingClientRect();
+              var lRect = activeLink.getBoundingClientRect();
+              var pad = 44;
+              if (lRect.top < rRect.top + pad) {
+                nextScrollDelta = lRect.top - (rRect.top + pad);
+              } else if (lRect.bottom > rRect.bottom - pad) {
+                nextScrollDelta = lRect.bottom - (rRect.bottom - pad);
+              }
+            }
+          }
+
+          if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */
+            prevPct = pct;
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (barEl) barEl.style.width = pct + '%';
+          }
           if (cur !== prevCur) { /* R2-O153: toggle only the pair */
             if (activeLinks[prevCur]) activeLinks[prevCur].classList.remove('is-active');
             if (activeLinks[cur]) activeLinks[cur].classList.add('is-active');
             prevCur = cur;
-          }
-          var activeLink = activeLinks[cur];
-          if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
-            var rRect = rail.getBoundingClientRect();
-            var lRect = activeLink.getBoundingClientRect();
-            var pad = 44;
-            if (lRect.top < rRect.top + pad) {
-              rail.scrollTop += (lRect.top - (rRect.top + pad));
-            } else if (lRect.bottom > rRect.bottom - pad) {
-              rail.scrollTop += (lRect.bottom - (rRect.bottom - pad));
-            }
+            if (nextScrollDelta) { rail.scrollTop += nextScrollDelta; }
           }
         }
 

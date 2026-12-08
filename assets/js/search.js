@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-008a7aba";
+window.__SEARCH_JS_VERSION__ = "v6-a-b55c6263";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -3677,7 +3677,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-008a7aba";
                 (entry.type === 'extra' ? ('tab-' + String(entry.viewId || '').replace(/^view-/, '')) : 'tab-collections'));
               var tb = document.getElementById(tabId);
               if (tb) { tb.click(); } captureEpoch();
-              if ((entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent') && typeof window.__loadCollections === 'function') { try { window.__loadCollections(); } catch (_) {} }
+              if ((entry.type === 'collection' || entry.type === 'anime' || entry.type === 'agent' || entry.viewId === 'view-weekly') && typeof window.__loadCollections === 'function') { try { window.__loadCollections(); } catch (_) {} }
               var tries = 0;
               var waitEl = function () {
                 if (staleNav()) { return; }
@@ -4003,45 +4003,63 @@ window.__SEARCH_JS_VERSION__ = "v6-a-008a7aba";
           var rafPending = false;
           var lastSavedSec = '';
           var lastMicroSecId = '';
+          var lastReadPct = -1;
+          var cachedBroadsheetTabsH = 52;
+          function refreshBroadsheetTabsH() {
+            try {
+              var v = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h'));
+              cachedBroadsheetTabsH = isNaN(v) ? 52 : v;
+            } catch (_) { cachedBroadsheetTabsH = 52; }
+          }
+          refreshBroadsheetTabsH();
+
           function onBroadsheetScroll() {
             rafPending = false;
+            var scrollY = window.scrollY;
             var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            var pct = Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100)));
-            readFill.style.width = pct + '%';
+            var pct = Math.max(0, Math.min(100, Math.round((scrollY / docH) * 100)));
 
             var panel = getActiveIssuePanel();
-            if (!panel) { return; }
-            var secs = panel.querySelectorAll('section.blk[id]:not(.ed-focus-hidden)');
-            var topH = 0;
-            try { topH = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--tabs-h')) || 52; } catch (_) {}
-            var line = topH + 80;
             var activeSec = null;
-            for (var i = 0; i < secs.length; i++) {
-              var r = secs[i].getBoundingClientRect();
-              if (!r.height) { continue; }
-              if (r.top <= line) { activeSec = secs[i]; }
+            var railVisible = !!(marginRail && !marginRail.hidden && marginRail.offsetParent !== null);
+            if (panel && (railVisible || scrollY > 360)) {
+              var secs = panel.querySelectorAll('section.blk[id]:not(.ed-focus-hidden)');
+              var line = cachedBroadsheetTabsH + 80;
+              for (var i = 0; i < secs.length; i++) {
+                var r = secs[i].getBoundingClientRect();
+                if (!r.height) { continue; }
+                if (r.top > line) { break; }
+                activeSec = secs[i];
+              }
             }
-            var curEl = marginRail ? marginRail.querySelector('#ed-mr-cur') : null;
+
+            if (pct !== lastReadPct) {
+              lastReadPct = pct;
+              readFill.style.width = pct + '%';
+            }
+
+            if (!panel) { return; }
+            var curEl = railVisible ? marginRail.querySelector('#ed-mr-cur') : null;
             if (activeSec) {
-              var h2 = activeSec.querySelector('.blk-head h2, h2');
-              var t = h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : '';
-              if (curEl && t) { curEl.textContent = t; }
               if (activeSec.id !== lastMicroSecId) {
                 lastMicroSecId = activeSec.id;
-                renderSectionMicroOutline(activeSec);
+                if (curEl) {
+                  var h2 = activeSec.querySelector('.blk-head h2, h2');
+                  var t = h2 ? h2.textContent.replace(/\s+/g, ' ').trim() : '';
+                  if (t) { curEl.textContent = t; }
+                }
+                if (railVisible) { renderSectionMicroOutline(activeSec); }
               }
               if (activeSec.id !== lastSavedSec) {
                 var ikey = getPanelIssueKey(panel);
-                if (ikey && window.scrollY > 360) {
+                if (ikey && scrollY > 360) {
                   try { localStorage.setItem('bosen-read-pos:' + ikey, activeSec.id); localStorage.setItem('bosen-read-last', JSON.stringify({k:ikey,s:activeSec.id,t:Date.now()})); lastSavedSec = activeSec.id; } catch (_) {}
                 }
               }
-            } else {
+            } else if (lastMicroSecId !== '') {
+              lastMicroSecId = '';
               if (curEl) { curEl.textContent = '今朝头版'; }
-              if (lastMicroSecId !== '') {
-                lastMicroSecId = '';
-                renderSectionMicroOutline(null);
-              }
+              if (railVisible) { renderSectionMicroOutline(null); }
             }
           }
 
@@ -4053,6 +4071,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-008a7aba";
             }
           }, { passive: true });
           window.addEventListener('resize', function () {
+            refreshBroadsheetTabsH();
             if (typeof syncMarginRailFn === 'function') { syncMarginRailFn(); }
           }, { passive: true });
 

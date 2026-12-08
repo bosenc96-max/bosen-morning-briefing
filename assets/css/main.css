@@ -168,16 +168,17 @@
       html.light .seal, html.light .arch-item .badge, html.light .brk-badge { background: var(--accent); color: #fff; }
 
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
       body {
         margin: 0;
+        overflow-x: clip;
         background: var(--bg);
         color: var(--ink);
         font-family: var(--sans);
         font-size: 15px;
         line-height: 1.85;
         -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
+        text-rendering: auto;
       }
       .serif { font-family: var(--serif); }
       .nw { white-space: nowrap; }
@@ -470,11 +471,11 @@
 
       @media (min-width: 1280px) {
         .wrap.has-rail {
-          max-width: calc(var(--rail-w) + var(--read-w) + 56px + 56px);
-          padding: 22px 28px 72px;
+          max-width: 1140px;
+          padding: 22px 24px 72px;
           display: grid;
           grid-template-columns: var(--rail-w) minmax(0, var(--read-w));
-          column-gap: 48px;
+          column-gap: 40px;
           align-items: start;
           justify-content: center;
         }
@@ -496,6 +497,7 @@
         .wrap.has-rail > [role="tabpanel"] {
           grid-column: 2;
           min-width: 0;
+          max-width: 100%;
         }
         /* Hide redundant horizontal secnav bar on >=1280px since full 24-section rail is permanently visible */
         .wrap.has-rail .secnav,
@@ -4960,8 +4962,8 @@ section.blk.lang-notebook .learn {
   .fp-grid { gap: 10px 16px; padding-bottom: 12px; margin-bottom: 14px; }
 }
 
-/* Layout & style containment on sections for smoother mobile scrolling and card toggles */
-section.blk { contain: layout style; }
+/* Layout & style containment + off-screen paint skipping for smoother scrolling */
+section.blk { contain: layout style; content-visibility: auto; contain-intrinsic-size: auto 600px; }
 
 /* =========================================================================
    Mobile Chrome: Elastic Header + MUJI Modal Catalog + Hairline Chapter Strip
@@ -6139,13 +6141,20 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
 }
 .mint-rail-link.is-active .mint-rail-no { color: var(--accent); }
 
-/* 6. True 3-Zone Desktop Broadsheet Grid (>=1280px) & Right Contextual Margin Rail */
+/* 6. True 3-Zone Desktop Broadsheet Grid (>=1440px) & Right Contextual Margin Rail
+   (1280px-1439px stays in the spacious 2-column 224px + 820px broadsheet shell so reading width never narrows or overflows) */
 .ed-margin-rail { display: none; }
-@media (min-width: 1280px) {
+@media (min-width: 1440px) {
   .wrap.has-rail {
-    max-width: 1248px;
-    grid-template-columns: 204px minmax(0, 720px) 216px;
-    column-gap: 28px;
+    max-width: 1360px;
+    padding: 22px 24px 72px;
+    grid-template-columns: 220px minmax(0, 780px) 232px;
+    column-gap: 36px;
+  }
+  .wrap.has-rail:has(> .ed-margin-rail[hidden]) {
+    max-width: 1140px;
+    grid-template-columns: 220px minmax(0, var(--read-w));
+    column-gap: 40px;
   }
   .wrap.has-rail > .ed-margin-rail {
     display: flex;
@@ -6158,22 +6167,12 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
     max-height: calc(100vh - var(--tabs-h) - 32px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4px 0 20px 14px;
+    padding: 4px 0 20px 16px;
     border-left: 1px solid var(--line);
     scrollbar-width: thin;
   }
   .wrap.has-rail > .ed-margin-rail[hidden] {
     display: none;
-  }
-}
-@media (min-width: 1440px) {
-  .wrap.has-rail {
-    max-width: 1360px;
-    grid-template-columns: 220px minmax(0, 760px) 232px;
-    column-gap: 40px;
-  }
-  .wrap.has-rail > .ed-margin-rail {
-    padding-left: 16px;
   }
 }
 .ed-mr-card {

@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-008a7aba",
+  "buildVersion": "v6-a-b55c6263",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {

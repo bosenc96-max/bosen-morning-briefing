@@ -914,16 +914,12 @@
           if (!activeSecs.length) return;
           if (!rail || rail.offsetParent === null) return;
           var docH = document.documentElement.scrollHeight - window.innerHeight;
-          var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((window.scrollY / docH) * 100))) : 0;
-          if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */
-            prevPct = pct;
-            if (pctEl) pctEl.textContent = pct + '%';
-            if (barEl) barEl.style.width = pct + '%';
-          }
+          var scrollY = window.scrollY;
+          var pct = docH > 0 ? Math.max(0, Math.min(100, Math.round((scrollY / docH) * 100))) : 0;
 
           var cur = 0;
           var offset = 120;
-          if (docH > 0 && window.scrollY >= docH - 60) {
+          if (docH > 0 && scrollY >= docH - 60) {
             cur = activeSecs.length - 1;
           } else {
             for (var i = 0; i < activeSecs.length; i++) {
@@ -935,21 +931,32 @@
               cur = i;
             }
           }
+
+          var nextScrollDelta = 0;
+          if (cur !== prevCur) {
+            var activeLink = activeLinks[cur];
+            if (activeLink && rail.scrollHeight > rail.clientHeight + 2) {
+              var rRect = rail.getBoundingClientRect();
+              var lRect = activeLink.getBoundingClientRect();
+              var pad = 44;
+              if (lRect.top < rRect.top + pad) {
+                nextScrollDelta = lRect.top - (rRect.top + pad);
+              } else if (lRect.bottom > rRect.bottom - pad) {
+                nextScrollDelta = lRect.bottom - (rRect.bottom - pad);
+              }
+            }
+          }
+
+          if (pct !== prevPct) { /* R2-O153: no redundant DOM writes */
+            prevPct = pct;
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (barEl) barEl.style.width = pct + '%';
+          }
           if (cur !== prevCur) { /* R2-O153: toggle only the pair */
             if (activeLinks[prevCur]) activeLinks[prevCur].classList.remove('is-active');
             if (activeLinks[cur]) activeLinks[cur].classList.add('is-active');
             prevCur = cur;
-          }
-          var activeLink = activeLinks[cur];
-          if (activeLink && rail && rail.scrollHeight > rail.clientHeight + 2) {
-            var rRect = rail.getBoundingClientRect();
-            var lRect = activeLink.getBoundingClientRect();
-            var pad = 44;
-            if (lRect.top < rRect.top + pad) {
-              rail.scrollTop += (lRect.top - (rRect.top + pad));
-            } else if (lRect.bottom > rRect.bottom - pad) {
-              rail.scrollTop += (lRect.bottom - (rRect.bottom - pad));
-            }
+            if (nextScrollDelta) { rail.scrollTop += nextScrollDelta; }
           }
         }
 

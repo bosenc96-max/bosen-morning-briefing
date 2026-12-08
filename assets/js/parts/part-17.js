@@ -301,17 +301,20 @@
            bypasses this path entirely. */
         var collLoading = false;
         var collLoaded = false;
-        function loadCollections() {
+        function loadCollections(attempt) {
           window.__loadCollections = loadCollections;
+          var tries = typeof attempt === 'number' ? attempt : 0;
           if (collLoading || collLoaded) { return; }
           if (typeof window.fetch !== 'function') { window.__collState = 'failed'; setLoadErrorNotes(); return; }
           collLoading = true; window.__collState = 'loading';
-          setLoadingNotes();
+          if (tries === 0) { setLoadingNotes(); }
           var _ver = (typeof window.__BUILD_VERSION__ === 'string' && window.__BUILD_VERSION__)
             ? ('?v=' + encodeURIComponent(window.__BUILD_VERSION__)) : '';
-          var fetcher = (typeof window.__fetchWithTimeout === 'function')
-            ? window.__fetchWithTimeout : window.fetch; /* R2-O110 */
-          fetcher('./data/collections.json' + _ver).then(function (res) {
+          var fetchUrl = './data/collections.json' + _ver;
+          var req = (typeof window.__fetchWithTimeout === 'function')
+            ? window.__fetchWithTimeout(fetchUrl, { cache: 'default' }, 25000)
+            : window.fetch(fetchUrl, { cache: 'default' }); /* R2-O110 */
+          req.then(function (res) {
             if (!res.ok) { throw new Error('HTTP ' + res.status); }
             return res.json();
           }).then(function (c) {
@@ -323,9 +326,17 @@
             }
             renderFromCollections(c); /* R2-O119: throws -> catch, retry stays live */
             collLoaded = true; window.__collState = 'loaded';
-          }).catch(function () {
+          }).catch(function (err) {
             collLoading = false;
-            collLoaded = false; window.__collState = 'failed';
+            collLoaded = false;
+            var isStructural = err && err.message === 'collections structure invalid';
+            if (!isStructural && tries < 1) {
+              window.setTimeout(function () {
+                if (!collLoaded && !collLoading) { loadCollections(tries + 1); }
+              }, 600);
+              return;
+            }
+            window.__collState = 'failed';
             setLoadErrorNotes();
           });
         }
@@ -429,11 +440,60 @@
           validateCollectionsDeep(c); /* R2-O243: before any DOM change */
           closeCollDetail(); /* R2-O115/O116: re-render kills any open/pending detail */
           COLL = c;
+          renderedViews = { coll: false, anime: false, agent: false, weekly: false };
+          idleRenderScheduled = false;
           buildDataFromCollections(c);
-          renderCollections();
-          renderAnime();
-          renderAgent();
-          renderWeekly();
+          if (window.__COLLECTIONS_DATA__) {
+            renderOneCollectionsView('coll');
+            renderOneCollectionsView('anime');
+            renderOneCollectionsView('agent');
+            renderOneCollectionsView('weekly');
+            return;
+          }
+          var vColl = document.getElementById('view-collections');
+          var vAnime = document.getElementById('view-anime');
+          var vAgent = document.getElementById('view-agent');
+          var vWk = document.getElementById('view-weekly');
+          if (vColl && !vColl.hidden) { renderOneCollectionsView('coll'); }
+          if (vAnime && !vAnime.hidden) { renderOneCollectionsView('anime'); }
+          if (vAgent && !vAgent.hidden) { renderOneCollectionsView('agent'); }
+          if (vWk && !vWk.hidden) { renderOneCollectionsView('weekly'); }
+          scheduleIdleCollectionsRender();
+        }
+        var renderedViews = { coll: false, anime: false, agent: false, weekly: false };
+        var idleRenderScheduled = false;
+        function renderOneCollectionsView(kind) {
+          if (!COLL || renderedViews[kind]) { return; }
+          if (kind === 'coll') { renderedViews.coll = true; renderCollections(); }
+          else if (kind === 'anime') { renderedViews.anime = true; renderAnime(); }
+          else if (kind === 'agent') { renderedViews.agent = true; renderAgent(); }
+          else if (kind === 'weekly') { renderedViews.weekly = true; renderWeekly(); }
+        }
+        window.__ensureCollectionsView = renderOneCollectionsView;
+        function scheduleIdleCollectionsRender() {
+          if (idleRenderScheduled || !COLL) { return; }
+          idleRenderScheduled = true;
+          var kinds = ['weekly', 'coll', 'anime', 'agent'];
+          var idx = 0;
+          function step() {
+            while (idx < kinds.length && renderedViews[kinds[idx]]) { idx++; }
+            if (idx >= kinds.length) { idleRenderScheduled = false; return; }
+            renderOneCollectionsView(kinds[idx++]);
+            if (idx < kinds.length) {
+              if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(step, { timeout: 2500 });
+              } else {
+                window.setTimeout(step, 80);
+              }
+            } else {
+              idleRenderScheduled = false;
+            }
+          }
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(step, { timeout: 2500 });
+          } else {
+            window.setTimeout(step, 400);
+          }
         }
 
         /* ---------- open an issue at a section (archive mechanism) ---------- */
@@ -1501,6 +1561,11 @@
           for (var i = 0; i < _ps.length; i++) { _ps[i].hidden = true; }
           tabLatest.setAttribute('aria-selected', 'false');
           tabArchive.setAttribute('aria-selected', 'false');
+          var collKind = view === viewColl ? 'coll' : (view === viewWk ? 'weekly' : (view === viewAnime ? 'anime' : (view === viewAgent ? 'agent' : '')));
+          if (collKind) {
+            if (COLL) { renderOneCollectionsView(collKind); }
+            else if (!collLoaded && !collLoading && window.location.protocol !== 'file:' && typeof window.fetch === 'function') { loadCollections(0); }
+          }
           view.hidden = false;
           tab.setAttribute('aria-selected', 'true');
           settleScroll(view.id);
