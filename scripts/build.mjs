@@ -500,14 +500,19 @@ function pregenExtractIssue(html) {
   if (entry.agent) {
     const agentTxt = agentEl ? pregenText(agentEl) : '';
     const agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI', 'DeepSeek Harness'];
-    // R2-O322: title hit wins; only fall back to first occurrence
-    // in the body when the lesson title names no known tool, so a
-    // lesson that opens by contrasting another tool is not
-    // silently misfiled. No hit anywhere stays unclassified.
-    // R2-O322-R1: fallback retained (about 8 of 18 lessons rely on
-    // it); residual contrast-lesson risk accepted in writing, an
-    // explicit data-tool contract is deferred until the first real
-    // misclassification or a sixth Agent tool appears.
+    const agentLeadAliases = { Claude: 'Claude Code', Muse: 'Muse Code' };
+    const agentPs = agentEl ? pregenAllP(agentEl).filter((p) => !p.cls.split(/\s+/).includes('ttl')) : [];
+    const agentLead = agentPs.length ? pregenText(agentPs[0].inner) : '';
+    // Lead-line series tag ("Antigravity 周第 5 课…" / "Claude 第 1 课…") wins
+    // over title/body so contrast or migration titles (e.g. 2026-12-08
+    // "一键搬家：从 Claude Code / Codex 导入配置") stay in their real batch.
+    const pickLeadTool = (lead) => {
+      if (!lead) return '';
+      const m = lead.match(/^(.+?)\s*(?:周\s*·?\s*)?第\s*\d+\s*课/);
+      if (!m) return '';
+      const raw = m[1].trim();
+      return agentLeadAliases[raw] || raw;
+    };
     const pickTool = (hay) => {
       let best = -1, bestTool = '';
       for (const tool of agentTools) {
@@ -516,7 +521,7 @@ function pregenExtractIssue(html) {
       }
       return bestTool;
     };
-    const agentTool = pickTool(entry.agent.title || '') || pickTool(agentTxt);
+    const agentTool = pickLeadTool(agentLead) || pickTool(entry.agent.title || '') || pickTool(agentTxt);
     if (agentTool) { entry.agent.tool = agentTool; }
   }
   entry.astronomy = ttlTextOf(sectionFor('astronomy'), '今日主题：');

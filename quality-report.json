@@ -1,21 +1,26 @@
 {
-  "result": "pass",
-  "buildVersion": "v6-a-d98311f0",
-  "generatedAt": "2026-12-09T06:16:54+00:00",
-  "integrityManifestSha256": "94a9218ff27b2e6338d04c96a833a591f4a2958a0988ea4b0fd6582c56603abe",
-  "checkerSha256": "e1806b6b66c3457066c458dfd57a3b5c278c9c31cca661ac5b6a2622c12b2b48",
-  "failures": [],
+  "result": "fail",
+  "buildVersion": "v6-a-10d4d330",
+  "generatedAt": "2026-12-09T13:11:01+00:00",
+  "integrityManifestSha256": "c940c1d00351c989ac1391c15f44e56c99ae178aca6a16eb694ce01ec8ecd3bc",
+  "checkerSha256": "8646144659d9d7c15fec89dfd401cf88b904cd25952d84a984620aa40e0ef26c",
+  "failures": [
+    {
+      "code": "tutorial_heading_id",
+      "message": "tutorial-antigravity.html 4 baseline anchor(s) missing or retitled (first: tut-sec-a-2-2); update the baseline in the same change if intentional"
+    }
+  ],
   "warnings": [],
   "stats": {
     "html_size_bytes": 183748,
     "id_count": 108,
     "anchor_count": 195,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-d98311f0",
+    "buildVersion": "v6-a-10d4d330",
     "rss_items": 40,
     "sitemap_entries": 6,
     "tutorial_anchor_baseline_checked": 155,
-    "tutorial_headings_checked": 155,
+    "tutorial_headings_checked": 156,
     "html_pages_checked": 7,
     "fragment_files_checked": 46,
     "unsafe_url_scheme": 0,

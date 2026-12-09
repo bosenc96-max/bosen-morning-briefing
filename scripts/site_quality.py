@@ -1084,16 +1084,22 @@ def _x_extract_issue(html):
     e['agent']=ttl_text(agent_el,'今日一课：')
     if e['agent']:
         txt=_x_pregen_text(agent_el) if agent_el else ''
-        # R2-O322 mirror: title hit wins, body first-hit fallback.
-        # R2-O322-R1: fallback retained; data-tool contract deferred
-        # until first real misclassification or a sixth tool.
+        agent_ps=[p for p in _x_all_p(agent_el) if 'ttl' not in p['cls'].split()] if agent_el else []
+        agent_lead=_x_pregen_text(agent_ps[0]['inner']) if agent_ps else ''
+        lead_aliases={'Claude':'Claude Code','Muse':'Muse Code'}
+        def _pick_lead(lead):
+            if not lead: return ''
+            m=re.match(r'^(.+?)\s*(?:周\s*·?\s*)?第\s*\d+\s*课',lead)
+            if not m: return ''
+            raw=m.group(1).strip()
+            return lead_aliases.get(raw,raw)
         def _pick(hay):
             best=-1;tool=''
             for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI','DeepSeek Harness']:
                 at=hay.find(t)
                 if at!=-1 and (best==-1 or at<best): best,tool=at,t
             return tool
-        tool=_pick(e['agent'].get('title') or '') or _pick(txt)
+        tool=_pick_lead(agent_lead) or _pick(e['agent'].get('title') or '') or _pick(txt)
         if tool: e['agent']['tool']=tool
     e['astronomy']=ttl_text(section_for('astronomy'),'今日主题：')
     qsec=section_for('quote')

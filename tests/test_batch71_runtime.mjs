@@ -69,14 +69,16 @@ test('O321 joint recommendation keeps full title', () => {
   assert.ok(gate.includes('R2-O321 mirror'));
 });
 
-test('O322 agent tool title-first, body fallback, else unclassified', () => {
-  assert.ok(build.includes("pickTool(entry.agent.title || '') || pickTool(agentTxt)"));
-  assert.ok(gate.includes("tool=_pick(e['agent'].get('title') or '') or _pick(txt)"));
-  // Stock agent rows keep a known tool after the switch.
+test('O322 agent tool lead-first, title/body fallback, else unclassified', () => {
+  assert.ok(build.includes("pickLeadTool(agentLead) || pickTool(entry.agent.title || '') || pickTool(agentTxt)"));
+  assert.ok(gate.includes("tool=_pick_lead(agent_lead) or _pick(e['agent'].get('title') or '') or _pick(txt)"));
+  // Stock agent rows keep a known tool after the switch, and 2026-12-08 stays in Antigravity.
   const coll = JSON.parse(fs.readFileSync(
     new URL('../data/collections.json', import.meta.url), 'utf8'));
   const tools = new Set(['Muse Code', 'Claude Code', 'Codex',
-    'Antigravity', 'Gemini CLI']);
+    'Antigravity', 'Gemini CLI', 'DeepSeek Harness']);
   assert.ok(coll.agent.rows.length > 0);
   for (const r of coll.agent.rows) assert.ok(tools.has(r.tool), JSON.stringify(r));
+  const dec08 = coll.agent.rows.find((r) => r.ds === '2026-12-08');
+  assert.equal(dec08 && dec08.tool, 'Antigravity');
 });

@@ -1,7 +1,7 @@
 {
-  "buildVersion": "v6-a-b75a996d",
+  "buildVersion": "v6-a-10d4d330",
   "deployMode": "split-static",
-  "generatedAt": "2026-12-09T12:14:22.551Z",
+  "generatedAt": "2026-12-09T12:59:12.512Z",
   "totalIssues": 39,
   "totalDates": 39,
   "latestDate": "2026-12-09",
@@ -1699,7 +1699,7 @@
         "ds": "2026-12-08",
         "title": "一键搬家：从 Claude Code / Codex 导入配置",
         "sub": "",
-        "tool": "Claude Code"
+        "tool": "Antigravity"
       },
       {
         "ds": "2026-12-09",

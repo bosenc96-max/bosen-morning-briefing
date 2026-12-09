@@ -1202,54 +1202,251 @@
         setAnimeSubpanel(animeSubpanel, { noScroll: true });
         }
 
-        /* ---------- Agent 合集：§19 的独立合集 ----------
-           One row per issue, newest first, in the collections'
-           row style, rendered from the same entry.agent field
-           the 合集's old Agent 合集 group used (the group was removed
-           2026-11-19 so the lessons live only here): the lesson
-           title as the title, the issue date under it, and the
-           right-aligned “阅读全文 →” opening the §19 text right
-           under the row (inline expansion) — with origin 'agent',
-           so the footer's 「在当期查看 →」 jump lands back with
-           「← 返回 Agent 合集」. The header count is written from
-           the same rows, so it always matches the list. */
+        /* ---------- Agent 课札：按主题批次分组，默认最新在前 ----------
+           Chronological runs sharing the same entry.agent.tool form a
+           themed batch (e.g. Claude Code / Muse Code / Codex /
+           Antigravity / DeepSeek Harness). Batches and lessons inside
+           each batch default to newest-first so the latest lesson sits
+           at the very top; a quiet sort button lets readers flip to
+           第 1 课 → 第 N 课 for sequential study, and filter chips let
+           readers focus on any single batch. Every row keeps
+           .coll-item + #coll-agent-<ds> for search, TOC rail, and
+           inline expansion compatibility. */
+        var agentBatchFilter = 'all';
+        var agentSortOrder = 'desc';
         function renderAgent() {
         var agentRoot = document.getElementById('agent-root');
-        if (agentRoot) {
-          while (agentRoot.firstChild) { agentRoot.removeChild(agentRoot.firstChild); } /* 清掉“正在加载…”占位 */
-          var grows = [];
-          for (var gi2 = 0; gi2 < dates.length; gi2++) {
-            var ge = data[dates[gi2]];
-            if (ge && ge.agent) { grows.push({ ds: dates[gi2], v: ge.agent }); }
+        if (!agentRoot) { return; }
+        while (agentRoot.firstChild) { agentRoot.removeChild(agentRoot.firstChild); } /* 清掉“正在加载…”占位 */
+        var grows = [];
+        for (var gi2 = 0; gi2 < dates.length; gi2++) {
+          var ge = data[dates[gi2]];
+          if (ge && ge.agent) { grows.push({ ds: dates[gi2], v: ge.agent }); }
+        }
+        var latestDs = grows.length ? grows[grows.length - 1].ds : '';
+        var batches = [];
+        for (var gr = 0; gr < grows.length; gr++) {
+          var item = grows[gr];
+          var tool = (item.v && item.v.tool) ? String(item.v.tool).trim() : '其他专题';
+          var cur = batches.length ? batches[batches.length - 1] : null;
+          if (!cur || cur.tool !== tool) {
+            cur = {
+              id: 'batch-' + (batches.length + 1),
+              batchNo: batches.length + 1,
+              tool: tool,
+              startDs: item.ds,
+              endDs: item.ds,
+              items: []
+            };
+            batches.push(cur);
           }
-          var gcount = document.getElementById('agent-count');
-          if (gcount) { gcount.textContent = '共 ' + grows.length + ' 条'; }
+          cur.endDs = item.ds;
+          cur.items.push({
+            ds: item.ds,
+            v: item.v,
+            lessonIdx: cur.items.length + 1,
+            isLatestOverall: item.ds === latestDs
+          });
+        }
+        var totalBatches = batches.length;
+        var gcount = document.getElementById('agent-count');
+        if (gcount) {
+          gcount.textContent = '共 ' + grows.length + ' 课 · ' + totalBatches + ' 个主题批次';
+        }
+        function pad2(n) { return n < 10 ? ('0' + n) : String(n); }
+        function fmtBatchDates(a, b) {
+          if (!a) { return ''; }
+          if (a === b) { return a.replace(/-/g, '.') + ' 起'; }
+          if (a.slice(0, 4) === b.slice(0, 4)) {
+            return a.replace(/-/g, '.') + ' — ' + b.slice(5).replace(/-/g, '.');
+          }
+          return a.replace(/-/g, '.') + ' — ' + b.replace(/-/g, '.');
+        }
+        var filterStillValid = (agentBatchFilter === 'all');
+        for (var bv = 0; bv < batches.length; bv++) {
+          if (batches[bv].id === agentBatchFilter) { filterStillValid = true; break; }
+        }
+        if (!filterStillValid) { agentBatchFilter = 'all'; }
+
+        /* Top toolbar: themed batch filter chips (newest first) + sort toggle */
+        var toolbar = document.createElement('div');
+        toolbar.className = 'agent-toolbar';
+
+        var filterBar = document.createElement('div');
+        filterBar.className = 'agent-filter-bar';
+        filterBar.setAttribute('role', 'group');
+        filterBar.setAttribute('aria-label', '按主题批次筛选');
+
+        var chipEls = [];
+        function makeChip(id, label, count, isLive) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'agent-chip' + (agentBatchFilter === id ? ' is-active' : '');
+          chip.setAttribute('data-batch-filter', id);
+          chip.setAttribute('aria-pressed', agentBatchFilter === id ? 'true' : 'false');
+          if (isLive) {
+            var dot = document.createElement('span');
+            dot.className = 'agent-chip-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            chip.appendChild(dot);
+          }
+          var lbl = document.createElement('span');
+          lbl.className = 'agent-chip-label';
+          lbl.textContent = label;
+          chip.appendChild(lbl);
+          var num = document.createElement('span');
+          num.className = 'agent-chip-n';
+          num.textContent = String(count);
+          chip.appendChild(num);
+          chip.addEventListener('click', function () { applyAgentFilter(id); });
+          chipEls.push(chip);
+          filterBar.appendChild(chip);
+        }
+        makeChip('all', '全部专题', grows.length, false);
+        for (var fb = batches.length - 1; fb >= 0; fb--) {
+          var fBatch = batches[fb];
+          makeChip(fBatch.id, fBatch.tool, fBatch.items.length, fb === batches.length - 1);
+        }
+        toolbar.appendChild(filterBar);
+
+        var sortBtn = document.createElement('button');
+        sortBtn.type = 'button';
+        sortBtn.className = 'agent-sort-btn';
+        sortBtn.textContent = agentSortOrder === 'desc' ? '↓ 最新在前' : '↑ 正序学习';
+        sortBtn.setAttribute('aria-label', agentSortOrder === 'desc' ? '当前最新在前，点击切换为正序学习' : '当前正序学习，点击切换为最新在前');
+        sortBtn.addEventListener('click', function () {
+          if (openCollDetail && agentRoot.contains(openCollDetail.btn)) { closeCollDetail(); }
+          if (pendingDetail && agentRoot.contains(pendingDetail.btn)) { invalidateCollDetail(); }
+          agentSortOrder = (agentSortOrder === 'desc') ? 'asc' : 'desc';
+          renderAgent();
+          if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') {
+            window.__mintShell.rebuild();
+          }
+        });
+        toolbar.appendChild(sortBtn);
+        agentRoot.appendChild(toolbar);
+
+        var batchesWrap = document.createElement('div');
+        batchesWrap.className = 'agent-batches';
+        var orderedBatches = agentSortOrder === 'desc' ? batches.slice().reverse() : batches.slice();
+        var batchEls = [];
+
+        for (var bi = 0; bi < orderedBatches.length; bi++) {
+          var batch = orderedBatches[bi];
+          var isLatestBatch = (batch.batchNo === totalBatches);
+          var sec = document.createElement('section');
+          sec.className = 'agent-batch' + (isLatestBatch ? ' is-latest' : '');
+          sec.id = 'agent-' + batch.id;
+          sec.setAttribute('data-batch-id', batch.id);
+          sec.setAttribute('data-tool', batch.tool);
+          if (agentBatchFilter !== 'all' && agentBatchFilter !== batch.id) {
+            sec.hidden = true;
+          }
+
+          var head = document.createElement('header');
+          head.className = 'agent-batch-head';
+
+          var titleWrap = document.createElement('div');
+          titleWrap.className = 'agent-batch-title-wrap';
+
+          var eyebrow = document.createElement('div');
+          eyebrow.className = 'agent-batch-eyebrow';
+
+          var bNo = document.createElement('span');
+          bNo.className = 'agent-batch-no';
+          bNo.textContent = '第 ' + pad2(batch.batchNo) + ' 批';
+          eyebrow.appendChild(bNo);
+
+          var bStatus = document.createElement('span');
+          bStatus.className = 'agent-batch-status' + (isLatestBatch ? ' is-live' : '');
+          if (isLatestBatch && batch.items.length < 5) {
+            bStatus.textContent = '连载中';
+          } else if (isLatestBatch) {
+            bStatus.textContent = '最新专题';
+          } else {
+            bStatus.textContent = '已完结';
+          }
+          eyebrow.appendChild(bStatus);
+          titleWrap.appendChild(eyebrow);
+
+          var h3 = document.createElement('h3');
+          h3.className = 'agent-batch-title';
+          h3.textContent = batch.tool;
+          titleWrap.appendChild(h3);
+          head.appendChild(titleWrap);
+
+          var meta = document.createElement('div');
+          meta.className = 'agent-batch-meta';
+
+          var dRange = document.createElement('span');
+          dRange.className = 'agent-batch-dates';
+          dRange.textContent = fmtBatchDates(batch.startDs, batch.endDs);
+          meta.appendChild(dRange);
+
+          var bCount = document.createElement('span');
+          bCount.className = 'agent-batch-count';
+          bCount.textContent = '共 ' + batch.items.length + ' 课';
+          meta.appendChild(bCount);
+
+          head.appendChild(meta);
+          sec.appendChild(head);
+
           var glist = document.createElement('div');
-          glist.className = 'coll-list';
-          /* Batch 1 (2026-12-01, D43): oldest first (11 月 19 日第 1 课
-             at the top), and repeated lesson titles get their tool
-             appended so the two "装上它，跑第一个任务" / "每天用的那
-             几个命令" rows can be told apart. */
-          var seenTitles = {};
-          for (var gr = 0; gr < grows.length; gr++) {
-            var rowEl = makeRow(grows[gr].ds, 'agent', grows[gr].v.title, grows[gr].v.sub, 'agent');
-            var t = grows[gr].v.title;
-            var tool = grows[gr].v.tool || '';
-            if (seenTitles[t]) {
-              var prev = seenTitles[t];
-              if (tool && prev.tool) {
-                var prevTitle = prev.el.querySelector('.coll-title');
-                if (prevTitle && prevTitle.textContent.slice(-1) !== '）') { prevTitle.textContent = prev.t + '（' + prev.tool + '）'; }
-                var curTitle = rowEl.querySelector('.coll-title');
-                if (curTitle) { curTitle.textContent = t + '（' + tool + '）'; }
+          glist.className = 'coll-list agent-batch-list';
+          var orderedItems = agentSortOrder === 'desc' ? batch.items.slice().reverse() : batch.items.slice();
+          for (var li = 0; li < orderedItems.length; li++) {
+            var lesson = orderedItems[li];
+            var rowEl = makeRow(lesson.ds, 'agent', lesson.v.title, lesson.v.sub, 'agent');
+            rowEl.classList.add('agent-row');
+            if (lesson.isLatestOverall) { rowEl.classList.add('is-latest-lesson'); }
+            rowEl.setAttribute('data-tool', batch.tool);
+
+            var seq = document.createElement('span');
+            seq.className = 'agent-seq';
+            seq.textContent = '第 ' + lesson.lessonIdx + ' 课';
+            rowEl.insertBefore(seq, rowEl.firstChild);
+
+            if (lesson.isLatestOverall) {
+              var lineEl = rowEl.querySelector('.coll-line');
+              if (lineEl) {
+                var newBadge = document.createElement('span');
+                newBadge.className = 'agent-new-badge';
+                newBadge.textContent = '最新';
+                lineEl.insertBefore(newBadge, lineEl.firstChild);
               }
-            } else {
-              seenTitles[t] = { el: rowEl, t: t, tool: tool };
             }
             glist.appendChild(rowEl);
           }
-          agentRoot.appendChild(glist);
+          sec.appendChild(glist);
+          batchesWrap.appendChild(sec);
+          batchEls.push(sec);
         }
+        agentRoot.appendChild(batchesWrap);
+
+        function applyAgentFilter(nextId) {
+          agentBatchFilter = nextId;
+          if (openCollDetail && agentRoot.contains(openCollDetail.btn)) { closeCollDetail(); }
+          if (pendingDetail && agentRoot.contains(pendingDetail.btn)) { invalidateCollDetail(); }
+          for (var ci = 0; ci < chipEls.length; ci++) {
+            var active = chipEls[ci].getAttribute('data-batch-filter') === nextId;
+            chipEls[ci].classList.toggle('is-active', active);
+            chipEls[ci].setAttribute('aria-pressed', active ? 'true' : 'false');
+          }
+          for (var bi2 = 0; bi2 < batchEls.length; bi2++) {
+            var show = (nextId === 'all') || (batchEls[bi2].getAttribute('data-batch-id') === nextId);
+            batchEls[bi2].hidden = !show;
+          }
+          if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') {
+            window.__mintShell.rebuild();
+          }
+        }
+        window.__ensureAgentRowVisible = function (el) {
+          if (!el || !agentRoot.contains(el)) { return; }
+          var parentBatch = el.closest ? el.closest('.agent-batch') : null;
+          if (parentBatch && parentBatch.hidden) {
+            applyAgentFilter('all');
+          }
+        };
         }
 
         /* ---------- weekly review ---------- */

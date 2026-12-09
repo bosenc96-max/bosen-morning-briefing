@@ -783,6 +783,35 @@
           }
         }
 
+        function extractAgentAnchors(panel) {
+          var batches = panel.querySelectorAll('#agent-root .agent-batch');
+          if (!batches.length) {
+            return extractListItemsAnchors(panel, '#agent-root', 'Agent 课札', 'agent-lesson');
+          }
+          var groups = [];
+          var total = 0;
+          var idx = 0;
+          for (var b = 0; b < batches.length; b++) {
+            var batch = batches[b];
+            if (batch.hidden) continue;
+            var h = batch.querySelector('.agent-batch-title');
+            var gName = h ? h.textContent.trim() : '';
+            var rows = batch.querySelectorAll('.coll-list > .coll-item');
+            var items = [];
+            for (var r = 0; r < rows.length; r++) {
+              var id = ensureAnchorId(rows[r], 'agent-lesson', idx++);
+              var t = rows[r].querySelector('.coll-title');
+              items.push({ id: id, label: t ? t.textContent.trim() : rows[r].textContent.trim(), level: 1 });
+            }
+            if (items.length) {
+              groups.push({ name: gName, items: items });
+              total += items.length;
+            }
+          }
+          if (!total) return null;
+          return { title: 'Agent 课札', groups: groups, total: total };
+        }
+
         function rebuildMintRail() {
           var panel = getVisiblePanel();
           if (!panel) { clearRail(); return; }
@@ -797,7 +826,7 @@
           else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
           else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
           else if (id === 'view-anime') data = extractAnimeAnchors(panel);
-          else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 课札', 'agent-lesson');
+          else if (id === 'view-agent') data = extractAgentAnchors(panel);
           railData = data;
           syncTocFab();
           if (!data || !data.total) { clearRail(); return; }
