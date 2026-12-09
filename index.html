@@ -7,7 +7,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="build-version" content="v6-a-2aa7d11c" />
+    <meta name="build-version" content="v6-a-d98311f0" />
     <title>雨梦 · 朝间读物（公开版）</title>
     <meta name="description" content="雨梦 · 朝间读物：每天更新的五城晨间简报，数据截至当日 11:00，覆盖鞍山、卡尔加里、沈阳、京都、海斯的天气、新闻、民生、金融、体育与每日学习。" />
     <meta property="og:title" content="雨梦 · 朝间读物" />
@@ -58,7 +58,7 @@
         document.documentElement.classList.add(dark ? 'dark' : 'light');
       })();
     </script>
-<link rel="stylesheet" href="./assets/css/main.css?v=5f041707">
+<link rel="stylesheet" href="./assets/css/main.css?v=0046d11e">
 <link rel="stylesheet" href="./assets/css/flcalc.css?v=4e6e7bfb">
 <link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1692,14 +1692,21 @@ npx @deepseek-ai/dsh web --no-open</code></pre>
           <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回清赏雅集</button>
           <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回今朝新刊</button>
         </div>
-        <div class="view-sublinks" role="navigation" aria-label="番影留帧页内分区">
-          <span class="view-sublinks-label">本页分区</span>
-          <a class="anime-jump-pill" href="#anime-picks-section">一帧好番</a>
-          <a class="anime-jump-pill" href="#anime-industry-section">业界纪事</a>
+        <div class="anime-subtabs-bar" id="anime-subtabs-bar">
+          <div class="anime-subtabs" role="group" aria-label="番影留帧分区切换">
+            <button type="button" class="anime-subtab is-active" id="anime-subtab-picks" aria-pressed="true" aria-controls="anime-picks-section" data-anime-panel="picks">
+              <span class="anime-subtab-label">一帧好番</span>
+              <span class="anime-subtab-count" id="anime-subtab-picks-count"></span>
+            </button>
+            <button type="button" class="anime-subtab" id="anime-subtab-industry" aria-pressed="false" aria-controls="anime-industry-section" data-anime-panel="industry">
+              <span class="anime-subtab-label">业界纪事</span>
+              <span class="anime-subtab-count" id="anime-subtab-industry-count"></span>
+            </button>
+          </div>
         </div>
-        <section class="blk" id="anime-picks-section">
+        <section class="blk" id="anime-picks-section" role="region" aria-labelledby="anime-subtab-picks">
           <div class="blk-head">
-            <h2 class="serif">番影留帧</h2>
+            <h2 class="serif">番影留帧 · 一帧好番</h2>
             <span class="note">各期「一帧好番」推荐 · 按作者平时的看番类型筛选 · <span id="anime-count"></span></span>
           </div>
           <a class="anime-archive-entry" href="anime-archive.html">
@@ -1712,7 +1719,7 @@ npx @deepseek-ai/dsh web --no-open</code></pre>
           </a>
           <div id="anime-root"></div>
         </section>
-        <section class="blk anime-industry-section" id="anime-industry-section">
+        <section class="blk anime-industry-section" id="anime-industry-section" role="region" aria-labelledby="anime-subtab-industry" hidden>
           <div class="blk-head">
             <h2 class="serif">业界纪事</h2>
             <span class="note">动画业界重要事件长期归档 · 讣告 / 公司 / 政策 / 完结 · <span id="industry-count"></span></span>
@@ -1774,11 +1781,11 @@ npx @deepseek-ai/dsh web --no-open</code></pre>
     <button id="back-to-top" type="button" aria-label="菜单" title="菜单" aria-expanded="false" aria-controls="fab-menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="fab-label">菜单</span></button>
 <script>
 window.__MONOLITH_MODE__ = false;
-window.__BUILD_VERSION__ = "v6-a-2aa7d11c";
+window.__BUILD_VERSION__ = "v6-a-d98311f0";
 window.__ISSUE_CUTOFF_LABELS__ = {"2026-11-21":"11:00","2026-11-22":"11:00","2026-11-23":"11:00","2026-11-24":"11:00","2026-11-25":"11:00","2026-11-26":"11:00","2026-11-27":"11:00","2026-11-28":"11:00","2026-11-29":"11:00","2026-11-30":"11:00","2026-12-01":"11:00","2026-12-02":"11:00","2026-12-03":"11:00","2026-12-04":"11:00","2026-12-05":"11:00","2026-12-06":"11:00","2026-12-07":"11:00","2026-12-08":"11:00","2026-12-09":"11:00","2026-11-20":"11:00","2026-11-19":"11:00","2026-11-18":"11:00","2026-11-17":"11:00","2026-11-16":"11:00","2026-11-15":"11:00","2026-11-14":"11:00","2026-11-13":"11:00","2026-11-12":"11:00","2026-11-11":"11:00","2026-11-10":"08:10","2026-11-09":"事后整理","2026-11-08":"17:00","2026-11-07":"历史补录","2026-11-06":"历史补录","2026-11-05":"历史补录","2026-11-04":"历史补录","2026-11-03":"历史补录","2026-11-02":"历史补录","2026-11-01":"历史补录"};
 </script>
-<script src="./assets/js/app.js?v=21e75469" defer></script>
-<script src="./assets/js/search.js?v=61f690b3" defer></script>
+<script src="./assets/js/app.js?v=4c92d3a4" defer></script>
+<script src="./assets/js/search.js?v=789ac2a3" defer></script>
     <script src="assets/js/update-notice.js?v=e0fdda5d" defer></script>
   </body>
 </html>
