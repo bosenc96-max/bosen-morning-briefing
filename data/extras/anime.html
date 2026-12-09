@@ -3,14 +3,21 @@
           <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回清赏雅集</button>
           <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回今朝新刊</button>
         </div>
-        <div class="view-sublinks" role="navigation" aria-label="番影留帧页内分区">
-          <span class="view-sublinks-label">本页分区</span>
-          <a class="anime-jump-pill" href="#anime-picks-section">一帧好番</a>
-          <a class="anime-jump-pill" href="#anime-industry-section">业界纪事</a>
+        <div class="anime-subtabs-bar" id="anime-subtabs-bar">
+          <div class="anime-subtabs" role="group" aria-label="番影留帧分区切换">
+            <button type="button" class="anime-subtab is-active" id="anime-subtab-picks" aria-pressed="true" aria-controls="anime-picks-section" data-anime-panel="picks">
+              <span class="anime-subtab-label">一帧好番</span>
+              <span class="anime-subtab-count" id="anime-subtab-picks-count"></span>
+            </button>
+            <button type="button" class="anime-subtab" id="anime-subtab-industry" aria-pressed="false" aria-controls="anime-industry-section" data-anime-panel="industry">
+              <span class="anime-subtab-label">业界纪事</span>
+              <span class="anime-subtab-count" id="anime-subtab-industry-count"></span>
+            </button>
+          </div>
         </div>
-        <section class="blk" id="anime-picks-section">
+        <section class="blk" id="anime-picks-section" role="region" aria-labelledby="anime-subtab-picks">
           <div class="blk-head">
-            <h2 class="serif">番影留帧</h2>
+            <h2 class="serif">番影留帧 · 一帧好番</h2>
             <span class="note">各期「一帧好番」推荐 · 按作者平时的看番类型筛选 · <span id="anime-count"></span></span>
           </div>
           <a class="anime-archive-entry" href="anime-archive.html">
@@ -23,7 +30,7 @@
           </a>
           <div id="anime-root"></div>
         </section>
-        <section class="blk anime-industry-section" id="anime-industry-section">
+        <section class="blk anime-industry-section" id="anime-industry-section" role="region" aria-labelledby="anime-subtab-industry" hidden>
           <div class="blk-head">
             <h2 class="serif">业界纪事</h2>
             <span class="note">动画业界重要事件长期归档 · 讣告 / 公司 / 政策 / 完结 · <span id="industry-count"></span></span>

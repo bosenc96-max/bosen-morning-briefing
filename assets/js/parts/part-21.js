@@ -709,19 +709,23 @@
         function extractAnimeAnchors(panel) {
           var groups = [];
           var total = 0;
-          var picksRows = panel.querySelectorAll('#anime-root .coll-list > .coll-item');
-          if (picksRows.length) {
-            var pItems = [];
-            for (var i = 0; i < picksRows.length; i++) {
-              var pid = ensureAnchorId(picksRows[i], 'anime-item', i);
-              var pt = picksRows[i].querySelector('.coll-title');
-              pItems.push({ id: pid, label: pt ? pt.textContent.trim() : picksRows[i].textContent.trim(), level: 1 });
-            }
-            groups.push({ name: '一帧好番', items: pItems });
-            total += pItems.length;
-          }
+          var picksSec = panel.querySelector('#anime-picks-section');
           var indSec = panel.querySelector('#anime-industry-section');
-          if (indSec) {
+          var showIndustry = !!(indSec && !indSec.hidden);
+          if (!showIndustry && (!picksSec || !picksSec.hidden)) {
+            var picksRows = panel.querySelectorAll('#anime-root .coll-list > .coll-item');
+            if (picksRows.length) {
+              var pItems = [];
+              for (var i = 0; i < picksRows.length; i++) {
+                var pid = ensureAnchorId(picksRows[i], 'anime-item', i);
+                var pt = picksRows[i].querySelector('.coll-title');
+                pItems.push({ id: pid, label: pt ? pt.textContent.trim() : picksRows[i].textContent.trim(), level: 1 });
+              }
+              groups.push({ name: '一帧好番', items: pItems });
+              total += pItems.length;
+            }
+          }
+          if (showIndustry && indSec) {
             var iItems = [];
             var cards = indSec.querySelectorAll('#industry-root .industry-card');
             for (var j = 0; j < cards.length; j++) {
@@ -736,7 +740,7 @@
             total += iItems.length;
           }
           if (!total) return null;
-          return { title: '番影留帧', groups: groups, total: total };
+          return { title: showIndustry ? '番影留帧 · 业界纪事' : '番影留帧 · 一帧好番', groups: groups, total: total };
         }
 
         function extractHeadingsAnchors(panel, title, prefix) {
@@ -1501,7 +1505,19 @@
              unavailable=归档条目存在但暂时加载失败，必须保留原锚点供重试；
              loaded=该期面板已加载，再由调用方确认 section 是否存在。 */
           function revealCollTarget(el) {
-            if (!el || !el.hidden) return;
+            if (!el) return;
+            if (el.closest) {
+              if (el.id === 'anime-industry-section' || el.closest('#anime-industry-section')) {
+                if (typeof window.setAnimeSubpanel === 'function') {
+                  window.setAnimeSubpanel('industry', { noScroll: true });
+                }
+              } else if (el.id === 'anime-picks-section' || el.closest('#anime-picks-section')) {
+                if (typeof window.setAnimeSubpanel === 'function') {
+                  window.setAnimeSubpanel('picks', { noScroll: true });
+                }
+              }
+            }
+            if (!el.hidden) return;
             var m = el.id.match(/^coll-([a-z]+)-/);
             var more = m ? document.getElementById('coll-more-' + m[1]) : null;
             if (more && more.getAttribute('aria-expanded') !== 'true') { more.click(); }
@@ -1518,7 +1534,7 @@
             else if (mOld) { dsExact = '2026-' + mOld[1] + '-' + mOld[2]; }
             else {
               /* D037-19: collection/anime/agent anchors cold-start */
-              var collTab = /^coll-anime-/.test(secId) ? 'tab-anime'
+              var collTab = (/^coll-anime-/.test(secId) || /^anime-(?:picks|industry)-section$/.test(secId) || /^industry-item-/.test(secId)) ? 'tab-anime'
                 : /^coll-agent-/.test(secId) ? 'tab-agent'
                 : /^coll-/.test(secId) ? 'tab-collections' : null;
               if (!collTab) return Promise.resolve({ status: 'missing' });

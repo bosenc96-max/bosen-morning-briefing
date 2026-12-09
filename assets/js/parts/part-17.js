@@ -1021,6 +1021,69 @@
           return card;
         }
 
+        var animeSubpanel = 'picks';
+        var animeSubtabsBound = false;
+
+        function setAnimeSubpanel(mode, opts) {
+          var next = (mode === 'industry') ? 'industry' : 'picks';
+          animeSubpanel = next;
+          var picksSec = document.getElementById('anime-picks-section');
+          var indSec = document.getElementById('anime-industry-section');
+          var picksBtn = document.getElementById('anime-subtab-picks');
+          var indBtn = document.getElementById('anime-subtab-industry');
+          if (picksSec) { picksSec.hidden = (next !== 'picks'); }
+          if (indSec) { indSec.hidden = (next !== 'industry'); }
+          if (picksBtn) {
+            picksBtn.classList.toggle('is-active', next === 'picks');
+            picksBtn.setAttribute('aria-pressed', next === 'picks' ? 'true' : 'false');
+          }
+          if (indBtn) {
+            indBtn.classList.toggle('is-active', next === 'industry');
+            indBtn.setAttribute('aria-pressed', next === 'industry' ? 'true' : 'false');
+          }
+          if (!(opts && opts.noScroll)) {
+            var bar = document.getElementById('anime-subtabs-bar');
+            var view = document.getElementById('view-anime');
+            if (view && !view.hidden && bar) {
+              var tabsH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tabs-h')) || 59;
+              var viewTop = Math.max(0, Math.floor(view.getBoundingClientRect().top + window.scrollY - tabsH - 12));
+              if (window.scrollY > viewTop + 8) {
+                window.scrollTo({ top: viewTop, left: 0, behavior: 'instant' });
+              }
+            }
+          }
+          if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') {
+            window.__mintShell.rebuild();
+          }
+        }
+        window.setAnimeSubpanel = setAnimeSubpanel;
+
+        function bindAnimeSubtabs() {
+          if (animeSubtabsBound) { return; }
+          var picksBtn = document.getElementById('anime-subtab-picks');
+          var indBtn = document.getElementById('anime-subtab-industry');
+          if (!picksBtn || !indBtn) { return; }
+          animeSubtabsBound = true;
+          picksBtn.addEventListener('click', function () { setAnimeSubpanel('picks'); });
+          indBtn.addEventListener('click', function () { setAnimeSubpanel('industry'); });
+          var btns = [picksBtn, indBtn];
+          for (var bi = 0; bi < btns.length; bi++) {
+            (function (idx) {
+              btns[idx].addEventListener('keydown', function (e) {
+                var target = -1;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { target = (idx === 0) ? 1 : 0; }
+                else if (e.key === 'Home') { target = 0; }
+                else if (e.key === 'End') { target = 1; }
+                if (target >= 0) {
+                  e.preventDefault();
+                  btns[target].focus();
+                  setAnimeSubpanel(target === 1 ? 'industry' : 'picks');
+                }
+              });
+            })(bi);
+          }
+        }
+
         function renderIndustryArchive() {
           var root = document.getElementById('industry-root');
           if (!root) { return; }
@@ -1029,6 +1092,8 @@
             ? COLL.industry.items : [];
           var cntEl = document.getElementById('industry-count');
           if (cntEl) { cntEl.textContent = '共 ' + allItems.length + ' 条'; }
+          var tabIndCnt = document.getElementById('anime-subtab-industry-count');
+          if (tabIndCnt) { tabIndCnt.textContent = String(allItems.length); }
 
           var counts = { all: allItems.length, obituary: 0, company: 0, policy: 0, ending: 0 };
           for (var ci = 0; ci < allItems.length; ci++) {
@@ -1054,6 +1119,9 @@
                 b.addEventListener('click', function () {
                   industryFilter = kf.key;
                   renderIndustryArchive();
+                  if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') {
+                    window.__mintShell.rebuild();
+                  }
                 });
                 filtersEl.appendChild(b);
               })(INDUSTRY_KINDS[fi]);
@@ -1110,6 +1178,7 @@
         }
 
         function renderAnime() {
+        bindAnimeSubtabs();
         var animeRoot = document.getElementById('anime-root');
         if (animeRoot) {
           while (animeRoot.firstChild) { animeRoot.removeChild(animeRoot.firstChild); } /* 清掉“正在加载…”占位 */
@@ -1120,6 +1189,8 @@
           }
           var acount = document.getElementById('anime-count');
           if (acount) { acount.textContent = '共 ' + arows.length + ' 条'; }
+          var tabPicksCnt = document.getElementById('anime-subtab-picks-count');
+          if (tabPicksCnt) { tabPicksCnt.textContent = String(arows.length); }
           var alist = document.createElement('div');
           alist.className = 'coll-list';
           for (var ar = 0; ar < arows.length; ar++) {
@@ -1128,6 +1199,7 @@
           animeRoot.appendChild(alist);
         }
         renderIndustryArchive();
+        setAnimeSubpanel(animeSubpanel, { noScroll: true });
         }
 
         /* ---------- Agent 合集：§19 的独立合集 ----------

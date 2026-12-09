@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-2aa7d11c",
+  "buildVersion": "v6-a-d98311f0",
   "deployMode": "split-static",
   "totalIssues": 39,
   "issues": [
@@ -2423,6 +2423,11 @@
       "sourcePath": "data/extras/anime.html",
       "anchors": [
         "view-anime",
+        "anime-subtabs-bar",
+        "anime-subtab-picks",
+        "anime-subtab-picks-count",
+        "anime-subtab-industry",
+        "anime-subtab-industry-count",
         "anime-picks-section",
         "anime-count",
         "anime-root",
@@ -2431,7 +2436,7 @@
         "industry-filters",
         "industry-root"
       ],
-      "sha256": "fa44e96c381068047311ce6fb02695b561def1c62e000feb6ea698214077472a"
+      "sha256": "0a145618acad524d11eae22b8239a42096af074f1603fd6a6c8509f4dd3e3ea1"
     },
     {
       "moduleId": "agent",

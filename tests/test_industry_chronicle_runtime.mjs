@@ -48,6 +48,32 @@ assert.ok(part11.includes("flashnews: '番讯与业界'"), 'part-11.js SHORT.fla
 assert.ok(part12.includes('番讯与业界|业界纪事'), 'part-12.js cross-ref regex updated');
 assert.ok(part21.includes('业界纪事') && part21.includes('extractAnimeAnchors'), 'part-21.js hint & rail updated');
 assert.ok(css.includes('.flashnews-dual') && css.includes('.industry-card') && css.includes('data-kind="obituary"'), 'main.css dual-block & .industry-card present');
+assert.ok(css.includes('.anime-subtabs-bar') && css.includes('.anime-subtab') && css.includes('#view-anime:not([hidden]) > section.blk[hidden]'), 'main.css sticky subtabs & print reveal present');
+assert.ok(css.includes('#8a640f'), 'main.css light gold #8a640f preserved');
 assert.ok(animeHtml.includes('id="anime-industry-section"') && animeHtml.includes('id="industry-root"') && animeHtml.includes('id="industry-filters"'), 'anime.html archive section present');
+assert.ok(animeHtml.includes('id="anime-subtabs-bar"') && animeHtml.includes('id="anime-subtab-picks"') && animeHtml.includes('id="anime-subtab-industry"'), 'anime.html sticky subtabs switcher present');
+assert.ok(part17.includes('window.setAnimeSubpanel = setAnimeSubpanel'), 'part-17.js exposes window.setAnimeSubpanel');
+
+// 5. Bilingual Chinese + Japanese names present in seed & built collections.json
+const bilingualChecks = [
+  '角田次朗（つのだじろう）',
+  '《恐怖新闻》（恐怖新聞）',
+  '《奇迹女孩》（ミラクル☆ガールズ）',
+  '《Kanon》（雪之少女）',
+  '《炽焰天穹》（ヘブンバーンズレッド）',
+  '《坂本日常》（SAKAMOTO DAYS）',
+  '铃木祐斗（鈴木祐斗）',
+  '日本文化厅（文化庁）',
+  '筈见纯（筈見純）',
+  '《森林大帝》（ジャングル大帝）',
+  '野中实（のなかみのる）',
+  '角川（KADOKAWA）',
+];
+const seedStr = JSON.stringify(seed);
+const collIndStr = JSON.stringify(coll.industry);
+for (const token of bilingualChecks) {
+  assert.ok(seedStr.includes(token), `seed missing bilingual token: ${token}`);
+  assert.ok(collIndStr.includes(token), `collections.json missing bilingual token: ${token}`);
+}
 
 console.log('industry chronicle runtime ok');
