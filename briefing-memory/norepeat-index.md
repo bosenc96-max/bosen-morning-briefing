@@ -312,15 +312,15 @@
 
 | # | 事件日 | 公布日 | 类型 | 事件 | 双源 |
 |---|---|---|---|---|---|
-| 1 | 2026-11-15 | 2026-11-24 | 讣告 | 声优筈見純逝世，享年92岁 | [ORICON NEWS](https://www.oricon.co.jp/news/2494999/full/)（需翻墙）；[日刊スポーツ](https://www.nikkansports.com/entertainment/news/202611250000298.html)（需翻墙） |
-| 2 | 2026-11 | 2026-11-28 | 讣告 | 漫画家的なかみのる逝世，享年69岁 | [テレビ朝日](https://news.tv-asahi.co.jp/news_geinou/articles/900205516.html)（需翻墙）；[iza!](https://www.iza.ne.jp/article/20261128-AZZBTR55WRDKFNEF7QVT7XRL3M/)（需翻墙） |
+| 1 | 2026-11-15 | 2026-11-24 | 讣告 | 声优筈见纯（筈見純）逝世，享年92岁 | [ORICON NEWS](https://www.oricon.co.jp/news/2494999/full/)（需翻墙）；[日刊スポーツ](https://www.nikkansports.com/entertainment/news/202611250000298.html)（需翻墙） |
+| 2 | 2026-11 | 2026-11-28 | 讣告 | 漫画家野中实（のなかみのる）逝世，享年69岁 | [テレビ朝日](https://news.tv-asahi.co.jp/news_geinou/articles/900205516.html)（需翻墙）；[iza!](https://www.iza.ne.jp/article/20261128-AZZBTR55WRDKFNEF7QVT7XRL3M/)（需翻墙） |
 | 3 | 2026-11-28 | 2026-12-08 | 讣告 | Key创设者麻枝准逝世，享年51岁 | [ORICON NEWS](https://www.oricon.co.jp/news/2498227/full/)（需翻墙）；[産経新聞](https://www.sankei.com/article/20261208-XU5OSKZI4JOSNCJENMO3CBNCWQ/)（需翻墙） |
 | 4 | 2026-11-29 | 2026-12-02 | 讣告 | 漫画家秋元奈美逝世，享年58岁 | [講談社なかよし](http://nakayosi.kodansha.co.jp/news/261202.html)（需翻墙）；[産経新聞](https://www.sankei.com/article/20261202-KYSLQVMTG5KENG46AZQ2FJQJ24/)（需翻墙） |
-| 5 | 2026-12-02 | 2026-12-03 | 讣告 | 漫画家つのだじろう逝世，享年90岁 | [NHK NEWS WEB](https://news.web.nhk/newsweb/na/nd-20261203de85419)（需翻墙）；[日本経済新聞](https://www.nikkei.com/article/DGXZQOUD069990W6A700C2000000/)（需翻墙） |
-| 6 | 2026-11-01 | 2026-11-02 | 公司 | KADOKAWA整合5家动画公司，设立Studio One Base | [KADOKAWA](https://group.kadokawa.co.jp/information/news_release/2026110201.html)（需翻墙）；[gamebiz](https://gamebiz.jp/news/435493)（需翻墙） |
+| 5 | 2026-12-02 | 2026-12-03 | 讣告 | 漫画家角田次朗（つのだじろう）逝世，享年90岁 | [NHK NEWS WEB](https://news.web.nhk/newsweb/na/nd-20261203de85419)（需翻墙）；[日本経済新聞](https://www.nikkei.com/article/DGXZQOUD069990W6A700C2000000/)（需翻墙） |
+| 6 | 2026-11-01 | 2026-11-02 | 公司 | 角川（KADOKAWA）整合5家动画公司，设立Studio One Base | [KADOKAWA](https://group.kadokawa.co.jp/information/news_release/2026110201.html)（需翻墙）；[gamebiz](https://gamebiz.jp/news/435493)（需翻墙） |
 | 7 | 2026-11-11 | 2026-11-11 | 公司 | CyberAgent与MAPPA达成资本业务提携 | [MAPPA](https://www.mappa.co.jp/en/news/corporate/2026/3771/)（需翻墙）；[日本経済新聞](https://www.nikkei.com/article/DGXZQOUC1114H0R11C26A1000000/)（需翻墙） |
-| 8 | 2026-11-24 | 2026-11-24 | 完结 | 《SAKAMOTO DAYS》连载完结 | [ORICON NEWS](https://www.oricon.co.jp/news/2494687/full/)（需翻墙）；[コミックナタリー](https://natalie.mu/comic/news/699269)（需翻墙） |
-| 9 | 2026-11-24 | 2026-11-24 | 政策 | 文化厅AI检知：海贼版侵权比例居高 | [Yahoo!ニュース](https://news.yahoo.co.jp/articles/b99d50fe5e2197fb7cd6a7e8a966e6f397e07545)（需翻墙）；[Asia News Network](https://asianews.network/japan-agency-finds-over-80-of-x-posts-lagged-by-government-ai-system-infringed-copyright/)（需翻墙） |
+| 8 | 2026-11-24 | 2026-11-24 | 完结 | 《坂本日常》（SAKAMOTO DAYS）连载完结 | [ORICON NEWS](https://www.oricon.co.jp/news/2494687/full/)（需翻墙）；[コミックナタリー](https://natalie.mu/comic/news/699269)（需翻墙） |
+| 9 | 2026-11-24 | 2026-11-24 | 政策 | 日本文化厅（文化庁）AI盗版（海賊版）检知：侵权比例居高 | [Yahoo!ニュース](https://news.yahoo.co.jp/articles/b99d50fe5e2197fb7cd6a7e8a966e6f397e07545)（需翻墙）；[Asia News Network](https://asianews.network/japan-agency-finds-over-80-of-x-posts-lagged-by-government-ai-system-infringed-copyright/)（需翻墙） |
 
 ## 2026-12-09 同步（Bosen 批准业界纪事，040 期起）
 - 新增业界纪事登记段与历史 9 条种子；检查表 598 名义/568 有效/30 作废。号外只 Orange 审。
