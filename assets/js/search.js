@@ -2131,7 +2131,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-b6868dcb";
             '035': { src: './images/covers/035.webp', caption: '12月5日世界最快高铁CR450完成设计定型。', alt: '第 035 期版画' },
             '036': { src: './images/covers/036.webp', caption: '12月6日天问二号首次成功对小行星采样。', alt: '第 036 期版画' },
             '037': { src: './images/covers/037.webp', caption: '大雪 · 五城冬晨版画', alt: '第 037 期 大雪五城冬晨极简版画' },
-            '038': { src: './images/covers/038.webp', caption: '12月8日，大雪次日，仲冬初晨。', alt: '第 038 期版画' }
+            '038': { src: './images/covers/038.webp', caption: '12月8日，大雪次日，仲冬初晨。', alt: '第 038 期版画' },
+            '039': { src: './images/covers/039.webp', caption: '12月9日，商业核聚变「洪荒70」稳态运行突破万秒，冬夜里点起一圈人造太阳。', alt: '第 039 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';

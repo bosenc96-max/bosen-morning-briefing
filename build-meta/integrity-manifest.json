@@ -215,10 +215,10 @@
     },
     {
       "path": "assets/js/parts/part-22.js",
-      "lines": 3010,
-      "bytes": 166933,
-      "md5": "2ba412cc0967c63f75e149edb0b39c04",
-      "sha256": "21a88bab57fae3ec3fd45445da561cd6ff87372e6cb46ca690232d64b9330895"
+      "lines": 3011,
+      "bytes": 167132,
+      "md5": "128da5d1b1e89bf0fcfa6189d914c35a",
+      "sha256": "627df6609fec7713482581c48a3c56d0de9107333e3d63d5780621ba0c947364"
     },
     {
       "path": "assets/js/app.js",
@@ -229,10 +229,10 @@
     },
     {
       "path": "assets/js/search.js",
-      "lines": 4698,
-      "bytes": 255497,
-      "md5": "fa9caec5596516d12a7c7cda5603fe47",
-      "sha256": "fe7f48b1f40ad96a19782dae620ff59f52ef36880f584da4047f16b6859bc703"
+      "lines": 4699,
+      "bytes": 255696,
+      "md5": "6443a791959ca6ca3f3e5660da88f4d7",
+      "sha256": "4dff8248b2bf1e22bbadbe1e4a94d80788cce5a22524c36cbde32658078e568a"
     },
     {
       "path": "data/issues-manifest.json",
@@ -1017,6 +1017,13 @@
       "bytes": 38468,
       "md5": "9849e5851e4d99f31891e38d4d3c2be8",
       "sha256": "3773fa86fb74ff44a56ab4e36ebcd808aaa05206509ab1155b57f69b27b7fd94"
+    },
+    {
+      "path": "images/covers/039.webp",
+      "lines": null,
+      "bytes": 42812,
+      "md5": "17185e0e1b0bf1a245e96e075c337d9f",
+      "sha256": "5b7150746d66870230cf131286f4b7177980464470707a9e9517594813ff6683"
     },
     {
       "path": "images/dasen-final.webp",
