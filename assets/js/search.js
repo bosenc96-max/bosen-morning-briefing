@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-b6868dcb";
+window.__SEARCH_JS_VERSION__ = "v6-a-2aa7d11c";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1007,7 +1007,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-b6868dcb";
           astro: '月相与当日一卦', tarot: '今日塔罗', history: '历史上的今天',
           quote: '每日金句', wellness: '每日养生小技巧', meal: '健身减脂餐',
           english: '每日英语', poem: '每日一诗', ai: 'AI 每日一招', agent: 'Agent 每日一课',
-          song: '每日一曲', anime: '一帧好番', flashnews: '新番快讯', reading: '每日阅读',
+          song: '每日一曲', anime: '一帧好番', flashnews: '番讯与业界', reading: '每日阅读',
           campus: '校园日历', astronomy: '天文知识'
         };
         function keyOf(sec) {

@@ -6482,6 +6482,413 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
   html { scroll-behavior: auto; }
 }
 
+/* =========================================================================
+   §24 番讯与业界（双子块）& 番影留帧 · 业界纪事长期归档区
+   MUJI 克制纸面层次：零新色、细线分隔、大留白、深浅双套同源、360/390px 零横滚
+   ========================================================================= */
+.flashnews-dual {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.flash-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.flash-subhead-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.flash-subhead-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  color: var(--ink);
+  margin: 0;
+}
+.flash-subhead-note {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+.flash-subhead .sec-note-details {
+  margin: 0;
+}
+.flash-subhead .sec-note-details .sec-note {
+  margin: 8px 0 0;
+}
+
+/* 子块二：业界纪事（有大事时置顶，无大事时不渲染不占位） */
+.industry-block {
+  display: flex;
+  flex-direction: column;
+}
+.industry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* 独立纸面卡片：在 lang-broadsheet 节内亦保持纸面边界，与下方轻快报栏列表自然区隔 */
+.industry-card,
+section.blk.lang-broadsheet .industry-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink-3);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.industry-card:hover,
+section.blk.lang-broadsheet .industry-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-hover);
+}
+/* 四类语义竖线：讣告素墨庄重、公司靛蓝、政策雅金(#8a640f)、完结青绿 */
+.industry-card[data-kind="obituary"],
+section.blk.lang-broadsheet .industry-card[data-kind="obituary"] {
+  border-left-color: var(--ink-3);
+}
+.industry-card[data-kind="company"],
+section.blk.lang-broadsheet .industry-card[data-kind="company"] {
+  border-left-color: var(--blue);
+}
+.industry-card[data-kind="policy"],
+section.blk.lang-broadsheet .industry-card[data-kind="policy"] {
+  border-left-color: var(--gold);
+}
+.industry-card[data-kind="ending"],
+section.blk.lang-broadsheet .industry-card[data-kind="ending"] {
+  border-left-color: var(--mint);
+}
+.industry-card[data-kind="obituary"]:hover,
+section.blk.lang-broadsheet .industry-card[data-kind="obituary"]:hover {
+  border-left-color: var(--ink-2);
+}
+
+.industry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.industry-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.industry-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.industry-kind--obituary {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border-color: var(--line-strong);
+}
+.industry-kind--company {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.industry-kind--policy {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.industry-kind--ending {
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+.industry-date {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.industry-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.industry-seed-tag {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-3);
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+.industry-issue-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 4px 12px;
+  min-height: 30px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mint);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.industry-issue-btn:hover {
+  background: var(--mint-soft);
+  border-color: var(--mint);
+}
+.industry-issue-btn:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.industry-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.45;
+  letter-spacing: .02em;
+  color: var(--ink);
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.industry-body {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.industry-body + .industry-body {
+  margin-top: 8px;
+}
+.industry-sources {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+.industry-sources-label {
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  flex: 0 0 auto;
+}
+.industry-sources a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-inline-underline);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.industry-sources a:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover-underline);
+}
+.industry-source-sep {
+  color: var(--line-strong);
+  user-select: none;
+}
+.industry-source-pending {
+  color: var(--ink-3);
+  font-style: normal;
+  border-bottom: 1px dashed var(--line-strong);
+  padding-bottom: 1px;
+}
+
+/* 双子块中的新番小讯子块：与上方业界纪事以留白和细栏眉区隔 */
+.flash-subblock {
+  display: flex;
+  flex-direction: column;
+}
+.flashnews-dual .flash-subblock .flash-card {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* 番影留帧页内双区跳转胶囊 + 业界纪事长期归档区 */
+.anime-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.anime-jump-pill:hover {
+  background: var(--mint-soft);
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.anime-jump-pill:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.anime-industry-section {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-strong);
+}
+.industry-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+.industry-filter-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.industry-filter-btn:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.industry-filter-btn.is-active,
+.industry-filter-btn[aria-pressed="true"] {
+  background: var(--mint-soft);
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.industry-filter-btn:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.industry-filter-count {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  opacity: .85;
+}
+.industry-month-group {
+  margin-bottom: 28px;
+}
+.industry-month-group:last-child {
+  margin-bottom: 0;
+}
+.industry-month-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.industry-month-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 0;
+}
+.industry-month-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.industry-empty {
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-3);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .flashnews-dual {
+    gap: 24px;
+  }
+  .industry-card,
+  section.blk.lang-broadsheet .industry-card {
+    padding: 16px;
+  }
+  .industry-title {
+    font-size: 16px;
+  }
+  .industry-meta {
+    gap: 6px 10px;
+  }
+  .industry-origin {
+    margin-left: 0;
+  }
+  .industry-issue-btn,
+  .industry-filter-btn,
+  .anime-jump-pill {
+    min-height: 44px;
+  }
+  .industry-filters {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .anime-industry-section {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .industry-card,
+  .industry-issue-btn,
+  .industry-filter-btn,
+  .anime-jump-pill {
+    transition: none;
+  }
+}
+
 /* --- @media print：隐藏导航/悬浮件，内容单栏展开、黑字白底、合理分页 --- */
 @media print {
   .tabs, .secnav, .secnav-pin-spacer, .mint-rail, .ed-margin-rail,
@@ -6495,7 +6902,7 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
   .blk-fold-btn, .blk-fold-more,
   .mast-colophon, .skip-link, #stale-banner, #search-banner,
   details.quickread, details.flcalc-details, #flcalc-details, .fl-swap,
-  .planet-toggle { display: none !important; }
+  .planet-toggle, .industry-filters, .view-sublinks { display: none !important; }
   .ed-focus-hidden { display: block !important; }
   section.blk.is-folded .blk-fold-body { display: block !important; }
   /* R2-O340: force the light palette for print. Parallel selectors
@@ -6536,7 +6943,7 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
   .masthead, .lead-in, section.blk, .wx, .wx-band-plate, .fin, .astro, .reading,
   .learn, .meal, .song, .anime, .sky-card, .brk-item,
   .news-col, .hl, .sport, .well, .quote-card, .poem-card, .event-card,
-  .timeline-card, .flash-card, .about-card, .brief-card {
+  .timeline-card, .flash-card, .industry-card, .about-card, .brief-card {
     background: #fff !important; color: #000 !important;
     box-shadow: none !important; border-color: #999 !important;
   }
@@ -6545,7 +6952,7 @@ section.blk.lang-broadsheet .hl ul > li.ed-lead-item > strong:first-child {
      Short cards and figures keep avoid. */
   section.blk, .brk-item { break-inside: auto; page-break-inside: auto; }
   .wx, .wx-band-plate, .fin, .astro, .lead-in, .quote-card, .poem-card,
-  .event-card, .timeline-card, .flash-card, figure {
+  .event-card, .timeline-card, .flash-card, .industry-card, figure {
     break-inside: avoid; page-break-inside: avoid;
   }
   .blk-head, .issue-head { break-after: avoid; page-break-after: avoid; }

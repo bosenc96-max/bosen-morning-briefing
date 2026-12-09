@@ -544,7 +544,8 @@ function pregenExtractIssue(html) {
       if (titles.length) { entry.headlines.push({ cat: pregenText(h3 ? h3[1] : ''), titles }); }
     }
   }
-  const fsec = sectionFor('flashnews') || subBlk('song', 'sub-flashnews');
+  const fsecObj = secs.find((s) => s.id === 's-flashnews' || s.id.endsWith('-flashnews')) || null;
+  const fsec = (fsecObj ? fsecObj.html : null) || subBlk('song', 'sub-flashnews');
   if (fsec) {
     const ul = pregenElByClass(fsec, 'ul', 'flash');
     const ftitles = [];
@@ -558,6 +559,66 @@ function pregenExtractIssue(html) {
       }
     }
     if (ftitles.length) { entry.flashnews = ftitles; }
+
+    // 业界纪事卡片提取（040+ 双子块，按需出现；自动汇入番影留帧长期归档区）
+    const indCards = [];
+    const cardRe = /<article\b([^>]*\bclass="[^"]*\bindustry-card\b[^"]*"[^>]*)>([\s\S]*?)<\/article>/gi;
+    const KIND_LABELS = { obituary: '讣告', company: '公司', policy: '政策', ending: '完结' };
+    let cm;
+    let cidx = 0;
+    while ((cm = cardRe.exec(fsec)) !== null) {
+      const attrs = cm[1];
+      const inner = cm[2];
+      const attrOf = (name) => {
+        const am = attrs.match(new RegExp('\\b' + name + '="([^"]*)"', 'i'));
+        return am ? pregenDecode(am[1]).trim() : '';
+      };
+      const kindRaw = attrOf('data-kind') || 'obituary';
+      const kind = KIND_LABELS[kindRaw] ? kindRaw : 'obituary';
+      const evDate = attrOf('data-date');
+      const evDateLabel = attrOf('data-date-label');
+      const evId = attrOf('data-event-id');
+      const titleM = inner.match(/<h[34]\b[^>]*\bclass="[^"]*\bindustry-title\b[^"]*"[^>]*>([\s\S]*?)<\/h[34]>/i);
+      const title = titleM ? pregenText(titleM[1]).replace(/\s+/g, ' ').trim() : '';
+      const bodyParts = [];
+      for (const p of pregenAllP(inner)) {
+        if (/\bindustry-body\b/.test(p.cls)) {
+          const bt = pregenText(p.inner).replace(/\s+/g, ' ').trim();
+          if (bt) bodyParts.push(bt);
+        }
+      }
+      const sources = [];
+      const srcBox = pregenElByClass(inner, 'div', 'industry-sources');
+      if (srcBox) {
+        const tokRe = /<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>|<span\b[^>]*\bclass="[^"]*\bindustry-source-pending\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi;
+        let sm;
+        while ((sm = tokRe.exec(srcBox)) !== null) {
+          if (sm[1] !== undefined) {
+            const label = pregenText(sm[2]).replace(/\s+/g, ' ').trim();
+            const url = pregenDecode(sm[1]).trim();
+            if (label || url) sources.push({ label: label || url, url });
+          } else if (sm[3] !== undefined) {
+            const label = pregenText(sm[3]).replace(/\s+/g, ' ').trim();
+            if (label) sources.push({ label, url: '' });
+          }
+        }
+      }
+      if (title) {
+        indCards.push({
+          id: evId,
+          date: evDate,
+          dateLabel: evDateLabel || evDate,
+          kind,
+          kindLabel: KIND_LABELS[kind],
+          title,
+          summary: bodyParts.join(' '),
+          sources,
+          sectionId: fsecObj ? fsecObj.id : '',
+          _idx: cidx++,
+        });
+      }
+    }
+    if (indCards.length) { entry.industry = indCards; }
   }
   const qrEl = pregenElByClass(html, 'details', 'quickread');
   if (qrEl) {
@@ -768,10 +829,74 @@ function buildCollectionsData(issuesData, extrasData) {
     if (e.quickread) { rec.quickread = e.quickread; }
     byDate[ds] = rec;
   }
+  // 业界纪事长期归档：合并历史种子（data/industry-archive-seed.json）与各期日刊自动提取条目；
+  // 同 id 时日刊条目优先覆盖种子（如 040 期麻枝准发刊后自动接管并附期次跳转，绝不重复）。
+  const KIND_LABELS = { obituary: '讣告', company: '公司', policy: '政策', ending: '完结' };
+  const industryById = new Map();
+  const seedPath = path.join(ROOT, 'data/industry-archive-seed.json');
+  if (fs.existsSync(seedPath)) {
+    const seedJson = readJson('data/industry-archive-seed.json');
+    if (!seedJson || !Array.isArray(seedJson.items)) {
+      fail('业界纪事种子：data/industry-archive-seed.json 必须包含 items 数组');
+    }
+    for (const raw of seedJson.items) {
+      if (!raw || typeof raw.id !== 'string' || !raw.id || typeof raw.title !== 'string' || !raw.title) {
+        fail('业界纪事种子：每条必须包含非空字符串 id 与 title');
+      }
+      const kind = KIND_LABELS[raw.kind] ? raw.kind : 'obituary';
+      industryById.set(raw.id, {
+        id: raw.id,
+        date: String(raw.date || ''),
+        sortDate: String(raw.sortDate || raw.date || ''),
+        dateLabel: String(raw.dateLabel || raw.date || ''),
+        kind,
+        kindLabel: String(raw.kindLabel || KIND_LABELS[kind]),
+        title: raw.title,
+        summary: String(raw.summary || ''),
+        sources: Array.isArray(raw.sources) ? raw.sources.map((s) => ({
+          label: String((s && s.label) || ''),
+          url: String((s && s.url) || ''),
+        })) : [],
+        origin: 'seed',
+      });
+    }
+  }
+  for (const ds of dates) {
+    const e = data[ds];
+    if (!e || !Array.isArray(e.industry) || !e.industry.length) continue;
+    const issueMeta = byDateIssue[ds];
+    const issueNo = issueMeta && issueMeta.file ? path.basename(issueMeta.file, '.html') : '';
+    for (const card of e.industry) {
+      const id = card.id || (`issue-${ds}-${card._idx || 0}`);
+      const evDate = card.date || ds;
+      industryById.set(id, {
+        id,
+        date: evDate,
+        sortDate: evDate,
+        dateLabel: card.dateLabel || evDate,
+        kind: card.kind,
+        kindLabel: card.kindLabel,
+        title: card.title,
+        summary: card.summary || '',
+        sources: Array.isArray(card.sources) ? card.sources : [],
+        issueDs: ds,
+        issueNo,
+        sectionId: card.sectionId || '',
+        origin: 'issue',
+      });
+    }
+  }
+  const industryItems = Array.from(industryById.values()).sort((a, b) => {
+    const da = a.sortDate || a.date || '';
+    const db = b.sortDate || b.date || '';
+    if (da !== db) return db.localeCompare(da);
+    return a.id.localeCompare(b.id);
+  });
   return {
     totalIssues: issuesData.length, totalDates: dates.length, latestDate,
     dates, lunarByDate, files,
     groups, anime: { total: animeRows.length, rows: animeRows },
+    industry: { total: industryItems.length, items: industryItems },
     agent: { total: agentRows.length, rows: agentRows },
     weeks, byDate,
   };
@@ -1556,7 +1681,7 @@ function main() {
   }
   if (collectionsObj.anime.total !== collectionsObj.anime.rows.length) fail('预生成合集：一漫计数与行数不一致');
   if (collectionsObj.agent.total !== collectionsObj.agent.rows.length) fail('预生成合集：Agent 计数与行数不一致');
-  console.log(`[PREGEN] collections.json：归档 ${collectionsObj.totalDates} 期（含最新 ${collectionsObj.latestDate}）| 5 组各 ${collectionsObj.groups.map((g) => g.total).join('/')} 条 | 一漫 ${collectionsObj.anime.total} | Agent ${collectionsObj.agent.total} | 周 ${collectionsObj.weeks.total} 个`);
+  console.log(`[PREGEN] collections.json：归档 ${collectionsObj.totalDates} 期（含最新 ${collectionsObj.latestDate}）| 5 组各 ${collectionsObj.groups.map((g) => g.total).join('/')} 条 | 一漫 ${collectionsObj.anime.total} | 业界纪事 ${collectionsObj.industry.total} | Agent ${collectionsObj.agent.total} | 周 ${collectionsObj.weeks.total} 个`);
 
   // R2-O333: derive updates manifest before the search index so
   // breaking entries use authoritative publishedAt (Beijing date),

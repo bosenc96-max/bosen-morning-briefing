@@ -29,7 +29,7 @@
           '-meal': '按周一至周日碳水循环配餐，蛋白锚点约 150 克（仅计必吃项）。',
           '-agent': '手把手讲清 AI 智能体怎么用，零基础也能看懂。',
           '-campus': '只收官方公布的辽宁及全国重要考试、招录与校园时间节点。',
-          '-flashnews': '只收 48 小时内官方确认的新动画动态（无消息也会注明）。'
+          '-flashnews': '新番小讯收 48 小时内官方确认的新动画动态；有业界大事时同栏置顶 72 小时内「业界纪事」（讣告 / 公司 / 政策 / 完结）。'
         };
 
         var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四'];
@@ -706,6 +706,39 @@
           return { title: title, groups: [{ name: '', items: items }], total: items.length };
         }
 
+        function extractAnimeAnchors(panel) {
+          var groups = [];
+          var total = 0;
+          var picksRows = panel.querySelectorAll('#anime-root .coll-list > .coll-item');
+          if (picksRows.length) {
+            var pItems = [];
+            for (var i = 0; i < picksRows.length; i++) {
+              var pid = ensureAnchorId(picksRows[i], 'anime-item', i);
+              var pt = picksRows[i].querySelector('.coll-title');
+              pItems.push({ id: pid, label: pt ? pt.textContent.trim() : picksRows[i].textContent.trim(), level: 1 });
+            }
+            groups.push({ name: '一帧好番', items: pItems });
+            total += pItems.length;
+          }
+          var indSec = panel.querySelector('#anime-industry-section');
+          if (indSec) {
+            var iItems = [];
+            var cards = indSec.querySelectorAll('#industry-root .industry-card');
+            for (var j = 0; j < cards.length; j++) {
+              var cid = ensureAnchorId(cards[j], 'industry-item', j);
+              var ct = cards[j].querySelector('.industry-title');
+              iItems.push({ id: cid, label: ct ? ct.textContent.trim() : cards[j].textContent.trim(), level: 1 });
+            }
+            if (!iItems.length) {
+              iItems.push({ id: 'anime-industry-section', label: '业界纪事归档', level: 1 });
+            }
+            groups.push({ name: '业界纪事', items: iItems });
+            total += iItems.length;
+          }
+          if (!total) return null;
+          return { title: '番影留帧', groups: groups, total: total };
+        }
+
         function extractHeadingsAnchors(panel, title, prefix) {
           var heads = panel.querySelectorAll('h2, h3');
           var items = [];
@@ -759,7 +792,7 @@
           else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
           else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
           else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
-          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '番影留帧', 'anime-item');
+          else if (id === 'view-anime') data = extractAnimeAnchors(panel);
           else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 课札', 'agent-lesson');
           railData = data;
           syncTocFab();

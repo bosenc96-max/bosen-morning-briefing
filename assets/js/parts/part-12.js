@@ -56,7 +56,7 @@
           if (/金句|一诗/.test(text)) { return 'quote'; }
           if (/AI|Agent/.test(text)) { return 'ai'; }
           if (/天文知识/.test(text)) { return 'astronomy'; }
-          if (/新番小讯|新番快讯/.test(text)) { return 'flashnews'; }
+          if (/番讯与业界|业界纪事|新番小讯|新番快讯/.test(text)) { return 'flashnews'; }
           if (/一漫/.test(text)) { return 'anime'; }
           if (/耳畔晨曲|一曲/.test(text)) { return 'song'; }
           var m = text.match(/第([一二三四五六七八九十]+)节/);

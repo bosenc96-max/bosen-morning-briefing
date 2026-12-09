@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
+window.__APP_JS_VERSION__ = "v6-a-2aa7d11c";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -2547,7 +2547,7 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
           if (/金句|一诗/.test(text)) { return 'quote'; }
           if (/AI|Agent/.test(text)) { return 'ai'; }
           if (/天文知识/.test(text)) { return 'astronomy'; }
-          if (/新番小讯|新番快讯/.test(text)) { return 'flashnews'; }
+          if (/番讯与业界|业界纪事|新番小讯|新番快讯/.test(text)) { return 'flashnews'; }
           if (/一漫/.test(text)) { return 'anime'; }
           if (/耳畔晨曲|一曲/.test(text)) { return 'song'; }
           var m = text.match(/第([一二三四五六七八九十]+)节/);
@@ -3261,6 +3261,7 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
           var notes = [
             ['coll-root', '正在加载清赏雅集…'],
             ['anime-root', '正在加载番影留帧…'],
+            ['industry-root', '正在加载业界纪事…'],
             ['agent-root', '正在加载 Agent 课札…'],
             ['wk-root', '正在加载七日回望…']
           ];
@@ -3280,7 +3281,7 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
              instead of forcing a whole-page refresh. file:// cannot
              fetch at all, so no retry button there. */
           var msg = '合集数据暂时未能加载，请检查网络后重试。';
-          var ids = ['coll-root', 'anime-root', 'agent-root', 'wk-root'];
+          var ids = ['coll-root', 'anime-root', 'industry-root', 'agent-root', 'wk-root'];
           for (var i = 0; i < ids.length; i++) {
             var root = document.getElementById(ids[i]);
             if (!root) { continue; }
@@ -3427,6 +3428,25 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
                   var q = bd.quickread[i];
                   if (!isObj(q) || typeof q.t !== 'string' ||
                       !optStr(q.href)) { bad(); }
+                }
+              }
+            }
+          }
+          if (c.industry !== undefined) {
+            if (!isObj(c.industry) || !Array.isArray(c.industry.items)) { bad(); }
+            for (i = 0; i < c.industry.items.length; i++) {
+              var ind = c.industry.items[i];
+              if (!isObj(ind) || typeof ind.id !== 'string' || !ind.id ||
+                  typeof ind.date !== 'string' || typeof ind.kind !== 'string' ||
+                  typeof ind.title !== 'string' || !optStr(ind.summary) ||
+                  !optStr(ind.dateLabel) || !optStr(ind.kindLabel) ||
+                  !optStr(ind.issueDs) || !optStr(ind.issueNo) ||
+                  !optStr(ind.sectionId) || !optStr(ind.origin)) { bad(); }
+              if (ind.sources !== undefined) {
+                if (!Array.isArray(ind.sources)) { bad(); }
+                for (j = 0; j < ind.sources.length; j++) {
+                  var s = ind.sources[j];
+                  if (!isObj(s) || typeof s.label !== 'string' || !optStr(s.url)) { bad(); }
                 }
               }
             }
@@ -3891,6 +3911,213 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
            is written from the same rows, so it always matches
            the list. §24 新番快讯 is news and stays out of
            this tab. */
+        var INDUSTRY_KINDS = [
+          { key: 'all', label: '全部' },
+          { key: 'obituary', label: '讣告' },
+          { key: 'company', label: '公司' },
+          { key: 'policy', label: '政策' },
+          { key: 'ending', label: '完结' }
+        ];
+        var INDUSTRY_KIND_LABEL = { obituary: '讣告', company: '公司', policy: '政策', ending: '完结' };
+        var industryFilter = 'all';
+
+        function industryMonthKey(item) {
+          var s = String(item.sortDate || item.date || '');
+          var m = s.match(/^(\d{4})-(\d{2})/);
+          return m ? (m[1] + '-' + m[2]) : 'other';
+        }
+        function industryMonthTitle(mk) {
+          var m = mk.match(/^(\d{4})-(\d{2})$/);
+          return m ? (m[1] + ' 年 ' + Number(m[2]) + ' 月') : '其他时间';
+        }
+        function buildIndustryCard(item) {
+          var card = document.createElement('article');
+          card.className = 'industry-card';
+          var kind = INDUSTRY_KIND_LABEL[item.kind] ? item.kind : 'obituary';
+          card.setAttribute('data-kind', kind);
+          if (item.id) { card.setAttribute('data-event-id', item.id); }
+
+          var meta = document.createElement('div');
+          meta.className = 'industry-meta';
+
+          var left = document.createElement('div');
+          left.className = 'industry-meta-left';
+
+          var badge = document.createElement('span');
+          badge.className = 'industry-kind industry-kind--' + kind;
+          badge.textContent = item.kindLabel || INDUSTRY_KIND_LABEL[kind];
+          left.appendChild(badge);
+
+          var dt = document.createElement('span');
+          dt.className = 'industry-date';
+          dt.textContent = item.dateLabel || item.date || '';
+          left.appendChild(dt);
+          meta.appendChild(left);
+
+          var originWrap = document.createElement('div');
+          originWrap.className = 'industry-origin';
+          if (item.issueDs) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'industry-issue-btn';
+            btn.textContent = (item.issueNo ? ('第 ' + item.issueNo + ' 期') : item.issueDs) + ' →';
+            btn.setAttribute('aria-label', '前往 ' + (item.issueNo ? ('第 ' + item.issueNo + ' 期') : item.issueDs) + ' 番讯与业界');
+            (function (ds, secId) {
+              btn.addEventListener('click', function () {
+                openIssue(ds, secId || sectionIdFor(ds, 'flashnews'), 'anime');
+              });
+            })(item.issueDs, item.sectionId || '');
+            originWrap.appendChild(btn);
+          } else {
+            var seedTag = document.createElement('span');
+            seedTag.className = 'industry-seed-tag';
+            seedTag.textContent = '历史补录';
+            originWrap.appendChild(seedTag);
+          }
+          meta.appendChild(originWrap);
+          card.appendChild(meta);
+
+          var h3 = document.createElement('h3');
+          h3.className = 'industry-title';
+          h3.textContent = item.title || '';
+          card.appendChild(h3);
+
+          if (item.summary) {
+            var p = document.createElement('p');
+            p.className = 'industry-body';
+            p.textContent = item.summary;
+            card.appendChild(p);
+          }
+
+          var sources = Array.isArray(item.sources) ? item.sources : [];
+          if (sources.length) {
+            var srcRow = document.createElement('div');
+            srcRow.className = 'industry-sources';
+            var lbl = document.createElement('span');
+            lbl.className = 'industry-sources-label';
+            lbl.textContent = '双源核验';
+            srcRow.appendChild(lbl);
+            for (var si = 0; si < sources.length; si++) {
+              if (si > 0) {
+                var sep = document.createElement('span');
+                sep.className = 'industry-source-sep';
+                sep.setAttribute('aria-hidden', 'true');
+                sep.textContent = '·';
+                srcRow.appendChild(sep);
+              }
+              var src = sources[si];
+              var srcUrl = (src && typeof src.url === 'string') ? src.url.trim() : '';
+              var colonIdx = srcUrl.indexOf(':');
+              var srcProto = colonIdx > 0 ? srcUrl.slice(0, colonIdx).toLowerCase() : '';
+              var isHttpUrl = (srcProto === 'https' || srcProto === 'http') &&
+                srcUrl.charAt(colonIdx + 1) === '/' && srcUrl.charAt(colonIdx + 2) === '/';
+              if (isHttpUrl) {
+                var a = document.createElement('a');
+                a.href = srcUrl;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = src.label || srcUrl;
+                srcRow.appendChild(a);
+              } else {
+                var sp = document.createElement('span');
+                sp.className = 'industry-source-pending';
+                sp.textContent = (src && src.label) ? src.label : ('来源 ' + (si + 1) + '（待补）');
+                srcRow.appendChild(sp);
+              }
+            }
+            card.appendChild(srcRow);
+          }
+          return card;
+        }
+
+        function renderIndustryArchive() {
+          var root = document.getElementById('industry-root');
+          if (!root) { return; }
+          while (root.firstChild) { root.removeChild(root.firstChild); }
+          var allItems = (COLL && COLL.industry && Array.isArray(COLL.industry.items))
+            ? COLL.industry.items : [];
+          var cntEl = document.getElementById('industry-count');
+          if (cntEl) { cntEl.textContent = '共 ' + allItems.length + ' 条'; }
+
+          var counts = { all: allItems.length, obituary: 0, company: 0, policy: 0, ending: 0 };
+          for (var ci = 0; ci < allItems.length; ci++) {
+            var k = allItems[ci].kind;
+            if (Object.prototype.hasOwnProperty.call(counts, k)) { counts[k]++; }
+          }
+          var filtersEl = document.getElementById('industry-filters');
+          if (filtersEl) {
+            while (filtersEl.firstChild) { filtersEl.removeChild(filtersEl.firstChild); }
+            for (var fi = 0; fi < INDUSTRY_KINDS.length; fi++) {
+              (function (kf) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'industry-filter-btn' + (industryFilter === kf.key ? ' is-active' : '');
+                b.setAttribute('aria-pressed', industryFilter === kf.key ? 'true' : 'false');
+                var txt = document.createElement('span');
+                txt.textContent = kf.label;
+                b.appendChild(txt);
+                var num = document.createElement('span');
+                num.className = 'industry-filter-count';
+                num.textContent = String(counts[kf.key] || 0);
+                b.appendChild(num);
+                b.addEventListener('click', function () {
+                  industryFilter = kf.key;
+                  renderIndustryArchive();
+                });
+                filtersEl.appendChild(b);
+              })(INDUSTRY_KINDS[fi]);
+            }
+          }
+
+          var filtered = [];
+          for (var i = 0; i < allItems.length; i++) {
+            if (industryFilter === 'all' || allItems[i].kind === industryFilter) {
+              filtered.push(allItems[i]);
+            }
+          }
+          if (!filtered.length) {
+            var empty = document.createElement('p');
+            empty.className = 'industry-empty';
+            empty.textContent = '该类别暂无归档条目。';
+            root.appendChild(empty);
+            return;
+          }
+
+          var monthOrder = [];
+          var byMonth = {};
+          for (var j = 0; j < filtered.length; j++) {
+            var mk = industryMonthKey(filtered[j]);
+            if (!byMonth[mk]) {
+              byMonth[mk] = [];
+              monthOrder.push(mk);
+            }
+            byMonth[mk].push(filtered[j]);
+          }
+          for (var m = 0; m < monthOrder.length; m++) {
+            var grp = document.createElement('div');
+            grp.className = 'industry-month-group';
+            var mhead = document.createElement('div');
+            mhead.className = 'industry-month-head';
+            var mt = document.createElement('h3');
+            mt.className = 'industry-month-title';
+            mt.textContent = industryMonthTitle(monthOrder[m]);
+            var mc = document.createElement('span');
+            mc.className = 'industry-month-count';
+            mc.textContent = byMonth[monthOrder[m]].length + ' 条';
+            mhead.appendChild(mt);
+            mhead.appendChild(mc);
+            grp.appendChild(mhead);
+
+            var list = document.createElement('div');
+            list.className = 'industry-list';
+            for (var r = 0; r < byMonth[monthOrder[m]].length; r++) {
+              list.appendChild(buildIndustryCard(byMonth[monthOrder[m]][r]));
+            }
+            grp.appendChild(list);
+            root.appendChild(grp);
+          }
+        }
+
         function renderAnime() {
         var animeRoot = document.getElementById('anime-root');
         if (animeRoot) {
@@ -3909,6 +4136,7 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
           }
           animeRoot.appendChild(alist);
         }
+        renderIndustryArchive();
         }
 
         /* ---------- Agent 合集：§19 的独立合集 ----------
@@ -4935,7 +5163,7 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
           '-meal': '按周一至周日碳水循环配餐，蛋白锚点约 150 克（仅计必吃项）。',
           '-agent': '手把手讲清 AI 智能体怎么用，零基础也能看懂。',
           '-campus': '只收官方公布的辽宁及全国重要考试、招录与校园时间节点。',
-          '-flashnews': '只收 48 小时内官方确认的新动画动态（无消息也会注明）。'
+          '-flashnews': '新番小讯收 48 小时内官方确认的新动画动态；有业界大事时同栏置顶 72 小时内「业界纪事」（讣告 / 公司 / 政策 / 完结）。'
         };
 
         var CN_NUM = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四'];
@@ -5612,6 +5840,39 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
           return { title: title, groups: [{ name: '', items: items }], total: items.length };
         }
 
+        function extractAnimeAnchors(panel) {
+          var groups = [];
+          var total = 0;
+          var picksRows = panel.querySelectorAll('#anime-root .coll-list > .coll-item');
+          if (picksRows.length) {
+            var pItems = [];
+            for (var i = 0; i < picksRows.length; i++) {
+              var pid = ensureAnchorId(picksRows[i], 'anime-item', i);
+              var pt = picksRows[i].querySelector('.coll-title');
+              pItems.push({ id: pid, label: pt ? pt.textContent.trim() : picksRows[i].textContent.trim(), level: 1 });
+            }
+            groups.push({ name: '一帧好番', items: pItems });
+            total += pItems.length;
+          }
+          var indSec = panel.querySelector('#anime-industry-section');
+          if (indSec) {
+            var iItems = [];
+            var cards = indSec.querySelectorAll('#industry-root .industry-card');
+            for (var j = 0; j < cards.length; j++) {
+              var cid = ensureAnchorId(cards[j], 'industry-item', j);
+              var ct = cards[j].querySelector('.industry-title');
+              iItems.push({ id: cid, label: ct ? ct.textContent.trim() : cards[j].textContent.trim(), level: 1 });
+            }
+            if (!iItems.length) {
+              iItems.push({ id: 'anime-industry-section', label: '业界纪事归档', level: 1 });
+            }
+            groups.push({ name: '业界纪事', items: iItems });
+            total += iItems.length;
+          }
+          if (!total) return null;
+          return { title: '番影留帧', groups: groups, total: total };
+        }
+
         function extractHeadingsAnchors(panel, title, prefix) {
           var heads = panel.querySelectorAll('h2, h3');
           var items = [];
@@ -5665,7 +5926,7 @@ window.__APP_JS_VERSION__ = "v6-a-b6868dcb";
           else if (id === 'view-tutorial') data = extractTutorialAnchors(panel);
           else if (id === 'view-collections') data = extractCollectionsAnchors(panel);
           else if (id === 'view-weekly') data = extractWeeklyAnchors(panel);
-          else if (id === 'view-anime') data = extractListItemsAnchors(panel, '#anime-root', '番影留帧', 'anime-item');
+          else if (id === 'view-anime') data = extractAnimeAnchors(panel);
           else if (id === 'view-agent') data = extractListItemsAnchors(panel, '#agent-root', 'Agent 课札', 'agent-lesson');
           railData = data;
           syncTocFab();

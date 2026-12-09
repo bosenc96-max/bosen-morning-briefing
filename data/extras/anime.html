@@ -3,7 +3,12 @@
           <button type="button" class="tab-btn" onclick="clickTab('tab-collections')">← 返回清赏雅集</button>
           <button type="button" class="tab-btn" onclick="clickTab('tab-latest')">← 返回今朝新刊</button>
         </div>
-        <section class="blk">
+        <div class="view-sublinks" role="navigation" aria-label="番影留帧页内分区">
+          <span class="view-sublinks-label">本页分区</span>
+          <a class="anime-jump-pill" href="#anime-picks-section">一帧好番</a>
+          <a class="anime-jump-pill" href="#anime-industry-section">业界纪事</a>
+        </div>
+        <section class="blk" id="anime-picks-section">
           <div class="blk-head">
             <h2 class="serif">番影留帧</h2>
             <span class="note">各期「一帧好番」推荐 · 按作者平时的看番类型筛选 · <span id="anime-count"></span></span>
@@ -17,5 +22,13 @@
             <span class="anime-archive-entry-cta" aria-hidden="true">进入追番档案 →</span>
           </a>
           <div id="anime-root"></div>
+        </section>
+        <section class="blk anime-industry-section" id="anime-industry-section">
+          <div class="blk-head">
+            <h2 class="serif">业界纪事</h2>
+            <span class="note">动画业界重要事件长期归档 · 讣告 / 公司 / 政策 / 完结 · <span id="industry-count"></span></span>
+          </div>
+          <div class="industry-filters" id="industry-filters" role="group" aria-label="按类别筛选业界纪事"></div>
+          <div id="industry-root"></div>
         </section>
       </div>

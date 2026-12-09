@@ -1,0 +1,194 @@
+{
+  "description": "业界纪事历史补录种子（创刊初期 9 条重要业界事件，不回改旧期 HTML；由 scripts/build.mjs 自动与日刊新条目按 id 去重合并进 data/collections.json。9 组双源链接已按 lemon 清单灌入）。",
+  "items": [
+    {
+      "id": "2026-12-02-tsunoda-jiro",
+      "date": "2026-12-02",
+      "sortDate": "2026-12-02",
+      "dateLabel": "2026-12-02",
+      "kind": "obituary",
+      "kindLabel": "讣告",
+      "title": "漫画家つのだじろう逝世",
+      "summary": "漫画家つのだじろう于2026年12月2日23时44分逝世，享年90岁，死因为喉頭がん。他的代表作包括《恐怖新聞》《うしろの百太郎》与《空手バカ一代》，在恐怖漫画与格斗漫画等领域均有广泛影响，作品跨越数十年，陪伴了几代读者。90岁高龄离世，其创作生涯本身即是日本漫画史的一部分。谨致哀悼，并感谢他留下的作品。本条按业界纪事讣告口径记录逝世时刻与死因，并以两家来源互核，旧期不回改，仅收入归档供日后查考，也愿其作品继续被读者阅读与讨论。",
+      "sources": [
+        {
+          "label": "NHK News Web",
+          "url": "https://news.web.nhk/newsweb/na/nd-20261203de85419"
+        },
+        {
+          "label": "日本经济新闻",
+          "url": "https://www.nikkei.com/article/DGXZQOUD069990W6A700C2000000/"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-29-akimoto-nami",
+      "date": "2026-11-29",
+      "sortDate": "2026-11-29",
+      "dateLabel": "2026-11-29",
+      "kind": "obituary",
+      "kindLabel": "讣告",
+      "title": "漫画家秋元奈美逝世",
+      "summary": "漫画家秋元奈美于2026年11月29日逝世，享年58岁，死因为外耳道がん，消息于12月2日公布。她的代表作包括《ミラクル☆ガールズ》与《うるきゅー》，作品曾陪伴许多少女漫画读者成长。58岁离世令人惋惜，其笔下明快而温暖的故事仍会被读者记住。谨向其家人与编辑同仁致以哀悼，并感谢她多年的创作。本条按业界纪事讣告口径记录逝世日与公布日，并以出版社与报社两家来源互核，旧期不回改，仅收入归档供日后查考，也愿其作品被新一代读者重新发现。",
+      "sources": [
+        {
+          "label": "なかよし公式（讲谈社）",
+          "url": "http://nakayosi.kodansha.co.jp/news/261202.html"
+        },
+        {
+          "label": "产经新闻",
+          "url": "https://www.sankei.com/article/20261202-KYSLQVMTG5KENG46AZQ2FJQJ24/"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-28-maeda-jun",
+      "date": "2026-11-28",
+      "sortDate": "2026-11-28",
+      "dateLabel": "2026-11-28",
+      "kind": "obituary",
+      "kindLabel": "讣告",
+      "title": "麻枝准相关业界纪事（040 期首条待接管）",
+      "summary": "Key创设者、剧本作家麻枝准于2026年11月28日逝世，享年51岁，死因为咽頭がん，消息于12月8日公布。他此前已于10月19日公开诊断，并接受缓和照护。麻枝准参与创设Key，代表作包括《Kanon》《AIR》《CLANNAD》与《Angel Beats!》，其剧本以细腻的日常描写与催泪的情感推进著称，深刻影响了视觉小说与动画的创作。谨向其家人、Key同仁与读者致以深切哀悼。本条同时作为040期业界纪事首条，归档中保留详版，逝世日与公布日分列，并以两家来源互核。",
+      "sources": [
+        {
+          "label": "ORICON NEWS",
+          "url": "https://www.oricon.co.jp/news/2498227/full/"
+        },
+        {
+          "label": "产经新闻",
+          "url": "https://www.sankei.com/article/20261208-XU5OSKZI4JOSNCJENMO3CBNCWQ/"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-24-sakamoto-days-end",
+      "date": "2026-11-24",
+      "sortDate": "2026-11-24",
+      "dateLabel": "2026-11-24",
+      "kind": "ending",
+      "kindLabel": "完结",
+      "title": "《SAKAMOTO DAYS》连载完结",
+      "summary": "漫画《SAKAMOTO DAYS》于2026年11月24日完结，结束约6年连载，累计发行量达1800万部。最终第31卷定于2027年4月30日发售。这部以退休杀手日常为卖点的作品在连载期间积累了稳定人气，完结后最终卷的发售将为故事正式收官。",
+      "sources": [
+        {
+          "label": "ORICON NEWS",
+          "url": "https://www.oricon.co.jp/news/2494687/full/"
+        },
+        {
+          "label": "Comic Natalie",
+          "url": "https://natalie.mu/comic/news/699269"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-24-bunkacho-ai-piracy",
+      "date": "2026-11-24",
+      "sortDate": "2026-11-24",
+      "dateLabel": "2026-11-24",
+      "kind": "policy",
+      "kindLabel": "政策",
+      "title": "日本文化厅 AI 海贼版实证调查",
+      "summary": "日本文化厅2026年11月24日公布AI海贼版检知结果：X上1168件被标记内容中84%构成侵权；漫画海贼版1935个站点中94%侵权，动画1564个站点中89%侵权，相关损失估计达5.7兆日元。数据表明盗版传播规模依然庞大，权利方与平台的治理压力持续上升。",
+      "sources": [
+        {
+          "label": "Yahoo!ニュース",
+          "url": "https://news.yahoo.co.jp/articles/b99d50fe5e2197fb7cd6a7e8a966e6f397e07545"
+        },
+        {
+          "label": "Asia News Network",
+          "url": "https://asianews.network/japan-agency-finds-over-80-of-x-posts-lagged-by-government-ai-system-infringed-copyright/"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-15-hasumi-jun",
+      "date": "2026-11-15",
+      "sortDate": "2026-11-15",
+      "dateLabel": "2026-11-15",
+      "kind": "obituary",
+      "kindLabel": "讣告",
+      "title": "声优・演员筈見純逝世",
+      "summary": "声优筈見純于2026年11月15日因老衰逝世，享年92岁，消息于11月24日公布。他曾为《ジャングル大帝》中的ハーリー、《機動警察パトレイバー》中的甲斐洌輝等角色配音，是日本动画与影视配音界资历深厚的演员之一。其声音陪伴了不同年代的观众，作品跨度也见证了日本动画配音行业数十年的发展。谨向其家人与同行致以哀悼，并感谢他为角色注入的生命力。本条按业界纪事讣告口径记录逝世日与公布日，并以两家来源互核，旧期不回改，仅收入归档供日后查考。",
+      "sources": [
+        {
+          "label": "ORICON NEWS",
+          "url": "https://www.oricon.co.jp/news/2494999/full/"
+        },
+        {
+          "label": "日刊体育",
+          "url": "https://www.nikkansports.com/entertainment/news/202611250000298.html"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-nonaka-minoru",
+      "date": "2026-11",
+      "sortDate": "2026-11-12",
+      "dateLabel": "2026-11（日期不详）",
+      "kind": "obituary",
+      "kindLabel": "讣告",
+      "title": "漫画家のなかみのる逝世",
+      "summary": "漫画家的なかみのる于2026年11月某日逝世，享年69岁，消息于11月28日公布；据报道，他与癌症抗争已超过一年。他的创作涉及《宇宙刑事ギャバン》《装甲騎兵ボトムズ》漫画版以及《確忍者まん丸》等作品，在特摄与机器人动画的漫画改编领域留下了自己的印记。确切逝世日期未见公布，本条按公布信息如实记录，不作推测。谨致哀悼。本条按业界纪事讣告口径记录，逝世日只写到月份、公布日写明，并以两家来源互核，旧期不回改，仅收入归档供日后查考。",
+      "sources": [
+        {
+          "label": "テレビ朝日ニュース",
+          "url": "https://news.tv-asahi.co.jp/news_geinou/articles/900205516.html"
+        },
+        {
+          "label": "イザ！（産経デジタル）",
+          "url": "https://www.iza.ne.jp/article/20261128-AZZBTR55WRDKFNEF7QVT7XRL3M/"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-11-cyberagent-mappa",
+      "date": "2026-11-11",
+      "sortDate": "2026-11-11",
+      "dateLabel": "2026-11-11",
+      "kind": "company",
+      "kindLabel": "公司",
+      "title": "CyberAgent × MAPPA 合作动向",
+      "summary": "CyberAgent与MAPPA于2026年11月11日宣布资本业务提携，CyberAgent出资MAPPA母公司MHD。此次提携并非收购，MAPPA经营体制保持不变，出资金额未公开。双方合作意在结合CyberAgent的平台与资金同MAPPA的制作能力，扩大动画企划与海外展开。",
+      "sources": [
+        {
+          "label": "MAPPA 公式",
+          "url": "https://www.mappa.co.jp/en/news/corporate/2026/3771/"
+        },
+        {
+          "label": "日本经济新闻",
+          "url": "https://www.nikkei.com/article/DGXZQOUC1114H0R11C26A1000000/"
+        }
+      ],
+      "origin": "seed"
+    },
+    {
+      "id": "2026-11-01-kadokawa-studio-one-base",
+      "date": "2026-11-01",
+      "sortDate": "2026-11-01",
+      "dateLabel": "2026-11-01",
+      "kind": "company",
+      "kindLabel": "公司",
+      "title": "KADOKAWA Studio One Base",
+      "summary": "KADOKAWA于2026年11月1日整合旗下5家动画制作公司——ENGI、Studio KADAN、チップチューン、ベルノックスフィルムズ与レイジングブル，设立Studio One Base。新据点位于池袋，面积约1400坪，规模约400人。此举意在把分散的制作力量集中到同一基地，提升产能与协作效率。",
+      "sources": [
+        {
+          "label": "KADOKAWA 公式",
+          "url": "https://group.kadokawa.co.jp/information/news_release/2026110201.html"
+        },
+        {
+          "label": "gamebiz",
+          "url": "https://gamebiz.jp/news/435493"
+        }
+      ],
+      "origin": "seed"
+    }
+  ]
+}

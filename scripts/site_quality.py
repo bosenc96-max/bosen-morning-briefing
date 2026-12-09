@@ -755,6 +755,21 @@ def _schema_errors(name, data):
                     need(_is_int(obj.get('total'))
                          and obj['total'] == len(rows),
                          f'{f}.total must equal len({rows_key})')
+        if 'industry' in data:
+            ind_obj = data.get('industry')
+            need(isinstance(ind_obj, dict), 'industry must be an object')
+            if isinstance(ind_obj, dict):
+                ind_items = ind_obj.get('items')
+                need(isinstance(ind_items, list), 'industry.items must be a list')
+                if isinstance(ind_items, list):
+                    need(_is_int(ind_obj.get('total'))
+                         and ind_obj['total'] == len(ind_items),
+                         'industry.total must equal len(items)')
+                    for j, it in enumerate(ind_items):
+                        str_fields(it, ('id', 'date', 'kind', 'title'),
+                                   f'industry.items[{j}]')
+                    unique([it.get('id') for it in ind_items
+                            if isinstance(it, dict)], 'industry.items[].id')
     elif name == 'updates-manifest.json':
         need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
         items = data.get('items')
