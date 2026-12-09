@@ -252,7 +252,7 @@
       return /^tutorial-[A-Za-z0-9._-]+\.html$/.test(page);
     }
     return page === 'specials.html' || page === 'buffett.html' ||
-           page === 'nvidia.html';
+           page === 'nvidia.html' || page === 'maeda.html';
 
   }
   /* R2-O148（重开 O124）：独立页兜底拉取的 15s 计时器必须覆盖

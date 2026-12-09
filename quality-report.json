@@ -1,27 +1,22 @@
 {
-  "result": "fail",
-  "buildVersion": "v6-a-10d4d330",
-  "generatedAt": "2026-12-09T13:11:01+00:00",
-  "integrityManifestSha256": "c940c1d00351c989ac1391c15f44e56c99ae178aca6a16eb694ce01ec8ecd3bc",
-  "checkerSha256": "8646144659d9d7c15fec89dfd401cf88b904cd25952d84a984620aa40e0ef26c",
-  "failures": [
-    {
-      "code": "tutorial_heading_id",
-      "message": "tutorial-antigravity.html 4 baseline anchor(s) missing or retitled (first: tut-sec-a-2-2); update the baseline in the same change if intentional"
-    }
-  ],
+  "result": "pass",
+  "buildVersion": "v6-a-69ca1c19",
+  "generatedAt": "2026-12-09T13:27:34+00:00",
+  "integrityManifestSha256": "4d015761864c4d9340fe5784fde98cacfdf6aacd18e3c36a3d4a07eb4b40565b",
+  "checkerSha256": "f6ddeafd8a40f1eb51b15b08472c579339221cdab21261e2721f388300d96890",
+  "failures": [],
   "warnings": [],
   "stats": {
-    "html_size_bytes": 183748,
+    "html_size_bytes": 184895,
     "id_count": 108,
-    "anchor_count": 195,
+    "anchor_count": 197,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-10d4d330",
+    "buildVersion": "v6-a-69ca1c19",
     "rss_items": 40,
-    "sitemap_entries": 6,
+    "sitemap_entries": 8,
     "tutorial_anchor_baseline_checked": 155,
     "tutorial_headings_checked": 156,
-    "html_pages_checked": 7,
+    "html_pages_checked": 9,
     "fragment_files_checked": 46,
     "unsafe_url_scheme": 0,
     "missing_noopener": 0,
@@ -30,13 +25,13 @@
     "broken_anchors": 0,
     "inline_script_external_refs": 0,
     "external_cdn_assets": 0,
-    "aria_refs_checked": 72,
+    "aria_refs_checked": 74,
     "json_files": 9,
     "fragment_hashes_checked": 46,
     "weeks_checked": 7,
     "search_entries_cross_checked": 1157,
     "derived_data_mismatches": 0,
-    "integrity_files_checked": 178
+    "integrity_files_checked": 180
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }

@@ -1,7 +1,23 @@
 {
-  "buildVersion": "v6-a-10d4d330",
+  "buildVersion": "v6-a-69ca1c19",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "special-maeda-v1",
+      "type": "special",
+      "title": "麻枝准生平特稿：在四季尽头写完最后一页",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/maeda.html",
+      "publishedAt": "2026-12-09T21:00:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "tutorial-codex-v1",
+      "type": "tutorial",
+      "title": "Codex 实战教程：从改一行 README 到验收一次网站瘦身",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-codex.html",
+      "publishedAt": "2026-12-09T21:00:00+08:00",
+      "status": "published"
+    },
     {
       "id": "tutorial-antigravity-v1",
       "type": "tutorial",

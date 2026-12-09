@@ -166,8 +166,8 @@ import sys
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
-STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
-              'tutorial-antigravity.html', 'anime-archive.html']
+STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
+              'tutorial-antigravity.html', 'tutorial-codex.html', 'anime-archive.html']
 REQUIRED_JSON = {'issues-manifest.json': ('buildVersion', 'issues'),
                  'search-index.json': ('buildVersion', 'entries'),
                  'collections.json': ('buildVersion',),
@@ -598,7 +598,7 @@ def _valid_update_url(type_, url):
     # R2-O145 residual: type must match target page.
     if type_ == 'tutorial':
         return bool(re.fullmatch(r'tutorial-[A-Za-z0-9._-]+\.html', page))
-    return page in ('specials.html', 'buffett.html', 'nvidia.html')
+    return page in ('specials.html', 'buffett.html', 'nvidia.html', 'maeda.html')
 
 
 def _resolve(root, page_name, target):
@@ -1215,7 +1215,7 @@ def inspect(root, verify_report=True):
     # exactly match the explicit whitelist kept in update-notice.js
     # and _valid_update_url above; a new special page fails here
     # with the sync locations named, never silently drops reminders.
-    _special_whitelist = {'specials.html', 'buffett.html', 'nvidia.html'}
+    _special_whitelist = {'specials.html', 'buffett.html', 'nvidia.html', 'maeda.html'}
     try:
         _specials_text = (root / 'specials.html').read_text(
             encoding='utf-8-sig')
@@ -2765,8 +2765,8 @@ def inspect(root, verify_report=True):
     # R2-O214: every carrier page exactly once (anime-archive.html
     # and 404.html intentionally carry no update notice).
     UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
-                           'buffett.html', 'nvidia.html',
-                           'tutorial-antigravity.html'}
+                           'buffett.html', 'nvidia.html', 'maeda.html',
+                           'tutorial-antigravity.html', 'tutorial-codex.html'}
     for name in sorted(UPDATE_NOTICE_PAGES):
         if len(stamps.get(name, [])) != 1:
             fail('update_notice_stamp',

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="article:modified_time" content="2026-12-09">
+<meta name="article:published_time" content="2026-12-09T21:00:00+08:00">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>麻枝准生平特稿：在四季尽头写完最后一页｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="纪念剧本家、词曲作者、Key联合创始人麻枝准（1975–2026）。雨梦 · 朝间读物特刊。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    </style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/maeda.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="麻枝准生平特稿：在四季尽头写完最后一页｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="纪念剧本家、词曲作者、Key联合创始人麻枝准（1975–2026）。雨梦 · 朝间读物特刊。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/maeda.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="麻枝准生平特稿：在四季尽头写完最后一页｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="纪念剧本家、词曲作者、Key联合创始人麻枝准（1975–2026）。雨梦 · 朝间读物特刊。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=89bb55ae">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+<main class="feat">
+
+<h1>麻枝准生平特稿：在四季尽头写完最后一页</h1>
+<p class="subtitle">纪念剧本家、词曲作者、Key（キー）联合创始人麻枝准（麻枝 准／まえだ じゅん，1975–2026）</p>
+<div class="byline"><span>撰写 Xiaosen（Gemini）｜核对 Lemon（muse）｜审阅 Orange（ChatGPT）</span><span><time datetime="2026-12-09">2026-12-09</time></span></div>
+<p class="lead-in">2026 年 12 月 8 日，VisualArt's（ビジュアルアーツ）与旗下品牌 Key（キー）发布讣告：执行役员（執行役員）、Key 设立成员之一麻枝准（麻枝 准／まえだ じゅん，本名前田纯／前田 純）已于 2026 年 11 月 28 日去世，51 周岁（日方讣告记为享年 52）。<p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://www.nikkansports.com/entertainment/news/202612080001544.html" target="_blank" rel="noopener noreferrer">日刊スポーツ（日刊体育）</a>（需翻墙））</p></p>
+<section class="blk" id="ch-第一章"><div class="blk-head"><span class="no">第一章</span><h2>迟来十天的告别</h2></div><p>距离他真正离开到讣告公布，整整十天。按照官方说明，葬礼此前已在近亲者守候下低调完成；家属与公司谢绝吊问、香典、供花、供物及取材，并表示告别会（お別れの会）计划于日后举办，具体日期和地点尚待公布。</p><p>早在 2026 年 10 月 19 日，麻枝准便公开确诊咽癌（咽頭がん）。他选择以缓和护理为主的疗养，尽可能保存体力，把精力留给创作——这不是放弃医疗，而是把最后的时间留给工作台与故事。从公开病情到 11 月 28 日离世，不过四十天。</p><p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://www.nikkansports.com/entertainment/news/202612080001544.html" target="_blank" rel="noopener noreferrer">日刊スポーツ（日刊体育）</a>（需翻墙）；<a href="https://news.tv-asahi.co.jp/news_geinou/articles/900206197.html" target="_blank" rel="noopener noreferrer">テレビ朝日（朝日电视台）</a>（需翻墙））</p></section><section class="blk" id="ch-第二章"><div class="blk-head"><span class="no">第二章</span><h2>从伊势出发的心理学毕业生</h2></div><p>麻枝准 1975 年 1 月 3 日生于三重县伊势市（三重県伊勢市），爱称「だーまえ」，毕业于中京大学文学部心理学科（中京大学文学部心理学科）。与人的内心世界打交道的学术背景，成了他日后观察普通人脆弱与执念的底色。</p><p>他早年在 scoop 起步，后转入 Tactics（タクティクス），交出 1997 年《MOON.》与 1998 年《ONE～辉之季节～》（《ONE 〜輝く季節へ〜》）。日常细碎对话与骤然降临的离别拧在一起的叙事质地，那时已经成形。</p><p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://www.nikkansports.com/entertainment/news/202612080001544.html" target="_blank" rel="noopener noreferrer">日刊スポーツ（日刊体育）</a>（需翻墙）；<a href="https://news.yahoo.co.jp/articles/fc8b5597ab0a3c8531a9607b932dcb0f30348dd7" target="_blank" rel="noopener noreferrer">Yahoo!ニュース／アニメ！アニメ！</a>（需翻墙））</p></section><section class="blk" id="ch-第三章"><div class="blk-head"><span class="no">第三章</span><h2>离队创立 Key 与泣系传统</h2></div><p>麻枝准与樋上至（樋上いたる）、久弥直树（久弥直樹）、折户伸治（折戸伸治）等人一同离开 Tactics，在 VisualArt's（ビジュアルアーツ）旗下创立 Key（キー）。《Kanon》《AIR》（《AIR》）《CLANNAD》《Little Busters!》（《リトルバスターズ！》）一连串作品，推动并奠定了「泣きゲー」（催泪系文字冒险游戏）的重要创作传统。</p><p>《Rewrite》（《Rewrite》）须单独说明贡献归属：麻枝准在该作中参与音乐与 QC（品质检查），并非剧本作者——剧本为田中罗密欧（田中ロミオ）、龙骑士07（竜騎士07）、都乃河勇人（都乃河勇人）。把参与制作与编剧分开，是对他、也是对同僚的准确。</p><p>他难以复制之处，在于一人扛起情绪工程两端：写脚本，也亲自作词、作曲。《AIR》主题曲「鸟之诗」（「鳥の詩」）由他作词、折户伸治（折戸伸治）作曲；文字与旋律同源，日常拌嘴会在某句旋律响起时突然有了重量。</p><p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://news.yahoo.co.jp/articles/fc8b5597ab0a3c8531a9607b932dcb0f30348dd7" target="_blank" rel="noopener noreferrer">Yahoo!ニュース／アニメ！アニメ！</a>（需翻墙））</p></section><section class="blk" id="ch-第四章"><div class="blk-head"><span class="no">第四章</span><h2>跨出文字冒险：原创动画与手游</h2></div><p>2010 年代起，他把叙事与音乐带进电视原创动画：《Angel Beats!》（《エンジェルビーツ！》）、《Charlotte》（《シャーロット》）、《成神之日》（《神様になった日》）。季番篇幅有限，评价伴随争论，但片头前奏与角色台词一出，观众便能认出「麻枝准的味道」。</p><p>移动端时代，他以核心创作者身份投入手游《炽焰天穹》（《ヘブンバーンズレッド》），把角色群像、日常吐槽、悲喜反转与音乐表达搬进长线运营框架，让未玩过老式 PC 文字冒险的新玩家也记住了「だーまえ」。</p><p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://www.nikkansports.com/entertainment/news/202612080001544.html" target="_blank" rel="noopener noreferrer">日刊スポーツ（日刊体育）</a>（需翻墙）；<a href="https://news.tv-asahi.co.jp/news_geinou/articles/900206197.html" target="_blank" rel="noopener noreferrer">テレビ朝日（朝日电视台）</a>（需翻墙））</p></section><section class="blk" id="ch-第五章"><div class="blk-head"><span class="no">第五章</span><h2>业界与同仁的追悼</h2></div><p>讣告公布后，合作者纷纷追悼。《Angel Beats!》导演岸诚二（岸 誠二）写道：「あなたから、たくさんのことを学ばせていただきました」（从您身上，我学到了很多）。</p><p>声优绿川光（緑川 光）写道：「麻枝さんとは、ちゃんとお喋りする機会がありませんでした。一度じっくりお話ししてみたかったなぁ」（一直没有机会和麻枝先生好好聊聊，真想有一次能坐下来慢慢谈）。</p><p>《寒蝉鸣泣之时》（《ひぐらしのなく頃に》）创作者龙骑士07（竜騎士07）写道：「あなたの作品なくして、私の青春も人生も語ることはできません」（没有您的作品，就无从谈起我的青春与人生）。三段引文均逐字核自原文报道。</p><p>（来源：<a href="https://news.yahoo.co.jp/articles/fc8b5597ab0a3c8531a9607b932dcb0f30348dd7" target="_blank" rel="noopener noreferrer">Yahoo!ニュース／アニメ！アニメ！</a>（需翻墙）；<a href="https://news.tv-asahi.co.jp/news_geinou/articles/900206197.html" target="_blank" rel="noopener noreferrer">テレビ朝日（朝日电视台）</a>（需翻墙））</p></section><section class="blk" id="ch-第六章"><div class="blk-head"><span class="no">第六章</span><h2>留在故事里的四季</h2></div><p>从 1990 年代末 Tactics 的试水，到 Key 跨越二十余年的作品版图，再到原创动画与手游，他几乎把人生押在「讲故事」和「写旋律」两件事上。生命最后阶段公开患病时，他仍希望保存体力、继续创作。</p><p>关于未公开企划或后续作品，目前无官方证实，本文不作揣测。真正留下的，是雪落小镇、盛夏海堤、樱花坡道与星光之下的那些故事与乐曲。告别会（お別れの会）日后举行时，人们念起麻枝准（麻枝 准）或「だーまえ」，大概仍会先想起某一段让人又笑又哭的日常。</p><p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://www.nikkansports.com/entertainment/news/202612080001544.html" target="_blank" rel="noopener noreferrer">日刊スポーツ（日刊体育）</a>（需翻墙）；<a href="https://news.yahoo.co.jp/articles/fc8b5597ab0a3c8531a9607b932dcb0f30348dd7" target="_blank" rel="noopener noreferrer">Yahoo!ニュース／アニメ！アニメ！</a>（需翻墙））</p></section><section class="blk" id="timeline"><div class="blk-head"><span class="no">附录</span><h2>麻枝准生平简表</h2></div><ul class="principles"><li><b>1975-01-03</b>｜生于三重县伊势市（三重県伊勢市），本名前田纯（前田 純）</li><li><b>大学</b>｜中京大学文学部心理学科（中京大学文学部心理学科）毕业</li><li><b>1997–1998</b>｜scoop→Tactics（タクティクス），《MOON.》《ONE～辉之季节～》（《ONE 〜輝く季節へ〜》）</li><li><b>Key 创立</b>｜与樋上至（樋上いたる）、久弥直树（久弥直樹）、折户伸治（折戸伸治）等人创立 Key（キー）</li><li><b>代表作</b>｜《Kanon》《AIR》《CLANNAD》《Little Busters!》；《Rewrite》参与音乐/QC</li><li><b>动画与手游</b>｜《Angel Beats!》《Charlotte》《成神之日》（《神様になった日》）《炽焰天穹》（《ヘブンバーンズレッド》）</li><li><b>2026-10-19</b>｜公开咽癌（咽頭がん），选择缓和护理保存体力创作</li><li><b>2026-11-28</b>｜去世，51 周岁（享年 52）</li><li><b>2026-12-08</b>｜官方公布，近亲葬礼已办，谢绝吊问香典供花供物取材，告别会计划日后举办</li></ul><p>（来源：<a href="https://www.oricon.co.jp/news/2498227/full/" target="_blank" rel="noopener noreferrer">ORICON</a>（需翻墙）；<a href="https://www.nikkansports.com/entertainment/news/202612080001544.html" target="_blank" rel="noopener noreferrer">日刊スポーツ（日刊体育）</a>（需翻墙）；<a href="https://news.tv-asahi.co.jp/news_geinou/articles/900206197.html" target="_blank" rel="noopener noreferrer">テレビ朝日（朝日电视台）</a>（需翻墙）；<a href="https://news.yahoo.co.jp/articles/fc8b5597ab0a3c8531a9607b932dcb0f30348dd7" target="_blank" rel="noopener noreferrer">Yahoo!ニュース／アニメ！アニメ！</a>（需翻墙））</p></section>
+</main>
+</div>
+<footer class="feat-foot">
+  <div class="feat-foot-links">
+    <a class="back back-primary" id="footer-back-specials" href="specials.html">← 返回精选特刊目录</a>
+    <a class="back" href="index.html">返回雨梦 · 朝间读物首页</a>
+  </div>
+  <p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>精选特刊 · 2026-12-09</p>
+</footer>
+<div class="page-fab">
+  <button type="button" class="fab-btn" id="page-toc-btn" aria-expanded="false" aria-controls="page-toc-drawer">☰ 目录</button>
+  <button type="button" class="fab-btn" id="page-top-btn" aria-label="回到顶部" hidden>↑ 顶部</button>
+</div>
+<div class="page-toc-drawer" id="page-toc-drawer" role="navigation" aria-label="本页目录" hidden></div>
+<script>
+(function () {
+  var secs = Array.prototype.slice.call(document.querySelectorAll("main.feat section.blk[id]"));
+  var rail = document.getElementById("page-rail");
+  var drawer = document.getElementById("page-toc-drawer");
+  var tocBtn = document.getElementById("page-toc-btn");
+  var topBtn = document.getElementById("page-top-btn");
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  var linksHtml = "";
+  for (var i = 0; i < secs.length; i++) {
+    var h2 = secs[i].querySelector(".blk-head h2");
+    var label = h2 ? h2.textContent.trim() : secs[i].id;
+    var no = i + 1 < 10 ? "0" + (i + 1) : String(i + 1);
+    linksHtml += '<a class="rail-link" href="#' + esc(secs[i].id) + '" data-target="' + esc(secs[i].id) + '" title="' + esc(label) + '"><span class="rail-no">' + no + '</span><span>' + esc(label) + '</span></a>';
+  }
+  if (rail) {
+    rail.innerHTML =
+      '<div class="rail-head"><span>INDEX · 目录</span><span class="rail-pct" id="rail-pct">0%</span></div>' +
+      '<div class="rail-bar"><i id="rail-fill"></i></div>' +
+      '<div class="rail-sub"><span>麻枝准特刊</span><small>' + secs.length + ' 章</small></div>' +
+      linksHtml +
+      '<div class="rail-foot"><a class="rail-link" href="#" data-go-top="1"><span class="rail-no">↑</span><span>回到顶部</span></a></div>';
+    var topLink = rail.querySelector("[data-go-top]");
+    if (topLink) {
+      topLink.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+      });
+    }
+  }
+  if (drawer) {
+    drawer.innerHTML = '<div class="rail-sub"><span>麻枝准特刊目录</span><small>' + secs.length + ' 章</small></div>' + linksHtml;
+    var dLinks = drawer.querySelectorAll("a.rail-link");
+    for (var d = 0; d < dLinks.length; d++) {
+      dLinks[d].addEventListener("click", function () {
+        drawer.hidden = true;
+        if (tocBtn) { tocBtn.setAttribute("aria-expanded", "false"); }
+      });
+    }
+  }
+  /* R2-O336/O337: rail + drawer links share current-chapter
+     state, matched by data-target (not index). */
+  var tocLinks = [];
+  [rail, drawer].forEach(function (box) {
+    if (box) { tocLinks = tocLinks.concat(Array.prototype.slice.call(box.querySelectorAll("a.rail-link[data-target]"))); }
+  });
+  function updateScrollState() {
+    var doc = document.documentElement;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var pct = Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
+    var pctEl = document.getElementById("rail-pct");
+    var fillEl = document.getElementById("rail-fill");
+    if (pctEl) { pctEl.textContent = pct + "%"; }
+    if (fillEl) { fillEl.style.width = pct + "%"; }
+    if (topBtn) { topBtn.hidden = window.scrollY < 240; }
+    if (tocLinks.length && secs.length) {
+      var activeIdx = 0;
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= 120) { activeIdx = i; }
+      }
+      var activeId = secs[activeIdx].id;
+      for (var j = 0; j < tocLinks.length; j++) {
+        var on = tocLinks[j].getAttribute("data-target") === activeId;
+        tocLinks[j].classList.toggle("is-active", on);
+        if (on) { tocLinks[j].setAttribute("aria-current", "location"); }
+        else { tocLinks[j].removeAttribute("aria-current"); }
+      }
+    }
+  }
+  if (tocBtn && drawer) {
+    tocBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = drawer.hidden;
+      drawer.hidden = !open;
+      tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      /* R2-O336: opening the drawer brings the current chapter
+         into view (nearest, no focus steal; reduced-motion auto). */
+      if (open) {
+        var cur = drawer.querySelector("a.rail-link.is-active");
+        if (cur && cur.scrollIntoView) {
+          cur.scrollIntoView({ block: "nearest", behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+        }
+      }
+    });
+    document.addEventListener("click", function (ev) {
+      if (!drawer.hidden && !drawer.contains(ev.target) && ev.target !== tocBtn) {
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    /* R2-O289/O290: Escape closes the directory; focus returns to the
+       toggle only when it was inside drawer/toggle (O224 contract),
+       otherwise close silently without stealing focus. */
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !drawer.hidden) {
+        var inside = drawer.contains(document.activeElement) || document.activeElement === tocBtn;
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+        if (inside) { ev.preventDefault(); tocBtn.focus(); }
+      }
+    });
+  }
+  if (topBtn) {
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+    });
+  }
+  /* R2-O335 (maintenance hang): progress recalculates on
+     init/scroll/resize only. If this page gains images, web
+     fonts (@font-face) or collapsible height-changing blocks
+     (<details>), add ResizeObserver or load/fonts.ready
+     recalculation in the same wave. */
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  window.addEventListener("resize", updateScrollState);
+  updateScrollState();
+})();
+</script>
+    <script src="assets/js/update-notice.js?v=0d043210" defer></script>
+      <script src="assets/js/standalone-edition.js?v=a19b85a4" defer></script>
+</body>
+</html>
