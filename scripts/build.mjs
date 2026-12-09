@@ -499,7 +499,7 @@ function pregenExtractIssue(html) {
   entry.agent = ttlTextOf(agentEl, '今日一课：');
   if (entry.agent) {
     const agentTxt = agentEl ? pregenText(agentEl) : '';
-    const agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI'];
+    const agentTools = ['Muse Code', 'Claude Code', 'Codex', 'Antigravity', 'Gemini CLI', 'DeepSeek Harness'];
     // R2-O322: title hit wins; only fall back to first occurrence
     // in the body when the lesson title names no known tool, so a
     // lesson that opens by contrasting another tool is not

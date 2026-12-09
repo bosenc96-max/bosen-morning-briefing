@@ -1074,7 +1074,7 @@ def _x_extract_issue(html):
         # until first real misclassification or a sixth tool.
         def _pick(hay):
             best=-1;tool=''
-            for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI']:
+            for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI','DeepSeek Harness']:
                 at=hay.find(t)
                 if at!=-1 and (best==-1 or at<best): best,tool=at,t
             return tool
