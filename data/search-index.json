@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-b75a996d",
+  "buildVersion": "v6-a-10d4d330",
   "deployMode": "split-static",
   "totalEntries": 1157,
   "entries": [
@@ -10370,7 +10370,7 @@
       "date": "Agent 课札",
       "anchorId": "coll-agent-2026-12-08",
       "title": "一键搬家：从 Claude Code / Codex 导入配置",
-      "text": "一键搬家：从 Claude Code / Codex 导入配置 2026年12月8日 Claude Code"
+      "text": "一键搬家：从 Claude Code / Codex 导入配置 2026年12月8日 Antigravity"
     },
     {
       "type": "agent",
