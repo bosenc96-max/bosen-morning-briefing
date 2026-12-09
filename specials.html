@@ -394,34 +394,49 @@
         outline-offset: 2px;
       }
 
-      /* ---------- main specials index ---------- */
+      /* ---------- main specials index (MUJI Vertical Banded Catalog) ---------- */
       main.specials-wrap {
         max-width: var(--shell-w);
         margin: 0 auto;
-        padding: 40px 28px 64px;
+        padding: 36px 28px 64px;
       }
       .specials-hero {
-        margin-bottom: 36px;
-        padding-bottom: 24px;
-        border-bottom: 1px solid var(--line-strong);
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .specials-hero-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-bottom: 10px;
       }
       .specials-kicker {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 700;
-        letter-spacing: .12em;
+        letter-spacing: .14em;
         color: var(--accent);
-        margin: 0 0 10px;
+        margin: 0;
+      }
+      .specials-total {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: .04em;
       }
       .specials-hero h1 {
         font-family: var(--serif);
         font-weight: 900;
-        font-size: clamp(28px, 4vw, 38px);
-        line-height: 1.28;
-        letter-spacing: .04em;
-        margin: 0 0 12px;
+        font-size: clamp(28px, 3.8vw, 36px);
+        line-height: 1.26;
+        letter-spacing: .06em;
+        margin: 0 0 10px;
         color: var(--ink);
       }
       .specials-hero p {
@@ -432,31 +447,202 @@
         color: var(--ink-2);
       }
 
-      /* ---------- 3-column grid (R-01, R-02, V-05) ---------- */
+      /* ---------- catalog toolbar: category filter + instant search ---------- */
+      .specials-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        margin-bottom: 28px;
+      }
+      .specials-tabs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+      }
+      .specials-tab {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.3;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+      }
+      .specials-tab-count {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-3);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .specials-tab:hover {
+          border-color: var(--line-strong);
+          color: var(--ink);
+        }
+      }
+      .specials-tab:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: 2px;
+      }
+      .specials-tab.is-active {
+        background: var(--mint-soft);
+        border-color: var(--mint);
+        color: var(--mint);
+        font-weight: 700;
+      }
+      .specials-tab.is-active .specials-tab-count {
+        color: var(--mint);
+      }
+
+      .specials-search {
+        position: relative;
+        flex: 1 1 220px;
+        max-width: 280px;
+        min-width: 0;
+      }
+      .specials-search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-3);
+        pointer-events: none;
+        display: block;
+      }
+      .specials-search-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 38px 0 36px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 13.5px;
+        line-height: 1.4;
+        transition: border-color .16s ease;
+      }
+      .specials-search-input::placeholder {
+        color: var(--ink-3);
+      }
+      .specials-search-input:focus {
+        outline: none;
+        border-color: var(--mint);
+      }
+      .specials-search-input:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: 1px;
+      }
+      .specials-search-input::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .specials-search-clear {
+        appearance: none;
+        position: absolute;
+        right: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-3);
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .specials-search-clear[hidden] { display: none; }
+      .specials-search-clear:hover { color: var(--ink); }
+      .specials-search-clear:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: -2px;
+      }
+
+      .specials-filter-status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin: -16px 0 24px;
+        padding: 8px 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .specials-filter-status[hidden] { display: none; }
+      .specials-reset-btn {
+        appearance: none;
+        min-height: 32px;
+        padding: 2px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color .16s ease, color .16s ease;
+      }
+      .specials-reset-btn:hover {
+        border-color: var(--mint);
+        color: var(--mint);
+      }
+      .specials-reset-btn:focus-visible {
+        outline: 2px solid var(--mint);
+        outline-offset: 2px;
+      }
+
+      /* ---------- vertical banded sections (scalable to N articles) ---------- */
       .specials-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 24px;
-        align-items: stretch;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
       }
       .special-col {
         min-width: 0;
         display: flex;
         flex-direction: column;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        box-shadow: var(--shadow);
-        padding: 24px 22px 26px;
+        padding-top: 18px;
+        border-top: 2px solid var(--ink);
       }
+      .special-col[hidden] { display: none; }
       .special-col-head {
         display: flex;
-        align-items: center;
+        align-items: flex-end;
         justify-content: space-between;
-        gap: 10px;
-        padding-bottom: 14px;
+        flex-wrap: wrap;
+        gap: 8px 16px;
         margin-bottom: 18px;
-        border-bottom: 1px solid var(--line);
+      }
+      .special-col-title-block {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
       }
       .special-col-title-wrap {
         display: flex;
@@ -469,8 +655,9 @@
         align-items: center;
         justify-content: center;
         font-family: var(--mono);
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 700;
+        letter-spacing: .06em;
         color: var(--accent);
         background: var(--accent-soft);
         padding: 2px 8px;
@@ -479,43 +666,57 @@
       }
       .special-col-title {
         font-family: var(--serif);
-        font-size: 19px;
+        font-size: 20px;
         font-weight: 900;
         letter-spacing: .03em;
         margin: 0;
         color: var(--ink);
       }
+      .special-col-sub {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--ink-3);
+      }
       .special-col-count {
+        font-family: var(--mono);
         font-size: 12px;
+        font-variant-numeric: tabular-nums;
         color: var(--ink-3);
         white-space: nowrap;
         flex: 0 0 auto;
       }
       .special-col-list {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: stretch;
+      }
+      .special-col-list.is-single {
+        grid-template-columns: 1fr;
       }
       .special-card {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 18px 18px 20px;
-        background: var(--bg);
+        padding: 20px 22px 18px;
+        background: var(--surface);
         border: 1px solid var(--line);
         border-radius: var(--radius);
+        box-shadow: var(--shadow);
         text-decoration: none;
         color: inherit;
-        transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
-        flex: 1 1 auto;
+        transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
       }
+      .special-card:only-child {
+        grid-column: 1 / -1;
+      }
+      .special-card[hidden] { display: none; }
       @media (hover: hover) and (pointer: fine) {
         .special-card:hover {
           opacity: 1;
-          border-color: var(--accent);
+          border-color: var(--line-strong);
           box-shadow: var(--shadow-hover);
-          transform: translateY(-2px);
         }
         .special-card:hover .special-card-cta {
           color: var(--accent);
@@ -525,12 +726,19 @@
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
+      .special-card-kicker {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-3);
+        letter-spacing: .03em;
+      }
       .special-card-title {
         margin: 0;
         font-family: var(--serif);
-        font-size: 19px;
+        font-size: 18.5px;
         font-weight: 900;
-        line-height: 1.4;
+        line-height: 1.42;
         color: var(--ink);
       }
       .special-card-sub {
@@ -553,7 +761,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        flex-wrap: wrap;
+        gap: 6px 12px;
         font-size: 12.5px;
         color: var(--ink-3);
       }
@@ -564,32 +773,28 @@
         transition: color .16s ease;
       }
 
-      /* ---------- empty state (column 3) ---------- */
-      .special-empty {
+      /* ---------- empty search state ---------- */
+      .specials-no-match {
         display: flex;
         flex-direction: column;
-        justify-content: center;
         align-items: flex-start;
-        gap: 8px;
-        padding: 24px 20px;
-        background: var(--bg);
+        gap: 12px;
+        padding: 28px 24px;
+        background: var(--surface);
         border: 1px dashed var(--line-strong);
         border-radius: var(--radius);
-        color: var(--ink-3);
-        flex: 1 1 auto;
-      }
-      .special-empty-title {
-        margin: 0;
-        font-family: var(--serif);
-        font-size: 15.5px;
-        font-weight: 700;
         color: var(--ink-2);
       }
-      .special-empty-note {
+      .specials-no-match[hidden] { display: none; }
+      .specials-no-match p {
         margin: 0;
-        font-size: 13px;
+        font-size: 14px;
         line-height: 1.7;
-        color: var(--ink-3);
+      }
+      .specials-no-match .specials-reset-btn {
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 13px;
       }
 
       /* ---------- footer ---------- */
@@ -633,17 +838,28 @@
         text-decoration: underline;
       }
 
-      @media (max-width: 960px) {
-        .specials-grid {
+      @media (max-width: 760px) {
+        .special-col-list {
           grid-template-columns: 1fr;
-          gap: 20px;
+          gap: 14px;
+        }
+        .specials-search {
+          flex: 1 1 100%;
+          max-width: none;
         }
       }
       @media (max-width: 640px) {
         .masthead { padding: 12px 16px 14px; }
-        main.specials-wrap { padding: 26px 16px 48px; }
-        .specials-hero { margin-bottom: 24px; padding-bottom: 18px; }
-        .special-col { padding: 20px 16px 22px; }
+        main.specials-wrap { padding: 24px 16px 48px; }
+        .specials-hero { margin-bottom: 20px; padding-bottom: 16px; }
+        .specials-toolbar { margin-bottom: 24px; padding-bottom: 14px; }
+        .specials-tabs { gap: 6px; }
+        .specials-tab { padding: 0 12px; font-size: 12.5px; }
+        .specials-grid { gap: 32px; }
+        .special-col { padding-top: 14px; }
+        .special-col-title { font-size: 18.5px; }
+        .special-card { padding: 18px 16px 16px; }
+        .special-card-title { font-size: 17.5px; }
         .mast-meta-group { width: 100%; justify-content: space-between; }
         .special-dropdown {
           left: 50%;
@@ -666,7 +882,7 @@
 <meta name="twitter:description" content="雨梦 · 朝间读物精选特刊总索引：收录大人物生平特稿、教程类长文与大事件深度解读。">
 <meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
 <style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
-    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=89bb55ae">
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=3d3972f5">
 </head>
   <body>
     <a class="skip-link" href="#main">跳到特刊目录</a>
@@ -747,34 +963,57 @@
 
     <main class="specials-wrap" id="main" tabindex="-1">
       <section class="specials-hero" aria-label="精选特刊简介">
-        <p class="specials-kicker">雨梦 · 朝间读物 · 精选特刊</p>
+        <div class="specials-hero-top">
+          <p class="specials-kicker">雨梦 · 朝间读物 · 精选特刊</p>
+          <span class="specials-total" id="specials-total">共 3 卷 · 5 篇</span>
+        </div>
         <h1>精选特刊</h1>
-        <p>在每日晨间简报之外，按「大人物生平特稿」「教程类长文」「大事件深度解读」三类收录可长期翻阅的深度长文与实战手册。</p>
+        <p>每日晨间简报之外，按「人物特稿」「教程手册」「事件深读」三卷收录可长期翻阅的深度长文，卷内按发布时间倒序排列。</p>
       </section>
 
-      <!-- 维护规则：三栏顺序固定为 大人物生平特稿 / 教程类长文 / 大事件深度解读；新增、下线或调整条目须同提交同步首页下拉与本页顶栏下拉 -->
+      <div class="specials-toolbar" aria-label="特刊筛选与检索">
+        <div class="specials-tabs" id="specials-tabs" role="tablist" aria-label="按分类筛选特刊">
+          <button class="specials-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all">
+            <span>全部</span><span class="specials-tab-count">5</span>
+          </button>
+          <button class="specials-tab" type="button" role="tab" aria-selected="false" data-filter="cat-biography">
+            <span>01 人物特稿</span><span class="specials-tab-count">2</span>
+          </button>
+          <button class="specials-tab" type="button" role="tab" aria-selected="false" data-filter="cat-tutorial">
+            <span>02 教程手册</span><span class="specials-tab-count">2</span>
+          </button>
+          <button class="specials-tab" type="button" role="tab" aria-selected="false" data-filter="cat-events">
+            <span>03 事件深读</span><span class="specials-tab-count">1</span>
+          </button>
+        </div>
+        <div class="specials-search">
+          <svg class="specials-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="specials-search-input" id="specials-search-input" type="search" placeholder="筛选标题、人物或关键词…" aria-label="按标题、人物或关键词筛选特刊" autocomplete="off" />
+          <button class="specials-search-clear" id="specials-search-clear" type="button" aria-label="清空筛选关键词" hidden>×</button>
+        </div>
+      </div>
+
+      <div class="specials-filter-status" id="specials-filter-status" role="status" aria-live="polite" hidden>
+        <span id="specials-filter-text"></span>
+        <button class="specials-reset-btn" id="specials-reset-btn" type="button">显示全部</button>
+      </div>
+
+      <!-- 维护规则：三卷顺序固定为 大人物生平特稿 / 教程类长文 / 大事件深度解读，卷内最新在前；新增、下线或调整条目须同提交同步本卷篇数、顶栏下拉与首页下拉 -->
       <section class="specials-grid" aria-label="特刊分类目录">
         <section class="special-col" aria-labelledby="cat-biography">
           <div class="special-col-head">
-            <div class="special-col-title-wrap">
-              <span class="special-col-no" aria-hidden="true">01</span>
-              <h2 class="special-col-title" id="cat-biography">大人物生平特稿</h2>
+            <div class="special-col-title-block">
+              <div class="special-col-title-wrap">
+                <span class="special-col-no" aria-hidden="true">01</span>
+                <h2 class="special-col-title" id="cat-biography">大人物生平特稿</h2>
+              </div>
+              <p class="special-col-sub">写一个人的一生、作品与时代坐标</p>
             </div>
             <span class="special-col-count">共 2 篇</span>
           </div>
           <div class="special-col-list">
-            <a class="special-card" href="buffett.html">
-              <span class="special-tag">大人物生平特稿</span>
-              <h3 class="special-card-title">股神巴菲特传奇的一生</h3>
-              <p class="special-card-sub">沃伦·巴菲特逝世，享年 96 岁——“奥马哈先知”的六十年长跑。</p>
-              <p class="special-card-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</p>
-              <div class="special-card-foot">
-                <span>2026-12-02 首发 · 2026-12-09 更新 · 独立长文</span>
-                <span class="special-card-cta">阅读全文 →</span>
-              </div>
-            </a>
             <a class="special-card" href="maeda.html">
-              <span class="special-tag">大人物生平特稿</span>
+              <span class="special-card-kicker">2026-12-09 首发</span>
               <h3 class="special-card-title">麻枝准生平特稿：在四季尽头写完最后一页</h3>
               <p class="special-card-sub">麻枝准（麻枝 准）逝世，51 周岁（享年 52）——Key 联合创始人的四季。</p>
               <p class="special-card-desc">从 Tactics 到 Key、原创动画与手游，含同仁追悼原文</p>
@@ -783,33 +1022,46 @@
                 <span class="special-card-cta">阅读全文 →</span>
               </div>
             </a>
+            <a class="special-card" href="buffett.html">
+              <span class="special-card-kicker">2026-12-02 首发 · 12-09 更新</span>
+              <h3 class="special-card-title">股神巴菲特传奇的一生</h3>
+              <p class="special-card-sub">沃伦·巴菲特逝世，享年 96 岁——“奥马哈先知”的六十年长跑。</p>
+              <p class="special-card-desc">梳理投资理念演进与关键节点，一份值得慢读的深度特稿</p>
+              <div class="special-card-foot">
+                <span>2026-12-02 首发 · 2026-12-09 更新 · 独立长文</span>
+                <span class="special-card-cta">阅读全文 →</span>
+              </div>
+            </a>
           </div>
         </section>
 
         <section class="special-col" aria-labelledby="cat-tutorial">
           <div class="special-col-head">
-            <div class="special-col-title-wrap">
-              <span class="special-col-no" aria-hidden="true">02</span>
-              <h2 class="special-col-title" id="cat-tutorial">教程类长文</h2>
+            <div class="special-col-title-block">
+              <div class="special-col-title-wrap">
+                <span class="special-col-no" aria-hidden="true">02</span>
+                <h2 class="special-col-title" id="cat-tutorial">教程类长文</h2>
+              </div>
+              <p class="special-col-sub">可按需挑版本翻查的工具实战与检查表</p>
             </div>
             <span class="special-col-count">共 2 篇</span>
           </div>
           <div class="special-col-list">
-            <a class="special-card" href="tutorial-antigravity.html">
-              <span class="special-tag">教程类长文</span>
-              <h3 class="special-card-title">Antigravity 实战教程：从入门到超全手册</h3>
-              <p class="special-card-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</p>
-              <div class="special-card-foot">
-                <span>A 入门 / B 进阶 / C 超全手册</span>
-                <span class="special-card-cta">阅读全文 →</span>
-              </div>
-            </a>
             <a class="special-card" href="tutorial-codex.html">
-              <span class="special-tag">教程类长文</span>
+              <span class="special-card-kicker">2026-12-09 首发 · A/B/C 三版</span>
               <h3 class="special-card-title">Codex 实战教程：从改一行 README 到验收一次网站瘦身</h3>
               <p class="special-card-desc">Codex 本人主笔，派活、权限、额度、翻车自救与方案 C 实录</p>
               <div class="special-card-foot">
                 <span>A 入门 / B 进阶 / C 超全手册 · 54 项检查表</span>
+                <span class="special-card-cta">阅读全文 →</span>
+              </div>
+            </a>
+            <a class="special-card" href="tutorial-antigravity.html">
+              <span class="special-card-kicker">2026-12-04 首发 · A/B/C 三版</span>
+              <h3 class="special-card-title">Antigravity 实战教程：从入门到超全手册</h3>
+              <p class="special-card-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</p>
+              <div class="special-card-foot">
+                <span>A 入门 / B 进阶 / C 超全手册</span>
                 <span class="special-card-cta">阅读全文 →</span>
               </div>
             </a>
@@ -818,15 +1070,18 @@
 
         <section class="special-col" aria-labelledby="cat-events">
           <div class="special-col-head">
-            <div class="special-col-title-wrap">
-              <span class="special-col-no" aria-hidden="true">03</span>
-              <h2 class="special-col-title" id="cat-events">大事件深度解读</h2>
+            <div class="special-col-title-block">
+              <div class="special-col-title-wrap">
+                <span class="special-col-no" aria-hidden="true">03</span>
+                <h2 class="special-col-title" id="cat-events">大事件深度解读</h2>
+              </div>
+              <p class="special-col-sub">按时间线复盘一场值得留档的重要风暴</p>
             </div>
             <span class="special-col-count">共 1 篇</span>
           </div>
           <div class="special-col-list">
             <a class="special-card" href="nvidia.html">
-              <span class="special-tag">大事件深度解读</span>
+              <span class="special-card-kicker">2026-11-12 首发 · 12-09 更新</span>
               <h3 class="special-card-title">黄仁勋辞职又复职：英伟达二十七天风暴全记录</h3>
               <p class="special-card-desc">按时间顺序写全二十七天的经过、原话与数字，未核实之处照实列明</p>
               <div class="special-card-foot">
@@ -836,6 +1091,11 @@
             </a>
           </div>
         </section>
+
+        <div class="specials-no-match" id="specials-no-match" hidden>
+          <p id="specials-no-match-text">没有找到匹配的特刊文章。</p>
+          <button class="specials-reset-btn" id="specials-empty-reset" type="button">查看全部特刊</button>
+        </div>
       </section>
     </main>
 
@@ -1081,6 +1341,174 @@
         window.addEventListener('pageshow', function () {
           setOpen(false);
         });
+      })();
+
+      /* ---------- catalog category filter, instant search & rail sync ---------- */
+      (function () {
+        var cols = Array.prototype.slice.call(document.querySelectorAll('section.special-col[aria-labelledby]'));
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('#specials-tabs .specials-tab'));
+        var searchInput = document.getElementById('specials-search-input');
+        var clearBtn = document.getElementById('specials-search-clear');
+        var statusBar = document.getElementById('specials-filter-status');
+        var statusText = document.getElementById('specials-filter-text');
+        var resetBtn = document.getElementById('specials-reset-btn');
+        var emptyBox = document.getElementById('specials-no-match');
+        var emptyText = document.getElementById('specials-no-match-text');
+        var emptyReset = document.getElementById('specials-empty-reset');
+        var totalEl = document.getElementById('specials-total');
+        if (!cols.length || !tabs.length) return;
+
+        var activeCat = 'all';
+        var colData = [];
+        var totalCards = 0;
+
+        for (var i = 0; i < cols.length; i++) {
+          var col = cols[i];
+          var catId = col.getAttribute('aria-labelledby') || '';
+          var list = col.querySelector('.special-col-list');
+          var titleEl = col.querySelector('.special-col-title');
+          var catName = titleEl ? titleEl.textContent.trim() : '';
+          var cards = Array.prototype.slice.call(col.querySelectorAll('a.special-card'));
+          var cardEntries = [];
+          for (var j = 0; j < cards.length; j++) {
+            cardEntries.push({
+              el: cards[j],
+              hay: (catName + ' ' + (cards[j].textContent || '')).toLowerCase()
+            });
+          }
+          totalCards += cards.length;
+          colData.push({
+            id: catId,
+            name: catName,
+            el: col,
+            list: list,
+            cards: cardEntries
+          });
+        }
+
+        if (totalEl) {
+          totalEl.textContent = '共 ' + colData.length + ' 卷 · ' + totalCards + ' 篇';
+        }
+        for (var t = 0; t < tabs.length; t++) {
+          var f = tabs[t].getAttribute('data-filter');
+          var badge = tabs[t].querySelector('.specials-tab-count');
+          if (!badge) continue;
+          if (f === 'all') {
+            badge.textContent = String(totalCards);
+          } else {
+            for (var c = 0; c < colData.length; c++) {
+              if (colData[c].id === f) {
+                badge.textContent = String(colData[c].cards.length);
+                break;
+              }
+            }
+          }
+        }
+
+        function applyFilter() {
+          var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+          var rawQ = searchInput ? searchInput.value.trim() : '';
+          if (clearBtn) { clearBtn.hidden = !rawQ; }
+
+          var visibleTotal = 0;
+          var activeCatName = '';
+          for (var i = 0; i < colData.length; i++) {
+            var group = colData[i];
+            var catAllowed = (activeCat === 'all' || group.id === activeCat);
+            if (group.id === activeCat) { activeCatName = group.name; }
+            var visInCol = 0;
+            for (var j = 0; j < group.cards.length; j++) {
+              var card = group.cards[j];
+              var show = catAllowed && (!q || card.hay.indexOf(q) !== -1);
+              card.el.hidden = !show;
+              if (show) { visInCol++; visibleTotal++; }
+            }
+            group.el.hidden = (visInCol === 0);
+            if (group.list) {
+              group.list.classList.toggle('is-single', visInCol === 1);
+            }
+          }
+
+          var isFiltered = (activeCat !== 'all' || !!q);
+          if (statusBar && statusText) {
+            if (isFiltered && visibleTotal > 0) {
+              var parts = [];
+              if (activeCat !== 'all' && activeCatName) { parts.push('分类「' + activeCatName + '」'); }
+              if (rawQ) { parts.push('关键词「' + rawQ + '」'); }
+              statusText.textContent = '当前筛选（' + parts.join(' · ') + '）：显示 ' + visibleTotal + ' / ' + totalCards + ' 篇';
+              statusBar.hidden = false;
+            } else {
+              statusBar.hidden = true;
+            }
+          }
+          if (emptyBox && emptyText) {
+            if (visibleTotal === 0) {
+              emptyText.textContent = rawQ
+                ? '没有找到包含「' + rawQ + '」的特刊文章。'
+                : '该分类下暂时没有匹配的特刊文章。';
+              emptyBox.hidden = false;
+            } else {
+              emptyBox.hidden = true;
+            }
+          }
+        }
+
+        function setCategory(cat) {
+          activeCat = cat || 'all';
+          for (var i = 0; i < tabs.length; i++) {
+            var isOn = tabs[i].getAttribute('data-filter') === activeCat;
+            tabs[i].classList.toggle('is-active', isOn);
+            tabs[i].setAttribute('aria-selected', isOn ? 'true' : 'false');
+          }
+          applyFilter();
+        }
+
+        function resetAll() {
+          if (searchInput) { searchInput.value = ''; }
+          setCategory('all');
+        }
+
+        for (var k = 0; k < tabs.length; k++) {
+          tabs[k].addEventListener('click', function () {
+            setCategory(this.getAttribute('data-filter'));
+          });
+        }
+        if (searchInput) {
+          searchInput.addEventListener('input', applyFilter);
+          searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && searchInput.value) {
+              e.preventDefault();
+              searchInput.value = '';
+              applyFilter();
+            }
+          });
+        }
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            if (searchInput) {
+              searchInput.value = '';
+              searchInput.focus();
+            }
+            applyFilter();
+          });
+        }
+        if (resetBtn) { resetBtn.addEventListener('click', resetAll); }
+        if (emptyReset) { emptyReset.addEventListener('click', resetAll); }
+
+        /* Capture clicks on shared directory rail/subbar anchors so
+           jumping to a filtered-out category reveals it before scrolling. */
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('.ed-sp-rail a[href^="#cat-"], .ed-sp-subbar a[href^="#cat-"], .ed-sp-toc-pop a[href^="#cat-"]') : null;
+          if (!a) return;
+          var targetCat = a.getAttribute('href').slice(1);
+          if (activeCat !== 'all' && activeCat !== targetCat) {
+            setCategory('all');
+          } else if (searchInput && searchInput.value.trim()) {
+            resetAll();
+          }
+        }, true);
+
+        applyFilter();
       })();
     </script>
       <script src="assets/js/update-notice.js?v=0d043210" defer></script>

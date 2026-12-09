@@ -112,7 +112,8 @@ footer a:hover, footer a:focus-visible {
   text-decoration-color: var(--link-hover-underline);
 }
 /* Preserve explicit card/button links without redundant underline */
-.special-card, .special-card:hover,
+.special-card, .special-card:hover, .special-card:focus-visible,
+.specials-wrap a.special-card, .specials-wrap a.special-card:hover, .specials-wrap a.special-card:focus-visible,
 .ed-sp-brand, .ed-sp-brand:hover,
 .ed-cat-row, .ed-cat-row:hover,
 .ed-sp-rail a, .ed-sp-subbar a,
@@ -641,7 +642,6 @@ html[data-ed-page="tutorial"] .tut table {
 }
 
 /* 4. specials.html & anime-archive.html — Almanac Ledger (历书账本) */
-html[data-ed-page="specials"] .special-card,
 html[data-ed-page="anime"] .filter-card,
 html[data-ed-page="anime"] .core-card,
 html[data-ed-page="anime"] .pick-card,
@@ -658,10 +658,6 @@ html[data-ed-page="anime"] .core-card {
 }
 html[data-ed-page="anime"] .kpi-card--mint {
   border-top: 3px solid var(--mint) !important;
-}
-html[data-ed-page="specials"] .special-col {
-  border-top: 2px solid var(--ink);
-  padding-top: 12px;
 }
 
 /* 5. 404.html — Minimal Editorial 404 */
@@ -907,17 +903,7 @@ main.ed-anime-compact .pick-card p {
   text-decoration-color: var(--line-strong);
 }
 
-/* specials.html — MUJI Exhibition Catalog Presentation */
-html[data-ed-page="specials"] .special-card {
-  border-top: 2px solid var(--ink) !important;
-  border-radius: 2px !important;
-  padding: 20px 20px 18px !important;
-  transition: border-color .16s ease, background-color .16s ease;
-}
-html[data-ed-page="specials"] .special-card:hover {
-  border-color: var(--ink) !important;
-  background: var(--surface-2) !important;
-}
+/* specials.html — layout & card rhythm owned by specials.html (MUJI Almanac Catalog) */
 
 /* Long-form feature reading rhythm (buffett / nvidia) */
 html[data-ed-page="buffett"] .excerpt,
