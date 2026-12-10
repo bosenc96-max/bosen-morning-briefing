@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-e9f16d16";
+window.__SEARCH_JS_VERSION__ = "v6-a-2c335ae3";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1976,8 +1976,11 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e9f16d16";
               it.card.id = (sec.id || 'wx') + '-city-' + r;
             }
             row.setAttribute('aria-controls', it.card.id);
-            row.addEventListener('click', (function (targetCard) {
+            row.addEventListener('click', (function (targetCard, secId) {
               return function () {
+                if (secId && window.history && typeof window.history.replaceState === 'function') {
+                  try { window.history.replaceState(null, '', '#' + secId); } catch (_) {}
+                }
                 setCard(targetCard, true);
                 targetCard.classList.remove('wx-band-flash');
                 void targetCard.offsetWidth;
@@ -1990,7 +1993,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e9f16d16";
                   });
                 }
               };
-            })(it.card));
+            })(it.card, sec.id));
             rowsWrap.appendChild(row);
           }
 
@@ -2216,7 +2219,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e9f16d16";
             var moonEl = astroSec.querySelector('.moon-plate');
             var guaName = '';
             if (guaH3) {
-              var gm = (guaH3.textContent || '').match(/今日一卦[：:]\s*([^（(，。\s]+)/);
+              var gm = (guaH3.textContent || '').match(/今日一卦[：:]\s*(第\s*\d+\s*卦\s*[^（(，。\s]+|[^（(，。\s]+)/);
               if (gm) { guaName = gm[1]; }
             }
             var moonTxt = '';
@@ -3175,6 +3178,19 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e9f16d16";
         }
         window.__clearPillarFocus = clearAllPillarFocus;
         window.__applyPillarFocus = applyPillarFocus;
+
+        /* Native TOC/hash anchors do not call __userNav; reveal target before jump. */
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+          if (!a) { return; }
+          var id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
+          var sec = id && document.getElementById(id);
+          if (!sec || !sec.classList || !sec.classList.contains('ed-focus-hidden')) { return; }
+          var panel = sec.closest ? sec.closest('.issue-panel, #view-latest') : null;
+          var pid = getSectionPillarId(sec);
+          if (panel && pid) { applyPillarFocus(panel, pid, false); }
+          else { clearAllPillarFocus(); }
+        }, true);
 
         /* Ensure cross-navigation or hash jumps never land on a focus-hidden section */
         if (typeof window.__userNav === 'function' && !window.__userNav._focusWrapped) {

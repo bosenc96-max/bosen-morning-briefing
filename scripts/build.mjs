@@ -1744,15 +1744,30 @@ function main() {
       });
       continue;
     }
+    // Search ordinal must match runtime 5-pillar reorder (part-21
+    // LOGICAL_CHAPTERS renumbers .no), not source order.
+    const PILLAR_SUFS = ['weather','news','events','campus','headlines','highlights','finance','sports','gossip','wellness','meal','english','ai','agent','history','quote','poem','reading','astronomy','astro','tarot','song','anime','flashnews'];
+    const CN_ORD = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四'];
+    const presentKeys = sections.filter((x) => x.id).map((x) => sectionKey(x.id));
+    const ordOf = {};
+    let ordN = 0;
+    for (const suf of PILLAR_SUFS) {
+      if (presentKeys.includes(suf) && !(suf in ordOf)) { ordN++; ordOf[suf] = ordN; }
+    }
     for (const sec of sections) {
       if (!sec.id) continue; // 嵌套无 id section 不单独建条目，文本含于父条目（顶层无 id 已硬失败，O330）
       const hMatch = sec.html.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i);
       const secTitle = hMatch ? stripHtmlToText(hMatch[1]) : issueTitle(item);
+      let secText = stripHtmlToText(sec.html);
+      const ord = ordOf[sectionKey(sec.id)];
+      if (ord && CN_ORD[ord - 1]) {
+        secText = secText.replace(/^其[一二三四五六七八九十]+\s+/, '其' + CN_ORD[ord - 1] + ' ');
+      }
       searchEntries.push({
         type: 'issue-section',
         issueId: String(item.issueNum).padStart(3, '0'),
         viewId: item.panelId, date: item.date, anchorId: sec.id,
-        title: secTitle, text: stripHtmlToText(sec.html),
+        title: secTitle, text: secText,
       });
     }
   }

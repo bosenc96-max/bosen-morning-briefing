@@ -2197,12 +2197,24 @@ def inspect(root, verify_report=True):
         html = target.read_text(encoding='utf-8-sig', errors='replace')
         frag_html_by_date[ds] = html
         extract_by_ds[ds] = _x_extract_issue(html)
-        for sec in _x_sections(html):
+        _secs = _x_sections(html)
+        _pillar = ['weather','news','events','campus','headlines','highlights','finance','sports','gossip','wellness','meal','english','ai','agent','history','quote','poem','reading','astronomy','astro','tarot','song','anime','flashnews']
+        _cn = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四']
+        _keys = [x['id'].rsplit('-',1)[-1] for x in _secs if x.get('id')]
+        _ord = {}
+        for _suf in _pillar:
+            if _suf in _keys and _suf not in _ord:
+                _ord[_suf] = len(_ord) + 1
+        for sec in _secs:
             hm = re.search(r'<h[234][^>]*>([\s\S]*?)</h[234]>',
                            sec['html'], re.I)
+            _txt = _x_strip_text(sec['html'])
+            _o = _ord.get(sec['id'].rsplit('-',1)[-1]) if sec.get('id') else None
+            if _o and _o <= len(_cn):
+                _txt = re.sub(r'^其[一二三四五六七八九十]+\s+', '其' + _cn[_o-1] + ' ', _txt)
             section_text_by_id[sec['id']] = (
                 _x_strip_text(hm.group(1)) if hm else it.get('title'),
-                _x_strip_text(sec['html']))
+                _txt)
     if isinstance(coll_x, dict) and issues_x:
         dates_x = coll_x.get('dates')
         if isinstance(dates_x, list) and all(_is_str(d) for d in dates_x):
