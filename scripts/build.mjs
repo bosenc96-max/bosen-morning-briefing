@@ -511,7 +511,8 @@ function pregenExtractIssue(html) {
       const m = lead.match(/^(.+?)\s*(?:周\s*·?\s*)?第\s*\d+\s*课/);
       if (!m) return '';
       const raw = m[1].trim();
-      return agentLeadAliases[raw] || raw;
+      const tool = agentLeadAliases[raw] || raw;
+      return agentTools.includes(tool) ? tool : '';
     };
     const pickTool = (hay) => {
       let best = -1, bestTool = '';
@@ -576,7 +577,7 @@ function pregenExtractIssue(html) {
       const inner = cm[2];
       const attrOf = (name) => {
         const am = attrs.match(new RegExp('\\b' + name + '="([^"]*)"', 'i'));
-        return am ? pregenDecode(am[1]).trim() : '';
+        return am ? decodeHtmlEntities(am[1]).trim() : '';
       };
       const kindRaw = attrOf('data-kind') || 'obituary';
       const kind = KIND_LABELS[kindRaw] ? kindRaw : 'obituary';
@@ -600,7 +601,7 @@ function pregenExtractIssue(html) {
         while ((sm = tokRe.exec(srcBox)) !== null) {
           if (sm[1] !== undefined) {
             const label = pregenText(sm[2]).replace(/\s+/g, ' ').trim();
-            const url = pregenDecode(sm[1]).trim();
+            const url = decodeHtmlEntities(sm[1]).trim();
             if (label || url) sources.push({ label: label || url, url });
           } else if (sm[3] !== undefined) {
             const label = pregenText(sm[3]).replace(/\s+/g, ' ').trim();

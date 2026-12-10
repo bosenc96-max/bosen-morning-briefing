@@ -1092,7 +1092,8 @@ def _x_extract_issue(html):
             m=re.match(r'^(.+?)\s*(?:周\s*·?\s*)?第\s*\d+\s*课',lead)
             if not m: return ''
             raw=m.group(1).strip()
-            return lead_aliases.get(raw,raw)
+            tool=lead_aliases.get(raw,raw)
+            return tool if tool in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI','DeepSeek Harness'] else ''
         def _pick(hay):
             best=-1;tool=''
             for t in ['Muse Code','Claude Code','Codex','Antigravity','Gemini CLI','DeepSeek Harness']:
