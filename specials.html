@@ -772,6 +772,32 @@
         white-space: nowrap;
         transition: color .16s ease;
       }
+      .special-card-series {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 4px 0 2px;
+      }
+      .special-series-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ink-2);
+        white-space: nowrap;
+      }
+      .special-series-chip b {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
 
       /* ---------- empty search state ---------- */
       .specials-no-match {
@@ -908,7 +934,7 @@
             <div class="special-dropdown" id="special-dropdown" role="menu" aria-label="精选特刊清单" hidden>
               <div class="special-dropdown-head" aria-hidden="true">
                 <span>精选特刊</span>
-                <span>共 6 篇</span>
+                <span>共 5 篇</span>
               </div>
               <div class="special-dropdown-list">
                 <a class="special-item" role="menuitem" href="buffett.html">
@@ -927,19 +953,11 @@
                   </span>
                   <span class="special-item-arrow" aria-hidden="true">→</span>
                 </a>
-                                <a class="special-item" role="menuitem" href="tutorial-google.html">
+                <a class="special-item" role="menuitem" href="tutorial-google.html">
                   <span class="special-item-body">
                     <span class="special-tag">教程类长文</span>
                     <span class="special-item-title">Google AI Pro 全家桶完全教程（六篇）</span>
-                    <span class="special-item-desc">总览、Notebook、Flow、Gemini app、AI Studio、Antigravity</span>
-                  </span>
-                  <span class="special-item-arrow" aria-hidden="true">→</span>
-                </a>
-                <a class="special-item" role="menuitem" href="tutorial-antigravity.html">
-                  <span class="special-item-body">
-                    <span class="special-tag">教程类长文</span>
-                    <span class="special-item-title">Antigravity 实战教程：从入门到超全手册</span>
-                    <span class="special-item-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</span>
+                    <span class="special-item-desc">01 总览 · 02 Notebook · 03 Flow · 04 Gemini app · 05 AI Studio · 06 Antigravity</span>
                   </span>
                   <span class="special-item-arrow" aria-hidden="true">→</span>
                 </a>
@@ -973,7 +991,7 @@
       <section class="specials-hero" aria-label="精选特刊简介">
         <div class="specials-hero-top">
           <p class="specials-kicker">雨梦 · 朝间读物 · 精选特刊</p>
-          <span class="specials-total" id="specials-total">共 3 卷 · 6 篇</span>
+          <span class="specials-total" id="specials-total">共 3 卷 · 5 篇</span>
         </div>
         <h1>精选特刊</h1>
         <p>每日晨间简报之外，按「人物特稿」「教程手册」「事件深读」三卷收录可长期翻阅的深度长文，卷内按发布时间倒序排列。</p>
@@ -985,10 +1003,10 @@
             <span>全部</span><span class="specials-tab-count">5</span>
           </button>
           <button class="specials-tab" type="button" role="tab" aria-selected="false" data-filter="cat-biography">
-            <span>01 人物特稿</span><span class="specials-tab-count">3</span>
+            <span>01 人物特稿</span><span class="specials-tab-count">2</span>
           </button>
           <button class="specials-tab" type="button" role="tab" aria-selected="false" data-filter="cat-tutorial">
-            <span>02 教程手册</span><span class="specials-tab-count">3</span>
+            <span>02 教程手册</span><span class="specials-tab-count">2</span>
           </button>
           <button class="specials-tab" type="button" role="tab" aria-selected="false" data-filter="cat-events">
             <span>03 事件深读</span><span class="specials-tab-count">1</span>
@@ -1052,14 +1070,22 @@
               </div>
               <p class="special-col-sub">可按需挑版本翻查的工具实战与检查表</p>
             </div>
-            <span class="special-col-count">共 3 篇</span>
+            <span class="special-col-count">共 2 篇</span>
           </div>
           <div class="special-col-list">
-                        <a class="special-card" href="tutorial-google.html">
-              <span class="special-card-kicker">2026-12-10 首发 · 六篇</span>
-              <h3 class="special-card-title">Google AI Pro 全家桶完全教程</h3>
-              <p class="special-card-desc">总览、Gemini Notebook、Flow、Gemini app、AI Studio、Antigravity，角落缝隙全写</p>
-              <div class="special-card-foot"><span>六篇 · 全面版</span><span class="special-card-cta">阅读全文 →</span></div>
+            <a class="special-card" href="tutorial-google.html">
+              <span class="special-card-kicker">2026-12-10 首发 · 系列六篇（含 Antigravity 独立手册）</span>
+              <h3 class="special-card-title">Google AI Pro 全家桶完全教程（六篇）</h3>
+              <p class="special-card-desc">一套读通 Google AI Pro 全系工具：权益全景、知识库、视频配乐、主力助手、开发者 API 与 Antigravity 代理编程。</p>
+              <div class="special-card-series" aria-label="六篇清单">
+                <span class="special-series-chip"><b>01</b> 总览</span>
+                <span class="special-series-chip"><b>02</b> Gemini Notebook</span>
+                <span class="special-series-chip"><b>03</b> Flow</span>
+                <span class="special-series-chip"><b>04</b> Gemini app</span>
+                <span class="special-series-chip"><b>05</b> AI Studio</span>
+                <span class="special-series-chip"><b>06</b> Antigravity</span>
+              </div>
+              <div class="special-card-foot"><span>六篇合集 · 约 52 万字</span><span class="special-card-cta">进入六篇总览 →</span></div>
             </a>
             <a class="special-card" href="tutorial-codex.html">
               <span class="special-card-kicker">2026-12-09 首发 · A/B/C 三版</span>
@@ -1067,15 +1093,6 @@
               <p class="special-card-desc">Codex 本人主笔，派活、权限、额度、翻车自救与方案 C 实录</p>
               <div class="special-card-foot">
                 <span>A 入门 / B 进阶 / C 超全手册 · 54 项检查表</span>
-                <span class="special-card-cta">阅读全文 →</span>
-              </div>
-            </a>
-            <a class="special-card" href="tutorial-antigravity.html">
-              <span class="special-card-kicker">2026-12-04 首发 · A/B/C 三版</span>
-              <h3 class="special-card-title">Antigravity 实战教程：从入门到超全手册</h3>
-              <p class="special-card-desc">拆解核心用法与进阶实战，一份可按需挑版本的教程指南</p>
-              <div class="special-card-foot">
-                <span>A 入门 / B 进阶 / C 超全手册</span>
                 <span class="special-card-cta">阅读全文 →</span>
               </div>
             </a>
@@ -1526,6 +1543,6 @@
       })();
     </script>
       <script src="assets/js/update-notice.js?v=0d043210" defer></script>
-      <script src="assets/js/standalone-edition.js?v=a19b85a4" defer></script>
+      <script src="assets/js/standalone-edition.js?v=84284445" defer></script>
 </body>
 </html>

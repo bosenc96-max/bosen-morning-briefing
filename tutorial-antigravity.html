@@ -261,6 +261,93 @@
 <meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
 <style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
     <link rel="stylesheet" href="assets/css/standalone-edition.css?v=3d3972f5">
+    <style>
+      .g-series-bar {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        border-radius: 0 var(--radius) var(--radius) 0;
+        padding: 14px 18px;
+        margin: 0 0 24px;
+      }
+      .g-series-bar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        margin-bottom: 10px;
+      }
+      .g-series-bar-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .g-series-bar-badge {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 2px 8px;
+        border-radius: 4px;
+      }
+      main.feat a.g-series-bar-hub {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--mint);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      main.feat a.g-series-bar-hub:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      .g-series-bar-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      main.feat a.g-series-pill,
+      .g-series-pill-cur {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 34px;
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-2);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      main.feat a.g-series-pill:hover {
+        border-color: var(--mint);
+        color: var(--mint);
+        background: var(--mint-soft);
+      }
+      .g-series-pill-cur {
+        border-color: var(--mint);
+        background: var(--mint-soft);
+        color: var(--mint);
+        font-weight: 700;
+      }
+      .g-series-pill b,
+      .g-series-pill-cur b {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+      }
+    </style>
 </head>
 <body>
 <header class="masthead">
@@ -274,6 +361,20 @@
 <div class="feat-shell">
 <aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
 <main class="feat">
+        <nav class="g-series-bar" aria-label="Google AI Pro 全家桶六篇系列导航">
+          <div class="g-series-bar-top">
+            <span class="g-series-bar-label"><span class="g-series-bar-badge">06 / 06</span>Google AI Pro 全家桶完全教程 · 第六篇</span>
+            <a class="g-series-bar-hub" href="tutorial-google.html">← 返回六篇总览</a>
+          </div>
+          <div class="g-series-bar-links">
+            <a class="g-series-pill" href="tutorial-google.html#g1"><b>01</b> 总览</a>
+            <a class="g-series-pill" href="tutorial-google.html#g2"><b>02</b> Gemini Notebook</a>
+            <a class="g-series-pill" href="tutorial-google.html#g3"><b>03</b> Flow</a>
+            <a class="g-series-pill" href="tutorial-google.html#g4"><b>04</b> Gemini app</a>
+            <a class="g-series-pill" href="tutorial-google.html#g5"><b>05</b> AI Studio</a>
+            <span class="g-series-pill-cur" aria-current="page"><b>06</b> Antigravity（当前篇）</span>
+          </div>
+        </nav>
         <section class="tut" aria-label="Antigravity 教程">
           <h2 class="tut-title">Antigravity 教程</h2>
           <p class="tut-intro">✦ AI 撰写：Xiaosen（Gemini）执笔、Lemon（muse）审核的零基础教程，核验基准 2026 年 12 月 9 日（Pro / Ultra 美元月价保留 2026-11-25/28 历史锚点，详见各版价格节），全文实测可点链接 503 处（含行内来源链接；核心官网来源 12 个见文末「主要来源」）。</p>
@@ -2011,6 +2112,6 @@ asyncio.run(main())</code></pre>
 })();
 </script>
     <script src="assets/js/update-notice.js?v=0d043210" defer></script>
-      <script src="assets/js/standalone-edition.js?v=a19b85a4" defer></script>
+      <script src="assets/js/standalone-edition.js?v=84284445" defer></script>
 </body>
 </html>

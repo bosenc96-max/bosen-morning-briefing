@@ -1,11 +1,11 @@
 {
-  "buildVersion": "v6-a-7b0f84c5",
+  "buildVersion": "v6-a-2fd37d7f",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
       "id": "tutorial-google-v1",
       "type": "tutorial",
-      "title": "Google AI Pro 全家桶完全教程",
+      "title": "Google AI Pro 全家桶完全教程（六篇）",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-google.html",
       "publishedAt": "2026-12-10T11:42:00+08:00",
       "status": "published"
@@ -24,14 +24,6 @@
       "title": "Codex 实战教程：从改一行 README 到验收一次网站瘦身",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-codex.html",
       "publishedAt": "2026-12-09T21:00:00+08:00",
-      "status": "published"
-    },
-    {
-      "id": "tutorial-antigravity-v1",
-      "type": "tutorial",
-      "title": "Antigravity 实战教程：从入门到超全手册",
-      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-antigravity.html",
-      "publishedAt": "2026-12-04T16:57:00+08:00",
       "status": "published"
     },
     {
