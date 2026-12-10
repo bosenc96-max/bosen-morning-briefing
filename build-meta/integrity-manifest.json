@@ -1,10 +1,10 @@
 {
-  "buildVersion": "v6-a-2c335ae3",
+  "buildVersion": "v6-a-a1ac2856",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 40,
     "totalExtraModules": 7,
-    "logicalContentLines": 29563,
+    "logicalContentLines": 29579,
     "totalHrefLinks": 7367,
     "totalAnchorIds": 1313,
     "totalBylineStamps": 42
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1446,
       "bytes": 203910,
-      "md5": "9afdaf205366b076754662e9cd04f626",
-      "sha256": "0be7ede18dd474c79494ae534f84a58c59d8c42d19599da871d0e99151feb148"
+      "md5": "757efe75355c461b9a923f62ed7fafb0",
+      "sha256": "ef02e3b55c369b128c6112787cbc2f8e224488e5b6e72ef8928aa9212abc37f8"
     },
     {
       "path": "feed.xml",
       "lines": 297,
       "bytes": 35323,
-      "md5": "e33c314777f528e19a6a099f8cd8c110",
-      "sha256": "7772add182b4eb7fb0a07ae32c160c7140662b39f928f639fc817a58acc20a61"
+      "md5": "a25f1eb8313fb21f96f71c7f8c9ed996",
+      "sha256": "35e535f46c35a73c5134ccc8f1bd87aeb6b2807eb12d9f5494d6a75dab3bf8b0"
     },
     {
       "path": "sitemap.xml",
@@ -224,43 +224,43 @@
       "path": "assets/js/app.js",
       "lines": 7497,
       "bytes": 395033,
-      "md5": "9e2123ca0064873aa93e2eab4a47e84a",
-      "sha256": "ffb9438170bee1e8804a913210118a9f72f036a540ca1b71f1a5801de8911d9e"
+      "md5": "645b99598c89590442062c214305140e",
+      "sha256": "192309a64b2f5f2068eca85ef708492539e3540ef079dc818e489ddd5f64c960"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4721,
       "bytes": 257499,
-      "md5": "77c5c4565001d55b39940c1f8472f933",
-      "sha256": "6a414009c79335805d170ab333aec2330e4d2d8cc64a65789078e76bfecba4e0"
+      "md5": "06175434127aab09885380c0161c2e96",
+      "sha256": "481b9c079765829dbf85d665195ba8ef4ef01ba6f35fe736d7c81fd677c48360"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2511,
       "bytes": 58167,
-      "md5": "4de73092a4632a3ea7d8c6b4f9ab4e4e",
-      "sha256": "2353794147df1dffa51ef7f43bd9047e1a058058832b5b86bbe673974f82f6c8"
+      "md5": "2820a10bf8c0b10b2aa25b6d704f4e25",
+      "sha256": "add46e104ed97b2cff8a06d9b3eaa7f697acbff56d9795f0bc217a9211648e64"
     },
     {
       "path": "data/search-index.json",
       "lines": 12068,
-      "bytes": 4233648,
-      "md5": "4b712afa207812be8a7fb7590a19c286",
-      "sha256": "d786387278bfb91d6c341b49217ef9ce00a54d49e5a6b477b6b4dfe11219369d"
+      "bytes": 4234294,
+      "md5": "38242e5d4e8cddb42176578a8ac622ff",
+      "sha256": "ec3e37150b6f8a2de2a6067d7fa7f30c2301c7e120f2a80255b57d0eef475ea3"
     },
     {
       "path": "data/collections.json",
       "lines": 3173,
       "bytes": 124377,
-      "md5": "8c19e586b8684c31dbf1caaf4adae954",
-      "sha256": "c14adce623a2502e7a1a990d0949c29d626482042e7a5d62a12470e9fabc16d6"
+      "md5": "279b4acfc9fe63364d5e4a8a37196d21",
+      "sha256": "20279e6585982d92ec7161680a159f09a8c1cf1515187d93aa39067b33fce262"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 207,
       "bytes": 8413,
-      "md5": "7a6610439ff3614294c93b933e06bd49",
-      "sha256": "3196a249a4188d8f1216cb732b5a59f9f95056e4da0312e2462e38b656d475bb"
+      "md5": "29a22d82fe4c9502ab2b0fdb4a9a38c6",
+      "sha256": "9a84fb74fae219d6e9d1d4df3563b0a9e828bc1cfe7e00e3aad494c9abf64387"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -621,10 +621,10 @@
     },
     {
       "path": "data/extras/about.html",
-      "lines": 1194,
-      "bytes": 91553,
-      "md5": "5c3cda9552354449679279af94eedb44",
-      "sha256": "2845d2dec79c4c8bb26ea4e35b7140c8a52e7708ccb662da82b78c23c863d709"
+      "lines": 1210,
+      "bytes": 92834,
+      "md5": "38a649774568b9d827fa714ecbfd4441",
+      "sha256": "5278f965d8d33586781c022914758611e0771148dcc5499f14ab0db00529b44a"
     },
     {
       "path": "buffett.html",
@@ -1080,6 +1080,13 @@
       "bytes": 113416,
       "md5": "14dfebe232018ca1cfae6d94176910ac",
       "sha256": "12c06bcac22641cae1911eab46f54c12f4404479ac8296ba4873ebfeb9724782"
+    },
+    {
+      "path": "images/lizi-final.jpg",
+      "lines": null,
+      "bytes": 693622,
+      "md5": "3f7a4760eac393440518891d2e7bb125",
+      "sha256": "a1d992fee44400142d4c131eb8e6cdcf82cf162a05869535e95f54df517d464f"
     },
     {
       "path": "images/manga-day-1.webp",
