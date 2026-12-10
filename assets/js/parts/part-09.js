@@ -185,7 +185,7 @@
              so prototype property names cannot pass as types. */
           var types = Object.assign(Object.create(null),
             { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-              'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
+              'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1, 'tutorial': 1 });
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
@@ -235,6 +235,11 @@
               index.push({ type: 'anime', sortKey: '0000-anime', date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
             } else if (e.type === 'agent') {
               index.push({ type: 'agent', sortKey: '0000-agent', date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
+            } else if (e.type === 'tutorial') {
+              /* Google/Codex 教程页条目由构建写入 search-index.json，
+                 moduleId 即目标页文件名；Antigravity 教程仍走
+                 loadExternalTutorialIndex() 按需抓取，不在此重复。 */
+              index.push({ type: 'tutorial', sortKey: '0000-tut-' + (e.moduleId || ''), date: e.date, name: name, id: e.anchorId, tutPage: e.moduleId || 'tutorial-antigravity.html', text: text, lower: text.toLowerCase() });
             }
           }
           indexAboutAndTutorial();
@@ -863,7 +868,7 @@
           } else if (entry.type === 'tutorial') {
             var tBox = document.getElementById(entry.tutBoxId);
             if (!tBox) {
-              window.location.href = 'tutorial-antigravity.html#' + encodeURIComponent(entry.id);
+              window.location.href = (entry.tutPage || 'tutorial-antigravity.html') + '#' + encodeURIComponent(entry.id);
               return;
             }
             /* S-02：#tab-tutorial 已随教程独立页剥离移除，以下为恒空兼容守卫，无害 */

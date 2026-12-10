@@ -1465,7 +1465,7 @@ function main() {
        whitelist via Object.prototype inheritance. */
     var types = Object.assign(Object.create(null),
       { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
+        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1, 'tutorial': 1 });
     for (var i = 0; i < idx.entries.length; i++) {
       var e = idx.entries[i];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
@@ -1611,7 +1611,7 @@ function main() {
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
   ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-    'tutorial-antigravity.html', 'tutorial-codex.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
+    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
     .map((rel) => normalizeStandaloneForHash(readUtf8(rel)));
@@ -1812,11 +1812,59 @@ function main() {
       });
     }
   }
+  // ---- 2d. 搜索补齐 (b)：Google 全家桶 / Codex 教程页条目。
+  // Antigravity 教程由运行时 loadExternalTutorialIndex() 按需抓取，
+  // 不进 JSON，避免重复；这两页此前不在索引内，站内搜不到。
+  // Google 页按带 id 的 h2 切分（锚点 g{篇}-{序}），Codex 页按
+  // 带 id 的 section 切分；moduleId 为目标页文件名，供运行时跳转。
+  const TUTORIAL_PAGES = [
+    { file: 'tutorial-google.html', label: '教程 · Google 全家桶' },
+    { file: 'tutorial-codex.html', label: '教程 · Codex' },
+  ];
+  let tutorialEntryCount = 0;
+  for (const tp of TUTORIAL_PAGES) {
+    const pageHtml = readUtf8(tp.file);
+    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
+    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
+    const { sections: tutSections, unclosed: tutUnclosed } = scanSections(mainHtml);
+    if (tutUnclosed.length > 0) {
+      fail(`搜索索引：${tp.file} 有未闭合 <section>：${tutUnclosed.join(', ')}`);
+    }
+    let pageEntries = 0;
+    for (const sec of tutSections) {
+      if (!sec.id) continue;
+      // 带 id 的 h2 存在时按 h2 切分，否则整 section 一条。
+      const h2Re = /<h2\b[^>]*>/gi;
+      const h2s = [];
+      let hm;
+      while ((hm = h2Re.exec(sec.html)) !== null) {
+        const hid = matchIdAttr(hm[0]);
+        if (hid) h2s.push({ id: hid, start: hm.index });
+      }
+      const chunks = h2s.length > 0
+        ? h2s.map((h, i) => ({ anchorId: h.id, html: sec.html.slice(h.start, i + 1 < h2s.length ? h2s[i + 1].start : sec.html.length) }))
+        : [{ anchorId: sec.id, html: sec.html }];
+      for (const chunk of chunks) {
+        const text = stripHtmlToText(chunk.html);
+        if (!text) continue;
+        const hMatch = chunk.html.match(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/i);
+        searchEntries.push({
+          type: 'tutorial', moduleId: tp.file,
+          date: tp.label, anchorId: chunk.anchorId,
+          title: hMatch ? stripHtmlToText(hMatch[1]) : tp.label,
+          text,
+        });
+        pageEntries++;
+      }
+    }
+    if (pageEntries === 0) fail(`搜索索引：${tp.file} 未解析出任何教程条目，拒绝静默漏收`);
+    tutorialEntryCount += pageEntries;
+  }
   const searchIndexObj = { buildVersion, deployMode, totalEntries: searchEntries.length, entries: searchEntries };
   if (totalStrays > 0) {
     console.log(`[WARN] 搜索索引切分：共遇到 ${totalStrays} 处游离 </section>（历史遗留，已忽略，未截断任何条目）`);
   }
-  console.log(`[SEARCH] 索引 ${searchIndexObj.totalEntries} 条（基础 ${baseEntries} 条＋合集/一漫/Agent/号外单篇 ${searchIndexObj.totalEntries - baseEntries} 条）`);
+  console.log(`[SEARCH] 索引 ${searchIndexObj.totalEntries} 条（基础 ${baseEntries} 条＋合集/一漫/Agent/号外单篇 ${searchIndexObj.totalEntries - baseEntries - tutorialEntryCount} 条＋教程页 ${tutorialEntryCount} 条）`);
 
   // ---- 1c. issues-manifest.json（纯业务导航与锚点映射，不含文件 MD5）----
   const issuesManifest = {
@@ -1968,7 +2016,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -1986,7 +2034,7 @@ function main() {
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
   for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html',
-      'tutorial-antigravity.html','tutorial-codex.html','anime-archive.html','404.html']) {
+      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     let txt = fs.readFileSync(fp, 'utf8');
@@ -2222,6 +2270,7 @@ function main() {
     ['tutorial-antigravity.html', pageDate('tutorial-antigravity.html'), 'monthly', '0.7'],
     ['maeda.html', pageDate('maeda.html'), 'monthly', '0.7'],
     ['tutorial-codex.html', pageDate('tutorial-codex.html'), 'monthly', '0.7'],
+    ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
     ['anime-archive.html', animeDate, 'monthly', '0.6'],
   ];
   for (const [rel, lastmod, changefreq, priority] of standalonePages) {
@@ -2293,6 +2342,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'maeda.html')) ? ['maeda.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-codex.html')) ? ['tutorial-codex.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     /* R2-O303: the shared tutorial anchor baseline is a gate input;
        integrity coverage makes silent baseline edits visible. */

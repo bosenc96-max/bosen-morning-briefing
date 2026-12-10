@@ -2122,7 +2122,7 @@
                 cmdkLoading = false;
                 if (!data || !Array.isArray(data.entries) || !data.entries.length ||
                     ('totalEntries' in data && data.totalEntries !== data.entries.length) ||
-                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
+                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1,tutorial:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
                     (window.__BUILD_VERSION__ && data.buildVersion !== window.__BUILD_VERSION__)) {
                   cmdkIndex = null; cmdkFailed = true;
                   cmdkMeta.textContent = '索引版本不匹配，请刷新后重试。';

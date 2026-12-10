@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-924f3aa5",
+  "buildVersion": "v6-a-7b0f84c5",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "tutorial-google-v1",
+      "type": "tutorial",
+      "title": "Google AI Pro 全家桶完全教程",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-google.html",
+      "publishedAt": "2026-12-10T11:42:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-maeda-v1",
       "type": "special",

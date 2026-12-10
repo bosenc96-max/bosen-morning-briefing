@@ -167,7 +167,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-              'tutorial-antigravity.html', 'tutorial-codex.html', 'anime-archive.html']
+              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'anime-archive.html']
 REQUIRED_JSON = {'issues-manifest.json': ('buildVersion', 'issues'),
                  'search-index.json': ('buildVersion', 'entries'),
                  'collections.json': ('buildVersion',),
@@ -2489,6 +2489,12 @@ def inspect(root, verify_report=True):
         seen_sections = set()
         seen_breaking = set()
         seen_extra = set()
+        # Tutorial-page search entries (Google/Codex): moduleId is the
+        # target page; anchor must exist on that page. Antigravity is
+        # fetched at runtime and must not also appear here.
+        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html'}
+        tutorial_ids = {}
+        seen_tutorial = set()
         for e in entries_x:
             typ = e.get('type')
             anchor = e.get('anchorId')
@@ -2586,6 +2592,30 @@ def inspect(root, verify_report=True):
                     x_problems.append(
                         f'search {anchor}: fields differ from collections '
                         'row: ' + ','.join(sorted(diff)))
+            elif typ == 'tutorial':
+                page = e.get('moduleId')
+                if page not in tutorial_pages:
+                    x_problems.append(
+                        f'search {anchor}: tutorial moduleId {page!r} '
+                        'not an indexed tutorial page')
+                else:
+                    seen_tutorial.add((page, anchor))
+                    if page not in tutorial_ids:
+                        target = root / page
+                        text = target.read_text(
+                            encoding='utf-8-sig', errors='replace') \
+                            if target.is_file() else ''
+                        tutorial_ids[page] = {
+                            a or b for a, b in re.findall(
+                                r'<[^>]+' + _ID_ATTR_RE, text)}
+                    if anchor not in tutorial_ids[page]:
+                        x_problems.append(
+                            f'search {anchor}: no such anchor on {page}')
+                    if not _is_str(e.get('title')) or not e.get('title') \
+                            or not _is_str(e.get('text')) \
+                            or not e.get('text'):
+                        x_problems.append(
+                            f'search {anchor}: tutorial title/text empty')
             else:
                 x_problems.append(f'search {anchor}: unknown type {typ!r}')
         if section_owner and seen_sections != set(section_owner):
@@ -2596,6 +2626,10 @@ def inspect(root, verify_report=True):
             x_problems.append('breaking search anchors != breaking articles')
         if extra_by_module and seen_extra != set(extra_by_module):
             x_problems.append('extra search entries != extras manifest modules')
+        if entries_x and not seen_tutorial:
+            x_problems.append(
+                'tutorial search entries missing '
+                '(tutorial-google/codex not indexed)')
         if expected_coll and seen_coll != set(expected_coll):
             x_problems.append(
                 'collection/anime/agent search anchors != collections rows '
@@ -2766,7 +2800,7 @@ def inspect(root, verify_report=True):
     # and 404.html intentionally carry no update notice).
     UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
                            'buffett.html', 'nvidia.html', 'maeda.html',
-                           'tutorial-antigravity.html', 'tutorial-codex.html'}
+                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html'}
     for name in sorted(UPDATE_NOTICE_PAGES):
         if len(stamps.get(name, [])) != 1:
             fail('update_notice_stamp',

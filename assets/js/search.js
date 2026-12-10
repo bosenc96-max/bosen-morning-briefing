@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-924f3aa5";
+window.__SEARCH_JS_VERSION__ = "v6-a-7b0f84c5";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -186,7 +186,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-924f3aa5";
              so prototype property names cannot pass as types. */
           var types = Object.assign(Object.create(null),
             { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-              'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
+              'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1, 'tutorial': 1 });
           for (var i = 0; i < idx.entries.length; i++) {
             var e = idx.entries[i];
             if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
@@ -236,6 +236,11 @@ window.__SEARCH_JS_VERSION__ = "v6-a-924f3aa5";
               index.push({ type: 'anime', sortKey: '0000-anime', date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
             } else if (e.type === 'agent') {
               index.push({ type: 'agent', sortKey: '0000-agent', date: e.date, name: name, id: e.anchorId, text: text, lower: text.toLowerCase() });
+            } else if (e.type === 'tutorial') {
+              /* Google/Codex 教程页条目由构建写入 search-index.json，
+                 moduleId 即目标页文件名；Antigravity 教程仍走
+                 loadExternalTutorialIndex() 按需抓取，不在此重复。 */
+              index.push({ type: 'tutorial', sortKey: '0000-tut-' + (e.moduleId || ''), date: e.date, name: name, id: e.anchorId, tutPage: e.moduleId || 'tutorial-antigravity.html', text: text, lower: text.toLowerCase() });
             }
           }
           indexAboutAndTutorial();
@@ -864,7 +869,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-924f3aa5";
           } else if (entry.type === 'tutorial') {
             var tBox = document.getElementById(entry.tutBoxId);
             if (!tBox) {
-              window.location.href = 'tutorial-antigravity.html#' + encodeURIComponent(entry.id);
+              window.location.href = (entry.tutPage || 'tutorial-antigravity.html') + '#' + encodeURIComponent(entry.id);
               return;
             }
             /* S-02：#tab-tutorial 已随教程独立页剥离移除，以下为恒空兼容守卫，无害 */
@@ -3576,7 +3581,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-924f3aa5";
                 cmdkLoading = false;
                 if (!data || !Array.isArray(data.entries) || !data.entries.length ||
                     ('totalEntries' in data && data.totalEntries !== data.entries.length) ||
-                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
+                    data.entries.some(function (e) { var types = Object.assign(Object.create(null),{issue:1,'issue-section':1,breaking:1,collection:1,anime:1,agent:1,extra:1,tutorial:1}); if (!e || !Object.prototype.hasOwnProperty.call(types,e.type) || typeof e.date !== 'string' || typeof e.anchorId !== 'string' || typeof e.title !== 'string' || typeof e.text !== 'string') { return true; } var opt=['ds','group','moreBtnId','moduleId','viewId','issueId']; for (var oi=0; oi<opt.length; oi++) { if (opt[oi] in e && typeof e[opt[oi]] !== 'string') { return true; } } return false; }) ||
                     (window.__BUILD_VERSION__ && data.buildVersion !== window.__BUILD_VERSION__)) {
                   cmdkIndex = null; cmdkFailed = true;
                   cmdkMeta.textContent = '索引版本不匹配，请刷新后重试。';
@@ -4593,7 +4598,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-924f3aa5";
        whitelist via Object.prototype inheritance. */
     var types = Object.assign(Object.create(null),
       { 'issue': 1, 'issue-section': 1, 'breaking': 1,
-        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1 });
+        'collection': 1, 'anime': 1, 'agent': 1, 'extra': 1, 'tutorial': 1 });
     for (var i = 0; i < idx.entries.length; i++) {
       var e = idx.entries[i];
       if (!e || typeof e !== 'object' || Array.isArray(e)) { return false; }
