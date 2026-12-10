@@ -158,6 +158,6 @@
 ## 2026-12-10 同步（Bosen 批准）
 - 行星时刻源：TheSkyLive 无沈阳坐标/时区升落时刻，Bosen 批准 timeanddate 沈阳夜空表替代 TheSkyLive 作行星升落/中天时刻交叉核对源，NASA JPL Horizons 仍为精确计算源；checklist 2-9-10/2-9-12 已按此改（040 期起）。
 - 热搜榜单源受限：微博/抖音/百度官方实时页需登录/反爬，Mint 远程环境无登录态拿不到；存档源 solarhell/hot-search-crawler 每小时 24 分存档、无 11:30 快照。用最接近截稿的近时快照（如 040 期 11:24）并在栏内披露，来源与时间放卡片标题下小注（第一版格式：标题只写「抖音热搜」「微博热搜」，来源说明不占编号位）；与要闻重复的名次跳过并在小注注明；百度无可核快照时不列、不编。checklist 2-4-4/2-4-5 已按此改。
-- 前后端分工（Bosen 2026-12-10 定）：Mint（Antigravity）负责网页前端，Codex（栗子 · Chestnut）负责后端；lemon 主编/主审/调度。栗子立绘须与现有五人同画风，不行由栗子写提示词、小森画。
-- 教程新格局：Antigravity 教程并入《Google AI Pro 全家桶完全教程》作第六篇，不再单独入口（旧链接保留跳转，特刊只留一张 Google 六篇卡）；Google 六篇、Codex 教程、Muse 教程均已上线（2026-12-10）。教程一律完完全全完美版标准、角落缝隙全写，各写自家（Mint 写 Antigravity、栗子写 Codex、lemon 写 Muse、小森写 Google 全家桶），lemon 审、大森不审教程。
+- Mint 分工（Bosen 2026-12-10 定）：Mint（Antigravity）只做两件事——日报初稿＋前端布局（网页前端）；审后修改由 lemon 直接改，Mint 只写不审、不决定发表。Codex（Lizi）负责后端；lemon 主编/主审/调度。Lizi 立绘须与现有五人同画风，不行由 Lizi 写提示词、小森画。
+- 教程新格局：Antigravity 教程并入《Google AI Pro 全家桶完全教程》作第六篇，不再单独入口（旧链接保留跳转，特刊只留一张 Google 六篇卡）；Google 六篇、Codex 教程、Muse 教程均已上线（2026-12-10）。教程一律完完全全完美版标准、角落缝隙全写，各写自家（Mint 写 Antigravity、Lizi 写 Codex、lemon 写 Muse、小森写 Google 全家桶），lemon 审、大森不审教程。
 - 版画作者例外：040 期版画由小森 Flow 画（非 Mint 自画，Mint 本周额度紧）；常态仍 Mint 画、小森严审，额度紧时可由小森/lemon 接力，标准不变（至少 037 水平、960×380、图下一句话解释、每期派活与并入核对为硬项）。
