@@ -402,7 +402,13 @@ body.ed-sp-ready .masthead .mast-inner {
     padding: 0;
   }
   body.ed-sp-has-rail > footer {
-    grid-column: 1 / -1;
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    max-width: 820px;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
   }
   html[data-ed-page="anime"] body.ed-sp-has-rail {
     max-width: 1220px;

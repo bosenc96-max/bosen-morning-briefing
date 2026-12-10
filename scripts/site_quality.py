@@ -167,7 +167,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'anime-archive.html']
+              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'anime-archive.html']
 REQUIRED_JSON = {'issues-manifest.json': ('buildVersion', 'issues'),
                  'search-index.json': ('buildVersion', 'entries'),
                  'collections.json': ('buildVersion',),
@@ -2493,7 +2493,7 @@ def inspect(root, verify_report=True):
         # Tutorial-page search entries (Google/Codex): moduleId is the
         # target page; anchor must exist on that page. Antigravity is
         # fetched at runtime and must not also appear here.
-        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html'}
+        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html'}
         tutorial_ids = {}
         seen_tutorial = set()
         for e in entries_x:
@@ -2801,7 +2801,7 @@ def inspect(root, verify_report=True):
     # and 404.html intentionally carry no update notice).
     UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
                            'buffett.html', 'nvidia.html', 'maeda.html',
-                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html'}
+                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html'}
     for name in sorted(UPDATE_NOTICE_PAGES):
         if len(stamps.get(name, [])) != 1:
             fail('update_notice_stamp',

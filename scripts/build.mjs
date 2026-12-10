@@ -1612,7 +1612,7 @@ function main() {
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
   ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
+    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
     .map((rel) => normalizeStandaloneForHash(readUtf8(rel)));
@@ -1821,6 +1821,7 @@ function main() {
   const TUTORIAL_PAGES = [
     { file: 'tutorial-google.html', label: '教程 · Google 全家桶' },
     { file: 'tutorial-codex.html', label: '教程 · Codex' },
+    { file: 'tutorial-muse.html', label: '教程 · Muse' },
   ];
   let tutorialEntryCount = 0;
   for (const tp of TUTORIAL_PAGES) {
@@ -2017,7 +2018,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2035,7 +2036,7 @@ function main() {
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
   for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html',
-      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html','anime-archive.html','404.html']) {
+      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     let txt = fs.readFileSync(fp, 'utf8');
@@ -2272,6 +2273,7 @@ function main() {
     ['maeda.html', pageDate('maeda.html'), 'monthly', '0.7'],
     ['tutorial-codex.html', pageDate('tutorial-codex.html'), 'monthly', '0.7'],
     ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
+    ['tutorial-muse.html', pageDate('tutorial-muse.html'), 'monthly', '0.7'],
     ['anime-archive.html', animeDate, 'monthly', '0.6'],
   ];
   for (const [rel, lastmod, changefreq, priority] of standalonePages) {
@@ -2344,6 +2346,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'maeda.html')) ? ['maeda.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-codex.html')) ? ['tutorial-codex.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'tutorial-muse.html')) ? ['tutorial-muse.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     /* R2-O303: the shared tutorial anchor baseline is a gate input;
        integrity coverage makes silent baseline edits visible. */

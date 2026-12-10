@@ -241,9 +241,10 @@
     { num: '总', name: '精选特刊总览', sub: '特刊索引', href: 'specials.html', active: pageType === 'specials' },
     { num: '特1', name: '麻枝准生平特稿', sub: '人物特稿', href: 'maeda.html', active: pageType === 'maeda' },
     { num: '特2', name: '股神巴菲特传奇的一生', sub: '人物特稿', href: 'buffett.html', active: pageType === 'buffett' },
-    { num: '特3', name: 'Google AI Pro 全家桶完全教程（六篇）', sub: '教程手册', href: 'tutorial-google.html', active: /tutorial-(?:google|antigravity)/i.test(file) },
-    { num: '特4', name: 'Codex 实战教程', sub: '教程手册', href: 'tutorial-codex.html', active: /tutorial-codex/i.test(file) },
-    { num: '特5', name: '英伟达二十七天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
+    { num: '特3', name: 'Muse 实战教程', sub: '教程手册', href: 'tutorial-muse.html', active: /tutorial-muse/i.test(file) },
+    { num: '特4', name: 'Google AI Pro 全家桶完全教程（六篇）', sub: '教程手册', href: 'tutorial-google.html', active: /tutorial-(?:google|antigravity)/i.test(file) },
+    { num: '特5', name: 'Codex 实战教程', sub: '教程手册', href: 'tutorial-codex.html', active: /tutorial-codex/i.test(file) },
+    { num: '特6', name: '英伟达二十七天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
     { num: '档', name: '追番档案', sub: '统计与精选', href: 'anime-archive.html', active: pageType === 'anime' }
   ]));
 

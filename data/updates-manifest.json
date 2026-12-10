@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-55376a90",
+  "buildVersion": "v6-a-bf664166",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "tutorial-muse-v1",
+      "type": "tutorial",
+      "title": "Muse 实战教程：把你的个人 AI 助手教会",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-muse.html",
+      "publishedAt": "2026-12-10T14:00:00+08:00",
+      "status": "published"
+    },
     {
       "id": "tutorial-google-v1",
       "type": "tutorial",
