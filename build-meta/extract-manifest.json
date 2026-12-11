@@ -882,6 +882,16 @@
    "jsLines": 219,
    "gapAfter": 0,
    "gapAfterLines": []
+  },
+  {
+   "file": "assets/js/parts/part-23.js",
+   "startLine": 27835,
+   "endLine": 28310,
+   "openTagLine": "    <script>",
+   "closeTagLine": "    </script>",
+   "jsLines": 475,
+   "gapAfter": 0,
+   "gapAfterLines": []
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-a1ac2856",
+  "buildVersion": "v6-a-ace07294",
   "deployMode": "split-static",
   "totalIssues": 40,
   "issues": [
@@ -2505,7 +2505,7 @@
       "anchors": [
         "view-about"
       ],
-      "sha256": "5278f965d8d33586781c022914758611e0771148dcc5499f14ab0db00529b44a"
+      "sha256": "2845d2dec79c4c8bb26ea4e35b7140c8a52e7708ccb662da82b78c23c863d709"
     }
   ]
 }

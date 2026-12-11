@@ -481,6 +481,7 @@
             if (strip) window.__registerSecnavStrip(strip);
           }
           if (typeof window.__hydrateWeatherPanel === 'function') window.__hydrateWeatherPanel(panel); // m part-22
+          if (typeof window.__hydrateAudioPanel === 'function') window.__hydrateAudioPanel(panel, ds); // m2 part-23
           if (typeof window.refreshSecnavSpy === 'function') window.refreshSecnavSpy(); // n
           if (window.__mintShell && typeof window.__mintShell.rebuild === 'function') window.__mintShell.rebuild(); // n
           if (typeof window.__part13ObservePanel === 'function') window.__part13ObservePanel(panel); // o fmo

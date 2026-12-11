@@ -1,10 +1,10 @@
 {
-  "buildVersion": "v6-a-a1ac2856",
+  "buildVersion": "v6-a-ace07294",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 40,
     "totalExtraModules": 7,
-    "logicalContentLines": 29579,
+    "logicalContentLines": 29563,
     "totalHrefLinks": 7367,
     "totalAnchorIds": 1313,
     "totalBylineStamps": 42
@@ -12,17 +12,17 @@
   "files": [
     {
       "path": "index.html",
-      "lines": 1446,
-      "bytes": 203910,
-      "md5": "757efe75355c461b9a923f62ed7fafb0",
-      "sha256": "ef02e3b55c369b128c6112787cbc2f8e224488e5b6e72ef8928aa9212abc37f8"
+      "lines": 1448,
+      "bytes": 207073,
+      "md5": "83657805100bc5a1d740c317a49748a8",
+      "sha256": "881c56e46d3acbb70421c6ce8bf0dfe14e77402a19b44303382e5a85fd569717"
     },
     {
       "path": "feed.xml",
       "lines": 297,
       "bytes": 35323,
-      "md5": "a25f1eb8313fb21f96f71c7f8c9ed996",
-      "sha256": "35e535f46c35a73c5134ccc8f1bd87aeb6b2807eb12d9f5494d6a75dab3bf8b0"
+      "md5": "2ce2eaded53f256049bd9db77cbda6b9",
+      "sha256": "c622d9f53597dac805b364dbc9793e2fbd9fb0bf401ad6c62e72369b7167f668"
     },
     {
       "path": "sitemap.xml",
@@ -40,10 +40,10 @@
     },
     {
       "path": "assets/css/main.css",
-      "lines": 7306,
-      "bytes": 258300,
-      "md5": "a6040da5566b18cc750d09f949acc99f",
-      "sha256": "0a1ba53d25b1ba12513114121aaa6b420f54885b0929c9b48856e238a9801f04"
+      "lines": 7881,
+      "bytes": 272592,
+      "md5": "273f7a8bd9aa215c858dd6c5a5310b6d",
+      "sha256": "7cc30d00b041eb59fd8a2d0c6c01f94aab38e93ed3280b61206f154ba1814e21"
     },
     {
       "path": "assets/css/flcalc.css",
@@ -96,10 +96,10 @@
     },
     {
       "path": "assets/js/parts/part-05.js",
-      "lines": 942,
-      "bytes": 53058,
-      "md5": "6fb3e8b29c733d35a511e8104bf2b7d5",
-      "sha256": "87437b303aa263fd65ebb27824bbf112b7eaae8f26b17673826efa50c3253b93"
+      "lines": 943,
+      "bytes": 53175,
+      "md5": "7cb22cdf6349162d876ede6f7c792b31",
+      "sha256": "799e9bd329245bba97742ff8f2b6ddde5e127a3d87918e20c7eee6accfaaddc6"
     },
     {
       "path": "assets/js/parts/part-06.js",
@@ -221,46 +221,53 @@
       "sha256": "847015db84b5bbbd85774f63600545df39984eca885393f9408dd88d0cc4f026"
     },
     {
+      "path": "assets/js/parts/part-23.js",
+      "lines": 710,
+      "bytes": 31123,
+      "md5": "c0f680010a352b5e973dd3de0ae9050d",
+      "sha256": "db64502e65e129afdf6fe870b1bd7c5fcf1dd9c888ebcdfeb60c1e80fd8a1892"
+    },
+    {
       "path": "assets/js/app.js",
-      "lines": 7497,
-      "bytes": 395033,
-      "md5": "645b99598c89590442062c214305140e",
-      "sha256": "192309a64b2f5f2068eca85ef708492539e3540ef079dc818e489ddd5f64c960"
+      "lines": 8209,
+      "bytes": 426274,
+      "md5": "9763060254ee97bbfd0d1dd4b9cc28b0",
+      "sha256": "f45ea379c1c83721a3364268104ece5d5bee874a18086ae1102b470941a73f3c"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4721,
       "bytes": 257499,
-      "md5": "06175434127aab09885380c0161c2e96",
-      "sha256": "481b9c079765829dbf85d665195ba8ef4ef01ba6f35fe736d7c81fd677c48360"
+      "md5": "74b0f1504bcd0fdb964fa4de5b405b84",
+      "sha256": "4e179043ebcfe9dfce010b6bd90459c0654854471745fcb400a1be212a639cf2"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2511,
       "bytes": 58167,
-      "md5": "2820a10bf8c0b10b2aa25b6d704f4e25",
-      "sha256": "add46e104ed97b2cff8a06d9b3eaa7f697acbff56d9795f0bc217a9211648e64"
+      "md5": "04655ba4b8f37a9759488db2ad1e136c",
+      "sha256": "8a32835901d898c767ae08133a599928c8b409bf70b4e30bdd2fca4a8a4fafec"
     },
     {
       "path": "data/search-index.json",
       "lines": 12068,
-      "bytes": 4234294,
-      "md5": "38242e5d4e8cddb42176578a8ac622ff",
-      "sha256": "ec3e37150b6f8a2de2a6067d7fa7f30c2301c7e120f2a80255b57d0eef475ea3"
+      "bytes": 4233648,
+      "md5": "b6a7c45e5f5a6c79b885f2924dbb1dea",
+      "sha256": "6fac42eae5b1ec372768f2b2d002529fdbe35936f48d861b50cb8447dfa65c4f"
     },
     {
       "path": "data/collections.json",
       "lines": 3173,
       "bytes": 124377,
-      "md5": "279b4acfc9fe63364d5e4a8a37196d21",
-      "sha256": "20279e6585982d92ec7161680a159f09a8c1cf1515187d93aa39067b33fce262"
+      "md5": "56edc3a5ede7b9e28cde4ad2dffb819b",
+      "sha256": "382454389fc007e886c49de318f7e735b1f80abe3b01a839679da46c0604c6ef"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 207,
       "bytes": 8413,
-      "md5": "29a22d82fe4c9502ab2b0fdb4a9a38c6",
-      "sha256": "9a84fb74fae219d6e9d1d4df3563b0a9e828bc1cfe7e00e3aad494c9abf64387"
+      "md5": "7cb083ecf8d5aa85e88b0c5759f5c5a8",
+      "sha256": "8af7fd24997f5461b84a791c41983be938a18992ef4ab9362bc20e7b2fed041a"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -292,10 +299,10 @@
     },
     {
       "path": "build-meta/extract-manifest.json",
-      "lines": 887,
-      "bytes": 21821,
-      "md5": "a1ff2c57c5f96c4e43b5151fc0db00db",
-      "sha256": "3325f3aa170de0a10ad788e0e499592352d7cf66ed2cefdab21bbdaa033aaffd"
+      "lines": 897,
+      "bytes": 22045,
+      "md5": "5beaa6a7e539d01f29e8fc16c1524a92",
+      "sha256": "78dd495f975a4fcaa6f0e22f7b891efe19b399ca84170dcb8019cdc46e8e9d9b"
     },
     {
       "path": "data/issues/021.html",
@@ -621,10 +628,10 @@
     },
     {
       "path": "data/extras/about.html",
-      "lines": 1210,
-      "bytes": 92834,
-      "md5": "38a649774568b9d827fa714ecbfd4441",
-      "sha256": "5278f965d8d33586781c022914758611e0771148dcc5499f14ab0db00529b44a"
+      "lines": 1194,
+      "bytes": 91553,
+      "md5": "5c3cda9552354449679279af94eedb44",
+      "sha256": "2845d2dec79c4c8bb26ea4e35b7140c8a52e7708ccb662da82b78c23c863d709"
     },
     {
       "path": "buffett.html",
@@ -1262,6 +1269,76 @@
       "bytes": 264142,
       "md5": "913ef1205bad76d6071ed60ff1e74f7b",
       "sha256": "5f5d780ae81f448ab7735e534b5c7ed4396941ac109d81a9c614917b1947ecc0"
+    },
+    {
+      "path": "images/panel-21-lemon-lizi.jpg",
+      "lines": null,
+      "bytes": 158769,
+      "md5": "d2cb7f93b56c469894a5ad50026f9735",
+      "sha256": "2c9e641174802e9f3dcedff3d3392a208ba70b92e159dcc079111548bae7d226"
+    },
+    {
+      "path": "images/panel-22-mint-lizi.jpg",
+      "lines": null,
+      "bytes": 168221,
+      "md5": "209d7d6fd27e86fbc243654705b7e623",
+      "sha256": "c59979cf21485308222b3a5b75b94190f9669ea9b238c7606a86298d0a1313f4"
+    },
+    {
+      "path": "images/panel-23-orange-lizi.jpg",
+      "lines": null,
+      "bytes": 174432,
+      "md5": "3bed02e32309b4d744e4bca87e48a827",
+      "sha256": "518b8d6bef384f4cce1537d641d90cc2aeb17d3cfdfd8a348b98aed848c5ff85"
+    },
+    {
+      "path": "images/panel-24-xiaosen-lizi.jpg",
+      "lines": null,
+      "bytes": 190890,
+      "md5": "22375b74bf0ae23a9ddcac87860bcb7b",
+      "sha256": "7750630d799221e34169e56985085d0ed0268cf82408b7f9d31f4a89b08348ae"
+    },
+    {
+      "path": "images/panel-25-dasen-lizi.jpg",
+      "lines": null,
+      "bytes": 153405,
+      "md5": "571e55d0e3aa8579976e7d6ccc4d61c7",
+      "sha256": "0abff796a9bc95d1419ecf11605ecdbd56382d6b1fc4e44302b21a0fcae6f294"
+    },
+    {
+      "path": "images/panel-26-lizi-lemon.jpg",
+      "lines": null,
+      "bytes": 177121,
+      "md5": "d2b04ab098b642c96d78579cf5e32a56",
+      "sha256": "0c15609b285ee7c0fe0956d333cf641e5ecf6512748d7ab528bf2c74e957fcac"
+    },
+    {
+      "path": "images/panel-27-lizi-mint.jpg",
+      "lines": null,
+      "bytes": 168547,
+      "md5": "5d9cb4ed08b151093e22197d8b1d9c9b",
+      "sha256": "a1ea4b993a56d831aa0633b70c062737b96b6ebb49292fb1964719d1b0d64890"
+    },
+    {
+      "path": "images/panel-28-lizi-orange.jpg",
+      "lines": null,
+      "bytes": 204353,
+      "md5": "96062dc04a003bacd568bf403895c6db",
+      "sha256": "4bad90739c273e1c642e02d093148660855b4f25a049b1fe906efcb8c7d91c1d"
+    },
+    {
+      "path": "images/panel-29-lizi-xiaosen.jpg",
+      "lines": null,
+      "bytes": 232057,
+      "md5": "eff4fb88200c1ff578413352a28328fb",
+      "sha256": "f15cba2b0758cb630ff874e26b0bd9f225193b1ec0fb60add5b1232e8fd66937"
+    },
+    {
+      "path": "images/panel-30-lizi-dasen.jpg",
+      "lines": null,
+      "bytes": 132503,
+      "md5": "30bfe9df98cb0241bdb828dc835daf85",
+      "sha256": "8ff0446b62dcbb70e9dec4bd904f62aa51d161bffda0695af896ad9085e6bd89"
     },
     {
       "path": "images/workflow-panel-1-mint.webp",

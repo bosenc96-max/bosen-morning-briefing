@@ -1610,6 +1610,7 @@ function main() {
   const businessInputsForHash = [
     'data/rss-meta.json', 'data/rss-extras-meta.json',
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
+    'data/audio-manifest.json',
   ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
     'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
@@ -1922,6 +1923,7 @@ function main() {
     about: '            <div id="view-about" role="tabpanel" aria-labelledby="tab-about" hidden data-lazy-src="./data/extras/about.html"></div>\n',
   };
   const issueNoByDate = {};
+  const dateByIssueNo = {};
   const seenIssueNos = new Set();
   for (const it of issuesData) {
     const n = Number(it.issueNum);
@@ -1932,7 +1934,65 @@ function main() {
     if (seenIssueNos.has(padded)) fail(`往期期号：issueNum 重复：${padded}`);
     seenIssueNos.add(padded);
     issueNoByDate[it.date] = padded;
+    dateByIssueNo[padded] = it.date;
   }
+
+  // ---- 口播音频清单（data/audio-manifest.json）----
+  // 零 CDN 门禁：仅允许仓内相对路径，禁止外链与目录穿越；
+  // 未来新增一期只需在 data/audio-manifest.json 的 episodes 中补一条（date/title 可省略，自动由 extract-manifest 补齐）。
+  const buildAudioRuntimeManifest = () => {
+    const fp = path.join(ROOT, 'data/audio-manifest.json');
+    if (!fs.existsSync(fp)) {
+      return { count: 0, rangeLabel: '', latestDate: '', byDate: {} };
+    }
+    const raw = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    const episodes = raw && typeof raw === 'object' && raw.episodes && typeof raw.episodes === 'object'
+      ? raw.episodes : {};
+    const byDate = {};
+    const nums = [];
+    for (const [rawKey, entry] of Object.entries(episodes)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const issueId = String(rawKey).padStart(3, '0');
+      const issueDate = dateByIssueNo[issueId];
+      if (!issueDate) {
+        fail(`口播清单：期号 ${issueId} 在 build-meta/extract-manifest.json 中不存在`);
+      }
+      if (entry.date && entry.date !== issueDate) {
+        fail(`口播清单：期号 ${issueId} 的 date=${entry.date} 与 extract-manifest 的 ${issueDate} 不一致`);
+      }
+      const src = typeof entry.src === 'string' ? entry.src.trim() : '';
+      if (!src) fail(`口播清单：期号 ${issueId} 缺少 src`);
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(src) || src.includes('..')) {
+        fail(`口播清单：期号 ${issueId} 的 src 必须是仓内相对路径（零 CDN 门禁），实得：${src}`);
+      }
+      byDate[issueDate] = {
+        issueId,
+        date: issueDate,
+        src,
+        title: (typeof entry.title === 'string' && entry.title.trim())
+          ? entry.title.trim()
+          : `第 ${issueId} 期 · 晨间口播`,
+        ...(typeof entry.duration === 'number' && entry.duration > 0 ? { duration: entry.duration } : {}),
+        ...(typeof entry.note === 'string' && entry.note.trim() ? { note: entry.note.trim() } : {}),
+      };
+      nums.push(Number(issueId));
+    }
+    nums.sort((a, b) => a - b);
+    const runs = [];
+    for (const n of nums) {
+      if (runs.length === 0 || n !== runs[runs.length - 1][1] + 1) {
+        runs.push([n, n]);
+      } else {
+        runs[runs.length - 1][1] = n;
+      }
+    }
+    const pad3 = (n) => String(n).padStart(3, '0');
+    const rangeLabel = runs.map(([a, b]) => (a === b ? pad3(a) : `${pad3(a)}–${pad3(b)}`)).join('、');
+    const latestDate = nums.length > 0 ? dateByIssueNo[pad3(nums[nums.length - 1])] : '';
+    return { count: nums.length, rangeLabel, latestDate, byDate };
+  };
+  const audioManifestRuntime = buildAudioRuntimeManifest();
+
   const injectArchiveIssueNumbers = (html) => {
     let injected = 0;
     const out = html.replace(
@@ -1989,9 +2049,10 @@ function main() {
     stylesContent = links.join('\n');
   }
 
+  const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   let scriptsContent;
   if (IS_MONOLITH) {
-    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${JSON.stringify(cutoffByDate).replace(/</g, '\\u003c')};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${JSON.stringify(collectionsObj).replace(/</g, '\\u003c')};\n</script>`;
+    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${safeJson(cutoffByDate)};\nwindow.__ISSUE_NO_BY_DATE__ = ${safeJson(issueNoByDate)};\nwindow.__AUDIO_MANIFEST__ = ${safeJson(audioManifestRuntime)};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${safeJson(collectionsObj)};\n</script>`;
     const blocks = parts.map((p) => [p.openTagLine, ...cssLines(p.js), p.closeTagLine].join('\n'));
     let rebuilt = '';
     for (let idx = 0; idx < blocks.length; idx++) {
@@ -2006,7 +2067,7 @@ function main() {
   } else {
     // R2-O015：日期到 cutoffLabel 小映射内联进 index，part-13/part-16 同步
     // 可读、免多一次 fetch；权威源为 extract-manifest，构建已强校验齐全。
-    const bootstrap = `<script>\nwindow.__MONOLITH_MODE__ = false;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${JSON.stringify(cutoffByDate).replace(/</g, '\\u003c')};\n</script>`;
+    const bootstrap = `<script>\nwindow.__MONOLITH_MODE__ = false;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${safeJson(cutoffByDate)};\nwindow.__ISSUE_NO_BY_DATE__ = ${safeJson(issueNoByDate)};\nwindow.__AUDIO_MANIFEST__ = ${safeJson(audioManifestRuntime)};\n</script>`;
     const srcTags = [
       `<script src="./assets/js/app.js?v=${appHash}" defer></script>`,
       `<script src="./assets/js/search.js?v=${searchHash}" defer></script>`,
