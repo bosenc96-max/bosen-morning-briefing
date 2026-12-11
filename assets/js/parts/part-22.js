@@ -242,23 +242,36 @@
           if (card.querySelector('.wx-actions')) { return; }
           var condEl = card.querySelector('.wx-cond');
           var cond = condEl ? condEl.textContent : '';
+          if (!condEl) {
+            /* Plain-paragraph card (041 期起): the detail text lives in
+               .wx-more <p>s. Derive the face line from that own text —
+               same no-invented-data rule as the .wx-cond path. */
+            var moreP = card.querySelector('.wx-more > p');
+            cond = moreP ? moreP.textContent : '';
+          }
           var parts = [];
           var rain = rainOf(cond);
           if (rain) { parts.push(rain); }
           var aqi = aqiOf(card);
+          if (!aqi && !condEl && cond) {
+            var am = cond.match(/AQI\s*(约\s*)?(\d+(?:\.\d+)?)/);
+            if (am && validAqi(am[2])) { aqi = 'AQI ' + (am[1] ? '约 ' : '') + am[2]; }
+          }
           if (aqi) { parts.push(aqi); }
-          var anchor = condEl;
+          /* No .wx-cond: anchor after .wx-temp, never at the card top
+             (041 期按钮曾被顶到城市名上方）。 */
+          var anchor = condEl || card.querySelector('.wx-temp');
           /* R2-O278-R1: a retry after throwing between the face and
              actions inserts must reuse the existing .wx-face as the
              anchor (never insert a second summary) yet still add the
              missing actions below. */
           var existingFace = card.querySelector('.wx-face');
           if (existingFace) { anchor = existingFace; }
-          else if (parts.length && condEl) {
+          else if (parts.length && anchor) {
             var face = document.createElement('p');
             face.className = 'wx-face';
             face.textContent = parts.join(' · ');
-            condEl.parentNode.insertBefore(face, condEl.nextSibling);
+            anchor.parentNode.insertBefore(face, anchor.nextSibling);
             anchor = face;
           }
           var actions = document.createElement('div');

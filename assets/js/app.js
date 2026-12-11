@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-21b7a162";
+window.__APP_JS_VERSION__ = "v6-a-27647fbe";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -5548,16 +5548,48 @@ window.__APP_JS_VERSION__ = "v6-a-21b7a162";
             var card = wxCards[i];
             if (card.getAttribute('data-wx-clean')) continue;
             var dl = card.querySelector(':scope > dl');
-            if (!dl) continue;
+            var tip = card.querySelector(':scope > .tip');
+            var warn = card.querySelector(':scope > .warn');
+            var src = card.querySelector(':scope > .wx-src');
+            if (!dl) {
+              /* Plain-paragraph cards (041 期起 lemon 亲笔期): no
+                 .wx-cond/<dl>/.wx-src anatomy, just detail <p>s after
+                 .wx-temp. Wrap those paragraphs (source line included)
+                 into the same collapsible .wx-more, or the toggle
+                 button flips its label while nothing folds. Face
+                 elements (h3/.wx-date/.wx-temp/.wx-cond) and .tip/.warn
+                 stay outside, mirroring the <dl> branch. */
+              var plain = [];
+              for (var q = 0; q < card.children.length; q++) {
+                var ch = card.children[q];
+                if (ch.tagName !== 'P') continue;
+                if (ch.classList.contains('wx-date') ||
+                    ch.classList.contains('wx-temp') ||
+                    ch.classList.contains('wx-cond') ||
+                    ch.classList.contains('wx-face') ||
+                    ch.classList.contains('tip') ||
+                    ch.classList.contains('warn')) continue;
+                plain.push(ch);
+              }
+              if (!plain.length) continue;
+              card.setAttribute('data-wx-clean', '1');
+              var pdet = document.createElement('details');
+              pdet.className = 'wx-more';
+              var psum = document.createElement('summary');
+              psum.textContent = '展开逐时 · 风力 · 湿度 · 空气质量 · 明日详情';
+              pdet.appendChild(psum);
+              for (var r = 0; r < plain.length; r++) { pdet.appendChild(plain[r]); }
+              if (warn) card.appendChild(warn);
+              if (tip) card.appendChild(tip);
+              card.appendChild(pdet);
+              continue;
+            }
             card.setAttribute('data-wx-clean', '1');
             var det = document.createElement('details');
             det.className = 'wx-more';
             var sum = document.createElement('summary');
             sum.textContent = '展开逐时 · 风力 · 湿度 · 空气质量 · 明日详情';
             det.appendChild(sum);
-            var tip = card.querySelector(':scope > .tip');
-            var warn = card.querySelector(':scope > .warn');
-            var src = card.querySelector(':scope > .wx-src');
             det.appendChild(dl);
             if (src) det.appendChild(src);
             if (warn) card.appendChild(warn);
