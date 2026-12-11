@@ -1,102 +1,285 @@
 {
  "schemaVersion": 1,
- "basePath": "assets/audio/",
- "defaultExt": "mp3",
  "episodes": {
   "001": {
    "src": "assets/audio/001.mp3",
    "date": "2026-11-01",
-   "title": "第 001 期 · 晨间口播"
+   "title": "第 001 期 · 晨间口播",
+   "durationSec": 182.6,
+   "bytes": 1461450
   },
   "002": {
    "src": "assets/audio/002.mp3",
    "date": "2026-11-02",
-   "title": "第 002 期 · 晨间口播"
+   "title": "第 002 期 · 晨间口播",
+   "durationSec": 113.4,
+   "bytes": 907722
   },
   "003": {
    "src": "assets/audio/003.mp3",
    "date": "2026-11-03",
-   "title": "第 003 期 · 晨间口播"
+   "title": "第 003 期 · 晨间口播",
+   "durationSec": 138.5,
+   "bytes": 1108746
   },
   "004": {
    "src": "assets/audio/004.mp3",
    "date": "2026-11-04",
-   "title": "第 004 期 · 晨间口播"
+   "title": "第 004 期 · 晨间口播",
+   "durationSec": 170.6,
+   "bytes": 1366026
   },
   "005": {
    "src": "assets/audio/005.mp3",
    "date": "2026-11-05",
-   "title": "第 005 期 · 晨间口播"
+   "title": "第 005 期 · 晨间口播",
+   "durationSec": 125.5,
+   "bytes": 1005066
   },
   "006": {
    "src": "assets/audio/006.mp3",
    "date": "2026-11-06",
-   "title": "第 006 期 · 晨间口播"
+   "title": "第 006 期 · 晨间口播",
+   "durationSec": 107.9,
+   "bytes": 864138
   },
   "007": {
    "src": "assets/audio/007.mp3",
    "date": "2026-11-07",
-   "title": "第 007 期 · 晨间口播"
+   "title": "第 007 期 · 晨间口播",
+   "durationSec": 132.5,
+   "bytes": 1060746
   },
   "008": {
    "src": "assets/audio/008.mp3",
    "date": "2026-11-08",
-   "title": "第 008 期 · 晨间口播"
+   "title": "第 008 期 · 晨间口播",
+   "durationSec": 118.7,
+   "bytes": 950538
   },
   "009": {
    "src": "assets/audio/009.mp3",
    "date": "2026-11-09",
-   "title": "第 009 期 · 晨间口播"
+   "title": "第 009 期 · 晨间口播",
+   "durationSec": 109.8,
+   "bytes": 878922
+  },
+  "010": {
+   "src": "assets/audio/010.mp3",
+   "date": "2026-11-10",
+   "title": "第 010 期 · 晨间口播",
+   "durationSec": 138.9,
+   "bytes": 1111757
   },
   "011": {
    "src": "assets/audio/011.mp3",
    "date": "2026-11-11",
-   "title": "第 011 期 · 晨间口播"
+   "title": "第 011 期 · 晨间口播",
+   "durationSec": 98.6,
+   "bytes": 789642
   },
   "012": {
    "src": "assets/audio/012.mp3",
    "date": "2026-11-12",
-   "title": "第 012 期 · 晨间口播"
+   "title": "第 012 期 · 晨间口播",
+   "durationSec": 113.6,
+   "bytes": 909834
   },
   "013": {
    "src": "assets/audio/013.mp3",
    "date": "2026-11-13",
-   "title": "第 013 期 · 晨间口播"
+   "title": "第 013 期 · 晨间口播",
+   "durationSec": 163.2,
+   "bytes": 1306122
   },
   "014": {
    "src": "assets/audio/014.mp3",
    "date": "2026-11-14",
-   "title": "第 014 期 · 晨间口播"
+   "title": "第 014 期 · 晨间口播",
+   "durationSec": 201.2,
+   "bytes": 1610250
   },
   "015": {
    "src": "assets/audio/015.mp3",
    "date": "2026-11-15",
-   "title": "第 015 期 · 晨间口播"
+   "title": "第 015 期 · 晨间口播",
+   "durationSec": 148.8,
+   "bytes": 1191306
   },
   "016": {
    "src": "assets/audio/016.mp3",
    "date": "2026-11-16",
-   "title": "第 016 期 · 晨间口播"
+   "title": "第 016 期 · 晨间口播",
+   "durationSec": 143.2,
+   "bytes": 1146378
   },
   "017": {
    "src": "assets/audio/017.mp3",
    "date": "2026-11-17",
-   "title": "第 017 期 · 晨间口播"
+   "title": "第 017 期 · 晨间口播",
+   "durationSec": 139.8,
+   "bytes": 1119306
   },
   "018": {
    "src": "assets/audio/018.mp3",
    "date": "2026-11-18",
-   "title": "第 018 期 · 晨间口播"
+   "title": "第 018 期 · 晨间口播",
+   "durationSec": 131.2,
+   "bytes": 1050570
+  },
+  "019": {
+   "src": "assets/audio/019.mp3",
+   "date": "2026-11-19",
+   "title": "第 019 期 · 晨间口播",
+   "durationSec": 134.9,
+   "bytes": 1079885
+  },
+  "020": {
+   "src": "assets/audio/020.mp3",
+   "date": "2026-11-20",
+   "title": "第 020 期 · 晨间口播",
+   "durationSec": 135.5,
+   "bytes": 1084877
+  },
+  "021": {
+   "src": "assets/audio/021.mp3",
+   "date": "2026-11-21",
+   "title": "第 021 期 · 晨间口播",
+   "durationSec": 188.4,
+   "bytes": 1508237
+  },
+  "022": {
+   "src": "assets/audio/022.mp3",
+   "date": "2026-11-22",
+   "title": "第 022 期 · 晨间口播",
+   "durationSec": 140.8,
+   "bytes": 1127501
+  },
+  "023": {
+   "src": "assets/audio/023.mp3",
+   "date": "2026-11-23",
+   "title": "第 023 期 · 晨间口播",
+   "durationSec": 127.8,
+   "bytes": 1023437
+  },
+  "024": {
+   "src": "assets/audio/024.mp3",
+   "date": "2026-11-24",
+   "title": "第 024 期 · 晨间口播",
+   "durationSec": 132.8,
+   "bytes": 1063565
+  },
+  "025": {
+   "src": "assets/audio/025.mp3",
+   "date": "2026-11-25",
+   "title": "第 025 期 · 晨间口播",
+   "durationSec": 140.4,
+   "bytes": 1123853
+  },
+  "026": {
+   "src": "assets/audio/026.mp3",
+   "date": "2026-11-26",
+   "title": "第 026 期 · 晨间口播",
+   "durationSec": 139.8,
+   "bytes": 1118861
   },
   "027": {
    "src": "assets/audio/027.mp3",
    "date": "2026-11-27",
-   "title": "第 027 期 · 晨间口播"
+   "title": "第 027 期 · 晨间口播",
+   "durationSec": 123.7,
+   "bytes": 990666
   },
   "028": {
    "src": "assets/audio/028.mp3",
    "date": "2026-11-28",
-   "title": "第 028 期 · 晨间口播"
+   "title": "第 028 期 · 晨间口播",
+   "durationSec": 152.9,
+   "bytes": 1224138
+  },
+  "029": {
+   "src": "assets/audio/029.mp3",
+   "date": "2026-11-29",
+   "title": "第 029 期 · 晨间口播",
+   "durationSec": 145.9,
+   "bytes": 1167629
+  },
+  "030": {
+   "src": "assets/audio/030.mp3",
+   "date": "2026-11-30",
+   "title": "第 030 期 · 晨间口播",
+   "durationSec": 134.8,
+   "bytes": 1079501
+  },
+  "031": {
+   "src": "assets/audio/031.mp3",
+   "date": "2026-12-01",
+   "title": "第 031 期 · 晨间口播",
+   "durationSec": 131.1,
+   "bytes": 1049741
+  },
+  "032": {
+   "src": "assets/audio/032.mp3",
+   "date": "2026-12-02",
+   "title": "第 032 期 · 晨间口播",
+   "durationSec": 133.8,
+   "bytes": 1071245
+  },
+  "033": {
+   "src": "assets/audio/033.mp3",
+   "date": "2026-12-03",
+   "title": "第 033 期 · 晨间口播",
+   "durationSec": 140.6,
+   "bytes": 1125773
+  },
+  "034": {
+   "src": "assets/audio/034.mp3",
+   "date": "2026-12-04",
+   "title": "第 034 期 · 晨间口播",
+   "durationSec": 135.1,
+   "bytes": 1081229
+  },
+  "035": {
+   "src": "assets/audio/035.mp3",
+   "date": "2026-12-05",
+   "title": "第 035 期 · 晨间口播",
+   "durationSec": 140.4,
+   "bytes": 1123853
+  },
+  "036": {
+   "src": "assets/audio/036.mp3",
+   "date": "2026-12-06",
+   "title": "第 036 期 · 晨间口播",
+   "durationSec": 137.6,
+   "bytes": 1101197
+  },
+  "037": {
+   "src": "assets/audio/037.mp3",
+   "date": "2026-12-07",
+   "title": "第 037 期 · 晨间口播",
+   "durationSec": 144.7,
+   "bytes": 1158221
+  },
+  "038": {
+   "src": "assets/audio/038.mp3",
+   "date": "2026-12-08",
+   "title": "第 038 期 · 晨间口播",
+   "durationSec": 143.2,
+   "bytes": 1146509
+  },
+  "039": {
+   "src": "assets/audio/039.mp3",
+   "date": "2026-12-09",
+   "title": "第 039 期 · 晨间口播",
+   "durationSec": 137.5,
+   "bytes": 1100621
+  },
+  "040": {
+   "src": "assets/audio/040.mp3",
+   "date": "2026-12-10",
+   "title": "第 040 期 · 晨间口播",
+   "durationSec": 123.4,
+   "bytes": 988170
   },
   "041": {
    "src": "assets/audio/041.mp3",
