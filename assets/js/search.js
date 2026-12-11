@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-ace07294";
+window.__SEARCH_JS_VERSION__ = "v6-a-2a49991d";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2219,7 +2219,7 @@ window.__SEARCH_JS_VERSION__ = "v6-a-ace07294";
             var moonEl = astroSec.querySelector('.moon-plate');
             var guaName = '';
             if (guaH3) {
-              var gm = (guaH3.textContent || '').match(/今日一卦[：:]\s*(第\s*\d+\s*卦\s*[^（(，。\s]+|[^（(，。\s]+)/);
+              var gm = (guaH3.textContent || '').match(/(?:今日|当日)一卦[：:]\s*(第\s*\d+\s*卦\s*[^（(，。\s]+|[^（(，。\s]+)/);
               if (gm) { guaName = gm[1]; }
             }
             var moonTxt = '';

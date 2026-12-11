@@ -760,7 +760,7 @@
             var moonEl = astroSec.querySelector('.moon-plate');
             var guaName = '';
             if (guaH3) {
-              var gm = (guaH3.textContent || '').match(/今日一卦[：:]\s*(第\s*\d+\s*卦\s*[^（(，。\s]+|[^（(，。\s]+)/);
+              var gm = (guaH3.textContent || '').match(/(?:今日|当日)一卦[：:]\s*(第\s*\d+\s*卦\s*[^（(，。\s]+|[^（(，。\s]+)/);
               if (gm) { guaName = gm[1]; }
             }
             var moonTxt = '';
