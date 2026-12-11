@@ -1,17 +1,17 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-ebb586ba",
-  "generatedAt": "2026-12-11T03:41:52+00:00",
-  "integrityManifestSha256": "4f94bf5721973557d72424d25bf9c880936e8ee33dda1e2630a70db0e17ebb51",
+  "buildVersion": "v6-a-21b7a162",
+  "generatedAt": "2026-12-11T03:51:29+00:00",
+  "integrityManifestSha256": "066ba7f9046016d2580a4ff155d460f281d27b43af70d1c1bc4bdee11a359e98",
   "checkerSha256": "8e838787ba811fffd456b2770d488d96b2fb62638fe508492a501abe295b7e18",
   "failures": [],
   "warnings": [],
   "stats": {
-    "html_size_bytes": 161154,
+    "html_size_bytes": 161278,
     "id_count": 108,
     "anchor_count": 187,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-ebb586ba",
+    "buildVersion": "v6-a-21b7a162",
     "rss_items": 42,
     "sitemap_entries": 10,
     "tutorial_anchor_baseline_checked": 155,
@@ -31,7 +31,7 @@
     "weeks_checked": 7,
     "search_entries_cross_checked": 1370,
     "derived_data_mismatches": 0,
-    "integrity_files_checked": 197
+    "integrity_files_checked": 198
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }

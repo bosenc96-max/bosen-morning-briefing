@@ -14,12 +14,12 @@ test('data/audio-manifest.json wires 19 issues with relative paths', () => {
   assert.equal(raw.schemaVersion, 1);
   assert.ok(raw.episodes && typeof raw.episodes === 'object');
   const keys = Object.keys(raw.episodes).sort();
-  assert.deepEqual(keys, ['001','002','003','004','005','006','007','008','009','011','012','013','014','015','016','017','018','027','028']);
-  for (const i of [1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,27,28]) {
+  assert.deepEqual(keys, ['001','002','003','004','005','006','007','008','009','011','012','013','014','015','016','017','018','027','028','041']);
+  for (const i of [1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,27,28,41]) {
     const id = String(i).padStart(3, '0');
     const ep = raw.episodes[id];
     assert.equal(ep.src, `assets/audio/${id}.mp3`);
-    assert.ok(/^2026-11-\d\d$/.test(ep.date));
+    assert.ok(/^2026-1[12]-\d\d$/.test(ep.date));
     assert.ok(!/^https?:|^\/\//i.test(ep.src), 'no external URL');
   }
 });
@@ -29,12 +29,12 @@ test('built index.html inlines window.__AUDIO_MANIFEST__ and window.__ISSUE_NO_B
   const mAudio = html.match(/window\.__AUDIO_MANIFEST__\s*=\s*(\{[\s\S]*?\});/);
   assert.ok(mAudio, 'window.__AUDIO_MANIFEST__ inlined in index.html');
   const audioManifest = JSON.parse(mAudio[1]);
-  assert.equal(audioManifest.count, 19);
-  assert.equal(audioManifest.rangeLabel, '001–009、011–018、027–028');
-  assert.equal(audioManifest.latestDate, '2026-11-28');
-  assert.equal(Object.keys(audioManifest.byDate).length, 19);
+  assert.equal(audioManifest.count, 20);
+  assert.equal(audioManifest.rangeLabel, '001–009、011–018、027–028、041');
+  assert.equal(audioManifest.latestDate, '2026-12-11');
+  assert.equal(Object.keys(audioManifest.byDate).length, 20);
   assert.equal(audioManifest.byDate['2026-11-01'].issueId, '001');
-  assert.equal(audioManifest.byDate['2026-11-28'].issueId, '028');
+  assert.equal(audioManifest.byDate['2026-12-11'].issueId, '041');
 
   const mNos = html.match(/window\.__ISSUE_NO_BY_DATE__\s*=\s*(\{[\s\S]*?\});/);
   assert.ok(mNos, 'window.__ISSUE_NO_BY_DATE__ inlined in index.html');
