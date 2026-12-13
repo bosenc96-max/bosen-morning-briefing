@@ -294,6 +294,13 @@
       "title": "第 042 期 · 晨间口播",
       "durationSec": 125.7,
       "bytes": 2032254
+    },
+    "043": {
+      "src": "assets/audio/043.mp3",
+      "date": "2026-12-13",
+      "title": "第 043 期 · 晨间口播",
+      "durationSec": 125.8,
+      "bytes": 2033022
     }
   }
 }

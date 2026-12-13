@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-e5f3423a";
+window.__SEARCH_JS_VERSION__ = "v6-a-39619011";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2156,7 +2156,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-e5f3423a";
             '039': { src: './images/covers/039.webp', caption: '12月9日，商业核聚变「洪荒70」稳态运行突破万秒，冬夜里点起一圈人造太阳。', alt: '第 039 期版画' },
             '040': { src: './images/covers/040.webp', caption: '12月10日，雪落晴窗，空椅旁两杯茶，一杯还冒着热气——四季走完，最后一页合上。', alt: '第 040 期版画' },
             '041': { src: './images/covers/041.webp', caption: '12月11日，双子座流星划过辽沈雪夜，村庄暖窗亮着。', alt: '第 041 期版画' },
-            '042': { src: './images/covers/042.webp', caption: '12月12日，雪山之下粮仓蓄满，朱砂门与冬阳相望。', alt: '第 042 期版画' }
+            '042': { src: './images/covers/042.webp', caption: '12月12日，雪山之下粮仓蓄满，朱砂门与冬阳相望。', alt: '第 042 期版画' },
+            '043': { src: './images/covers/043.webp', caption: '12月13日，雪山之上流星划过，朱砂小门与蛾眉月相望。', alt: '第 043 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
