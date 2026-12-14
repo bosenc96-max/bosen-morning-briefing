@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-e9545771",
+  "buildVersion": "v6-a-92ac32d7",
   "deployMode": "split-static",
   "totalIssues": 44,
   "issues": [
@@ -1389,7 +1389,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "dd860ea4db64a5532b60dedb118bf56a584feeb0e717b457715c4bd53be84d18"
+      "sha256": "f82ee587beca97e0a0ceacdbec3100c7cf20aaa12152046877b0c5b00e7f15c0"
     },
     {
       "issueId": "020",
@@ -2672,7 +2672,7 @@
         "brk-2026-11-04-us-midterms",
         "brk-2026-11-03-pboc-fx-reserve"
       ],
-      "sha256": "e15294984dd3214cd5ef290dce13f4ef5ba9c5591b8e009f425c6d4c00d4d983"
+      "sha256": "71cf2947d41dcf160281f1fb06a04faed94f73e2311d93ce00b3bc2f084809e7"
     },
     {
       "moduleId": "anime",
