@@ -301,6 +301,13 @@
       "title": "第 043 期 · 晨间口播",
       "durationSec": 130.1,
       "bytes": 2100990
+    },
+    "044": {
+      "src": "assets/audio/044.mp3",
+      "date": "2026-12-14",
+      "title": "第 044 期 · 晨间口播",
+      "durationSec": 126.9,
+      "bytes": 2051070
     }
   }
 }

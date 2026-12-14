@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-39619011",
+  "buildVersion": "v6-a-e9545771",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "brk-2026-12-14-huining",
+      "type": "extra",
+      "title": "甘肃会宁 5.8 级地震已致 39 人遇难，国家三级应急响应启动",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-14-huining",
+      "publishedAt": "2026-12-14T11:37:00+08:00",
+      "status": "published"
+    },
     {
       "id": "tutorial-muse-v1",
       "type": "tutorial",
