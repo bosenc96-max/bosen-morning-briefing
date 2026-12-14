@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-92ac32d7",
+  "buildVersion": "v6-a-9c77838a",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "brk-2026-12-14-huining-update",
+      "type": "extra",
+      "title": "甘肃会宁 5.8 级地震已致 61 人遇难、121 人受伤，国家应急响应升至二级",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-14-huining-update",
+      "publishedAt": "2026-12-14T15:54:00+08:00",
+      "status": "published"
+    },
     {
       "id": "brk-2026-12-14-huining",
       "type": "extra",

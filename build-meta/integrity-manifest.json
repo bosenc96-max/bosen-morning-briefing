@@ -1,12 +1,12 @@
 {
-  "buildVersion": "v6-a-92ac32d7",
+  "buildVersion": "v6-a-9c77838a",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 44,
     "totalExtraModules": 7,
-    "logicalContentLines": 30342,
-    "totalHrefLinks": 8013,
-    "totalAnchorIds": 1390,
+    "logicalContentLines": 30345,
+    "totalHrefLinks": 8017,
+    "totalAnchorIds": 1391,
     "totalBylineStamps": 46
   },
   "files": [
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1522,
       "bytes": 170816,
-      "md5": "3767f1be17eb02332d53b4c64643cde1",
-      "sha256": "f624b103c36b6d182298b7f9808814f0502bb6666e69deb6d5ae0edf724d8349"
+      "md5": "f9e71fcb0ed17396f0116b4121726ed4",
+      "sha256": "ee6ef6801769e9b90cecba31aaad95c8fb9d57ab3a0a3546165e59c62f59f494"
     },
     {
       "path": "feed.xml",
       "lines": 325,
       "bytes": 38770,
-      "md5": "b440fa5ef0afc2df60d46d4f04387f6c",
-      "sha256": "e6a44d50f5573e70d8b3f84579fc653e8aca74a0744e3161933b3150895ea525"
+      "md5": "db505bb7e2ddc0206a6f95161b0e042a",
+      "sha256": "ce4423addfc19fb30ea3aa8f2263f351589828b56f62117a492b4628aba6f9f3"
     },
     {
       "path": "sitemap.xml",
@@ -231,43 +231,43 @@
       "path": "assets/js/app.js",
       "lines": 8241,
       "bytes": 427973,
-      "md5": "abd041e9bc13e613d6430b6a954c8f3b",
-      "sha256": "677cb195ad7374765e6a8ac5fe20c379d17b604d421a61bb57685c8c331c62f2"
+      "md5": "7b24108ff8a15e79f8965ce7b22bdd15",
+      "sha256": "5d5d193e5307d7e26d0779d8e01ddc3511eac6997556e023f43ae30df2ce016b"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4738,
       "bytes": 258912,
-      "md5": "5b5d1a61896def2345cfb1355375428c",
-      "sha256": "beaaa2292b5316237cc7351ca3843a6e4f8a9cecc464e48baf8ca04247849e5f"
+      "md5": "fa06715dc21580c0a17325dc535ce811",
+      "sha256": "f80a608f883958f321eeab98e21fab1721d1a09e01781d6fadfa830159d061b1"
     },
     {
       "path": "data/issues-manifest.json",
-      "lines": 2716,
-      "bytes": 62865,
-      "md5": "658b75bc25aeff505e30abca268a9696",
-      "sha256": "30db6a0eff5bfa4db7239d84c61da4368e6d14996c49f267b599ca4770ca0e7e"
+      "lines": 2717,
+      "bytes": 62906,
+      "md5": "1de71269ba9a4bad3451b74542ec7e6d",
+      "sha256": "e057aae0144c48f2cd1569dbcd9532ca3ea2a46d81c7ac063d611b509b8c7780"
     },
     {
       "path": "data/search-index.json",
-      "lines": 12988,
-      "bytes": 4405839,
-      "md5": "5c8a7501b19c4ed54ee2568df0651bd7",
-      "sha256": "1db6ec15a8d62adad23f30bd4b8f908e2f289972013a434db18f9f9271cbbb37"
+      "lines": 12996,
+      "bytes": 4410420,
+      "md5": "67b4c61541a4d1a1be056ffe9bb1273d",
+      "sha256": "64e9c4cfdbf9caf6f6ed215acf7a47652ffbadb208f60bc175c924b99323fc3a"
     },
     {
       "path": "data/collections.json",
       "lines": 3538,
       "bytes": 143694,
-      "md5": "44db17ff4f6bf094225f723ca940ee13",
-      "sha256": "c6ae3a7c6122fc4e8fc6d400e9e64ea31979e2b28fa50a7ef7aa3c1ae839171f"
+      "md5": "e4b06778057d6f2fc14a6432e60dcfa4",
+      "sha256": "330bcdfa7977d2213aa29b0e9ecb8b895e85b14461b8f82b063f6e80ba28fef5"
     },
     {
       "path": "data/updates-manifest.json",
-      "lines": 215,
-      "bytes": 8756,
-      "md5": "bbcdd3d3d90251e163b036048dcde489",
-      "sha256": "23709b18e968639060bc01e9c222324a6801382c30274731d9de763b2fbd9b9d"
+      "lines": 223,
+      "bytes": 9129,
+      "md5": "73e645fc8a35d48b56e92d4dfeb9b04d",
+      "sha256": "91b02e0f5853300201042938874dd0e40e2ea31381b8356bafa24ea7cafe79d9"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -635,10 +635,10 @@
     },
     {
       "path": "data/extras/breaking.html",
-      "lines": 630,
-      "bytes": 143955,
-      "md5": "507ae68891b2983c05577e16e32101dd",
-      "sha256": "71cf2947d41dcf160281f1fb06a04faed94f73e2311d93ce00b3bc2f084809e7"
+      "lines": 633,
+      "bytes": 147401,
+      "md5": "4c42ebd6f57ab6683ad59ec8b6082571",
+      "sha256": "f5f3ee6bd8d09effce68dc5b3058193cf0816bdf2e8741cb0a95293989bd3c68"
     },
     {
       "path": "data/extras/anime.html",
