@@ -167,7 +167,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'anime-archive.html']
+              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'anime-archive.html']
 REQUIRED_JSON = {'issues-manifest.json': ('buildVersion', 'issues'),
                  'search-index.json': ('buildVersion', 'entries'),
                  'collections.json': ('buildVersion',),
@@ -185,7 +185,7 @@ SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 # Mirror of build.mjs SEARCH_TEXT_MAX_CHARS: search entry body text
 # is truncated to this many Unicode code points (title/anchor kept)
 # so search-index.json stays under the push-files batch limit.
-SEARCH_TEXT_MAX_CHARS = 1500
+SEARCH_TEXT_MAX_CHARS = 600
 # R2-O253: shipped feed/sitemap route shapes. Feed items are hash
 # routes on the homepage; sitemap lists the homepage plus the five
 # standalone pages (O143 scheme A). Anything else -- foreign
@@ -2509,7 +2509,7 @@ def inspect(root, verify_report=True):
         # Tutorial-page search entries (Google/Codex): moduleId is the
         # target page; anchor must exist on that page. Antigravity is
         # fetched at runtime and must not also appear here.
-        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html'}
+        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html'}
         tutorial_ids = {}
         seen_tutorial = set()
         for e in entries_x:
@@ -2817,7 +2817,7 @@ def inspect(root, verify_report=True):
     # and 404.html intentionally carry no update notice).
     UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
                            'buffett.html', 'nvidia.html', 'maeda.html',
-                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html'}
+                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html'}
     for name in sorted(UPDATE_NOTICE_PAGES):
         if len(stamps.get(name, [])) != 1:
             fail('update_notice_stamp',

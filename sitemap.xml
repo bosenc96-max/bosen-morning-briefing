@@ -50,12 +50,18 @@
   </url>
   <url>
     <loc>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-muse.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-six-platforms.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-agent-platform.html</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

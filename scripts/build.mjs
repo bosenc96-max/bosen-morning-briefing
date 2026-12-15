@@ -1613,7 +1613,7 @@ function main() {
     'data/audio-manifest.json',
   ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
+    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
     .map((rel) => normalizeStandaloneForHash(readUtf8(rel)));
@@ -1837,8 +1837,9 @@ function main() {
   const TUTORIAL_PAGES = [
     { file: 'tutorial-google.html', label: '教程 · Google 全家桶' },
     { file: 'tutorial-codex.html', label: '教程 · Codex' },
-    { file: 'tutorial-muse.html', label: '教程 · Muse' },
+    { file: 'tutorial-muse.html', label: '教程 · Muse', splitTag: 'h3' },
     { file: 'tutorial-six-platforms.html', label: '教程 · 六平台', splitTag: 'h3' },
+    { file: 'tutorial-agent-platform.html', label: '教程 · Agent 平台', splitTag: 'h3' },
   ];
   let tutorialEntryCount = 0;
   for (const tp of TUTORIAL_PAGES) {
@@ -1888,7 +1889,7 @@ function main() {
   // 与 site_quality.py 的 [:1500] 同口径），标题与锚点/跳转字段
   // （title/anchorId/viewId/moduleId 等）原样保留。全文索引曾达
   // 6.04MB，push-files 单批 413；截断后须 <3.9MB，下方硬校验。
-  const SEARCH_TEXT_MAX_CHARS = 1500;
+  const SEARCH_TEXT_MAX_CHARS = 600;
   const SEARCH_INDEX_MAX_BYTES = 3_900_000;
   for (const entry of searchEntries) {
     const chars = [...entry.text];
@@ -2117,7 +2118,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2135,7 +2136,7 @@ function main() {
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
   for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html',
-      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html','anime-archive.html','404.html']) {
+      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     let txt = fs.readFileSync(fp, 'utf8');
@@ -2374,6 +2375,7 @@ function main() {
     ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
     ['tutorial-muse.html', pageDate('tutorial-muse.html'), 'monthly', '0.7'],
     ['tutorial-six-platforms.html', pageDate('tutorial-six-platforms.html'), 'monthly', '0.7'],
+    ['tutorial-agent-platform.html', pageDate('tutorial-agent-platform.html'), 'monthly', '0.7'],
     ['anime-archive.html', animeDate, 'monthly', '0.6'],
   ];
   for (const [rel, lastmod, changefreq, priority] of standalonePages) {
@@ -2448,6 +2450,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-muse.html')) ? ['tutorial-muse.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-six-platforms.html')) ? ['tutorial-six-platforms.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'tutorial-agent-platform.html')) ? ['tutorial-agent-platform.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     /* R2-O303: the shared tutorial anchor baseline is a gate input;
        integrity coverage makes silent baseline edits visible. */

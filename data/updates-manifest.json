@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-cbe95872",
+  "buildVersion": "v6-a-43251639",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "tutorial-agent-platform-v1",
+      "type": "tutorial",
+      "title": "如何搭建自己的 Agent 平台（上篇：以 Muse 为例）",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-agent-platform.html",
+      "publishedAt": "2026-12-15T18:30:00+08:00",
+      "status": "published"
+    },
     {
       "id": "tutorial-six-platforms-v1",
       "type": "tutorial",
