@@ -182,6 +182,10 @@ DERIVED_JSON = ('collections.json', 'issues-manifest.json',
 SITE_BASE_PATH = '/bosen-morning-briefing/'
 # Deployed site base (O145): updates-manifest urls are built from it.
 SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
+# Mirror of build.mjs SEARCH_TEXT_MAX_CHARS: search entry body text
+# is truncated to this many Unicode code points (title/anchor kept)
+# so search-index.json stays under the push-files batch limit.
+SEARCH_TEXT_MAX_CHARS = 1500
 # R2-O253: shipped feed/sitemap route shapes. Feed items are hash
 # routes on the homepage; sitemap lists the homepage plus the five
 # standalone pages (O143 scheme A). Anything else -- foreign
@@ -2426,7 +2430,7 @@ def inspect(root, verify_report=True):
                             'anchorId': anchor, 'title': row.get('title'),
                             'text': ' '.join(x for x in (
                                 row.get('title'), row.get('sub') or '',
-                                _cn_date(row['ds'])) if x),
+                                _cn_date(row['ds'])) if x)[:SEARCH_TEXT_MAX_CHARS],
                             'moreBtnId': f'coll-more-{sec}'}
             for kind, label in (('anime', '番影留帧'), ('agent', 'Agent 课札')):
                 obj = coll_x.get(kind)
@@ -2446,7 +2450,7 @@ def inspect(root, verify_report=True):
                             # R2-O332: agent text carries tool,
                             # anime text carries syn.
                             (row.get('tool') if kind == 'agent'
-                             else row.get('syn')) or '') if x)}
+                             else row.get('syn')) or '') if x)[:SEARCH_TEXT_MAX_CHARS]}
         # Real section ids per issue fragment (O194 completeness).
         section_owner = {}
         for it in issues_x:
@@ -2537,7 +2541,7 @@ def inspect(root, verify_report=True):
                     html = frag_html_by_date.get(e.get('date'))
                     if html is not None and (
                             e.get('title') != it.get('title')
-                            or e.get('text') != _x_strip_text(html)):
+                            or e.get('text') != _x_strip_text(html)[:SEARCH_TEXT_MAX_CHARS]):
                         x_problems.append(
                             f'search {anchor}: issue title/text != '
                             'fragment extraction')
@@ -2546,7 +2550,7 @@ def inspect(root, verify_report=True):
                     exp_sec = section_text_by_id.get(anchor)
                     if exp_sec is not None and (
                             e.get('title') != exp_sec[0]
-                            or e.get('text') != exp_sec[1]):
+                            or e.get('text') != exp_sec[1][:SEARCH_TEXT_MAX_CHARS]):
                         x_problems.append(
                             f'search {anchor}: section title/text != '
                             'fragment extraction')

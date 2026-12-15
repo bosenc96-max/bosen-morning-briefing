@@ -1884,7 +1884,24 @@ function main() {
     if (pageEntries === 0) fail(`搜索索引：${tp.file} 未解析出任何教程条目，拒绝静默漏收`);
     tutorialEntryCount += pageEntries;
   }
+  // 搜索索引瘦身：正文 text 每条截断至 1500 字（按 Unicode 码点计，
+  // 与 site_quality.py 的 [:1500] 同口径），标题与锚点/跳转字段
+  // （title/anchorId/viewId/moduleId 等）原样保留。全文索引曾达
+  // 6.04MB，push-files 单批 413；截断后须 <3.9MB，下方硬校验。
+  const SEARCH_TEXT_MAX_CHARS = 1500;
+  const SEARCH_INDEX_MAX_BYTES = 3_900_000;
+  for (const entry of searchEntries) {
+    const chars = [...entry.text];
+    if (chars.length > SEARCH_TEXT_MAX_CHARS) {
+      entry.text = chars.slice(0, SEARCH_TEXT_MAX_CHARS).join('');
+    }
+  }
   const searchIndexObj = { buildVersion, deployMode, totalEntries: searchEntries.length, entries: searchEntries };
+  const searchIndexBytes = Buffer.byteLength(JSON.stringify(searchIndexObj, null, 2) + '\n', 'utf8');
+  if (searchIndexBytes >= SEARCH_INDEX_MAX_BYTES) {
+    fail(`搜索索引 ${searchIndexBytes} 字节，达到/超过 ${SEARCH_INDEX_MAX_BYTES} 字节上限（push-files 单批安全线），请调低 SEARCH_TEXT_MAX_CHARS`);
+  }
+  console.log(`[SEARCH] search-index.json ${searchIndexBytes} 字节（上限 ${SEARCH_INDEX_MAX_BYTES}，正文每条 ≤${SEARCH_TEXT_MAX_CHARS} 字）`);
   if (totalStrays > 0) {
     console.log(`[WARN] 搜索索引切分：共遇到 ${totalStrays} 处游离 </section>（历史遗留，已忽略，未截断任何条目）`);
   }
