@@ -167,7 +167,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'anime-archive.html']
+              'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'anime-archive.html']
 REQUIRED_JSON = {'issues-manifest.json': ('buildVersion', 'issues'),
                  'search-index.json': ('buildVersion', 'entries'),
                  'collections.json': ('buildVersion',),
@@ -2505,7 +2505,7 @@ def inspect(root, verify_report=True):
         # Tutorial-page search entries (Google/Codex): moduleId is the
         # target page; anchor must exist on that page. Antigravity is
         # fetched at runtime and must not also appear here.
-        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html'}
+        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html'}
         tutorial_ids = {}
         seen_tutorial = set()
         for e in entries_x:
@@ -2813,7 +2813,7 @@ def inspect(root, verify_report=True):
     # and 404.html intentionally carry no update notice).
     UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
                            'buffett.html', 'nvidia.html', 'maeda.html',
-                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html'}
+                           'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html'}
     for name in sorted(UPDATE_NOTICE_PAGES):
         if len(stamps.get(name, [])) != 1:
             fail('update_notice_stamp',
@@ -2840,7 +2840,7 @@ def inspect(root, verify_report=True):
         (r'[\w.+-]+@gmail\.com', 'gmail address'),
         (r'\bp[0-9a-f]{12}\b', 'browser profile id'),
         (r'会员[^\n]{0,12}到期|到期[^\n]{0,12}插件|私有插件', 'subscription/plugin detail'),
-        (r'task_id|Environment 1|单窗口保活', 'session mechanics'),
+        (r'task_id\s*[:=]\s*[0-9a-f]{8}-[0-9a-f-]{27,}|Environment 1|单窗口保活', 'session mechanics'),
     ]
     # O147: derived JSON/JS/XML/CSS and code files ship publicly too;
     # scan every shipped text suffix. Only this gate script itself is

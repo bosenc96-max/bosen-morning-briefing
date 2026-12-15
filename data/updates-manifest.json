@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-abb67a74",
+  "buildVersion": "v6-a-26807a22",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "tutorial-six-platforms-v1",
+      "type": "tutorial",
+      "title": "六平台教程：第三方 agent 与模型聚合网关",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-six-platforms.html",
+      "publishedAt": "2026-12-15T16:00:00+08:00",
+      "status": "published"
+    },
     {
       "id": "brk-2026-12-14-huining-update",
       "type": "extra",

@@ -1613,7 +1613,7 @@ function main() {
     'data/audio-manifest.json',
   ].map(canonicalBusinessJson);
   const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
-    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
+    'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
     .map((rel) => normalizeStandaloneForHash(readUtf8(rel)));
@@ -1838,6 +1838,7 @@ function main() {
     { file: 'tutorial-google.html', label: '教程 · Google 全家桶' },
     { file: 'tutorial-codex.html', label: '教程 · Codex' },
     { file: 'tutorial-muse.html', label: '教程 · Muse' },
+    { file: 'tutorial-six-platforms.html', label: '教程 · 六平台', splitTag: 'h3' },
   ];
   let tutorialEntryCount = 0;
   for (const tp of TUTORIAL_PAGES) {
@@ -1851,8 +1852,9 @@ function main() {
     let pageEntries = 0;
     for (const sec of tutSections) {
       if (!sec.id) continue;
-      // 带 id 的 h2 存在时按 h2 切分，否则整 section 一条。
-      const h2Re = /<h2\b[^>]*>/gi;
+      // 带 id 的 h2 存在时按 h2 切分，否则整 section 一条；
+      // 六平台页章节为带 id 的 h3（splitTag），按章切分避免巨型条目。
+      const h2Re = new RegExp('<' + (tp.splitTag || 'h2') + '\\b[^>]*>', 'gi');
       const h2s = [];
       let hm;
       while ((hm = h2Re.exec(sec.html)) !== null) {
@@ -1860,7 +1862,11 @@ function main() {
         if (hid) h2s.push({ id: hid, start: hm.index });
       }
       const chunks = h2s.length > 0
-        ? h2s.map((h, i) => ({ anchorId: h.id, html: sec.html.slice(h.start, i + 1 < h2s.length ? h2s[i + 1].start : sec.html.length) }))
+        ? [
+            ...(tp.splitTag && h2s[0].start > 0
+              ? [{ anchorId: sec.id, html: sec.html.slice(0, h2s[0].start) }] : []),
+            ...h2s.map((h, i) => ({ anchorId: h.id, html: sec.html.slice(h.start, i + 1 < h2s.length ? h2s[i + 1].start : sec.html.length) })),
+          ]
         : [{ anchorId: sec.id, html: sec.html }];
       for (const chunk of chunks) {
         const text = stripHtmlToText(chunk.html);
@@ -2094,7 +2100,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2112,7 +2118,7 @@ function main() {
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
   for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html',
-      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html','anime-archive.html','404.html']) {
+      'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     let txt = fs.readFileSync(fp, 'utf8');
@@ -2350,6 +2356,7 @@ function main() {
     ['tutorial-codex.html', pageDate('tutorial-codex.html'), 'monthly', '0.7'],
     ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
     ['tutorial-muse.html', pageDate('tutorial-muse.html'), 'monthly', '0.7'],
+    ['tutorial-six-platforms.html', pageDate('tutorial-six-platforms.html'), 'monthly', '0.7'],
     ['anime-archive.html', animeDate, 'monthly', '0.6'],
   ];
   for (const [rel, lastmod, changefreq, priority] of standalonePages) {
@@ -2423,6 +2430,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'tutorial-codex.html')) ? ['tutorial-codex.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-muse.html')) ? ['tutorial-muse.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'tutorial-six-platforms.html')) ? ['tutorial-six-platforms.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-antigravity.html')) ? ['tutorial-antigravity.html'] : []),
     /* R2-O303: the shared tutorial anchor baseline is a gate input;
        integrity coverage makes silent baseline edits visible. */
