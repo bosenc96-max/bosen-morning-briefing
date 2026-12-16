@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-46f72cf0",
+  "buildVersion": "v6-a-f143d841",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "special-huining-v1",
+      "type": "special",
+      "title": "凌晨五点十三分：会宁 5.8 级地震，为何伤亡如此之重",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/huining.html",
+      "publishedAt": "2026-12-16T13:00:00+08:00",
+      "status": "published"
+    },
     {
       "id": "tutorial-agent-platform-v1",
       "type": "tutorial",
