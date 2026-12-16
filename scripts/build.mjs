@@ -1119,10 +1119,15 @@ function deriveUpdatesManifest() {
         const metaM = page.match(/<meta (?:name|property)="article:published_time" content="([^"]+)"/);
         if (!metaM) fail(`updates-manifest：${href} 缺 article:published_time meta，拒绝用构建时间或正文 time 伪造发布时间`);
         const resolved = resolvePublished(id, metaM[1], null);
+        const modM = page.match(/<meta (?:name|property)="article:modified_time" content="([^"]+)"/);
+        const modDate = modM && /^(\d{4}-\d{2}-\d{2})/.exec(modM[1]);
+        const pubDate = String(resolved.publishedAt).slice(0, 10);
+        const updated = modDate && modDate[1] > pubDate
+          ? { updatedAt: modDate[1] } : {};
         items.push({
           id, type, title: stripHtmlToText(titleM[1]).trim(),
           url: `${SITE_BASE_URL}${href}`,
-          ...resolved, status: 'published',
+          ...resolved, ...updated, status: 'published',
         });
         cardCount++;
       }
