@@ -315,6 +315,13 @@
       "title": "第 045 期 · 晨间口播",
       "durationSec": 120.4,
       "bytes": 1948388
+    },
+    "046": {
+      "src": "assets/audio/046.mp3",
+      "date": "2026-12-16",
+      "title": "第 046 期 · 晨间口播",
+      "durationSec": 121.6,
+      "bytes": 1966436
     }
   }
 }

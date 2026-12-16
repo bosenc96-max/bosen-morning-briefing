@@ -700,7 +700,8 @@
             '042': { src: './images/covers/042.webp', caption: '12月12日，雪山之下粮仓蓄满，朱砂门与冬阳相望。', alt: '第 042 期版画' },
             '043': { src: './images/covers/043.webp', caption: '12月13日，雪山之上流星划过，朱砂小门与蛾眉月相望。', alt: '第 043 期版画' },
             '044': { src: './images/covers/044.webp', caption: '12月14日，流星划过雪山，微弯木梁下朱砂灯笼守望。', alt: '第 044 期版画' },
-            '045': { src: './images/covers/045.webp', caption: '冰河裂开一道深蓝水道，朱红日轮贴着远山，流星雨极大后夜的余光划过冬空。', alt: '第 045 期版画' }
+            '045': { src: './images/covers/045.webp', caption: '冰河裂开一道深蓝水道，朱红日轮贴着远山，流星雨极大后夜的余光划过冬空。', alt: '第 045 期版画' },
+            '046': { src: './images/covers/046.webp', caption: '12月16日，蛾眉月旁土星微光，云层横贯雪原，山脚朱砂灯笼守着离火。', alt: '第 046 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
