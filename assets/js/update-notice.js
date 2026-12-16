@@ -59,12 +59,20 @@
      NEW covers 7 natural days, window 14), switching at Beijing
      midnight -- never ending up to 24h early on a fabricated
      midnight. Full-timestamp items keep exact millisecond ages. */
+  function effectiveDate(item) {
+    return (typeof item.updatedAt === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(item.updatedAt) &&
+      item.updatedAt > String(item.publishedAt).slice(0, 10))
+      ? item.updatedAt : null;
+  }
   function publishedMs(item) {
+    var upd = effectiveDate(item);
+    if (upd) return Date.parse(upd + 'T00:00:00+08:00');
     return Date.parse(item.precision === 'date'
       ? item.publishedAt + 'T00:00:00+08:00' : item.publishedAt);
   }
   function beijingDayDiff(item, now) {
-    var p = String(item.publishedAt).split('-');
+    var p = String(effectiveDate(item) || item.publishedAt).split('-');
     var pubDay = Date.UTC(+p[0], +p[1] - 1, +p[2]);
     var bj = new Date(now + 8 * HOUR);
     var today = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(),
@@ -72,13 +80,13 @@
     return Math.round((today - pubDay) / (24 * HOUR));
   }
   function ageMs(item, now) {
-    if (item.precision === 'date') {
+    if (item.precision === 'date' || effectiveDate(item)) {
       return beijingDayDiff(item, now) * 24 * HOUR;
     }
     return now - publishedMs(item);
   }
   function inWindow(item, now) {
-    if (item.precision === 'date') {
+    if (item.precision === 'date' || effectiveDate(item)) {
       var d = beijingDayDiff(item, now);
       return d >= 0 && d < 14;
     }
@@ -86,7 +94,7 @@
     return age >= 0 && age < WINDOW_MS;
   }
   function isNew(item, now) {
-    if (item.precision === 'date') {
+    if (item.precision === 'date' || effectiveDate(item)) {
       var d = beijingDayDiff(item, now);
       return d >= 0 && d < 7;
     }

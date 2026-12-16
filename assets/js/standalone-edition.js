@@ -658,7 +658,7 @@
   pctSpan.className = 'ed-sp-rail-pct';
   pctSpan.textContent = '0%';
   var timeSpan = document.createElement('span');
-  timeSpan.textContent = '约 ' + mins + ' 分钟';
+  timeSpan.textContent = pageType === 'specials' ? '共 3 卷 · 9 篇' : '约 ' + mins + ' 分钟';
   railMeta.appendChild(timeSpan);
   railMeta.appendChild(pctSpan);
   rail.insertBefore(railMeta, rTitle.nextSibling);

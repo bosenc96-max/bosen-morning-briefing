@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-f143d841",
+  "buildVersion": "v6-a-050fcc31",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
@@ -48,6 +48,7 @@
       "title": "Muse 实战教程：把你的个人 AI 助手教会",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-muse.html",
       "publishedAt": "2026-12-10T14:00:00+08:00",
+      "updatedAt": "2026-12-15",
       "status": "published"
     },
     {
@@ -88,6 +89,7 @@
       "title": "股神巴菲特传奇的一生",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/buffett.html",
       "publishedAt": "2026-12-02T20:01:00+08:00",
+      "updatedAt": "2026-12-09",
       "status": "published"
     },
     {
@@ -216,6 +218,7 @@
       "title": "黄仁勋辞职又复职：英伟达二十七天风暴全记录",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/nvidia.html",
       "publishedAt": "2026-11-12T22:29:00+08:00",
+      "updatedAt": "2026-12-09",
       "status": "published"
     },
     {
