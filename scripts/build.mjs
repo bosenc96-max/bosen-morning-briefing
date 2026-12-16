@@ -1100,7 +1100,7 @@ function deriveUpdatesManifest() {
            controlled boundary; a new special page must sync it in
            update-notice.js + site_quality.py or the build fails here. */
         if (type === 'special' &&
-            !['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html'].includes(href)) {
+            !['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html'].includes(href)) {
           fail(`updates-manifest：特刊页 ${href} 不在白名单内，新增特刊须同步 assets/js/update-notice.js 与 scripts/site_quality.py 两处白名单`);
         }
         // R2-O311: tutorial href shape, same calibre as
@@ -1612,7 +1612,7 @@ function main() {
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
     'data/audio-manifest.json',
   ].map(canonicalBusinessJson);
-  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html',
+  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html',
     'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
@@ -2118,7 +2118,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2135,7 +2135,7 @@ function main() {
     js: sha256(readUtf8('assets/js/standalone-edition.js')).slice(0, 8),
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
-  for (const page of ['buffett.html','nvidia.html','maeda.html','specials.html',
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','specials.html',
       'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
@@ -2371,6 +2371,7 @@ function main() {
     ['nvidia.html', pageDate('nvidia.html'), 'weekly', '0.7'],
     ['tutorial-antigravity.html', pageDate('tutorial-antigravity.html'), 'monthly', '0.7'],
     ['maeda.html', pageDate('maeda.html'), 'monthly', '0.7'],
+    ['huining.html', pageDate('huining.html'), 'weekly', '0.7'],
     ['tutorial-codex.html', pageDate('tutorial-codex.html'), 'monthly', '0.7'],
     ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
     ['tutorial-muse.html', pageDate('tutorial-muse.html'), 'monthly', '0.7'],
@@ -2446,6 +2447,7 @@ function main() {
     ...extrasData.map((e) => e.file),
     ...(fs.existsSync(path.join(ROOT, 'buffett.html')) ? ['buffett.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'maeda.html')) ? ['maeda.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'huining.html')) ? ['huining.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-codex.html')) ? ['tutorial-codex.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-muse.html')) ? ['tutorial-muse.html'] : []),

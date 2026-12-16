@@ -13,7 +13,7 @@ from site_quality import (inspect, _x_entities, _id_attrs, _x_balanced,
                           _inline_script_external_refs)
 
 VERSION = 'v6-a-test0001'
-NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' */\n"
+NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' */\n"
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
 SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 RSS = f'''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>{SITE}</link><description>D</description><lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate><item><title>Day</title><link>{SITE}#2026-12-06</link><guid isPermaLink="true">{SITE}#2026-12-06</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
@@ -35,11 +35,22 @@ SITEMAP_ENTRIES = [
     (BASE + '/specials.html', '2026-12-04'),
     (BASE + '/buffett.html', '2026-12-02'),
     (BASE + '/nvidia.html', '2026-11-12'),
+    (BASE + '/maeda.html', '2026-12-09'),
+    (BASE + '/huining.html', '2026-12-16'),
     (BASE + '/tutorial-antigravity.html', '2026-12-04'),
+    (BASE + '/tutorial-codex.html', '2026-12-09'),
+    (BASE + '/tutorial-google.html', '2026-12-10'),
+    (BASE + '/tutorial-muse.html', '2026-12-15'),
+    (BASE + '/tutorial-six-platforms.html', '2026-12-15'),
+    (BASE + '/tutorial-agent-platform.html', '2026-12-15'),
     (BASE + '/anime-archive.html', '2026-12-05'),
 ]
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
-              'tutorial-antigravity.html', 'anime-archive.html']
+              'maeda.html', 'huining.html',
+              'tutorial-antigravity.html', 'tutorial-codex.html',
+              'tutorial-google.html', 'tutorial-muse.html',
+              'tutorial-six-platforms.html',
+              'tutorial-agent-platform.html', 'anime-archive.html']
 REQUIRED_FILES = (['data/issues-manifest.json', 'data/search-index.json',
                    'data/collections.json', 'data/updates-manifest.json',
                    'data/rss-meta.json', 'data/sitemap-meta.json']
@@ -74,20 +85,26 @@ class TestSiteQuality(unittest.TestCase):
             if name == 'specials.html':
                 # O206 seed: card special pages match the whitelist.
                 # O225 seed: dropdown items/head count/column cards and
-                # per-column counts all reconcile (2 total, 1 per col).
+                # per-column counts all reconcile (4 total, 2 per col).
                 body += ('<div id="list"></div><span id="cat-biography"></span><span id="cat-events"></span>'
                          '<div class="special-dropdown-head">'
-                         '<span>精选特刊</span><span>共 2 篇</span></div>'
+                         '<span>精选特刊</span><span>共 4 篇</span></div>'
                          '<a class="special-item" role="menuitem" '
                          'href="buffett.html">b</a>'
                          '<a class="special-item" role="menuitem" '
+                         'href="maeda.html">m</a>'
+                         '<a class="special-item" role="menuitem" '
                          'href="nvidia.html">n</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="huining.html">h</a>'
                          '<section class="special-col" aria-labelledby="cat-biography">'
-                         '<span class="special-col-count">共 1 篇</span>'
-                         '<a class="special-card" href="buffett.html">b</a></section>'
+                         '<span class="special-col-count">共 2 篇</span>'
+                         '<a class="special-card" href="buffett.html">b</a>'
+                         '<a class="special-card" href="maeda.html">m</a></section>'
                          '<section class="special-col" aria-labelledby="cat-events">'
-                         '<span class="special-col-count">共 1 篇</span>'
-                         '<a class="special-card" href="nvidia.html">n</a></section>')
+                         '<span class="special-col-count">共 2 篇</span>'
+                         '<a class="special-card" href="nvidia.html">n</a>'
+                         '<a class="special-card" href="huining.html">h</a></section>')
             if name == 'tutorial-antigravity.html':
                 # R2-O292 seed: three version bodies whose h2/h3 all
                 # carry frozen explicit ids.
@@ -160,7 +177,7 @@ class TestSiteQuality(unittest.TestCase):
                             'sha256': frag_sha('data/extras/breaking.html'),
                             'anchors': ['view-breaking', 'brk-some-extra']}]},
             'search-index.json': {
-                'buildVersion': VERSION, 'totalEntries': 6,
+                'buildVersion': VERSION, 'totalEntries': 7,
                 'entries': [
                     {'type': 'issue-section', 'issueId': '035',
                      'viewId': 'view-2026-12-05', 'anchorId': 'd1205-weather',
@@ -186,7 +203,11 @@ class TestSiteQuality(unittest.TestCase):
                      'viewId': 'view-2026-12-06',
                      'anchorId': 'd1206-reading',
                      'title': 'Issue 036', 'text': 'Book',
-                     'date': '2026-12-06'}]},
+                     'date': '2026-12-06'},
+                    {'type': 'tutorial',
+                     'moduleId': 'tutorial-google.html',
+                     'date': '教程 · Google 全家桶', 'anchorId': 'sec',
+                     'title': 'Tutorial', 'text': 'Tutorial body'}]},
             'collections.json': {
                 'buildVersion': VERSION, 'totalIssues': 2, 'totalDates': 2,
                 'latestDate': '2026-12-06',
@@ -234,15 +255,19 @@ class TestSiteQuality(unittest.TestCase):
             json.dumps({'issues': []}), encoding='utf-8')
         # R2-O212: required static core seeded unconditionally.
         (p / 'src').mkdir()
-        # O225 seed: template dropdown mirrors specials (2 items).
+        # O225 seed: template dropdown mirrors specials (4 items).
         (p / 'src' / 'index.template.html').write_text(
             '<html lang="zh"><body>'
             '<div class="special-dropdown-head">'
-            '<span>精选特刊</span><span>共 2 篇</span></div>'
+            '<span>精选特刊</span><span>共 4 篇</span></div>'
             '<a class="special-item" role="menuitem" '
             'href="buffett.html">b</a>'
             '<a class="special-item" role="menuitem" '
+            'href="maeda.html">m</a>'
+            '<a class="special-item" role="menuitem" '
             'href="nvidia.html">n</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="huining.html">h</a>'
             '</body></html>', encoding='utf-8')
         import struct as _struct
         for _icon, _sz in (('icon-192.png', 192), ('icon-512.png', 512),
@@ -1551,11 +1576,11 @@ class TestSiteQuality(unittest.TestCase):
                 f.write_text(text.replace(old, new, 1), encoding='utf-8')
             return fn
         cases = (
-            mutate('specials.html', '共 2 篇', '共 3 篇'),
-            mutate('src/index.template.html', '共 2 篇', '共 3 篇'),
+            mutate('specials.html', '共 4 篇', '共 5 篇'),
+            mutate('src/index.template.html', '共 4 篇', '共 5 篇'),
             mutate('specials.html',
-                   'special-col-count">共 1 篇',
-                   'special-col-count">共 2 篇'),
+                   'special-col-count">共 2 篇',
+                   'special-col-count">共 3 篇'),
             mutate('specials.html',
                    'special-item" role="menuitem" href="nvidia.html"',
                    'special-item" role="menuitem" href="buffett.html"'),
