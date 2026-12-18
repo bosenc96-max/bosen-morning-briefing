@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-875665b9",
+  "buildVersion": "v6-a-07fa3dac",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "special-kyoani-v1",
+      "type": "special",
+      "title": "京都动画特刊：从一道工序开始",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/kyoani.html",
+      "publishedAt": "2026-12-18T13:00:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-huining-v1",
       "type": "special",
