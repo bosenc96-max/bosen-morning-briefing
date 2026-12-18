@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-07fa3dac";
+window.__SEARCH_JS_VERSION__ = "v6-a-5f202a69";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2161,7 +2161,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-07fa3dac";
             '044': { src: './images/covers/044.webp', caption: '12月14日，流星划过雪山，微弯木梁下朱砂灯笼守望。', alt: '第 044 期版画' },
             '045': { src: './images/covers/045.webp', caption: '冰河裂开一道深蓝水道，朱红日轮贴着远山，流星雨极大后夜的余光划过冬空。', alt: '第 045 期版画' },
             '046': { src: './images/covers/046.webp', caption: '12月16日，蛾眉月旁土星微光，云层横贯雪原，山脚朱砂灯笼守着离火。', alt: '第 046 期版画' },
-            '047': { src: './images/covers/047.webp', caption: '12月17日，上弦月高悬，土星微光在左下方，烟带横过雪山，山脚湖面映着月光。', alt: '第 047 期版画' }
+            '047': { src: './images/covers/047.webp', caption: '12月17日，上弦月高悬，土星微光在左下方，烟带横过雪山，山脚湖面映着月光。', alt: '第 047 期版画' },
+            '048': { src: './images/covers/048.webp', caption: '12月18日，渐盈凸月高悬，土星在月下，风纹横过雪原，远山一轮朱砂小日。', alt: '第 048 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';

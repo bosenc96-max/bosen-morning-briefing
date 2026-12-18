@@ -31,6 +31,7 @@
     "data/issues/045.html",
     "data/issues/046.html",
     "data/issues/047.html",
+    "data/issues/048.html",
     "data/issues/020.html",
     "data/issues/019.html",
     "data/issues/018.html",
@@ -336,12 +337,23 @@
       "issueNum": 47,
       "date": "2026-12-17",
       "cutoffLabel": "11:00",
-      "panelId": "view-latest",
+      "panelId": "view-2026-12-17",
       "file": "data/issues/047.html",
       "startLine": 0,
       "endLine": 0,
       "fileLines": 844,
       "contentModifiedAt": "2026-12-17"
+    },
+    {
+      "issueNum": 48,
+      "date": "2026-12-18",
+      "cutoffLabel": "11:00",
+      "panelId": "view-latest",
+      "file": "data/issues/048.html",
+      "startLine": 0,
+      "endLine": 0,
+      "fileLines": 855,
+      "contentModifiedAt": "2026-12-18"
     },
     {
       "issueNum": 20,

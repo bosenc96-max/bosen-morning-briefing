@@ -329,6 +329,13 @@
       "title": "第 047 期 · 晨间口播",
       "durationSec": 116.5,
       "bytes": 1885028
+    },
+    "048": {
+      "src": "assets/audio/048.mp3",
+      "date": "2026-12-18",
+      "title": "第 048 期 · 晨间口播",
+      "durationSec": 116.3,
+      "bytes": 1881572
     }
   }
 }
