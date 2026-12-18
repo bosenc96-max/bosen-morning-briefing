@@ -1890,6 +1890,40 @@ function main() {
     if (pageEntries === 0) fail(`搜索索引：${tp.file} 未解析出任何教程条目，拒绝静默漏收`);
     tutorialEntryCount += pageEntries;
   }
+  // ---- 2e. 搜索补齐 (c)：京都动画特刊页。无 <section>，按带 id 的
+  // h2（序言/卷/章/结语/附录）切分；复用 tutorial 类型与 moduleId
+  // 跳转（运行时按 moduleId+anchorId 打开独立页），label 标明特刊。
+  {
+    const file = 'kyoani.html';
+    const label = '特刊 · 京都动画';
+    const pageHtml = readUtf8(file);
+    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
+    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
+    const h2Re = /<h2\b[^>]*>/gi;
+    const h2s = [];
+    let hm;
+    while ((hm = h2Re.exec(mainHtml)) !== null) {
+      const hid = matchIdAttr(hm[0]);
+      if (hid) h2s.push({ id: hid, start: hm.index });
+    }
+    let pageEntries = 0;
+    for (let i = 0; i < h2s.length; i++) {
+      const chunkHtml = mainHtml.slice(h2s[i].start, i + 1 < h2s.length ? h2s[i + 1].start : mainHtml.length);
+      const text = stripHtmlToText(chunkHtml);
+      if (!text) continue;
+      const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+      searchEntries.push({
+        type: 'tutorial', moduleId: file,
+        date: label, anchorId: h2s[i].id,
+        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
+        text: '京都动画特刊 京阿尼 ' + text,
+      });
+      pageEntries++;
+    }
+    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
+    tutorialEntryCount += pageEntries;
+    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
+  }
   // 搜索索引瘦身：正文 text 每条截断至 1500 字（按 Unicode 码点计，
   // 与 site_quality.py 的 [:1500] 同口径），标题与锚点/跳转字段
   // （title/anchorId/viewId/moduleId 等）原样保留。全文索引曾达

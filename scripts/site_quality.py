@@ -2509,7 +2509,7 @@ def inspect(root, verify_report=True):
         # Tutorial-page search entries (Google/Codex): moduleId is the
         # target page; anchor must exist on that page. Antigravity is
         # fetched at runtime and must not also appear here.
-        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html'}
+        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'kyoani.html'}
         tutorial_ids = {}
         seen_tutorial = set()
         for e in entries_x:

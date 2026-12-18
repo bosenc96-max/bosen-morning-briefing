@@ -15,6 +15,8 @@
   else if (/buffett/i.test(file)) { pageType = 'buffett'; pageLabel = '人物特稿'; }
   else if (/maeda/i.test(file)) { pageType = 'maeda'; pageLabel = '人物特稿'; }
   else if (/nvidia/i.test(file)) { pageType = 'nvidia'; pageLabel = '事件深读'; }
+  else if (/kyoani/i.test(file)) { pageType = 'kyoani'; pageLabel = '事件深读'; }
+  else if (/huining/i.test(file)) { pageType = 'huining'; pageLabel = '事件深读'; }
   else if (/tutorial/i.test(file)) { pageType = 'tutorial'; pageLabel = '实战手册'; }
   else if (/anime/i.test(file)) { pageType = 'anime'; pageLabel = '追番档案'; }
   root.setAttribute('data-ed-page', pageType);
@@ -100,7 +102,7 @@
 
   var backCfg = null;
   if (!is404) {
-    if (pageType === 'buffett' || pageType === 'maeda' || pageType === 'nvidia' || pageType === 'tutorial') {
+    if (pageType === 'buffett' || pageType === 'maeda' || pageType === 'nvidia' || pageType === 'kyoani' || pageType === 'huining' || pageType === 'tutorial') {
       backCfg = { href: base + 'specials.html', desktop: '精选特刊', full: '返回精选特刊' };
     } else if (pageType === 'anime') {
       backCfg = { href: base + 'index.html#anime', desktop: '番影留帧', full: '返回番影留帧' };
@@ -241,10 +243,14 @@
     { num: '总', name: '精选特刊总览', sub: '特刊索引', href: 'specials.html', active: pageType === 'specials' },
     { num: '特1', name: '麻枝准生平特稿', sub: '人物特稿', href: 'maeda.html', active: pageType === 'maeda' },
     { num: '特2', name: '股神巴菲特传奇的一生', sub: '人物特稿', href: 'buffett.html', active: pageType === 'buffett' },
-    { num: '特3', name: 'Muse 实战教程', sub: '教程手册', href: 'tutorial-muse.html', active: /tutorial-muse/i.test(file) },
-    { num: '特4', name: 'Google AI Pro 全家桶完全教程（六篇）', sub: '教程手册', href: 'tutorial-google.html', active: /tutorial-(?:google|antigravity)/i.test(file) },
-    { num: '特5', name: 'Codex 实战教程', sub: '教程手册', href: 'tutorial-codex.html', active: /tutorial-codex/i.test(file) },
-    { num: '特6', name: '英伟达二十七天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
+    { num: '特3', name: '如何搭建自己的 Agent 平台（上篇）', sub: '教程手册', href: 'tutorial-agent-platform.html', active: /tutorial-agent-platform/i.test(file) },
+    { num: '特4', name: '六平台教程', sub: '教程手册', href: 'tutorial-six-platforms.html', active: /tutorial-six-platforms/i.test(file) },
+    { num: '特5', name: 'Muse 实战教程', sub: '教程手册', href: 'tutorial-muse.html', active: /tutorial-muse/i.test(file) },
+    { num: '特6', name: 'Google AI Pro 全家桶完全教程（六篇）', sub: '教程手册', href: 'tutorial-google.html', active: /tutorial-(?:google|antigravity)/i.test(file) },
+    { num: '特7', name: 'Codex 实战教程', sub: '教程手册', href: 'tutorial-codex.html', active: /tutorial-codex/i.test(file) },
+    { num: '特8', name: '京都动画特刊：从一道工序开始', sub: '事件深读', href: 'kyoani.html', active: pageType === 'kyoani' },
+    { num: '特9', name: '会宁 5.8 级地震深度解读', sub: '事件深读', href: 'huining.html', active: pageType === 'huining' },
+    { num: '特10', name: '英伟达二十七天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
     { num: '档', name: '追番档案', sub: '统计与精选', href: 'anime-archive.html', active: pageType === 'anime' }
   ]));
 
@@ -658,7 +664,7 @@
   pctSpan.className = 'ed-sp-rail-pct';
   pctSpan.textContent = '0%';
   var timeSpan = document.createElement('span');
-  timeSpan.textContent = pageType === 'specials' ? '共 3 卷 · 9 篇' : '约 ' + mins + ' 分钟';
+  timeSpan.textContent = pageType === 'specials' ? '共 3 卷 · 10 篇' : '约 ' + mins + ' 分钟';
   railMeta.appendChild(timeSpan);
   railMeta.appendChild(pctSpan);
   rail.insertBefore(railMeta, rTitle.nextSibling);
