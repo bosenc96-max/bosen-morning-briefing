@@ -39,8 +39,10 @@
             var map = window.__ISSUE_CUTOFF_LABELS__ || {};
             /* 模板原文与映射一致时保留原文（零填充格式），不一致以映射为准。 */
             /* [R2-O265] 映射缺失统一降级未标注，不保留未经映射确认的模板原文。 */
+            var _pp = ds.split('-');
+            var _dateMark = Number(_pp[1]) + ' 月 ' + Number(_pp[2]) + ' 日';
             upd.textContent = !map[ds] ? cutoffText(ds)
-              : (origUpd.indexOf(map[ds]) === -1 ? cutoffText(ds) : origUpd);
+              : ((origUpd.indexOf(map[ds]) === -1 || origUpd.indexOf(_dateMark) === -1) ? cutoffText(ds) : origUpd);
             return;
           }
           var p = ds.split('-');

@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-5abb0ea9",
+  "buildVersion": "v6-a-7100a1dd",
   "deployMode": "split-static",
   "totalIssues": 49,
   "issues": [
@@ -1107,7 +1107,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "20d9b5cfc5a329ba1a2721a330b20c294ceba12fecbf7ffe8b878c5e0d5384f1"
+      "sha256": "0d2ab652934ed7ecb3e85196db432783d340032faa29e041940058c48310c0a2"
     },
     {
       "issueId": "040",
@@ -1158,7 +1158,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "f7afc2fb60833e5bee29e4a3eaa891b679b6185c4a315ebd3cea0f0e18b0e0f5"
+      "sha256": "dfb359080471a7888bda41b168113c34794d4d85434e4045c5e16cb94ffb1d80"
     },
     {
       "issueId": "041",
@@ -1260,7 +1260,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "ca3c25e2ef8044073b02ba5d677bed38f365815189e12d3f5f20cb0b329e1e77"
+      "sha256": "d88602db3ce02441061d255f162d35c0c988372abfdc7e086033b808a015b6f2"
     },
     {
       "issueId": "043",
@@ -1311,7 +1311,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "531f3f5f8d668c712d4e56d5015bd34775e98e0273fd780259fa09549d71ef24"
+      "sha256": "47bd85676cb97592a09f70e3946e124e8250b1b8652b0fd92db5ac06d0ee97db"
     },
     {
       "issueId": "044",
@@ -1413,7 +1413,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "d65af97f62fa48ec072cd973baec3820d4b6c969b966ddbad8b8a8ace1d58405"
+      "sha256": "88ac60ad53d8e21794d3ed0e845bfb4ffedaaafd03604493cb6ab822b1eeb931"
     },
     {
       "issueId": "046",
@@ -1464,7 +1464,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "40516928140271ffe752381d218f5883e9c2954dd85a508e9808422f5bcfe35f"
+      "sha256": "08d9620266e68e0b85e1b99d616a74fe3d81e3bb432943c420e9c32ffbc20560"
     },
     {
       "issueId": "047",
@@ -1515,7 +1515,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "3d0ad018936e0d004de4ef93e89a24a8995c5af8601ed11bda9177b14f92de54"
+      "sha256": "9812bced868588a048623d13b6c62c1c3f57f78f0304dccf847bd19482ef8261"
     },
     {
       "issueId": "048",
@@ -1566,7 +1566,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "8cf903173d12267b96c184f430b52877d899d0a176dfcb24f16f11a8832839bf"
+      "sha256": "6e099732c403ea7b79c33573f94060450752ba888531f250fb0ee45aad27b35d"
     },
     {
       "issueId": "049",
@@ -1644,7 +1644,7 @@
         "anime",
         "flashnews"
       ],
-      "sha256": "188e489486212f06087bde04fe1a4252abe2b4afec8981201d70acd02de556fa"
+      "sha256": "018adeb8a3dfb829b3670b97d290689f66a5e802dea089748131109f8a8b69cc"
     },
     {
       "issueId": "020",
@@ -2928,7 +2928,7 @@
         "brk-2026-11-04-us-midterms",
         "brk-2026-11-03-pboc-fx-reserve"
       ],
-      "sha256": "f5f3ee6bd8d09effce68dc5b3058193cf0816bdf2e8741cb0a95293989bd3c68"
+      "sha256": "08cccd16c0843621810d44c97bfbe21be1f6c86a0be004e587f4a467b14e2f4f"
     },
     {
       "moduleId": "anime",
@@ -2966,7 +2966,7 @@
       "anchors": [
         "view-about"
       ],
-      "sha256": "2845d2dec79c4c8bb26ea4e35b7140c8a52e7708ccb662da82b78c23c863d709"
+      "sha256": "5278f965d8d33586781c022914758611e0771148dcc5499f14ab0db00529b44a"
     }
   ]
 }
