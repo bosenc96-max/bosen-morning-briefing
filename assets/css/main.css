@@ -7870,10 +7870,10 @@ html.dark .amd-play { background: #b93b2a; color: #ffffff; }
         background: var(--surface-2); white-space: nowrap;
       }
       .planet-table tbody tr:last-child td { border-bottom: none; }
-      .planet-table th:nth-child(1), .planet-table td:nth-child(1) { width: 18%; }
-      .planet-table th:nth-child(2), .planet-table td:nth-child(2) { width: 18%; }
+      .planet-table th:nth-child(1), .planet-table td:nth-child(1) { width: 16%; }
+      .planet-table th:nth-child(2), .planet-table td:nth-child(2) { width: 25%; }
       .planet-table th:nth-child(3), .planet-table td:nth-child(3) { width: 20%; }
-      .planet-table th:nth-child(4), .planet-table td:nth-child(4) { width: 44%; }
+      .planet-table th:nth-child(4), .planet-table td:nth-child(4) { width: 39%; }
       .planet-table .planet-name { font-weight: 700; color: var(--ink); white-space: nowrap; }
       .planet-table .planet-mag { font-family: var(--mono); color: var(--ink); white-space: nowrap; }
       .planet-note { font-size: 13.5px; line-height: 1.85; color: var(--ink-2); margin: 0 0 6px; }

@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-8c3b628d",
+  "buildVersion": "v6-a-82afe25c",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 49,
@@ -14,15 +14,15 @@
       "path": "index.html",
       "lines": 1596,
       "bytes": 194532,
-      "md5": "5ce58945f3ac0f46266511f0a5c5dfc7",
-      "sha256": "7f0e5cc39ad4511dfd80286dca7ee98a1286ea1c5664611a89bf6b0b86fa3e12"
+      "md5": "9ab2f47e02d5b767957140a2b504cdd2",
+      "sha256": "e753f37ad0789810933c6e2003cab701fe0bd915fcb26671b637cdd33590bd79"
     },
     {
       "path": "feed.xml",
       "lines": 360,
       "bytes": 43416,
-      "md5": "197d14ad12abeb7a768f4f56e8046312",
-      "sha256": "94cd42d37792b88f668820310911937bb1a36ca6f309f17a1fff2b2e134a8d0c"
+      "md5": "99a2837ffc0fd80503c0240d4b4a8c5d",
+      "sha256": "2dcafe5d921f01789187daa7a63b8112be8c66b5f190b84fd574aeb98a827d55"
     },
     {
       "path": "sitemap.xml",
@@ -42,8 +42,8 @@
       "path": "assets/css/main.css",
       "lines": 7963,
       "bytes": 277005,
-      "md5": "f2d44e30d84c5dec15f1ecbd6eb41912",
-      "sha256": "a15ed7e65f0b95c661ac816b4f449002b98811d8a3abf0d7ba54060f1f015b2c"
+      "md5": "48b93e62a3d7106d5f80a74047e9069c",
+      "sha256": "5eb0148f44af499885d2f36b734381fe41c28f55921d079f51477187332c4683"
     },
     {
       "path": "assets/css/flcalc.css",
@@ -231,43 +231,43 @@
       "path": "assets/js/app.js",
       "lines": 8243,
       "bytes": 428129,
-      "md5": "590185af04ba824a64525902ee3043b2",
-      "sha256": "3455d83003560d97379b1d2fa9e30e2267a86c529ba2ad91681b7c2aafa25aad"
+      "md5": "c76b12ad68a6b517466d7d49f543bf26",
+      "sha256": "1ec23f06d201c8115802749e4e384b02bd05129f1cc5692708adf724840c1fa8"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4746,
       "bytes": 260017,
-      "md5": "320833b5e4a2016f5967e5849b62c3eb",
-      "sha256": "dc7f408e93f25f49a07bf3542fa1694a19640f0766b230dc8bbd3b7ba7a4de47"
+      "md5": "eb03a2b7b3c8690df811e33b2759abd0",
+      "sha256": "6b4bed6711c8a709668cf4660ea74318b1d8eb6d6bf510ea493371fe68b856c6"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 2972,
       "bytes": 68736,
-      "md5": "1662748f8e1fdecc1ed453cc6561697b",
-      "sha256": "efcb4bc472fa7bf9dc77c404e24881e96d96c11dcc84ce2f3cc2e6aeadc5cf7a"
+      "md5": "f7a291a5b422cb6d8a09334db785cc19",
+      "sha256": "032575e7a939920f6f93a345fb4b567241b6aa71c3d9369f706b106a506b8631"
     },
     {
       "path": "data/search-index.json",
       "lines": 24776,
-      "bytes": 3841717,
-      "md5": "bf72b0a15be4ed8db674733dcb7bcac1",
-      "sha256": "326bf3a55694959d9c7042aab85a1e72b5b1a66e1c166b5039d7579a0ea3b277"
+      "bytes": 3841709,
+      "md5": "4aa64ba45150f565e0e89d28d5d2edff",
+      "sha256": "6afaeeef01d4264cf23ce5a9f9d3518559cdcabca9a71927327c543dde84e7f2"
     },
     {
       "path": "data/collections.json",
       "lines": 4038,
       "bytes": 160017,
-      "md5": "666e53356cca89848b261c382392d410",
-      "sha256": "7f9cbeef30863dbe7f3d0795aab5214e908c2f4419c659c50bb5d2745d3eeb76"
+      "md5": "4c5ccb08d64a6a1bce5ea3460b8e5f58",
+      "sha256": "40980613b465212d71fd881df88abc16ca1cfb83ccf82425d83dbcbc36eb41c2"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 258,
       "bytes": 10514,
-      "md5": "7fd88ea838293f342337b483277b6ce3",
-      "sha256": "bcfde4ce690065a9f8dae259e0ba2adf9ec84b7cfc6c79c133ac1904bd2192a7"
+      "md5": "eb447a8732f4c2ec65330245efbc089f",
+      "sha256": "9ff4e4bfeb717d0b0ca97dd4fef67b3be057ac129c477831835e726a1682220b"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -671,9 +671,9 @@
     {
       "path": "data/extras/breaking.html",
       "lines": 633,
-      "bytes": 147592,
-      "md5": "27983e83a841f5c3cf82feb8765e9302",
-      "sha256": "d42bccdab6d8f63cd3a9e24ae7cafad934c35c5e93d9240d9722d1240c666587"
+      "bytes": 147651,
+      "md5": "c68c7e163a4e6a6a70d346920b00674d",
+      "sha256": "8da9e884023d680011bf630f83b1b6bbdb7ffde643086f5a4d48d4bc6f655dc7"
     },
     {
       "path": "data/extras/anime.html",
