@@ -358,8 +358,8 @@
           var loMissing = /(?:当日|今日|夜间)?最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
                           /最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(tempText);
           var bothMissing = /(?:气温|温度)[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText + ' ' + tempText);
-          var wxSide = '(约\s*)?([+\-−]?\d+(?:\.\d+)?)(?:\s*至\s*([+\-−]?\d+(?:\.\d+)?))?\s*°\s*C?';
-          var m = tempText.match(new RegExp(wxSide + '\s*\/\s*' + wxSide, 'i'));
+          var wxSide = '(约\\s*)?([+\\-−]?\\d+(?:\\.\\d+)?)(?:\\s*至\\s*([+\\-−]?\\d+(?:\\.\\d+)?))?\\s*°\\s*C?';
+          var m = tempText.match(new RegExp(wxSide + '\\s*/\\s*' + wxSide, 'i'));
           var lo = null, hi = null, loApprox = false, hiApprox = false;
           if (m) {
             var vals = [m[2], m[3], m[5], m[6]].filter(Boolean).map(function (v) {

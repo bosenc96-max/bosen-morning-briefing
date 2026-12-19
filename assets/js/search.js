@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-2c9c992b";
+window.__SEARCH_JS_VERSION__ = "v6-a-8c3b628d";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1817,8 +1817,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-2c9c992b";
           var loMissing = /(?:当日|今日|夜间)?最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
                           /最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(tempText);
           var bothMissing = /(?:气温|温度)[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText + ' ' + tempText);
-          var wxSide = '(约\s*)?([+\-−]?\d+(?:\.\d+)?)(?:\s*至\s*([+\-−]?\d+(?:\.\d+)?))?\s*°\s*C?';
-          var m = tempText.match(new RegExp(wxSide + '\s*\/\s*' + wxSide, 'i'));
+          var wxSide = '(约\\s*)?([+\\-−]?\\d+(?:\\.\\d+)?)(?:\\s*至\\s*([+\\-−]?\\d+(?:\\.\\d+)?))?\\s*°\\s*C?';
+          var m = tempText.match(new RegExp(wxSide + '\\s*/\\s*' + wxSide, 'i'));
           var lo = null, hi = null, loApprox = false, hiApprox = false;
           if (m) {
             var vals = [m[2], m[3], m[5], m[6]].filter(Boolean).map(function (v) {
