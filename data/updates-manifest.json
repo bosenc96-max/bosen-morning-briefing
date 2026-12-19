@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-7100a1dd",
+  "buildVersion": "v6-a-614b0213",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
@@ -223,7 +223,7 @@
     {
       "id": "special-nvidia-v1",
       "type": "special",
-      "title": "黄仁勋辞职又复职：英伟达二十七天风暴全记录",
+      "title": "黄仁勋辞职又复职：英伟达三十八天风暴全记录",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/nvidia.html",
       "publishedAt": "2026-11-12T22:29:00+08:00",
       "updatedAt": "2026-12-09",

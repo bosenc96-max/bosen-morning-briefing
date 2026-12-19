@@ -250,7 +250,7 @@
     { num: '特7', name: 'Codex 实战教程', sub: '教程手册', href: 'tutorial-codex.html', active: /tutorial-codex/i.test(file) },
     { num: '特8', name: '京都动画特刊：从一道工序开始', sub: '事件深读', href: 'kyoani.html', active: pageType === 'kyoani' },
     { num: '特9', name: '会宁 5.8 级地震深度解读', sub: '事件深读', href: 'huining.html', active: pageType === 'huining' },
-    { num: '特10', name: '英伟达二十七天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
+    { num: '特10', name: '英伟达三十八天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
     { num: '档', name: '追番档案', sub: '统计与精选', href: 'anime-archive.html', active: pageType === 'anime' }
   ]));
 
