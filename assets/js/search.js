@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-614b0213";
+window.__SEARCH_JS_VERSION__ = "v6-a-2c9c992b";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1817,14 +1817,17 @@ window.__SEARCH_JS_VERSION__ = "v6-a-614b0213";
           var loMissing = /(?:当日|今日|夜间)?最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
                           /最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(tempText);
           var bothMissing = /(?:气温|温度)[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText + ' ' + tempText);
-          var m = tempText.match(/(约\s*)?([+\-−]?\d+(?:\.\d+)?)\s*°\s*C?\s*\/\s*(约\s*)?([+\-−]?\d+(?:\.\d+)?)\s*°\s*C?/i);
+          var wxSide = '(约\s*)?([+\-−]?\d+(?:\.\d+)?)(?:\s*至\s*([+\-−]?\d+(?:\.\d+)?))?\s*°\s*C?';
+          var m = tempText.match(new RegExp(wxSide + '\s*\/\s*' + wxSide, 'i'));
           var lo = null, hi = null, loApprox = false, hiApprox = false;
           if (m) {
-            var a = parseFloat(m[2].replace('−', '-'));
-            var b = parseFloat(m[4].replace('−', '-'));
-            if (isFinite(a) && isFinite(b)) {
-              if (a <= b) { lo = a; hi = b; loApprox = !!m[1]; hiApprox = !!m[3]; }
-              else { lo = b; hi = a; loApprox = !!m[3]; hiApprox = !!m[1]; }
+            var vals = [m[2], m[3], m[5], m[6]].filter(Boolean).map(function (v) {
+              return parseFloat(v.replace('−', '-'));
+            }).filter(isFinite);
+            if (vals.length >= 2) {
+              lo = Math.min.apply(null, vals);
+              hi = Math.max.apply(null, vals);
+              loApprox = hiApprox = !!(m[1] || m[3] || m[4] || m[6]);
             }
           }
           if (bothMissing || hiMissing || loMissing || lo === null || hi === null) {

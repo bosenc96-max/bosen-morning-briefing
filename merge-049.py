@@ -246,11 +246,20 @@ def quote_html(body):
         if m2:
             poem_ps = [m2.group(1), m2.group(2)] + poem_ps[1:]
     poem = "\n".join(
-        (f'<p class="ttl">{inline(p)}</p>' if i == 0 else f"<p>{inline(p)}</p>")
+        (title_body_html(p) if i == 0 else f"<p>{inline(p)}</p>")
         for i, p in enumerate(poem_ps))
     return ('<div class="literary-pair"><div class="quote-card"><span class="card-kicker">清言</span>'
             + q_html + '</div><div class="sub-poem poem-card"><span class="card-kicker">一诗</span>'
             + poem + "</div></div>")
+
+
+def title_body_html(p):
+    """Title-only .ttl guard (2026-12-19): a long first paragraph is split
+    after its first sentence; the rest is regular body text, never all bold."""
+    if len(p) > 60 and "。" in p:
+        head, body = p.split("。", 1)
+        return f'<p class="ttl">{inline(head + "。")}</p><p class="ttl-body">{inline(body)}</p>'
+    return f'<p class="ttl">{inline(p)}</p>'
 
 def ai_html(body):
     subs = subsections(body)
@@ -260,7 +269,7 @@ def ai_html(body):
         ps = paras(b)
         inner = [f"<h3>{inline(h)}</h3>"]
         for i, p in enumerate(ps):
-            inner.append(f'<p class="ttl">{inline(p)}</p>' if i == 0 else f"<p>{inline(p)}</p>")
+            inner.append(title_body_html(p) if i == 0 else f"<p>{inline(p)}</p>")
         agent = '<div class="sub-agent">' + "\n".join(inner) + "</div>"
     return f'<div class="learn"><p class="ttl">{inline(first)}</p>\n{agent}\n</div>'
 
