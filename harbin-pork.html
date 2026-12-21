@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="article:published_time" content="2026-12-21T09:00:00+08:00">
+<meta name="article:modified_time" content="2026-12-21">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>合格证下的残猪：哈尔滨濒死猪肉产业链全记录｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="哈尔滨濒死猪肉深度特刊：残猪源头、假耳标、两家定点屠宰企业、智慧龙牧异常、917.4吨口径、九天问责、成因与辽宁风险。雨梦 · 朝间读物特刊。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    </style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/huining.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="合格证下的残猪：哈尔滨濒死猪肉产业链全记录｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="会宁 5.8 级地震深度特刊：成因、房屋为何塌、伤亡救援数字如何核出、余震与安置。雨梦 · 朝间读物特刊。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/huining.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="合格证下的残猪：哈尔滨濒死猪肉产业链全记录｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="会宁 5.8 级地震深度特刊：成因、房屋为何塌、伤亡救援数字如何核出、余震与安置。雨梦 · 朝间读物特刊。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=712d73ab">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+<style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style><main class="feat"><article class="brk-item" id="harbin-pork-special">
+<span class="brk-badge">特刊 · 大事件深度解读</span>
+<h1 class="brk-title">合格证下的残猪：哈尔滨濒死猪肉产业链全记录</h1>
+<p class="brk-time">首发 2026 年 12 月 21 日 · 数据截至 12 月 21 日上午，官方后续发布为准 · 撰写 Lemon（muse）｜交叉核校 DeepSeek</p>
+<p class="brk-body">2026年12月11日，澎湃新闻影子调查队发布三个月暗访的成果：哈尔滨两家生猪定点屠宰企业涉嫌收购、屠宰、销售濒死病猪，问题肉附着肉品品质检验合格证，销往哈尔滨本地、吉林和山东。九天后，黑龙江省委、省政府提级调查，公安机关对60名涉案人员采取刑事强制措施，检察机关批准逮捕15人，省纪委监委立案审查调查并对5人采取留置措施（<a href="http://www.news.cn/20261220/974655a58d7d458f9bde51ecb17bdb93/c.html" target="_blank" rel="noopener noreferrer">新华网</a>、<a href="https://www.jiemian.com/article/15467606.html" target="_blank" rel="noopener noreferrer">界面新闻</a>）。</p>
+<p class="brk-body">截至2026年12月21日上午，这是公开信息的全貌。先说证据等级：产业链细节主要来自澎湃一家暗访（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>（需翻墙）），官方通报只确认处置动作，未点名企业、未公布问题肉数量与逐批流向。本文产业链细节标注为暗访记录，不写成官方查实；官方动作以通报原文或多家一致转述为准；查不到的集中列文末，不拿推测填。</p>
+<p class="brk-body">本文查清了源头价格、窝点与假耳标、两家企业背景、平台四项异常、917.4吨的统计口径、山东三家核实进度、九天监管原话、60/15/5的区别、成因证据链、历史对照与辽宁风险分级。没有查清的同样明确：问题肉有多少、官方检疫证明开没开谁开的、驻场兽医在不在岗、封存召回多少公斤、吉林下游是哪几家、华康的肉卖给了谁。</p>
+<h2 class="brk-title" id="harbin-1">一、暗访：三个月跟出一条链</h2>
+<p class="brk-body">澎湃影子调查队12月11日发布《影子暗访｜追踪濒死病猪宰销产业链》上下篇，记者夏如初、祝江、赵光年，视频15分30秒（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://global.hk01.com/热爆话题/60421113/哈尔滨惊爆病死猪产业链-屠宰场夜宰巨瘤濒死猪-当局已查封追责" target="_blank" rel="noopener noreferrer">香港01</a>（需翻墙））。起点是2026年9月巴彦县一辆可疑运猪车，追踪到呼兰区定点屠宰厂哈尔滨福润食品有限公司，三个月蹲守发现小货车长期收购濒死病猪送入福润宰杀。转述有三个多月之说，以原文三个月为准，起始日期未披露。</p>
+<p class="brk-body">暗访方法有四层：外部蹲守跟车，点位包括建华村东南废弃养殖场、华康及其500米外无牌收猪点、福润厂门口村道、呼兰中心市场77号猪下水批发档口，最远跟一辆冷链车走了1700多公里到山东临沂；取得福润屠宰区近三个月刺杀放血和检验检疫环节监控视频，取得方式原文未说明，本文不猜测；查阅智慧龙牧平台记录；实物取证，10月中旬在窝点取得多个粉色耳标，输入中国动物疫病预防控制中心系统显示未使用，11月在呼兰中心市场两次购买猪肝、猪肺、沙肝送第三方检测，一批次检出二类动物疫病猪繁殖与呼吸综合征病毒核酸，俗称蓝耳病（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。边界须保留：核酸阳性不等于分离到活病毒，检测机构与报告编号未公布，样本来自市场档口，不能直接证明出自福润或华康。</p>
+<p class="brk-body">报道后澎湃原文及视频一度被删除：转载页编辑注称12月14日前后官网和微信被404，其后官网恢复、时间不详，微信仍不可见；德国之声经星洲日报亦称原文视频被删除（<a href="https://www.sinchew.com.my/news/20261218/international/8209585" target="_blank" rel="noopener noreferrer">星洲日报</a>（需翻墙）、<a href="https://www.zaobao.com.sg/news/china/story20261216-10163683" target="_blank" rel="noopener noreferrer">联合早报</a>（需翻墙））。12月15日《新华日报》四问发布不久也被删除（<a href="https://www.zaobao.com.sg/news/china/story20261216-10161514" target="_blank" rel="noopener noreferrer">联合早报</a>）。删稿原因无官方说明，施压是舆论推测，本文只记删除与部分恢复事实。</p>
+<h2 class="brk-title" id="harbin-2">二、源头：残猪从哪来</h2>
+<p class="brk-body">源头在巴彦县兴隆镇及周边：单层小货车以建华村东南废弃养殖场为据点，穿梭榆树、红光、山后等方圆40公里村屯接收濒死病猪，当地称残猪；福润单层车覆盖长岭镇周边，双层车覆盖绥化、巴彦等地（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。绥化方向只有一句范围，残猪是否全来自散养户、有无规模场参与，官方未公布养殖户数量名单。</p>
+<p class="brk-body">养殖户为什么卖：红光乡多名养殖户没买生猪保险，化名赵冉养猪十余年称从未买过、当地一直没有组织；病猪须赶紧处理否则传染快，个人不能直卖，全由猪伢子低价收走，打个电话就来（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://news.ifeng.com/c/8ysE7Pq9wIU" target="_blank" rel="noopener noreferrer">凤凰网</a>）。养殖户称近一年残猪车管得严、抓到罚款数万元或拘留，但利润大屯里都有小车拉——口述无处罚案例文号，不当执法数据。</p>
+<p class="brk-body">价格是发动机：残猪三四十斤1元一斤、百来斤约2元、两三百斤最多3元，小的死的不要钱也拉走（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。正常价农业农村部监测2026年9月全国生猪均价5.71元一斤，即每公斤11.42元可独立核对（<a href="https://3g.k.sohu.com/t/n1066770451?serialId=90cbcb86876fced63d4ade3a70b0e013&amp;showType=&amp;&amp;display=" target="_blank" rel="noopener noreferrer">央视网消息转述</a>）；东北更低，9月30日10.64元一公斤（<a href="https://price.mofcom.gov.cn/article/yjzx/hyzx/nyls/202610/65351.html" target="_blank" rel="noopener noreferrer">商务部价格网</a>）。重算残猪为正常价17.5%、35.0%、52.5%，200斤猪健康约1142元、残猪600元，100斤健康571元、残猪200元。5.71元是全国均价非当地价，小猪正常单价通常高于育肥猪全国均价，此处百分比为量级示意、实际价差可能更大，200斤与100斤的绝对金额对比不受此偏差影响。</p>
+<p class="brk-body">合规的另一条路是什么价？无害化处理补助按谁处理补给谁补给处理实施者，不是养殖户的损失赔偿，黑龙江2015年实施意见即是这一原则（<a href="https://www.hlj.gov.cn/hlj/c108373/201506/c00_31183397.shtml" target="_blank" rel="noopener noreferrer">黑龙江省政府</a>）；全国量级每头几十元，辽宁2026年方案50元与80元两档（<a href="https://nync.ln.gov.cn/nync/index/zwgk/zszdgkwj/2026090408585153091/" target="_blank" rel="noopener noreferrer">辽宁省农业农村厅</a>），湖北70元与55元两档（<a href="http://nyt.hubei.gov.cn/zfxxgk/zc_GK2020/qtzdgkwj_GK2020/tz/202512/t20251218_5837052.shtml" target="_blank" rel="noopener noreferrer">湖北省农业农村厅</a>）。黑龙江2026年标准凤凰网引述为70元与45元并指出不等于养殖户直接领到（<a href="https://news.ifeng.com/c/8ysE7Pq9wIU" target="_blank" rel="noopener noreferrer">凤凰网</a>），但官方原文我们未能查到，另有自媒体称80元与之冲突，本文只写每头几十元量级。推断：一头200斤病猪卖贩子约600元现金即时到账，走无害化处理养殖户得0元量级还要走流程，对无保险散户卖残猪是止损，激励错配在源头成立。巴彦散户参保率无公开数据，不能外推全县；保险通道存在，育肥猪保险各级财政按保费80%补贴（<a href="https://hlcoop.hlj.gov.cn/zwgk/gk-45092.html" target="_blank" rel="noopener noreferrer">黑龙江省供销合作社联合社转述</a>），但受访散户未参保。</p>
+<h2 class="brk-title" id="harbin-3">三、分流窝点与假耳标</h2>
+<p class="brk-body">据澎湃暗访，猪贩子这一环的骨架可概括为：一些猪伢子从养殖户手中低价收走病死猪，少量多次地运至黑窝点，过秤后，直接送入当地定点屠宰企业哈尔滨华康肉制品加工有限责任公司，或打上未经登记激活的假耳标，装入大货车统一运输至福润食品（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。清晨车辆四散收购，单层小车一次拉两三头大猪或八九头小猪；记者蹲守期间记下进出窝点的二十多个车牌号。</p>
+<p class="brk-body">窝点在建华村东南、兴隆支线与人民大街交界，背靠公路面朝水塘无牌、房檐有摄像头。问题猪过秤分流：奄奄一息的送约4公里外华康，其余打假耳标拖进双层车下层围笼、围板遮挡，下午约两点发车约60公里送福润，几乎每天如此；分工有人赶猪有人打标，主力车黑A尾号2Z7几乎每天两点一线，9月23日三头倒地残猪被拖进下层、记者跟60公里至福润（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://global.hk01.com/热爆话题/60421113/哈尔滨惊爆病死猪产业链-屠宰场夜宰巨瘤濒死猪-当局已查封追责" target="_blank" rel="noopener noreferrer">香港01</a>）。9月16日一车两头未戴耳标，一头躺污水流脓爬蚊蝇、一头无法动弹，送入华康后空车返回。</p>
+<p class="brk-body">耳标制度：一畜一标编码唯一，15位数字加条码，猪种类代码1，省级疫控机构统一采购逐级供应，生产企业不得向省级机构以外提供；养殖者申领、新生30天内加施左耳中部，产地检疫查验标识、无标识不得出证，屠宰前查验登记、屠宰时回收销毁不得重复使用（<a href="https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/200803/t20080304_781192.html" target="_blank" rel="noopener noreferrer">畜禽标识和养殖档案管理办法</a>），正轨耳标免费。兴隆镇养殖户称残猪出栏不打耳标、全由猪伢子处理。</p>
+<p class="brk-body">记者将窝点取得的粉色耳标编码输入中国动物疫病预防控制中心系统，页面显示未使用、查不到信息（查询时间与复现情况未披露）（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）；新华日报概括为扫码未使用、入场照单全收（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>）。未使用不等于已证明私刻，也可能是真标未激活或流出未入库；来源渠道价格数量零披露，是链上空白。其他案件证实网购定制渠道存在：新疆疏附定制伪造羊耳标3500枚收缴3497枚罚款7000元（<a href="https://cj.gov.cn/p126/xzzf/20260915/595390.html" target="_blank" rel="noopener noreferrer">新疆农业农村厅典型案例</a>），贵州盘州网购猪耳标用于申报检疫被扫码确认伪造（<a href="https://www.163.com/dy/article/KO2I0IL20514EAHV.html" target="_blank" rel="noopener noreferrer">盘州案例转述</a>），但本案是否网购无证据不套用。</p>
+<p class="brk-body">华康厂外不到500米有无牌收猪点，当地人称每天大量小猪车卸货、残的啥样都有死的也有，兴隆镇还有很多隐蔽收猪点。10月18日一头难以走路的猪被推踢进彩钢瓦房、另一头一动不动被绳拖进去，该车又在收猪点赶十几头送入华康，另一遮布小车司机电棍电击匍匐大猪（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。</p>
+<p class="brk-body">中间人的声音基本缺席：澎湃直接引语来自养殖户、匿名从业人员、检测机构工作人员和中科院动物研究所研究员何宏轩，猪贩子、窝点经营者、两家企业老板均无直接引语。蓝鲸新闻12月11日致电福润、华康、临沂宝利均未接通（<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>）；上游新闻12月18日多次拨打福润登记电话始终关机，厂外有人值守、不许靠近拍摄（<a href="https://www.sohu.com/a/1116764216_120388781" target="_blank" rel="noopener noreferrer">上游新闻</a>）。贩子卖给屠宰场的价格与结算方式未查到，贩子利润算不出来；只有一个个案口述称病猪约2元一斤卖给猪贩、猪贩再以3元或4元转售（<a href="https://news.tvbs.com.tw/world/4067174" target="_blank" rel="noopener noreferrer">TVBS转述</a>（需翻墙）），不是全行情。</p>
+<h2 class="brk-title" id="harbin-4">四、两家定点屠宰企业</h2>
+<p class="brk-body">哈尔滨福润食品有限公司在呼兰区长岭镇，2016年成立，牲畜屠宰、肉类批发零售、食品经营，主营白条及猪头猪手猪大肠等，注册资金2000万元，法人韩学彬，韩学福韩学彬共同持股（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://cj.sina.com.cn/articles/view/3815062128/e3653a7000101qyhr" target="_blank" rel="noopener noreferrer">投资时报引天眼查</a>、<a href="https://www.sohu.com/a/1116764216_120388781" target="_blank" rel="noopener noreferrer">上游新闻</a>）。据澎湃报道，福润2026年3月入选哈尔滨市新认定农业产业化重点龙头企业15家名单，距曝光9个月；名单原文未定位，认定程序与事发后是否撤销未公布。聚合信息称现存环保处罚、双随机此前未发现问题，处罚时间文号金额事由无原文。自媒体产能面积劳模说法矛盾无一手原文，不采用。</p>
+<p class="brk-body">哈尔滨华康肉制品加工有限责任公司位于巴彦县兴隆镇中兴村南门外，成立于2007年，法定代表人李文成，自然人独资，注册资本现60万元，经营畜禽肉制品加工、冷冻等，拥有华康嘉誉等商标，持有速冻食品生产许可证（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>）。2023年2月法人由段志军变更为李文成、股东变更为李文成一人，2023年4月注册资本由3000万元变更为60万元（<a href="https://cxdata.caixin.com/companies/202325971/basicinfo" target="_blank" rel="noopener noreferrer">财新数据聚合页</a>）。2024年2月黑龙江日报环评公示称华康年屠宰加工16万头生猪扩建项目开展环评（<a href="http://epaper.hljnews.cn/hljrb/pc/att/202402/05/a4503c3e-d4e5-42cb-9b86-de7a8f743cb0.pdf" target="_blank" rel="noopener noreferrer">黑龙江日报环评公示</a>），这是项目规模、不等于实际产量，是否建成投产未查清。华康2020年冰鲜猪肝抽检不合格，2025年5月因经营动物产品未附检疫标志被天津市蓟州区农业农村委员会罚款1.01万元，处罚决定书与抽检公告原文未查到，金额为媒体转述聚合数据。李文成背景与接手原因无公开可靠来源，本文不猜测。</p>
+<p class="brk-body">两家都是生猪定点屠宰企业，这一点的制度含义在后文成因一节展开。定点资质证书编号、核发机关、有效期，我们未能查到一手名单，定点身份目前依据澎湃与多家媒体一致表述。事发前针对两家宰销残猪的公开举报记录，公开渠道未查到；这只能写成未查到，不能写成从未有人举报，举报渠道的内部记录不在公开范围。</p>
+<p class="brk-body">福润双时段运转：清晨至中午大车正常猪精神充沛，下午小货车猪消瘦大小悬殊、不乏三四十斤小猪、卧地不起皮肤紫红红斑肿胀；10月15日下午40分钟三辆双层车卸数十头病猪，几头走路困难一头拖进猪栏。每天最早16时30分宰当天问题猪，有时到23时多（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。</p>
+<p class="brk-body">监控画面：刺杀放血环节大量猪瘦得皮包骨，刺颈后几乎不挣扎、很少流血，一头猪腹部鼓起比篮球还大的肉瘤；9月16日19时50分连续刺杀18头只有1头挣扎，10月17日19时49分连续刺杀16头小猪出血少、2头明显僵硬、工人不刺杀就放行。检验检疫环节胴体紫红、成片红斑、表皮发黄或大片发黑、内膛肉骨模糊疑似腐败溃烂、腿腹红得发黑布满疮痂；肉瘤腺体割下丢一旁，猪脂丢进扁筐封袋拉走或丢进水池与分割区猪脂混合装箱。行业人士称病况很少见、应禁止流入市场，具体病因需化验；问题下水未隔离易污染其他产品（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。画面症状不能确诊病种，除市场样本蓝耳病核酸外无病原学结论。暗访三个月记者未见问题猪被拦下、退回或隔离，这是观察范围内的表述，不是全厂全时段结论。</p>
+<h2 class="brk-title" id="harbin-5">五、合格证与智慧龙牧：三道关为何没拦住</h2>
+<p class="brk-body">先分清两道证：动物检疫证明是官方证，官方兽医检疫后出具盖章负责（<a href="https://nyncw.sh.gov.cn/ncpaqgjxgfl/20230113/edd9a0aed7fe40a686d0bbd6e36b9d81.html" target="_blank" rel="noopener noreferrer">动物检疫管理办法</a>）；肉品品质检验合格证是企业证，企业检验人员宰后检验合格出具盖验讫章，条例第十五条（<a href="https://www.gov.cn/gongbao/content/2021/content_5629603.htm" target="_blank" rel="noopener noreferrer">生猪屠宰管理条例</a>）。本案被点名、平台可查的是企业证，暗访三个月内所见上报肉品均附有品质合格证（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。官方检疫证明开没开谁开开给哪批，通报暗访均未披露，不写检疫证已证实伪造，只能写官方检疫关公开信息无交代。持检疫证上市等转述不准确。</p>
+<p class="brk-body">制度文本的关口共六道：耳标（见第三节）；产地检疫，提前3天申报，官方兽医查档案、强制免疫、标识相符、临床健康，合格才出证（<a href="https://nyncw.sh.gov.cn/ncpaqgjxgfl/20230113/edd9a0aed7fe40a686d0bbd6e36b9d81.html" target="_blank" rel="noopener noreferrer">动物检疫管理办法</a>）；入场查验，待宰动物须附检疫证明并加施标识，企业须利用信息化手段核实、确保证物相符，查精神外貌呼吸排泄状态，发现伪造变造证明须报告（<a href="https://www.gov.cn/gongbao/content/2021/content_5629603.htm" target="_blank" rel="noopener noreferrer">生猪屠宰管理条例</a>）；宰前提前6小时申报，官方兽医检查健康状况，黑龙江条例规定县级动物卫生监督机构向定点企业派驻官方兽医；同步检疫，驻场官方兽医同步检疫和必要实验室检测，合格才出证盖章，回收进场证明上传系统保存不少于12个月；企业品质检验与出厂，检验人员最少2名、每小时大于300头至少11名，出厂须双合格、双验讫印章、附具证明（<a href="https://www.cvma.org.cn/6849/202309/61881.html" target="_blank" rel="noopener noreferrer">生猪屠宰质量管理规范</a>）。</p>
+<p class="brk-body">失守逐环标级：贩子打未使用耳标送进定点厂是暗访记录；入场查没查证扫没扫标、证明号登记什么、驻场兽医在不在场，暗访未拍通报未披露；同步检疫做没做、官方证明验讫章是否存在无公开证据。只能写结果：带未使用耳标病猪进了定点厂被宰，查证验物、临床检查、报告疑似染疫至少结果上没拦住。驻场兽医人数姓名在岗记录是否涉案，查澎湃界面联合早报央广总局原文均无，是核心未答问题。</p>
+<p class="brk-body">制度变化须交代：旧制产品A跨省B省内，农业农村部2025年8月调整整合为产品证（农牧发〔2025〕8号，本文据地方政府转载文本，农业农村部官网原文未检索到），2026年1月1日启用新版，不再对屠宰分割产品出具检疫证明，纸质证二维码防伪。2026年跨省胴体下游凭什么查验、平台合格证扮演什么角色官方未解释，列缺口不推断无证流通。</p>
+<p class="brk-body">智慧龙牧是黑龙江省动物防疫与检疫数字化平台，澎湃口径为省农业农村厅推出、2026年年初推广、福润存档可追溯到2025年9月。官方文件三件：省政府十四五农业科技规划提出推广应用智慧龙牧APP（<a href="https://www.hlj.gov.cn/hlj/c108411/202201/c00_31182750.shtml" target="_blank" rel="noopener noreferrer">黑龙江省政府</a>）；2026年人工智能加行动方案提出优化升级智慧龙牧APP，提升预报预警、智能防控（<a href="https://www.hlj.gov.cn/hlj/c108372/202602/c00_31915429.shtml" target="_blank" rel="noopener noreferrer">黑龙江省政府</a>）；省农业农村厅、财政厅2026年7月屠宰增量补助方案规定增量参照智慧龙牧系统检疫数据综合比对（<a href="https://www.hlj.gov.cn/hljzqc/c100007/202607/c00_31962941.shtml" target="_blank" rel="noopener noreferrer">黑龙江省政府</a>）——平台不是企业自建台账，其数据被财政补助用作核量依据。宁安市方案显示免疫模块有注册备案、乡镇初审、县级复核流程，但肉品检验模块谁录入谁审核未涉及，不能类推。云智眼视频监控平台是另一套系统，黑龙江日报2026年6月报道420余家企业纳管、在产屠宰场100%纳管，两厂是否在内、调阅记录如何未披露。</p>
+<p class="brk-body">平台异常四项出自澎湃查记录：220天零上报，2026年1月5日至8月13日查不到福润上报、其他时间有合格明细，查不到不等于停产或监管未发现，同期是否屠宰销售未公开；一人签全部证，检验员栏都是闫某阑，不等于全厂一人或亲手逐头检验，身份资质是否在60人内未披露，实际配备未披露不能断言违规配比；两分钟三张证（开证操作时间，非检验时间），10月26日5时26至28分给山东三家各5000公斤合计15000公斤，开证时间不等于检验时间；量级10月上报426.2278万公斤即4262.278吨、日均约137.5吨，含正常猪不是问题肉量；4262.278吨为福润10月平台上报销售量，与917.4吨（8月18日至12月1日发往山东三家的胴体总量）时间范围和统计对象不同，不能相加或直接比较，两个数字均不等于问题肉量。21万头说法转载全文查无且折算不符，不用（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。</p>
+<p class="brk-body">异常为何没人管，公开信息能支撑的结论只有一层：平台宣称预报预警与全链条追溯，220天零上报、同一检验员连签、两分钟三张跨省证都是系统内可见信号，而公开信息中看不到曝光前的核查记录。不能写成平台没有预警功能，也不能写有人故意压下预警——肉品检验模块的录入账号归属、审核层级、预警阈值与处置日志，全部未公开。监管侧已知的动作只有事后处置，见第八节。</p>
+<h2 class="brk-title" id="harbin-6">六、肉去向：917.4吨到底是什么</h2>
+<p class="brk-body">先纠正一个流传很广的口径：山东三家均在山东，吉林是另一条去向。山东三家是临沂宏康食品有限公司、临沂宝利食品有限公司、日照福之源食品有限公司；吉林方向是猪脏器、下水和其他副产品，销往吉林省等地的食品加工厂制成熟食，原文没有给出吉林的城市、企业名、数量、批次；哈尔滨本地是第三条去向；华康的下游整段未披露。917.4吨只统计福润发往山东三家的猪胴体（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>）。</p>
+<p class="brk-body">数字来源：不是官方数字，四个官方文本无任何肉品数量；917.4吨是澎湃查平台交易合格证记录统计，8月18日至12月1日福润向山东三家发出917400公斤胴体，106天自然日平均约8.65吨（非问题肉日均，非实际发货批次平均，批次数未公布）。证据形态是企业上报记录之和，不是查扣称重或下游对账，记录真实完整性官方未公布核验结论。</p>
+<p class="brk-body">没统计的更多：华康全部去向、本地胴体加工厂数量、吉林副产品数量、下水猪脂重量（917.4吨只是胴体）、8月18日前发货（该日向宏康3000公斤是查到起点非开业或问题猪起点，8月14至17日未写）、12月1日后发货（统计截止非停发，12月2至11日未公开）。</p>
+<p class="brk-body">不等于问题肉量四层原因：混批，白天正常猪夜间问题猪出厂混在一起合格证不区分来源，占比无人公布；证肉对应未经核验，两分钟三证与检验装车是否对应未公布，公斤数可能是申报数；记录整额折算，9月26日宝利41600公斤416头正好100公斤一头，像按头乘定额待核验不能断言造假；下游混批加工成什么卖给谁未公开。时间细节：10月26日深夜冷链车次日凌晨装货跟1700多公里入宏康卸货，三证开在26日清晨早于装车，原文未明说对应跟车货，分别陈述不写成同一车。</p>
+<p class="brk-body">临沂宏康在河东区，2004年成立注册资本2000万元法人庞纪中，定点屠宰加工销售一体，主营冻带皮中方五花肘子、品牌颐蒙，2023年入选农业农村部标准化示范单位（<a href="http://cn.chinadaily.com.cn/a/202310/18/WS652fa974a310d5acd876aa29.html" target="_blank" rel="noopener noreferrer">中国日报网</a>、<a href="https://finance.sina.com.cn/tech/roll/2026-12-18/doc-inkeptfi9458784.shtml" target="_blank" rel="noopener noreferrer">时代周报</a>），记者跟车实拍接收福润冷链车。收货单点8月18日3000公斤、10月26日5000公斤证，分户累计未公布无法拆分。历史：2020、2022年抽检不合格；2018至2019年小活头案宏康为主要去向，猪贩买300多头卖给宏康等获刑，宏康无人被追刑责厂方称不知情（<a href="https://finance.sina.com.cn/tech/roll/2026-12-18/doc-inkeptfi9458784.shtml" target="_blank" rel="noopener noreferrer">时代周报</a>），只能写曾卷入不推定本案知情。</p>
+<p class="brk-body">临沂宝利食品有限公司在河东区汤河镇，2017年3月成立，注册资本500万元，经营范围含牲畜屠宰、食品生产、饲料生产、宠物食品及用品批发（<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>、<a href="http://www.hedong.gov.cn/info/11717/159376.htm" target="_blank" rel="noopener noreferrer">临沂市河东区人民政府</a>）。官网热销鸡鸭羊牛鱼类宠物食品，未见猪肉类产品（<a href="http://www.lybaoli.com.cn/page89?product_category=6" target="_blank" rel="noopener noreferrer">临沂宝利官网</a>）；媒体称其为出口备案宠物食品厂、持欧盟与美国FDA认证，源头是企业公开信息转述，未查到海关或欧盟名单原文。收货单点：9月26日41600公斤、416头，10月26日一张5000公斤合格证，累计量未公布；持有山东家旺宠物食品有限公司49%股权（<a href="https://finance.eastmoney.com/a/202612173957287629.html" target="_blank" rel="noopener noreferrer">中国经营报</a>），49%不当然构成控股。9月26日单次41.6吨及历次胴体进入宝利后做宠粮、鲜肉销售还是转售，无官方结论，21世纪经济报道与中国经营报均明确尚无官方结论表明进入宠粮生产环节（<a href="https://finance.eastmoney.com/a/202612153955587262.html" target="_blank" rel="noopener noreferrer">21世纪经济报道</a>）；宝利对媒体电话或挂断或无人接听，未见公开声明。乖宝等宠粮企业声明不含猪肉原料或原料可追溯，是企业声明，不能证明宝利的货没进宠粮。</p>
+<p class="brk-body">日照福之源在莒县，经营生猪收购屠宰加工销售、动物油脂加工，莒县12月12日通报证实一企业与省外涉事企业有供销关系、媒体指认即福之源（<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>、<a href="http://m.legaldaily.com.cn/The_analysis_of_public_opinion/content/2026-12/18/content_9510782.htm" target="_blank" rel="noopener noreferrer">法治网</a>）。只有10月26日5000公斤证，累计去向未公布，信息最少。处罚年份两版本冲突、决定书未找到，不采用日期金额。</p>
+<p class="brk-body">吉林只有方向：副产品进吉林加工厂制酱卤熏烧肉灌熟食，城市企业量品牌范围排查均未知；检索未得吉林官方通报，不能写未行动，只能写截至12月21日未检索到公开通报。自媒体8家作坊等数字无一手来源排除。</p>
+<p class="brk-body">哈尔滨本地胴体进摊位个人卖家加工厂名单数量未公布，副产品进呼兰道里香坊双城加工厂、猪脂进肉灌厂是哪几家未公布（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）。正阳楼三次声明无往来、秋林里道斯称供应商牧原千喜鹤、哈肉联称自宰（<a href="https://finance.eastmoney.com/a/202612173957876015.html" target="_blank" rel="noopener noreferrer">界面新闻</a>），企业单方说法；无官方显示红肠品牌涉事，猪脂进肉灌厂与声明间无逐厂核查结论。商超餐饮食堂名单无公开。</p>
+<p class="brk-body">北京历史流向单列：蓝鲸查北京抽检合格信息，福润曾流入祥云彩旺、林凤御味两批次合格，商户确认卖过白条肉并描述分割卖散客小饭店小单位食堂等（<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>）。历史批次日期与问题时段是否重叠未公布，无证据问题肉进京，北京下游结构不能移用哈尔滨。</p>
+<p class="brk-body">华康下游整段空白：华康接收贩子直接送入的濒死猪，但其产品卖给谁、卖多少、是否跨省，澎湃原文与后续主流报道均未披露，917.4吨不含华康，本地与吉林去向描述的主语也都是福润。这是整条链上最大的空白之一。</p>
+<p class="brk-body">账本对不上：发货量本应等于封存量加已加工加已销售加损耗销毁，问题肉量等于发货中病残批次重量；现有公开数据每一项都是未知数，三家分户量、问题占比、封存公斤数、已加工已售、本地与吉林数量、华康全部、副产品重量全部缺位。账算不清不是算术问题，是公开数据只有一端的一个总数且为媒体统计的平台记录。时间也悬空：平台存档追溯到2025年9月，2026年1月5日至8月13日零上报期间是否生产销售、肉去哪、为何零上报、监管是否预警均未公开，没有上报不等于没有发货；9月之前、12月1日后至查封前问题猪是否持续进厂，只能靠官方倒查台账。</p>
+<h2 class="brk-title" id="harbin-7">七、封存召回与敏感渠道</h2>
+<p class="brk-body">封存公布程度逐项说：12月12日哈尔滨通报控制相关责任人、查封有关现场，未点名企业，未给清单、数量、召回安排（<a href="https://news.ifeng.com/c/8yuleVzkXIY" target="_blank" rel="noopener noreferrer">凤凰网转引通报</a>、<a href="http://m.legaldaily.com.cn/The_analysis_of_public_opinion/content/2026-12/18/content_9510782.htm" target="_blank" rel="noopener noreferrer">法治网</a>）。同日临沂称进驻企业、对库存产品封存抽样检测溯源排查，是唯一明确写出封存库存的官方表述，对象临沂两家，封存多少公斤、哪些批次未公布。莒县通报原文没有封存库存字样，是否封存福之源库存公开文本未明说，二次报道把临沂表述套到莒县须区分。12月17日至20日三个官方文本均无肉品数量与流向清单，12月20日通报只有人的数字、没有一公斤肉的数字。截至12月21日上午，未检索到四地发布封存数量、抽检结果、召回通知、销毁记录或消费者指引的官方文本。</p>
+<p class="brk-body">检测只有记者送检，没有官方结果：记者11月购下水送检出蓝耳病病毒核酸一批次，历史抽检合格记录与问题批次对应关系未建立；临沂称抽样检测，项目样本数结果未公布。抽检合格测的是化学指标，测不出猪生前是否濒死、检疫程序是否真实执行，不能替代来源合法性。已加工已销售已食用数量无公开数字，召回公告未检索到，熟食混批后按批次召回物理上可能已无法对应，此为推断。消费者端无官方退货赔偿健康提示，本文不能替官方给出可以放心吃或全部扔掉的结论，只能列明批次清单未公布、消费者无从对照。</p>
+<p class="brk-body">敏感渠道结论先行：截至12月21日上午各官方通报均未提学校幼儿园医院机关食堂涉入问题批次，无官方确认问题肉进入上述场所；下游与学校链路有公开记录，两者分开写。</p>
+<p class="brk-body">澎湃报道的学校供货链路两条（单源报道，未经官方或独立核实，不能等同于问题批次进入学校）：澎湃称宏康为多地学校食堂提供带皮中方肉等原料、地方高校后勤抽检合格，但学校名单、期间、批次未公布，抽检时间与问题时段是否重叠未公布，不能用于推断问题批次流向；唯一逐项核实的是沂南县，宏康2026年10月通过学校含幼儿园食堂食材定点供货商招标第一环节，沂南县教体局对时代周报称因配送时效虚假承诺10月28日已取消入围资格、并未供货（<a href="https://finance.sina.com.cn/tech/roll/2026-12-18/doc-inkeptfi9458784.shtml" target="_blank" rel="noopener noreferrer">时代周报</a>），属教体局单方说法，其他学校是否供货、问题批次是否进入仍是缺口。取消在10月28日与发货区间重叠，不能推断批次去向。新华日报原话：企业有学校食堂供货记录，不等于问题批次一定进入学校，招投标记录能证明供货链路、不能证明问题肉已端上学生餐桌，必须建立在证据链之上（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>）。自媒体的安徽营养改善计划、福润直供烟草食堂说法未回一手公告核对，只列线索。金华火腿两企业12月13日公告暂停宏康供应商资格并称未签正式合同、未发生采购交付结算（<a href="https://finance.sina.com.cn/tech/roll/2026-12-18/doc-inkeptfi9458784.shtml" target="_blank" rel="noopener noreferrer">时代周报</a>），属企业单方说明。</p>
+<h2 class="brk-title" id="harbin-8">八、监管问责九天</h2>
+<p class="brk-body">12月11日周五澎湃发布，12月12日周六三地市级联合调查组同步启动。哈尔滨通报全文一段：媒体报道后高度重视，立即召开专题会议，成立联合调查组，连夜开展调查取证，现已控制了相关责任人，查封了有关现场，案件正在深入调查中，将根据调查结果依法依规严肃处理（<a href="https://news.ifeng.com/c/8yuleVzkXIY" target="_blank" rel="noopener noreferrer">凤凰网转引</a>、<a href="http://m.legaldaily.com.cn/The_analysis_of_public_opinion/content/2026-12/18/content_9510782.htm" target="_blank" rel="noopener noreferrer">法治网</a>）。未点名企业，未披露人数身份、查封清单、调查组构成；市政府官网原文未能直接取到，经凤凰、界面、法治网逐字转引一致。临沂进驻宏康宝利封存抽检溯源，莒县连夜成立调查组核查福之源，两地官网原文未取到。曝光次日市级自查启动，但通报只有表态无事实细节。</p>
+<p class="brk-body">12月15日新华日报四问：合格证外衣、监管连夜行动、917.4吨流向、早就曝光为何没查出（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>）。该文称917.4吨为问题猪肉口径不准确，第六节已纠正。文章不久被删，胡锡进称外地省级党报如此发声不多见（<a href="https://www.zaobao.com.sg/news/china/story20261216-10161514" target="_blank" rel="noopener noreferrer">联合早报</a>）。</p>
+<p class="brk-body">12月17日周四20时国务院食安办挂牌督办，市场监管总局官网原文：针对媒体反映的哈尔滨屠宰销售濒死猪肉问题，国务院食安办已对该起事件查处挂牌督办，责成黑龙江省彻查违法违规行为，依法严惩重处，严肃追责问责；农业农村部、市场监管总局已组成工作组第一时间赴当地督促指导（<a href="http://www.samr.gov.cn/xw/zj/art/2026/art_882f17f251fd4735bb3e1b0fcf76bcf2.html" target="_blank" rel="noopener noreferrer">市场监管总局</a>、<a href="https://www.zaobao.com.sg/news/china/story20261217-10170653" target="_blank" rel="noopener noreferrer">联合早报</a>）。层级从市级自查升为中央督办、省级承办；距曝光6天，哈尔滨除12日一段通报外无进展披露。挂牌督办改变查办层级与节奏，不是行政处罚也不是最终认定；公开专门办法与时限我们未检索到。先例2025年3月杨铭宇黄焖鸡挂牌督办后约谈三市副市长（<a href="https://news.foodmate.net/2025/03/711703.html" target="_blank" rel="noopener noreferrer">食品伙伴网</a>），本案约谈升格市政府主要负责人、部门增至四家含公安部，严厉程度更高。</p>
+<p class="brk-body">12月18日总局发布会王秋苹重申挂牌与工作组，经凤凰界面转述、实录未检索到（<a href="https://news.ifeng.com/c/8yxVIcU6thH" target="_blank" rel="noopener noreferrer">凤凰网</a>）；同日许勤主持省委常委会部署四个最严、全面排查全链条风险（<a href="https://www.zaobao.com.sg/news/china/story20261219-10177626" target="_blank" rel="noopener noreferrer">联合早报</a>）。人民日报评论17日晚至18日发表日期两说只写17至18日，要点严惩猪贩子查处企业深挖监管漏洞（<a href="https://finance.sina.com.cn/china/2026-12-19/doc-inkerwcs0275358.shtml" target="_blank" rel="noopener noreferrer">华夏时报转载</a>）。省级表态接棒，仍无事实新披露。</p>
+<p class="brk-body">12月19日周六四部门约谈，市场监管总局官网原文：国务院食安办、公安部、农业农村部、市场监管总局约谈哈尔滨市人民政府主要负责人，要求严格落实四个最严要求，切实扛起属地责任，深挖彻查来龙去脉，及时回应社会关切，严惩重处违法犯罪行为，依法依规依纪对所有涉及人员严肃追责问责，举一反三堵塞监管漏洞，食安办会同相关部门全程跟踪督办整改（<a href="https://www.samr.gov.cn/xw/zj/art/2026/art_23f618e2a0df47fcba444e03e883946e.html" target="_blank" rel="noopener noreferrer">市场监管总局</a>）。官方只写主要负责人，不点名不写职务，地点、参加人员、哈尔滨表态未公布，本文不补写姓名。同日黑龙江省召开会议要求省市协同、严惩重处、完善监管机制，主持人与参会范围未公布（<a href="https://www.163.com/news/article/LEJ13AS40001899O.html" target="_blank" rel="noopener noreferrer">网易转述</a>）。公安部加入，定性用语从违法违规变为非法屠宰销售、违法犯罪，属地责任压到市级主官层。制度背景上地方党政领导干部食品安全责任制规定明确主要负责人是第一责任人（<a href="https://faolex.fao.org/docs/pdf/chn214963.pdf" target="_blank" rel="noopener noreferrer">责任制规定文本</a>），但通报未援引该文件，本文分清背景与官方表述。</p>
+<p class="brk-body">12月20日周日黑龙江提级调查：省委、省政府提级调查，公安机关已对涉案人员采取刑事强制措施60人，检察机关已批准逮捕15人，省纪委监委立案审查调查，其中已对5人采取留置措施，将以零容忍态度深挖彻查，无论涉及什么单位、什么人都将一查到底（<a href="https://www.jiemian.com/article/15467606.html" target="_blank" rel="noopener noreferrer">界面新闻引黑龙江日报</a>、<a href="https://www.zaobao.com.sg/news/china/story20261220-10181741" target="_blank" rel="noopener noreferrer">联合早报</a>、<a href="http://www.news.cn/20261220/974655a58d7d458f9bde51ecb17bdb93/c.html" target="_blank" rel="noopener noreferrer">新华网</a>）。省政府、省纪委监委官网原文未检索到，现据三口径一致转述。提级即主持层级由市联合调查组升至省委省政府、纪委监委同步立案，组长构成、与原市级组关系、中央工作组是否并入未公布。约谈次日公布阶段性人数，是曝光9天来第一次具体处置数字，但企业名称、身份、罪名、流向结论仍未公布。截至12月21日上午无更新通报，山东调查结论与吉林处置均无新公布。</p>
+<p class="brk-body">60/15/5分开讲：60刑事强制措施统称含拘传、取保候审、监视居住、拘留、逮捕五种，未拆分不得写被抓关押，取保不在押；15批捕检察批准公安执行，是最严厉的一种强制措施、检方已审查证据；5留置纪委监委立案中采取，监察法针对严重职务违法犯罪及行贿共同犯罪涉案人，留置时间不得超过三个月，特殊情况可延长一次、延长时间不得超过三个月（<a href="https://www.dxaljwjw.gov.cn/content/867.html" target="_blank" rel="noopener noreferrer">监察法文本</a>），身份未公布不得断言全是官员。原文未写其中15人；按强制措施法定种类逻辑推定，15名批捕者应包含在60人内，但官方未明示，不能据此认定60人之外另有15人，也不能认定总人数为75人；5人与60人是否重叠未说明，不相加为65人，总人数未公布。三数是12月20日时点数不等于定罪，批捕不等于判决留置不等于处分。岗位构成未披露。</p>
+<p class="brk-body">企业行政处置已确证只有查封有关现场、控制责任人原话未点名；停产吊销罚款龙头撤销封存召回均未见官方公布，自媒体已查封属加码。先例2016天价鱼问责止步区级（<a href="http://www.xinhuanet.com//politics/2016-03/04/c_128772321.htm" target="_blank" rel="noopener noreferrer">新华网</a>），本案层级更高只作背景不类推。</p>
+<h2 class="brk-title" id="harbin-9">九、为什么会发生</h2>
+<p class="brk-body">这一节是成因分析。每一项先给有公开来源支撑的事实（暗访记录均附来源标注，不等同官方查实），再标明推断及其依据；推断只证明结构性动机与条件存在，不证明任何企业或个人的实际获利与责任，个人责任以调查结论为准。</p>
+<p class="brk-body">第一源头止损：残猪1至3元健康5.71元（<a href="https://news.ifeng.com/c/8ysE7Pq9wIU" target="_blank" rel="noopener noreferrer">凤凰网</a>），补助几十元补处理者（<a href="https://nync.ln.gov.cn/nync/index/zwgk/zszdgkwj/2026090408585153091/" target="_blank" rel="noopener noreferrer">辽宁省农业农村厅</a>、<a href="https://www.hlj.gov.cn/hlj/c108373/201506/c00_31183397.shtml" target="_blank" rel="noopener noreferrer">黑龙江省政府</a>），受访散户无保险。推断200斤卖600元对合规0元量级是止损。2013黄浦江调研213户仅16.9%获补贴、超30%未无害化处理（<a href="https://gfxyzdxm.hunau.edu.cn/xmyjjb/201710/t20171025_213114.html" target="_blank" rel="noopener noreferrer">课题组简报</a>）。</p>
+<p class="brk-body">第二，中间套利与耳标失守。事实：贩子低价收购、窝点分流、粉色耳标系统显示未使用仍入场（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>）；条例要求企业查验检疫证明、利用信息化手段核实信息、发现伪造变造检疫证明及时报告（<a href="https://www.gov.cn/gongbao/content/2021/content_5629603.htm" target="_blank" rel="noopener noreferrer">生猪屠宰管理条例</a>）。推断：制度要求信息化核实，执行端在结果上没有拦住；打标环节的存在本身说明链条需要一张形式上的身份，耳标来源未查清之前，套利的具体成本算不出来。</p>
+<p class="brk-body">第三，定点厂放大。事实：国家实行生猪定点屠宰、集中检疫制度，销售加工餐饮集中用餐单位的生猪产品必须是定点厂经检疫和品质检验合格的产品，定点厂是合法流通唯一入口；品质检验企业自检自证（<a href="https://www.gov.cn/gongbao/content/2021/content_5629603.htm" target="_blank" rel="noopener noreferrer">生猪屠宰管理条例</a>）。合规屠宰薄利：2026年11月30日至12月6日定点企业生猪平均收购价11.22元一公斤、白条出厂14.80元一公斤（<a href="https://news.10jqka.com.cn/20261210/c682761524.shtml" target="_blank" rel="noopener noreferrer">农业农村部监测转述</a>、<a href="https://finance.eastmoney.com/a/202612113953387222.html" target="_blank" rel="noopener noreferrer">东方财富转述</a>），按75%出肉率粗算每公斤活猪白条收入约11.1元与收购价基本持平、靠副产品覆盖成本；行业样本开工率约33.7%、利润约5.2元一头（<a href="https://www.nzfco.com/research/topics/30431" target="_blank" rel="noopener noreferrer">钢联数据转述</a>），非两厂数据。残猪6元一公斤比健康收购价低5.22元，胴体原料成本差约6.96元一公斤为上限测算，实际被加价运输低出肉率侵蚀。推断：每头数百元价差相对头均利润个位数是两个数量级，足以构成动机；定点身份加合格证把低价原料放大成跨省规模，917.4吨总供货每公斤便宜1元即少支出91.74万元。华康2025年5月被罚1.01万元次年仍被指接收残猪，可支撑小额处罚未形成阻吓的有限推断。</p>
+<p class="brk-body">第四，检疫驻场制度面。事实：2015年11月1日起暂停征收检疫费，经费由财政预算统筹（<a href="https://www.miit.gov.cn/jgsj/yxj/jqqyfdgz/zccs/art/2020/art_d88b7f06777643038c5632f51d69c82c.html" target="_blank" rel="noopener noreferrer">财政部发改委通知转述</a>）；条例要求足额配备任命兽医（<a href="https://www.gov.cn/gongbao/content/2021/content_5629603.htm" target="_blank" rel="noopener noreferrer">生猪屠宰管理条例</a>）。基层短缺是多地公开承认的结构问题，湖南茶陵乡镇官方兽医72人缩减至46人且多数兼职，安徽颍上需46人县所仅24人（<a href="https://finance.sina.cn/2026-11-07/detail-inixxqms4482037.d.html" target="_blank" rel="noopener noreferrer">澎湃报道转述</a>），为外地样本、不证明哈尔滨编制。推断：夜间第二班驻场是否在岗、是否逐头同步检疫成为可质疑变量，但本案驻场履职未公布，只能提问不能定性。呼兰巴彦编制排班与两厂履职记录均未公开。</p>
+<p class="brk-body">第五，平台只记不拦。事实：智慧龙牧宣称预报预警与全链条追溯（<a href="https://www.hlj.gov.cn/hlj/c108372/202602/c00_31915429.shtml" target="_blank" rel="noopener noreferrer">黑龙江省政府</a>），220天零上报、同一检验员连签、两分钟三张跨省证均为系统内可见信号，公开信息中未见曝光前的核查记录。推断只能到异常信号存在但未触发公开可见的核查这一层；预警规则、告警日志、人工核查记录未公开，不能断言系统没有预警功能或有人压下预警。</p>
+<p class="brk-body">第六下游需求：三家定点冷鲜、宠粮、油脂加工型，本地吉林熟食肉灌，原料异常加工后不可辨；山东宠粮2025年78.16万吨占全国41.5%（<a href="https://finance.eastmoney.com/a/202612153955587262.html" target="_blank" rel="noopener noreferrer">21世纪经济报道转述</a>）。推断成本吸引力成立，但采购价知情占比未公开不能写明知故买。宏康2023曝光表态调查2026再入名单，可质疑闭环未形成（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>）。</p>
+<p class="brk-body">第七评优监管断裂：据澎湃报道福润3月入选龙头15家（名单原文未定位）、同月行业媒体宣传（<a href="https://manyvoices.news/read/chinadigitaltimes_net_chinese_735191_html_fa8eb42c?vs=news_ifeng_com_c_8yxungqhkh4_63908099" target="_blank" rel="noopener noreferrer">澎湃暗访全文存档</a>、<a href="https://news.ifeng.com/c/8ysE7Pq9wIU" target="_blank" rel="noopener noreferrer">凤凰网</a>）。推断仅限认定看材料监管看现场的信息断裂，不支撑勾结保护伞，留置身份未公布不影射。评审材料抽查扶持未公开。</p>
+<h2 class="brk-title" id="harbin-10">十、历史对照与法律量刑</h2>
+<p class="brk-body">高安案：2014年12月27日央视报道病死猪销往广东等七省市，检察立案16人含畜牧商务检疫人员玩忽职守，畜牧水产局原局长受贿97.2万元，保险人员放任伪造死因不监督处理被立案；最高检定性检验检疫市场保险全链条监管失职、数千万病死猪肉流向7省份（<a href="http://www.langfangjjjs.jcy.gov.cn/jcyw1/201508/t20150805_1654738.shtml" target="_blank" rel="noopener noreferrer">最高检典型案例</a>）。次日免职8人控制12人查封1屠宰场（<a href="http://covid-19.chinadaily.com.cn/dfpd/hun/2014-12/29/content_19191781.htm" target="_blank" rel="noopener noreferrer">中国日报转新华网</a>）。最终刑期无一手文书，只写立案免职。</p>
+<p class="brk-body">11省区特大制售病死猪案：公安部指挥11省区打掉11个团伙、抓获110余人、移送起诉75人、查封扣押病死猪肉及问题肉品1000余吨、涉案总值逾亿元，列为2014年打击食品犯罪深化年一号案件挂牌督办（<a href="http://file2.foodmate.net/maillist/201501201422.pdf" target="_blank" rel="noopener noreferrer">公安部通报转述</a>）。湖南邵阳一支：原邵东县防疫检疫站站长刘某违规开证致101吨病死猪肉流入张家界制成湘西腊肉，2016年邵阳中院终审以食品监管渎职罪判2年，多名涉案人员以生产销售不符合安全标准食品罪或伪劣产品罪判1至7年（<a href="https://www.thepaper.cn/newsDetail_forward_1502803?commTag=true" target="_blank" rel="noopener noreferrer">澎湃新闻</a>）；站长供述厂子说开多少就开多少，涉案排骨曾卖进当地学校，属旧案事实不得类推本次。江苏东台检疫员未查验9次违规开证滥用职权判2年（<a href="https://www.thepaper.cn/newsDetail_forward_1648834" target="_blank" rel="noopener noreferrer">澎湃新闻</a>）。</p>
+<p class="brk-body">黄浦江性质不同：2013年3月打捞数千死猪，官方归因含监管和无害化处理能力不足（<a href="http://cnews.chinadaily.com.cn/2013-03/17/content_16314145.htm" target="_blank" rel="noopener noreferrer">人民日报转述</a>），是弃置非宰销入市，相同在源头处置、不同在去向，不并列定性。</p>
+<p class="brk-body">宏康旧闻：2023媒体披露收购处理病死猪、反映经开区农业农村局表态派人调查（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>）；7年前小活头掺整车抽检抽不到、健康7元涉事厂6元每斤挣1元（<a href="https://finance.sina.cn/2026-12-18/detail-inkepxnk5972062.d.html" target="_blank" rel="noopener noreferrer">时代周报</a>）。2023调查结论与7年前判决未查到一手，结论未公开本身可写。相同低价收购检疫失守跨省曝光连夜行动，不同本次持证龙头加平台异常、旧案私屠倒卖。</p>
+<p class="brk-body">制度沿革：1997年定点屠宰条例确立定点屠宰、品质检验，2021年第四次修订（<a href="http://big5.www.gov.cn/gate/big5/www.gov.cn/zhengce/content/2021-07/22/content_5626534.htm" target="_blank" rel="noopener noreferrer">中国政府网</a>）；2021年修订五大制度含进厂查验、出厂记录、问题产品召回，吹风会说明品质检验由企业兽医卫生检验人员实施、与屠宰同步（<a href="https://www.caaa.cn/html/rd/zcyw/2021/0726/746.html" target="_blank" rel="noopener noreferrer">国务院政策例行吹风会实录</a>）。2006年耳标办法确立一畜一标、15位编码、无标识不得出证、屠宰回收销毁（<a href="https://www.gov.cn/gongbao/content/2007/content_705532.htm" target="_blank" rel="noopener noreferrer">中国政府网国务院公报</a>）。2015年检疫费停征由公共预算保障（<a href="https://www.miit.gov.cn/jgsj/yxj/jqqyfdgz/zccs/art/2020/art_d88b7f06777643038c5632f51d69c82c.html" target="_blank" rel="noopener noreferrer">工信部转述</a>）。2021年动物防疫法专设无害化处理一章，禁止伪造变造检疫证明、标志、标识。无害化体系：2014年国办47号要求覆盖各环节、谁处理补给谁、处理作为保险理赔前提（<a href="https://www.gov.cn/gongbao/content/2014/content_2779014.htm" target="_blank" rel="noopener noreferrer">中国政府网</a>）；2020年底全国处理场超过600家（<a href="http://law.foodmate.net/show-209712.html" target="_blank" rel="noopener noreferrer">农业农村部建议答复转述</a>）；黑龙江2023年规划文本16个处理场、110个暂存点、覆盖121县但5地市未建场，为征求意见稿口径（<a href="https://sbt.21food.cn/spfg/detail63008.html" target="_blank" rel="noopener noreferrer">规划征求意见稿转述</a>）。2024年农业农村部自承拨付不及时等问题（<a href="http://www.MOA.gov.cn/govpublic/xmsyj/202411/t20241101_6465536.htm" target="_blank" rel="noopener noreferrer">农业农村部</a>）。</p>
+<p class="brk-body">法律只写制度面不预判：143条不符合安全标准食品罪三年以下有期徒刑或者拘役、对人体健康造成严重危害或有其他严重情节的三至七年、后果特别严重七年以上至无期（<a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html" target="_blank" rel="noopener noreferrer">市场监管总局刑法全文</a>）；2022年起施行的两高司法解释规定，病死、死因不明或检疫不合格肉类应当认定为足以造成严重食物中毒事故或者其他严重食源性疾病、不以实际发生致病后果为前提；法释〔2021〕24号第三条第一项规定生产、销售金额二十万元以上属其他严重情节（对应三至七年档）（<a href="https://www.court.gov.cn/zixun/xiangqing/339471.html" target="_blank" rel="noopener noreferrer">最高人民法院：两高司法解释发布</a>）。是否落入以检测司法认定为准。福清案判四年至六年、罚金12万至30万元（按刑期幅度列示，判决主文原始顺序未见一手文书）（<a href="http://www.langfangjjjs.jcy.gov.cn/jcyw1/201508/t20150805_1654738.shtml" target="_blank" rel="noopener noreferrer">最高检典型案例</a>），11省区1至7年。</p>
+<p class="brk-body">刑法第一百四十四条以掺入有毒有害非食品原料为要件，五年以下，对人体健康造成严重危害或有其他严重情节的五年以上十年以下，致人死亡或有其他特别严重情节的十年以上至死刑（<a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html" target="_blank" rel="noopener noreferrer">市场监管总局刑法全文</a>）；本案未见掺入指控，144条不可默认适用。第四百零八条之一食品药品监管渎职罪，造成严重后果或者有其他严重情节的，五年以下有期徒刑或者拘役；造成特别严重后果或者有其他特别严重情节的，五年以上十年以下有期徒刑；徇私舞弊犯前款罪的，从重处罚（<a href="https://m.66law.cn/zuiming/551.aspx" target="_blank" rel="noopener noreferrer">条文页</a>）；驻场兽医等若属负有监管职责的国家机关工作人员且滥用职权或玩忽职守可能落入本条，以调查为准，留置5人身份未公布不得预断。第三百九十七条是高安立案先例条文，非法经营罪只作备选。行政面：食品安全法第一百二十三条货值一万元以上十五至三十倍罚款、情节严重吊销许可证、责任人员可拘留五至十五日；屠宰条例第三十三条同倍数罚款、情节严重吊销定点证书，第三十八条吊销后5年禁入、食品安全犯罪判刑终身禁入（<a href="https://www.gov.cn/gongbao/content/2021/content_5629603.htm" target="_blank" rel="noopener noreferrer">生猪屠宰管理条例</a>）；动物防疫法伪造标识罚款、病死动物货值15至30倍罚款。可用工具不等于已作出，分清应然实然。</p>
+<p class="brk-body">舆论三家：人民日报称定点屠宰本是关键关口却防线洞开，既严惩猪贩子查处企业，也要深挖监管漏洞，彻查流向才能阻断风险（<a href="https://finance.sina.com.cn/china/2026-12-19/doc-inkerwcs0275358.shtml" target="_blank" rel="noopener noreferrer">华夏时报转载</a>）。新华日报：如果守门人自己开后门，再多的规章制度都只会是一纸空文；还有多少福润食品在持证上岗（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>）。白岩松12月19日点评：担心来自疑似病猪肉去哪儿了、会不会来到我身边，挂牌督办是最好的回应，严惩必然，但查清去向、封存扣留、提升安全感是首要的事（<a href="https://news.ifeng.com/c/8z0IbZvzXD2" target="_blank" rel="noopener noreferrer">凤凰网转央视网</a>），栏目名未确认只写央视网消息。新华社署名评论已查未见。全国排查未见启动，猪价协会反应无数据，不得写成已启动。红肠信任冲击有据，品牌评论区被追问原料、消费者拦截退货，产业近百亿元为时代财经口径（<a href="https://finance.eastmoney.com/a/202612163956699376.html" target="_blank" rel="noopener noreferrer">时代财经</a>）。</p>
+<h2 class="brk-title" id="harbin-11">十一、辽宁有没有危险</h2>
+<p class="brk-body">结论未见涉入，但存在理论上的间接流通可能（无证据显示本次批次实际流入辽宁；以下为信息缺口与理论风险分析，不是风险预警）：已公开流向只有本地吉林山东，另福润此前曾流入北京（历史抽检合格），说明其销售网络不限于东北，但与本次问题批次无关；已公开流向与各官方通报均未提辽宁；省市鞍山未见点名排查，沈阳只有12月15日消协提示。未见不等于绝对没有，完整清单批次封存未公布，917.4吨的性质见第六节，此处只强调它是总供货量、不是问题肉量、也不是流向清单，本地吉林量无数字，清单不公布任何省份不能排除，只能说已公开信息没有辽宁。</p>
+<p class="brk-body">逐份核对：法治网转述流向哈尔滨本地及吉林、山东（<a href="http://m.legaldaily.com.cn/The_analysis_of_public_opinion/content/2026-12/18/content_9510782.htm" target="_blank" rel="noopener noreferrer">法治网</a>），蓝鲸口径副产品流向本地和吉林、胴体发山东三家（<a href="https://finance.eastmoney.com/a/202612113953919846.html" target="_blank" rel="noopener noreferrer">蓝鲸新闻</a>），界面转述同口径（<a href="https://news.zhuwang.com.cn/xinwen/20261220/660144.html" target="_blank" rel="noopener noreferrer">界面新闻转述</a>）。官方通报均未公布流向清单、未提辽宁：12月17日挂牌（<a href="http://www.samr.gov.cn/xw/zj/art/2026/art_882f17f251fd4735bb3e1b0fcf76bcf2.html" target="_blank" rel="noopener noreferrer">市场监管总局</a>）、12月19日约谈（<a href="https://www.samr.gov.cn/xw/zj/art/2026/art_23f618e2a0df47fcba444e03e883946e.html" target="_blank" rel="noopener noreferrer">市场监管总局</a>）、12月20日只有人的数字（<a href="https://www.zaobao.com.sg/news/china/story20261220-10181741" target="_blank" rel="noopener noreferrer">联合早报</a>）。检索福润加辽宁沈阳等组合无涉入信息；沈阳福润肉类加工是雨润在沈北的另一家企业、2006年成立，与哈尔滨福润不是一家，勿误伤（<a href="https://www.zhipin.com/companys/dabd6f00b952a0381HZy29i1.html" target="_blank" rel="noopener noreferrer">沈阳福润工商信息</a>）。北京历史流向只证明福润销售网络曾覆盖北京，与本次问题批次无关，不能用于推断本次流向半径，更不能类推辽宁。</p>
+<p class="brk-body">辽宁调出大省：2025猪肉217.8万吨出栏2548.5万头人口4131万（<a href="https://finance.sina.cn/2026-03-31/detail-inhswicu3364274.d.html" target="_blank" rel="noopener noreferrer">统计公报转载</a>），人均产量约52.7公斤，全国家庭人均消费26.6公斤不含餐饮加工不能直接相减、量级约两倍。省厅自述养殖调出大省主产区（<a href="https://www.ln.gov.cn/web/zwgkx/lnsrmzfgb/2023n/zk/zk3/bmwj/2023061309514451650/index.shtml" target="_blank" rel="noopener noreferrer">辽宁省政府</a>）。定点企业640家屠宰1395.17万头为规划征求意见稿转述未找到原文，屠宰约占出栏54.7%差额主要活猪调出。沈阳出栏318.5万头鞍山140万头本地有规模养殖屠宰。</p>
+<p class="brk-body">跨省肉进辽宁零售是常态：省市场监管局2026年第9期抽检合格名单中，吉林通榆牧原猪肉在鞍山高新区佳泰乐超市抽样合格（<a href="https://m.cqn.com.cn/ms/content/2026-10/14/content_9176297.htm" target="_blank" rel="noopener noreferrer">中国质量新闻网转省局通告</a>），吉林肉进鞍山是现成通道，而本次副产品正流向吉林熟食肉灌厂，吉林下游未点名是最大变量；同名单沈阳恒丰源进海城、鞍山诚信味邦进台安，零售端本地省内跨省三种来源并存。推断：辽宁鲜肉以本地省内为主、净调入依赖低，但吉林熟制品经批发电商餐饮二次流通地理上可能进入辽宁，无证据显示本次批次如此流动；冷冻副产品与熟制品半径远大于鲜白条，是要盯的一段。黑龙江肉入辽流量无官方统计，12月14日大连双兴白条18元一公斤、哈尔滨哈达17元，价差不支持大规模南运套利，但单日单点不能当流量证据（<a href="https://cif.mofcom.gov.cn/cif/seach.fhtml?commdityid=130010" target="_blank" rel="noopener noreferrer">商务部价格监测</a>）。</p>
+<p class="brk-body">沈阳鞍山没有点名排查通报：省局12月11日第14期抽检通告是年度常规计划、抽样在8月、未提哈尔滨事件（<a href="https://finance.sina.cn/2026-12-14/detail-inkeaxae3998131.d.html" target="_blank" rel="noopener noreferrer">抽检通告转述</a>）。沈阳消协12月15日买肉提示八点、沈阳日报17日刊发、市政府网站转载，通篇未点名事件，是消费提示不是排查通报，本文不断言针对哈尔滨事件而发（<a href="https://www.shenyang.gov.cn/zwgk/zwdt/bxgz/202612/t20261217_5134243.html" target="_blank" rel="noopener noreferrer">沈阳市政府</a>）。鞍山12月未见排查通报或提示。盘锦大洼12月15日无害化处理告知书讲法规未点名事件（<a href="https://finance.sina.cn/2026-12-15/detail-inkefnrf4396417.d.html" target="_blank" rel="noopener noreferrer">告知书转述</a>）。已查省市相关公开报道12月11至21日晨，只能写未见公开通报，不能写没有排查。</p>
+<p class="brk-body">辽宁屠宰端同样小散弱，规划自陈总量偏多、小型占比高、产能利用率低、大型亏损，只作制度对照不影射辽宁企业。此前案例：辽阳注药猪肉案2023至2024年注射20倍肾上腺素后屠宰、辽阳早市销售并运至沈阳辽中鞍山台安饭店，2025年全省查办肉类案件416件、查获518.23吨（<a href="https://finance.sina.cn/2025-03-27/detail-ineqzssw4304607.d.html" target="_blank" rel="noopener noreferrer">省市场监管局典型案例转述</a>）；辽宁高院2026年11月案例收购死因不明生猪肉牛低价销售、8人判刑（<a href="https://m.thepaper.cn/newsDetail_forward_34425907" target="_blank" rel="noopener noreferrer">澎湃新闻</a>）。辽阳2023年名单标称哈尔滨华康猪前槽肉只有二手转述、无一手原文，未证实只能列线索。</p>
+<h2 class="brk-title" id="harbin-12">十二、消费者怎么办</h2>
+<p class="brk-body">辨别修正：涉事肉附品质合格证上市，两证两章齐全不能单独证明来源合法；新华日报称合格证本应防火墙却成跨省通行证（<a href="https://finance.sina.cn/2026-12-15/detail-inkeezzi2578741.d.html" target="_blank" rel="noopener noreferrer">新华日报评论转载</a>），人民日报称百姓本能信任定点正规渠道（<a href="https://finance.sina.com.cn/china/2026-12-19/doc-inkerwcs0275358.shtml" target="_blank" rel="noopener noreferrer">华夏时报转载</a>）。证章必要非充分，自查降低风险不是保险，叠加渠道价格。</p>
+<p class="brk-body">自查以沈阳消协提示为骨架（<a href="https://www.shenyang.gov.cn/zwgk/zwdt/bxgz/202612/t20261217_5134243.html" target="_blank" rel="noopener noreferrer">沈阳市政府</a>）：渠道选证照齐全有冷藏设施的超市、市场固定摊位、正规熟食店，不买来源不明明显低价货，线上选资质公示完整商家；两证两章齐全，分割肉请经营者出示对应批次证明，证章缺失模糊涂改格外留意；感官上健康肉淡红有光泽脂肪洁白无异味，病死猪出血斑块肌肉无弹性切面暗紫渗液腐臭（<a href="http://www.anzhou.gov.cn/anzhou/c102721/202411/651fbad3f61c4f828621cf59a9693fe9.shtml" target="_blank" rel="noopener noreferrer">绵阳市安州区市场监管局</a>）；批发档口可问两章两证一报告中的非洲猪瘟检测报告（<a href="https://www.longling.gov.cn/info/9169/2611389.htm" target="_blank" rel="noopener noreferrer">政府通告</a>）；袋装熟食看标签SC编号，胀袋漏气不买，散装卤味选有证固定门店、少量分次密封冷藏彻底加热，熟制品正是吉林流向形态，多问原料来源与进货票证最实用；早市无备案卡健康证明肉摊不买，留支付记录。生熟分开烧熟煮透能降低病原风险，但不能把病死猪肉变成合格食品、不能替代溯源。</p>
+<p class="brk-body">维权：留小票付款记录先协商，不成12315或智慧315投诉（<a href="https://www.shenyang.gov.cn/zwgk/zwdt/bxgz/202612/t20261217_5134243.html" target="_blank" rel="noopener noreferrer">沈阳市政府</a>），不适就医并举报（<a href="http://www.anzhou.gov.cn/anzhou/c102721/202411/651fbad3f61c4f828621cf59a9693fe9.shtml" target="_blank" rel="noopener noreferrer">绵阳市安州区市场监管局</a>）。食安法148条：消费者因不符合食品安全标准的食品受到损害的，可向经营者或生产者要求赔偿，接到要求者首负责任、先行赔付；生产不符合安全标准食品或经营明知不符合安全标准食品的，消费者还可主张价款十倍或损失三倍的赔偿金，不足一千按一千；（<a href="http://scjgj.sh.gov.cn/903/20230425/d3ba4ffd7f434dd593e344e829c96621.html" target="_blank" rel="noopener noreferrer">上海市市场监督管理局：食品安全法全文</a>）。官方批次清单召回指引截至12月21日上午未见，缺位与白岩松封存扣留、新华日报等待更细清单对照。</p>
+<h2 class="brk-title" id="harbin-13">十三、还没有查清的事</h2>
+<p class="brk-body">以下缺口逐项列明，并写已查范围。查不到不等于不存在，可能在未被索引的渠道发布，表述留此余地。</p>
+<p class="brk-body">其一，问题肉总量与占比。四个官方文本没有给出任何肉品数量，917.4吨是媒体统计的平台发货记录、4262.278吨是10月平台上报销售量，均不等于问题肉量；三家山东企业各自收货量与逐批清单、问题批次重量，无人公布。</p>
+<p class="brk-body">其二，官方检疫证明与驻场官方兽医。产地检疫证明有无、谁申报谁出证、入场查验与扫码记录、驻场官方兽医人数姓名在岗记录、同步检疫记录、检疫证明与验讫印章有无、是否涉案，查澎湃上下篇、界面、联合早报、央广、市场监管总局两件原文，均无。假耳标来源同样空白，只到未使用三字，生产者、渠道、价格、真标流出还是私刻、数量未披露。</p>
+<p class="brk-body">其三，智慧龙牧肉品检验模块规则。录入账号归属、审核层级、预警阈值与处置日志、零上报220天期间企业实际经营状态，查省政府两文件、省农业农村厅补助方案、宁安县方案，只证平台存在与检疫数据用途、免疫模块审核流程，肉品模块规则无公开文件；省农业农村厅2024年7月平台介绍原文多轮检索未找到。云智眼是否纳管两厂、视频调阅与报警记录未披露。检验员闫某阑身份资质、福润检验人员实际配备未核实。</p>
+<p class="brk-body">其四，封存召回检测的数字。封存公斤数、批次、莒县是否封存、官方抽检样本项目结果、召回与销毁记录、已加工已售已食用量、消费者处置指引，截至12月21日上午全部未公布；只有临沂封存库存的动作表述。</p>
+<p class="brk-body">其五，流向清单。吉林城市企业数量品牌与排查情况未检索到官方通报；哈尔滨本地加工厂摊位肉灌厂名单只有四区与品类，红肠品牌声明无官方逐厂核查结论；华康下游数量客户地域整段空白；宝利猪胴体用途无官方结论；宏康学校供货全名单未公布，只有沂南一例被教体局否认实际供货；敏感渠道逐批溯源清单官方未公布。北京批次与本案关系、北京是否排查未公布。</p>
+<p class="brk-body">其六，人员与处置。60人构成与罪名、15名批捕者身份罪名与批捕检察院层级、5名留置者姓名职务层级与60人是否重叠、约谈主要负责人姓名职务与地点参加人员、企业停产吊销罚款龙头资格撤销、中央工作组构成与结论，全部未公布。哈尔滨12月12日通报、黑龙江12月20日通报的政府官网原文页检索未找到，现有引用为媒体转述，发布前建议再查一次官网有无补发。</p>
+<p class="brk-body">其七，企业与源头的一手材料。龙头名单原文、定点资质证书、国家企业信用信息公示系统原始页、福润环保处罚事由金额文号、华康处罚决定书与2020年抽检公告、中国食品报报道与劳模公示、2023年北京密云抽检公告与立案后续、黑龙江2026年无害化补助标准原文、巴彦散户参保率与无害化收集便利程度、猪贩子身份与结算价格、老板公开说法、源头养殖户全貌与持续年限、病种与健康风险评估，均未查到一手原文或公开数据。删稿原因无任何官方或媒体方说明。人民日报评论发表日期17日与18日两说，白岩松点评栏目名未确认。全国生猪屠宰排查未见启动，猪价与行业协会反应无数据。新华社署名评论未见。</p>
+<p class="brk-body">其八，保险与补助资金。已投保养殖户的残猪流向与保险理赔的关系、是否存在谎报死因或重复处置骗保，公开信息未涉及；无害化处理补助资金的拨付与审计情况未公开，是否存在卖猪仍领补助或处理量虚报，无法判断。</p>
+<p class="brk-body">其九，曝光前的日常监管记录。福润和华康的双随机检查结果、监督抽检批次与项目、驻场官方兽医排班与履职记录未公开，无法判断是未检查还是检查未发现；5名留置人员中是否有驻场官方兽医或检疫监管人员，官方未公布，不能预断，但这是问责链条上最应优先披露的身份信息之一。下游采购方是否明知，需结合采购价格、来源凭证、检验报告、交易习惯综合认定；三家山东企业的采购价与索证索票情况未披露，无法判断明知要件是否成立。</p>
+<h2 class="brk-title" id="harbin-14">结语</h2>
+<p class="brk-body">这条链每一环都不新鲜：无保险散户止损、贩子低价收购、假耳标、定点厂夜间第二班、自检自证合格证、平台张张合格、加工型下游低价需求。2014年高安官方结论已写全链条监管失职，2013年黄浦江官方归因已写监管和无害化处理能力不足。本次不同只在于失守发生在持证定点厂与数字化留痕时代，异常信号写在系统里，220天零上报、同一检验员、两分钟三张证，曝光前无公开可见核查。九天层级从市级自查升到挂牌督办、约谈市政府主要负责人、省级提级，60人强制措施、15人批捕、5人留置。但公众最先问的仍无数字答案：问题肉有多少、去了哪里、封存召回多少、官方检疫那一关发生了什么。清单公布之前结论只能停在这里：链条已由暗访记录，企业人员已进入刑事纪检程序，肉的账还没有对上。后续通报补齐流向封存检疫结论，本文将更新。</p>
+</article>
+            </main>
+</div>
+<footer class="feat-foot">
+  <div class="feat-foot-links">
+    <a class="back back-primary" id="footer-back-specials" href="specials.html">← 返回精选特刊目录</a>
+    <a class="back" href="index.html">返回雨梦 · 朝间读物首页</a>
+  </div>
+  <p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>大事件深度解读 · 2026-12-16</p>
+</footer>
+<div class="page-fab">
+  <button type="button" class="fab-btn" id="page-toc-btn" aria-expanded="false" aria-controls="page-toc-drawer">☰ 目录</button>
+  <button type="button" class="fab-btn" id="page-top-btn" aria-label="回到顶部" hidden>↑ 顶部</button>
+</div>
+<div class="page-toc-drawer" id="page-toc-drawer" role="navigation" aria-label="本页目录" hidden></div>
+<script>
+(function () {
+  var secs = Array.prototype.slice.call(document.querySelectorAll("main.feat h3.brk-title[id]"));
+  var rail = document.getElementById("page-rail");
+  var drawer = document.getElementById("page-toc-drawer");
+  var tocBtn = document.getElementById("page-toc-btn");
+  var topBtn = document.getElementById("page-top-btn");
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  var linksHtml = "";
+  for (var i = 0; i < secs.length; i++) {
+    var label = secs[i].textContent.trim();
+    var no = i + 1 < 10 ? "0" + (i + 1) : String(i + 1);
+    linksHtml += '<a class="rail-link" href="#' + esc(secs[i].id) + '" data-target="' + esc(secs[i].id) + '" title="' + esc(label) + '"><span class="rail-no">' + no + '</span><span>' + esc(label) + '</span></a>';
+  }
+  if (rail) {
+    rail.innerHTML =
+      '<div class="rail-head"><span>INDEX · 目录</span><span class="rail-pct" id="rail-pct">0%</span></div>' +
+      '<div class="rail-bar"><i id="rail-fill"></i></div>' +
+      '<div class="rail-sub"><span>会宁特刊</span><small>' + secs.length + ' 章</small></div>' +
+      linksHtml +
+      '<div class="rail-foot"><a class="rail-link" href="#" data-go-top="1"><span class="rail-no">↑</span><span>回到顶部</span></a></div>';
+    var topLink = rail.querySelector("[data-go-top]");
+    if (topLink) {
+      topLink.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+      });
+    }
+  }
+  if (drawer) {
+    drawer.innerHTML = '<div class="rail-sub"><span>会宁特刊目录</span><small>' + secs.length + ' 章</small></div>' + linksHtml;
+    var dLinks = drawer.querySelectorAll("a.rail-link");
+    for (var d = 0; d < dLinks.length; d++) {
+      dLinks[d].addEventListener("click", function () {
+        drawer.hidden = true;
+        if (tocBtn) { tocBtn.setAttribute("aria-expanded", "false"); }
+      });
+    }
+  }
+  /* R2-O336/O337: rail + drawer links share current-chapter
+     state, matched by data-target (not index). */
+  var tocLinks = [];
+  [rail, drawer].forEach(function (box) {
+    if (box) { tocLinks = tocLinks.concat(Array.prototype.slice.call(box.querySelectorAll("a.rail-link[data-target]"))); }
+  });
+  function updateScrollState() {
+    var doc = document.documentElement;
+    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    var pct = Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
+    var pctEl = document.getElementById("rail-pct");
+    var fillEl = document.getElementById("rail-fill");
+    if (pctEl) { pctEl.textContent = pct + "%"; }
+    if (fillEl) { fillEl.style.width = pct + "%"; }
+    if (topBtn) { topBtn.hidden = window.scrollY < 240; }
+    if (tocLinks.length && secs.length) {
+      var activeIdx = 0;
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getBoundingClientRect().top <= 120) { activeIdx = i; }
+      }
+      var activeId = secs[activeIdx].id;
+      for (var j = 0; j < tocLinks.length; j++) {
+        var on = tocLinks[j].getAttribute("data-target") === activeId;
+        tocLinks[j].classList.toggle("is-active", on);
+        if (on) { tocLinks[j].setAttribute("aria-current", "location"); }
+        else { tocLinks[j].removeAttribute("aria-current"); }
+      }
+    }
+  }
+  if (tocBtn && drawer) {
+    tocBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = drawer.hidden;
+      drawer.hidden = !open;
+      tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      /* R2-O336: opening the drawer brings the current chapter
+         into view (nearest, no focus steal; reduced-motion auto). */
+      if (open) {
+        var cur = drawer.querySelector("a.rail-link.is-active");
+        if (cur && cur.scrollIntoView) {
+          cur.scrollIntoView({ block: "nearest", behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+        }
+      }
+    });
+    document.addEventListener("click", function (ev) {
+      if (!drawer.hidden && !drawer.contains(ev.target) && ev.target !== tocBtn) {
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    /* R2-O289/O290: Escape closes the directory; focus returns to the
+       toggle only when it was inside drawer/toggle (O224 contract),
+       otherwise close silently without stealing focus. */
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !drawer.hidden) {
+        var inside = drawer.contains(document.activeElement) || document.activeElement === tocBtn;
+        drawer.hidden = true;
+        tocBtn.setAttribute("aria-expanded", "false");
+        if (inside) { ev.preventDefault(); tocBtn.focus(); }
+      }
+    });
+  }
+  if (topBtn) {
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth') });
+    });
+  }
+  /* R2-O335 (maintenance hang): progress recalculates on
+     init/scroll/resize only. If this page gains images, web
+     fonts (@font-face) or collapsible height-changing blocks
+     (<details>), add ResizeObserver or load/fonts.ready
+     recalculation in the same wave. */
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  window.addEventListener("resize", updateScrollState);
+  updateScrollState();
+})();
+</script>
+    <script src="assets/js/update-notice.js?v=ea6af750" defer></script>
+      <script src="assets/js/standalone-edition.js?v=4776b942" defer></script>
+</body>
+</html>

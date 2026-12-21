@@ -3,6 +3,14 @@
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
+      "id": "special-harbin-pork-v1",
+      "type": "special",
+      "title": "合格证下的残猪：哈尔滨濒死猪肉产业链全记录",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/harbin-pork.html",
+      "publishedAt": "2026-12-21T09:00:00+08:00",
+      "status": "published"
+    },
+    {
       "id": "special-kyoani-v1",
       "type": "special",
       "title": "京都动画特刊：从一道工序开始",
