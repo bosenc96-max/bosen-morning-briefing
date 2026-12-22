@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="article:published_time" content="2026-12-22T22:33:00+08:00">
+<meta name="article:modified_time" content="2026-12-22">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>半价买的年卡，一个月后被退了：谷歌黑五 AI Pro 清退全记录｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="谷歌黑五 AI Pro 清退特刊：活动规则与各区价格、12月22日下午至晚间时间线、判定推测与反例、退款复算、客服与官方态度、申诉与重开决策，证据分级、查不到明标。雨梦 · 朝间读物特刊。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    </style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/google-blackfriday.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="半价买的年卡，一个月后被退了：谷歌黑五 AI Pro 清退全记录｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="谷歌黑五 AI Pro 清退特刊：活动规则与各区价格、12月22日下午至晚间时间线、判定推测与反例、退款复算、客服与官方态度、申诉与重开决策，证据分级、查不到明标。雨梦 · 朝间读物特刊。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/google-blackfriday.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="半价买的年卡，一个月后被退了：谷歌黑五 AI Pro 清退全记录｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="谷歌黑五 AI Pro 清退特刊：活动规则与各区价格、12月22日下午至晚间时间线、判定推测与反例、退款复算、客服与官方态度、申诉与重开决策，证据分级、查不到明标。雨梦 · 朝间读物特刊。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=712d73ab">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+<style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style><style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style><main class="feat"><article class="brk-item" id="google-blackfriday-special">
+<span class="brk-badge">特刊</span>
+<h1 class="brk-title">半价买的年卡，一个月后被退了：谷歌黑五 AI Pro 清退全记录</h1>
+<p class="brk-time">2026-12-22 · lemon 撰写 · DeepSeek 审稿通过</p>
+<style>.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}.brk-item table{border-collapse:collapse;min-width:560px;font-size:14px;line-height:1.6}.brk-item th,.brk-item td{border:1px solid var(--line-strong,#d8d2c4);padding:8px 10px;text-align:left;vertical-align:top}</style>
+<h3>0.1 事件一句话</h3>
+<p class="brk-body">2026 年 12 月 22 日下午起，黑五期间以约 99.99 美元/年开通的 Google AI Pro 年付订阅，被谷歌主动退款、立即降级。活动是谷歌自己宣布的，退款邮件不给理由，客服口径未明，判定标准至今没有公开证据。多名用户报告收到退款并掉回免费或 Starter 档位，美区、日区、土区均有报告，个人账号及家庭组相关账号均有（<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 当日首帖</a>（需翻墙）、<a href="https://linux.do/t/topic/3408146" target="_blank" rel="noopener noreferrer">美区退款报告帖</a>（需翻墙））。本文把活动规则、各区价格、清退时间线、受影响范围、判定推测与反例、退款账、客服与官方态度、数据影响、申诉与重开决策逐项核清，查不到的明说查不到。</p>
+<h3>0.3 证据口径</h3>
+<p class="brk-body">先说证据口径。本文分四级：官方已确认，指谷歌官方页面、官方条款或订阅业务负责人公开帖可核的内容；多源社区一致，指多个独立用户报告互相印证；单一个案转述，指只有一个来源或经他人转述、未经独立核实；推测未证实，指社区归因与猜测，没有公开证据支持。受影响规模没有任何可靠数字，本文不编；「多名用户报告」只描述报告本身，不暗示已掌握清退总量。本轮消息最初由一张蓝点网截图带出；蓝点网原文后来找到并打开核对（<a href="https://www.landian.news/archives/156458.html" target="_blank" rel="noopener noreferrer">蓝点网原文</a>，2026 年 12 月 22 日 19:29 发、21:49 更新，搜索引擎未索引、经站内相关推荐链到），其区域、家庭组、客服与 199 美元表述与截图一致，但均为媒体转述用户反馈，91.77 美元不在正文文本中、可能在配图。本文只把媒体与截图当线索，结论来自打开原文的各语言来源。另须先交代时区：LINUX DO 抓取页楼层显示时间为 UTC，不是北京时间，本文所有社区时刻均已换算为北京时间（证据见第二节）；初版号外曾误作上午，已原地更正。核查时点为 2026 年 12 月 22 日晚；截至发稿，尚未检索到谷歌针对本轮清退发布的公开公告、统一原因说明或恢复方案。</p>
+<h3>0.2 为什么值得写</h3>
+<p class="brk-body">这件事值得单独写，是因为它的性质和以往低价订阅清理不同。学生优惠有资格门槛，土区低价、0 元卡、渠道权益各有各的来路，被清退时争议多在资格与渠道。黑五半价是谷歌公开宣布、面向现有付费订阅用户的官方活动，用户按活动页面付了款，一个月后被整单退回且不给理由。到底是资格审计、系统误伤，还是判定用了用户看不见的历史标记，至今没有官方说法。以下逐节展开。</p>
+<h3>0.4 阅读地图</h3>
+<p class="brk-body">阅读顺序可以按需跳读：只关心自己账号的，读第十一节自查清单与第七节数据影响；关心为什么被退的，读第四节判定推测与反例，先接受「没有定性」这个前提；关心钱的，读第五节退款复算与第九节重开决策；关心各平台与各语言查到什么的，读第十三节社区与语言覆盖；关心后续的，读第十二节跟踪点。全文的事实地基在第一至三节与第六节，跳读时请注意每节的分级标注，推测段落不要当结论转述。</p>
+<h2 class="brk-title" id="google-blackfriday-1">一、活动原始规则与各区价格</h2>
+<p class="brk-body">活动起点是 2026 年 11 月 20 日（美国时间）。Gemini 订阅业务负责人 Vikas Kansal 在 X 宣布提前批：当前 Google AI 或 Google One 存储付费订阅用户，可以提前参加黑五活动，Google AI Plus 和年付 Google AI Pro 最高五折，活动至 11 月 26 日，具体优惠取决于当前方案，适用条款。英文原意为：early access to our best deals for current AI and storage subscribers: Get up to 50 percent off Google AI Plus and annual Pro plans starting today through 11/26… your exact offer will depend on your current plan. Terms apply（<a href="https://whichaitopay.com/guides/ai-subscription-black-friday-deals-2026" target="_blank" rel="noopener noreferrer">活动规则多源记录</a>（需翻墙）、<a href="https://www.sitehk.com/en/journal/resource-98d7938778b234ef35ee57.html" target="_blank" rel="noopener noreferrer">SiteHK 记录</a>（需翻墙））。这一级属官方已确认：资格对象是已经付费订阅的人，不是所有人，也不是只限新用户。</p>
+<h3>1.1 提前批资格与 1.2 各区价格</h3>
+<p class="brk-body">表 1 各区价格（Google AI Pro 5TB，黑五首年年付，证据分级随行标注）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>区域</th><th>常规年价</th><th>黑五价</th><th>折扣</th><th>证据</th></tr>
+<tr><td>美区</td><td>199.99 美元/年（月付 19.99）</td><td>首年 99.99 美元/年（另加州税）</td><td>五折</td><td>官方方案页常规价、多源记录（<a href="https://one.google.com/about/lp/midfunnel-cr/" target="_blank" rel="noopener noreferrer">官方方案页</a>（需翻墙））</td></tr>
+<tr><td>日区</td><td>29,000 日元/年（月付 2,900）</td><td>14,500 日元 / 21,800 日元两档并存，部分账号无折扣</td><td>五折 / 约七五折，因账号而异</td><td>日语媒体与社区实测两档（<a href="https://finance.biggo.com/news/991e9225-3d64-410c-8a36-c96420b17afc" target="_blank" rel="noopener noreferrer">日区价格记录</a>（需翻墙））</td></tr>
+<tr><td>土区</td><td>8,699.99 里拉/年（月付 869.99）</td><td>3,599.99 里拉/年</td><td>约五折</td><td>常规价官方土区页、黑五多源社区实测（<a href="https://one.google.com/intl/tr_tr/about/google-ai-plans/" target="_blank" rel="noopener noreferrer">土区官方方案页</a>（需翻墙）、<a href="https://www.nodeseek.com/post-1081430-1" target="_blank" rel="noopener noreferrer">NodeSeek 各区汇总</a>、<a href="https://redman.blog/index.php/2026/11/27/gemini-turkey/" target="_blank" rel="noopener noreferrer">土区实操帖</a>）</td></tr>
+<tr><td>台区</td><td>NT$6,500/年（月付 NT$650）</td><td>NT$3,250/年</td><td>五折</td><td>台区价格整理与社区一致（<a href="https://www.havefunytchannel.com/google-ai-pro-black-friday-half-price/" target="_blank" rel="noopener noreferrer">台区价格页</a>）</td></tr>
+<tr><td>港区</td><td>HK$1,588/年（月付 HK$158）</td><td>HK$1,188/年，另有 HK$788 历史成交个案</td><td>约七五折</td><td>港媒与社区，788 为个案（<a href="https://www.newmobilelife.com/2026/11/28/google-ai-black-friday-new-users/" target="_blank" rel="noopener noreferrer">港台活动报道</a>（需翻墙））</td></tr>
+<tr><td>英区</td><td>189.99 英镑/年（月付 18.99）</td><td>94.99 英镑/年</td><td>五折</td><td>社区汇总与英国用户自述</td></tr>
+<tr><td>欧元区（法/西/意/德）</td><td>219.99 欧元/年（月付 21.99）</td><td>109.99 欧元/年</td><td>五折</td><td>当地媒体多源（<a href="https://pianetatecnologia.it/google-ai-sconti-fino-al-50-per-il-black-friday-su-piani-selezionati/" target="_blank" rel="noopener noreferrer">意大利媒体</a>（需翻墙）、<a href="https://www.smartzone.de/google-ai-gemini-black-friday/" target="_blank" rel="noopener noreferrer">德国活动攻略</a>（需翻墙））</td></tr>
+<tr><td>波兰</td><td>979.99 兹罗提/年</td><td>489.99 兹罗提/年</td><td>五折</td><td>波兰语源记录</td></tr>
+<tr><td>巴西</td><td>R$969.90/年</td><td>R$484.90/年</td><td>五折</td><td>Canaltech 两账号实测（<a href="https://canaltech.com.br/mercado/gemini-esta-com-50-de-desconto-na-black-friday-veja-como-aproveitar/" target="_blank" rel="noopener noreferrer">Canaltech</a>（需翻墙））</td></tr>
+<tr><td>印尼</td><td>Rp3,099,000/年（月付 Rp309,000）</td><td>Rp1,549,000/年</td><td>五折</td><td>印尼语源记录</td></tr>
+<tr><td>泰国</td><td>7,500 泰铢/年（月付 750）</td><td>3,750 泰铢/年</td><td>五折</td><td>泰语源记录</td></tr>
+<tr><td>加区</td><td>CA$269.99/年（月付 CA$26.99）</td><td>CA$134.99/年</td><td>五折</td><td>单一个案报告，未官方确认</td></tr>
+<tr><td>印区/韩区/新加坡/澳区</td><td>印 ₹1,950/月、韩 ₩29,000/月、新 S$28.90/月、澳 A$32.99/月</td><td>黑五年付价未查到</td><td>未查到</td><td>只有常规月付，不编折后价</td></tr>
+<tr><td>119.99 美元档</td><td>199.99 美元/年</td><td>119.99 美元</td><td>六折，账号相关显示</td><td>多源社区记录，非正式新用户活动</td></tr>
+</table></div>
+<p class="brk-body">读表注意四点。第一，美区五折是唯一能坐实的标准口径，标题与导语的「半价」指美区；「最高五折」是官方口径，实际因区因账号而异。第二，日区 14,500 日元五折与 21,800 日元约七五折两档并存、有人无折扣，把日区只写七五折或只写五折都不完整。第三，土区 3,599.99 里拉是中文社区多源实测价，土耳其语源未找到 2026 黑五里拉金额的独立旁证；土语源中的同额数字另有 2025 年底新年活动 2TB 版，防混，不把新年活动当黑五证据。第四，续费一律回常规年付价；AI Plus 同期参加、Ultra 不参加，多源一致。另有一冲突来源：港媒称新用户 11 月 27 日开放同等折扣，与 Kansal 11 月 29 日原话冲突，本文以 Kansal 原话与多源为准，该说法标冲突不采信。</p>
+<p class="brk-body">各区价格并不统一，表 1 已逐区列明并随行分级：美、台、英、欧元区、巴西、土区多为五折，港区约七五折，日区五折与七五折两档并存，印、韩、新加坡、澳区黑五年付价未查到、只有常规月付。阿根廷无统一折后价，韩国折后韩元价、瑞典年付折后克朗价、乌克兰年付与黑五折后价、菲律宾与越南黑五折后年付价、阿拉伯语与印地语当地货币黑五年付价均未查实；俄罗斯不在 AI Pro 官方销售国家之列，无俄区黑五价，属结构性背景。可以确认的是：这不是全球统一五折，「半价」是美区口径（<a href="https://whichaitopay.com/guides/ai-subscription-black-friday-deals-2026" target="_blank" rel="noopener noreferrer">活动规则多源记录</a>（需翻墙）、<a href="https://news.qq.com/rain/a/20261201A0C70Q00" target="_blank" rel="noopener noreferrer">腾讯新闻转述</a>）。</p>
+<h3>1.3 新用户承诺与删帖、1.4 11 月 29 日回复原文、1.5 六折档性质</h3>
+<p class="brk-body">活动后半段出了岔子。Kansal 当时承诺，尚未订阅的新用户将在 11 月 27 日黑五当天获得优惠；该承诺帖后来被删除，多家媒体与社区记录一致。11 月 29 日，Kansal 回复称提前批已按计划于 11 月 26 日结束，由于需求远超预期，今年无法向更多用户扩大开放。原文逐字为：&quot;Thanks for checking in. We wrapped up our early access Black Friday promo as planned on 11/26, and unfortunately were not able to offer it more broadly this year due to the overwhelming demand. Appreciate the feedback!&quot;（<a href="https://jetstream.blog/en/google-ai-plus-pro-black-friday-sale-2026-canceled/" target="_blank" rel="noopener noreferrer">Jetstream 记录</a>（需翻墙））。也就是说，原先承诺的新用户五折最终没有正式、普遍上线。这是活动背景，不是 12 月 22 日清退的官方原因，两件事不能建立因果。</p>
+<p class="brk-body">11 月 27 日之后，少数账号在页面上刷出 119.99 美元的六折价，页面写至 12 月 4 日。多源记录显示这种显示不稳定、与账号状态相关，几小时内可能消失。它不能等同于正式的新用户活动，也不能拿来证明「新用户场次开过」。本轮被清退的报告集中在 99.99 美元的提前批年付，119.99 美元这一档是否受影响，本文未查到明确报告。</p>
+<h3>1.6 专属条款缺位与社区答复、1.7 通用条款逐条、1.8「仅限新用户」误读</h3>
+<p class="brk-body">条款层面有个关键缺位：谷歌从未公布专门针对本次黑五活动的完整条款。Google One Community 的优惠目录把活动列为 2026 年 11 月黑五折扣、一年 AI Pro 五折、11 月 26 日截止，但该目录是社区维护内容，不是谷歌官方公告（<a href="https://support.google.com/googleone/thread/458301653" target="_blank" rel="noopener noreferrer">社区优惠目录</a>（需翻墙））。一名社区 Product Expert 在 11 月 27 日的答复中称，黑五特价并非人人可用，提前批 11 月 20 日至 26 日，常规批 11 月 27 日至 12 月 4 日，没收到邮件大概率没资格；删除服务或取消之后，取消不可逆，谷歌员工不能撤销取消或手动激活订阅；已领取优惠但订阅被取消，只能看优惠是否重新出现在方案页，谷歌不会手动复核或重新激活，手动复核请求会被拒绝（<a href="https://support.google.com/googleone/thread/479364077" target="_blank" rel="noopener noreferrer">Google One Community 答复</a>（需翻墙））。必须标清：Product Expert 是社区志愿者，不是已确认的谷歌员工；这条答复早于本轮清退，不是本轮客服原文。它与 Kansal 11 月 29 日「无法扩大开放」的说法在常规批日期上存在表面冲突，本文并列呈现，不替任何一方圆。</p>
+<p class="brk-body">通用条款是另一回事。谷歌官方优惠条款页（2026 年 11 月 17 日更新）写明，相关优惠限新用户以及升级到更高 Google One 方案的现有会员，限支持国家，不得与其他 Google One 优惠叠加。同页的 Google One 与 YouTube 促销通用条款还写明：优惠不可叠加、不可转让、不可转售；谷歌保留修改或取消任何优惠及调整价格的权利；取消后重新注册可能不再享有促销；违反条款时可撤销优惠访问并终止订阅（<a href="https://one.google.com/offer/freetrial" target="_blank" rel="noopener noreferrer">官方优惠条款页</a>（需翻墙））。这些通用条款是否完整适用于本次黑五活动，并不清楚。网上有文章把通用特价条款读成「黑五仅限新用户」，这与 Kansal「现有付费用户提前批」的活动说明直接冲突，不能仅凭通用条款断定所有参加者都不符合资格，也不能把通用条款写成本次清退的已确认依据。谷歌手里有「保留取消优惠」的通用条款</p>
+<p class="brk-body">社区答复逐条对照再列一遍，因为它同时是申诉预期的来源：特价非人人可用；提前批 11 月 20 日至 26 日；常规批 11 月 27 日至 12 月 4 日一说与 Kansal 11 月 29 日无法扩大开放表面冲突；没收到邮件大概率没资格；删除服务或取消后不可逆；员工不能撤销取消或手动激活；已领优惠被取消只能看方案页是否重现；不会手动复核；手动复核请求会被拒绝（<a href="https://support.google.com/googleone/thread/479364077" target="_blank" rel="noopener noreferrer">Google One Community 答复</a>（需翻墙））。九条里没有一条是谷歌员工署名，权重按社区口径计；但它解释了为什么许多用户申诉前就预期恢复无望。通用条款逐条同样再对照：限新用户及升级更高方案现有会员、限支持国家、不得叠加、不可转让转售、保留修改取消与调价、取消后重注册促销可能不再开放、违规可撤销并终止（<a href="https://one.google.com/offer/freetrial" target="_blank" rel="noopener noreferrer">官方优惠条款页</a>（需翻墙））。两组文本拼起来，用户的处境是：活动资格由页面决定，取消后果由通用条款兜底，中间没有专属条款给用户留申诉抓手。，用户手里有「官方宣布的活动」的公开记录，这正是争议的法理背景，但清退到底援引哪一条，谷歌没有说。</p>
+<p class="brk-body">活动规则里还有一个容易被忽略的点：提前批的资格对象是「当前付费订阅用户」，而折扣取决于当前方案。这意味着同一活动里，不同用户的起点不同——有人从 Plus 升级，有人从存储方案转入，有人本就是 Pro 再续年付。页面给谁显示什么价，规则没有公开；用户看到的价格是页面给的，用户无从核验自己是否「本不该看到」。12 月 22 日清退后，社区争论的许多路径，本质上都是在猜页面当时为什么给了这个价、事后又为什么收回。在谷歌公布资格判定方式之前，任何「你本来就不该买到」的指责都缺地基：买家能看到的只有活动页面与付款成功，判定逻辑在卖家一侧。</p>
+<p class="brk-body">新用户场次的取消还留下一个参照系。11 月 29 日的回复说明，谷歌在活动进行中是会公开调整口径的：提前批结束、无法扩大、理由是需求远超预期，负责人亲自回复。12 月 22 日清退的规模感与影响面不亚于新用户场次取消，截至发稿却没有任何同等级的公开说明。两种处理方式的对照，本身就是本文记录的一部分：扩围失败时有解释，事后退款时没有。</p>
+<h2 class="brk-title" id="google-blackfriday-2">二、12 月 22 日清退时间线</h2>
+<p class="brk-body">先交代时区，因为它改过一次口径。LINUX DO 抓取页楼层显示时间是 UTC，不是北京时间：证据有三——显示 12:14 的帖子正文写「今下午 5 点多的时候掉订阅 被退款了」；显示 14:08 的帖子在 14:23 UTC 抓取时已经存在；另一帖内嵌邮件日期「2026 年 12 月 22 日 20:28」与显示时间加 8 小时吻合。本节时刻全部换算为北京时间；本刊初版号外曾把显示时间误作北京时间、写成上午爆发，已原地更正并加更正说明。</p>
+<p class="brk-body">换算后的时间线是下午至晚间。最早一条所引社区报告发表于北京时间 16:57，集中报告自 16:58 起出现：美区、家庭组相关账号，黑五 Pro 无征兆被退款，发帖人问申诉方法（<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 首帖</a>（需翻墙））。17:01 起多帖集中出现：一名用户称刚收到美区黑五 AI Pro 退款邮件；另一名用户正使用 Antigravity 时弹窗显示订阅计划为 Starter，网页端 Pro 已掉级，退款邮件已到；还有用户称自己无反代、正常使用网页和 Antigravity，同样被退（<a href="https://linux.do/t/topic/3408146" target="_blank" rel="noopener noreferrer">LINUX DO 退款帖</a>（需翻墙））。17:05 另有用户称自己是单号、美区、开了家庭组，也被退款。17:12 已有支付资料日区、Google Play 地区新加坡的账号报告被退（<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙））；17:24 起出现明确的日区用户报告，日区黑五清退、正经日区订阅被退等自述陆续出现。与此同时，日区、美区、土区 Apple 账号也有当时仍存活的报告，被退与存活同一下午并存（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 讨论帖</a>（需翻墙））。土区 iOS 与 App Store 黑五包年被退的报告下午多例出现，有人自述「今下午 5 点多掉订阅」、有人「下午 4 点多掉了」、有人订阅已掉但没收到邮件、退款尚未到账，有人退款已进入账号余额（<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 土区帖</a>（需翻墙）、<a href="https://linux.do/t/topic/3408580" target="_blank" rel="noopener noreferrer">LINUX DO 3408580</a>（需翻墙））。</p>
+<p class="brk-body">晚间新报告持续：18:06、18:13 前后仍有被退与客服转述，19:29 蓝点网发文报道此事（<a href="https://www.landian.news/archives/156458.html" target="_blank" rel="noopener noreferrer">蓝点网原文</a>），21:39 仍有新报告，21:49 蓝点网更新，22:08 仍有土区个案报告被退；同期也有存活报告。晚间社交平台帖子称，不少人反馈黑五 Gemini Pro 年订阅被退，邮件提示「退款已获审批，折扣方案已到期」，日区、美区均有人中招，也有人未受影响，谷歌尚无说明；另有帖子自述 99.99 美元黑五 AI Pro 被谷歌退款（<a href="https://www.threads.com/@kalakasa1999/post/DhPwAczDwHg" target="_blank" rel="noopener noreferrer">Threads 汇总帖</a>（需翻墙）、<a href="https://www.threads.com/@imchristianxavier/post/DhP5MYrJAB1" target="_blank" rel="noopener noreferrer">Threads 一手个案帖</a>（需翻墙））。社交帖属旁证，其中邮件措辞为转述，未经独立核实原文；另一条此前记录的 Threads 帖本轮复搜未再索引到，标待复核，不作坐实引用。</p>
+<p class="brk-body">表 2 12 月 22 日报告时间线（北京时间，报告时间不等于清退时刻；LINUX DO 显示时间为 UTC，已换算）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>时间</th><th>事件</th><th>来源</th><th>分级</th></tr>
+<tr><td>16:57</td><td>最早一条所引社区报告</td><td><a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙）</td><td>单一个案一手</td></tr>
+<tr><td>16:58 起</td><td>美区家庭组相关账号无征兆被退款，问申诉方法，集中报告开始</td><td><a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 3408121</a>（需翻墙）</td><td>多源社区</td></tr>
+<tr><td>17:01 起</td><td>美区多名用户刚收到退款邮件；Antigravity 弹窗 Starter</td><td><a href="https://linux.do/t/topic/3408146" target="_blank" rel="noopener noreferrer">LINUX DO 3408146</a>（需翻墙）</td><td>多源社区</td></tr>
+<tr><td>17:05</td><td>单号美区开了家庭组被退</td><td><a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 3408121</a>（需翻墙）</td><td>单一个案一手</td></tr>
+<tr><td>17:12</td><td>支付资料日区、Play 地区新加坡账号被退</td><td><a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙）</td><td>单一个案一手</td></tr>
+<tr><td>17:24 起</td><td>明确的日区用户报告陆续出现；同期日/美/土区存活报告并存</td><td><a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙）</td><td>多源社区</td></tr>
+<tr><td>下午多例</td><td>土区 iOS/App Store 包年被退；有人没邮件、有人退款进余额</td><td><a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙）</td><td>多源社区</td></tr>
+<tr><td>18:06–18:13</td><td>仍有被退报告与客服转述（违反使用条款无具体说法）</td><td><a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙）</td><td>社区个案加转述</td></tr>
+<tr><td>19:29 / 21:49</td><td>蓝点网发文并更新，媒体转述用户反馈</td><td><a href="https://www.landian.news/archives/156458.html" target="_blank" rel="noopener noreferrer">蓝点网原文</a></td><td>媒体转述</td></tr>
+<tr><td>21:39–22:08</td><td>仍有新被退报告，同期存活报告并存</td><td><a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 3408121</a>（需翻墙）</td><td>多源社区</td></tr>
+<tr><td>晚间</td><td>社交帖称邮件提示折扣方案已到期，日/美均有，也有人未受影响</td><td><a href="https://www.threads.com/@kalakasa1999/post/DhPwAczDwHg" target="_blank" rel="noopener noreferrer">Threads 汇总帖</a>（需翻墙）</td><td>社交转述，邮件措辞未独立核实</td></tr>
+<tr><td>截至发稿</td><td>未检索到谷歌公开公告、统一原因或恢复方案</td><td>本文逐源检索，见第六、十三节</td><td>检索结论</td></tr>
+</table></div>
+<p class="brk-body">子节对照：2.1 最早报告、2.2 集中出现、2.3 日区报告、2.4 土区报告、2.5 下午至晚间、2.6 边界。是否分批：新报告从下午持续到晚间 22:08，只能证明报告持续，不能区分系统分批清退与晚发现；未见晚间新增一波的明确证据，12 月 23 日须复查，查到新增报告延长本表。</p>
+<p class="brk-body">这条时间线的证据边界必须说清：它只能证明 12 月 22 日下午北京时间已集中爆发、报告持续到晚间，不能证明清退的准确开始时刻，不能证明是否分批执行，也不能证明之后是否已经结束。同一时段的「存活」报告不等于最终安全，社区普遍担心只是没轮到；这种担心本身也是推测，不是已证实的分批计划。</p>
+<p class="brk-body">时间线还有一个读法要注意：报告密度不等于清退密度。下午报告集中，一部分原因是清退集中，另一部分原因是用户打开 Antigravity、查邮件后才发现。掉订阅的准确时刻与发现时刻之间隔着使用习惯，16:57 最早报告只能证明「不晚于此时已有人被退」，不能证明清退从 16:57 开始；「上午好好的，下午突然没了」「下午 4 点多掉了」等自述把掉订阅时刻锚在下午，但仍是个案自述。同理，晚间报告变少不能证明清退结束。把报告时间当清退时间，是这类突发事件最常见的误读，本文的时间线只作报告时间线读。</p>
+<p class="brk-body">再补三个时间读法。其一，16:58 集中报告的用户已经走完发现、确认、发帖全过程，清退动作必然早于发帖，早多少未知。其二，17:01 集中报告与 Antigravity 弹窗绑定，说明工具使用时段放大了发现密度，不用工具的用户可能晚数小时才知。其三，晚间社交帖是二次传播，帖中「不少人」是转述者的概括，不能反推晚间新增清退量。时间线能支撑的结论只有下午集中爆发与报告持续至晚间两句，其余都是过度解读。</p>
+<h2 class="brk-title" id="google-blackfriday-3">三、范围：区域、渠道、家庭组与 AI Plus</h2>
+<p class="brk-body">区域方面，社区个案显示受影响者不局限于单一区域。美区账号、美区黑五订阅被退有多例；日区黑五订阅被退有多例；土区 iOS 与 App Store 黑五包年被退有多例。更复杂的地区组合也出现在个案中：支付地区为美国、账号关联地区为日本的用户被退（<a href="https://linux.do/t/topic/3408210" target="_blank" rel="noopener noreferrer">LINUX DO 地区组合帖</a>（需翻墙））；美区开黑五后转日区的用户被退；美区账号使用日区黑五的用户被退。新加坡相关个案已定位到楼层：支付资料日区、Google Play 地区新加坡的账号被退（<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙）），是不一致组合个案，不是新加坡付款个案；另有新加坡谷歌老号 Apple Pay 土区当时存活个案，及一例「新加坡的也被退了」单例自述、细节未明。三者并存，不能写成新加坡正规订阅被清退。反方向的个案同样存在：美区账号台区支付当时未退，台区先开 Plus 后升 Pro 当时存活。结论只能是：跨区、账号地区与付款地区不一致确实出现在部分被清退个案中，但自称美区正规订阅、无反代正常使用的用户也被退，同类开通方式既有被退者也有暂时存活者，不能把原因简单归结为跨区或土区（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 讨论帖</a>（需翻墙））。</p>
+<p class="brk-body">渠道方面，网页订阅、Apple 内购、Google Play 三渠道均有被退一手自述：Play 渠道有「美区 Play 开通 99 刀被清退」「我走的 Google Play，美刀，也掉了」「美区 99 刀一年，Google Play 付款，下午 4 点多掉了」等逐字个案（<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 3408121</a>（需翻墙）、<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙）、<a href="https://linux.do/t/topic/3408580" target="_blank" rel="noopener noreferrer">LINUX DO 3408580</a>（需翻墙）），另有 Play 存活对照。渠道不构成豁免。Apple 渠道的退款去向不一致：有人称退款进入 Apple Balance，也有人暂时未看到余额增加。还有用户转述，问谷歌被要求找苹果，苹果称退款由谷歌发起、苹果无权限处理；这是单一转述，没有完整对话原文，标转述（<a href="https://linux.do/t/topic/3409633" target="_blank" rel="noopener noreferrer">LINUX DO 客服转述帖</a>（需翻墙））。</p>
+<h3>3.1 区域个案逐条、3.2 渠道</h3>
+<p class="brk-body">区域个案逐条清单（每条标分级，挂不到具体帖的标报告汇总个案）：美区账号美区黑五被退多例（多源社区）；日区黑五被退多例（多源社区）；土区 iOS 包年被退多例（多源社区）；支付地区美国、账号关联地区日本被退（单一个案，<a href="https://linux.do/t/topic/3408210" target="_blank" rel="noopener noreferrer">LINUX DO 3408210</a>（需翻墙））；美区开黑五后转日区被退（报告汇总个案）；美区账号使用日区黑五被退（报告汇总个案）；支付资料日区而 Play 地区新加坡被退（单一个案一手，<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙））；新加坡老号 Apple Pay 土区存活（存活个案）；新加坡被退单例自述细节未明；美区账号台区支付当时未退（存活个案）；台区先 Plus 后 Pro 当时存活（存活个案）；日区先 Plus 后 Pro 当时存活（存活个案）。渠道逐条：网页订阅有报告、Apple 内购有报告、Google Play 有逐字被退个案并有存活对照，Apple 退款进 Balance 与未见增加并存。</p>
+<p class="brk-body">表 3 区域与渠道报告矩阵（空格写未查到，不留白装懂）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>区域或组合</th><th>被退报告</th><th>存活报告</th><th>渠道</th><th>家庭组相关</th><th>来源</th></tr>
+<tr><td>美区</td><td>有，多例</td><td>有，几个号暂未退</td><td>网页、Apple 均有</td><td>有</td><td><a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">3408121</a>（需翻墙）</td></tr>
+<tr><td>日区</td><td>有，多例</td><td>有</td><td>未查到逐例渠道</td><td>未查到</td><td><a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">3408639</a>（需翻墙）</td></tr>
+<tr><td>土区</td><td>有，iOS 多例</td><td>有，Apple 当时存活</td><td>Apple 内购为主</td><td>未查到</td><td><a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">3408107</a>（需翻墙）</td></tr>
+<tr><td>新加坡相关</td><td>支付日区/Play 新加坡组合被退一例，另单例自述</td><td>有，老号土区存活</td><td>Play、Apple 均有个案</td><td>未查到</td><td><a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">3408107</a>（需翻墙）</td></tr>
+<tr><td>跨区组合</td><td>有，逐条见上</td><td>有，台区支付未退</td><td>混合</td><td>未查到</td><td><a href="https://linux.do/t/topic/3408210" target="_blank" rel="noopener noreferrer">3408210</a>（需翻墙）</td></tr>
+<tr><td>台区</td><td>未查到被退</td><td>有，Plus 跳板存活</td><td>未查到</td><td>未查到</td><td>报告汇总个案</td></tr>
+</table></div>
+<h3>3.3 家庭组个案、3.4 家庭组权益、3.5 AI Plus</h3>
+<p class="brk-body">家庭组方面，已有至少两例一手报告：16:58 集中报告首帖为美区家庭组相关账号被退，发帖人补充家庭组中一个账号全功能正常使用、另一个只用 Gemini；17:05 另一名用户称单号美区开了家庭组被退（<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 首帖</a>（需翻墙））。发帖人在家庭组中的角色、是否为付款人，报告没有充分凭证，本文只写家庭组相关账号，不坐实其组内角色。现有证据只够证明家庭组相关账号被清退确实存在，不够估算家庭组受影响比例，更不能证明家庭组被普遍或专门针对。蓝点网原文称家庭组受影响，方向与社区个案一致，属媒体转述用户反馈。</p>
+<p class="brk-body">家庭组权益本身有官方规则可核：Google One 可与最多 5 名家庭成员共享，受邀者需与家庭管理员居住在同一国家；AI Pro 家庭成员可使用 AI 权益，Flow、Antigravity 等部分产品的用量上限由整个家庭组共享，而不是每名成员独立计算（<a href="https://support.google.com/googleone/answer/9004015" target="_blank" rel="noopener noreferrer">官方家庭共享帮助页</a>（需翻墙））。官方方案页亦写明 Pro 含 5TB 存储，可与最多 5 人共享 AI 功能和存储（<a href="https://one.google.com/about/lp/midfunnel-cr/" target="_blank" rel="noopener noreferrer">官方方案页</a>（需翻墙））。按这套规则，订阅持有人的 Pro 被清退后，家庭成员共享的存储与 AI 权益随之消失；成员各自账号的存储用量若超过免费额度，后果见第七节。官方页细则另有：成员没有独立存储、共享全组配额，每名成员另有 15GB 个人空间先行使用、超出计入共享池；YouTube Premium Lite 个人版、Google Colab、Google Developer Program premium 不可共享；降级到 Lite 30GB 时家庭共享自动关闭（<a href="https://support.google.com/googleone/answer/9004015" target="_blank" rel="noopener noreferrer">官方家庭共享帮助页</a>（需翻墙））。</p>
+<p class="brk-body">AI Plus 本身是否被清退</p>
+<p class="brk-body">截至 12 月 22 日晚多路核查，未找到黑五 AI Plus 本身被清退的明确报告；本轮报告几乎全是 AI Pro 年付。有一条「黑五和误购的 plus 都掉了」的自述，语义不明，无法确认是黑五 Plus 订阅被清退还是跳板或误购处理，标单一个案不坐实。Plus 在本轮中的角色主要是「跳板」争议，见下一节。这一条是未找到，不是确定没有，12 月 23 日复查。</p>
+<p class="brk-body">范围一节的结论对读者的实际含义是：不要用自己的地区、渠道、家庭组状态推断自己安全或危险。美区正规订阅被退的报告存在，跨区存活的报告也存在；家庭组相关账号被退存在，个人账号被退同样存在；网页与 Apple 内购都有报告。在判定标准公开之前，任何「我这种开法没事」的经验帖都只是个案</p>
+<p class="brk-body">家庭组权益再展开一层。共享的不是一个抽象名额，而是三样具体东西：5TB 存储池、AI 功能权益、Flow 与 Antigravity 等产品的全组共享用量池（<a href="https://support.google.com/googleone/answer/9004015" target="_blank" rel="noopener noreferrer">官方家庭共享帮助页</a>（需翻墙））。用量池共享意味着组内重度用户会吃掉轻度成员的额度，清退后这种内部张力消失，但权益本身也消失。成员须与管理员同国是加入条件，不是清退条件，本文没有证据把同国规则与本轮清退相连，不做这种联想。家庭组相关账号两例报告只证明存在，比例与是否专门针对均未查清，官方口径未查到；样本量与选择偏差都不支持推广。本文能给的只有报告分布，不能给个人风险概率。</p>
+<h2 class="brk-title" id="google-blackfriday-4">四、判定推测与反例：没有定性</h2>
+<p class="brk-body">本节标题先把话说死：判定标准没有公开证据，以下全部是社区推测与个案反例，不是谷歌定性。社区争论的可能触发路径主要有六类。第一，黑五期间先开便宜的 AI Plus，再升级到 99.99 美元年付 Pro，即所谓 Plus 跳板。第二，先删除 Google One 服务，再开 Plus 或月付 Pro 作为跳板。第三，删除学生优惠或免费 Pro 后，改买黑五付费 Pro。第四，Jio 等渠道权益掉落后，再买 Plus 并刷出黑五 Pro。第五，账号地区、付款资料地区、Play 商店地区不一致。第六，黑五前已经是付费 Pro 或学生 Pro，再转黑五年付（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 跳板争论帖</a>（需翻墙）、<a href="https://linux.do/t/topic/3409633" target="_blank" rel="noopener noreferrer">LINUX DO 退款条件讨论</a>（需翻墙））。</p>
+<p class="brk-body">每一类都有反例，说明判定不是一刀切。有用户称 Plus 已续费三个月，升级黑五 Pro 后仍被清退，跳板说解释不了「养了三个月还被退」。有用户称自己是新号、此前无订阅、直接购买 99 美元年付被退约 92 美元，其补充说此前领过学生优惠并删除，历史标记说与直接购买说在同一人身上纠缠。有用户称活动前已是学生 Pro 或付费 Pro，购买黑五 Pro 后暂时未被清退，与「老用户转年付被清」方向相反。有用户称先开 Plus 再升级 Pro 的台区、日区账号暂时存活，几个美区黑五号暂时未被清退，跳板路径本身不必然触发。有接近 10 年、14 年的老号被退，也有使用过 Jio、Plus 跳板等被社区视为高风险路径的账号在 12 月 22 日下午至晚间仍未被退。有用户自称美区账号、美区付款资料、老学生订阅、正常刷出黑五优惠，仍被退款；另有 2017 年老号、美国住宅 IP、土区黑五五折，一样被退（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 跳板争论帖</a>（需翻墙）、<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 首帖讨论</a>（需翻墙）、<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 土区帖</a>（需翻墙））。</p>
+<h3>4.1 至 4.6 六类推测逐类、4.7 社区归因说法、4.8 本章结论</h3>
+<p class="brk-body">表 4 判定推测与反例对照（全表推测加个案，无官方定性；判定标准官方说法未查到，规模无官方或可核实统计）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>推测路径</th><th>支持个案</th><th>对应反例</th><th>结论</th></tr>
+<tr><td>Plus 跳板升级</td><td>跳板账号被退报告</td><td>台/日区跳板存活；Plus 续费三月仍退</td><td>无公开证据</td></tr>
+<tr><td>先删服务再开跳板</td><td>删服务后购买被退说法</td><td>无删服务自述正规美区仍退</td><td>无公开证据</td></tr>
+<tr><td>删学生优惠改买</td><td>新号直买退约 92，补充删过学生优惠</td><td>老学生正常刷出仍退；活动前学生 Pro 有暂未退</td><td>无公开证据</td></tr>
+<tr><td>Jio 等渠道权益后刷</td><td>渠道权益路径说法</td><td>高风险路径账号下午至晚间仍未退</td><td>无公开证据</td></tr>
+<tr><td>地区不一致</td><td>支付美国关联日本等组合被退</td><td>美区账号美区付款老号仍退；2017 老号美国住宅 IP 土区仍退</td><td>无公开证据</td></tr>
+<tr><td>黑五前已付费转年付</td><td>老用户被退报告</td><td>活动前付费或学生 Pro 有暂未退</td><td>无公开证据</td></tr>
+<tr><td>社区归因四句</td><td>都是跳板批、一刀切、算力不够、误伤 SKU</td><td>与上列反例冲突</td><td>推测，逐句点名不采信</td></tr>
+</table></div>
+<p class="brk-body">反例清单十条，与推测一一对应，来源集中于 <a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">3408639</a>（需翻墙）、<a href="https://linux.do/t/topic/3409633" target="_blank" rel="noopener noreferrer">3409633</a>（需翻墙）、<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">3408121</a>（需翻墙）、<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">3408107</a>（需翻墙），挂不到具体帖的标报告汇总个案：一，Plus 续费三个月再升级仍退，对 Plus 跳板；二，台区先 Plus 后 Pro 存活，对 Plus 跳板；三，日区先 Plus 后 Pro 存活，对 Plus 跳板；四，新号直接买 99 美元退约 92 美元并补充删过学生优惠，对删服务与删学生优惠；五，活动前学生或付费 Pro 有暂未退，对删学生优惠与老用户转年付；六，近 10 年老号美区账号美区付款老学生订阅正常刷出仍退，对地区不一致；七，2017 年老号美国住宅 IP 土区五折仍退，对地区不一致；八，几个美区黑五号暂未退，对全部单一标准；九，用过 Jio 或跳板等高风险路径下午至晚间仍未退，对渠道权益；十，自称美区正规无反代正常使用仍退，对删服务与地区不一致。晚间追查新增反例：学生资格没买 Plus 直接买黑五被退（美区）、直接刷新出的老用户被退、黑五前开 Lite 升级 Pro 被退、Plus 开了快一年被退、土区 30GB 老订阅一年也被退，进一步削弱 Plus 跳板单一归因（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙）、<a href="https://linux.do/t/topic/3408580" target="_blank" rel="noopener noreferrer">LINUX DO 3408580</a>（需翻墙））。</p>
+<p class="brk-body">社区里流传的归因说法还有几种：「清退的都是 Plus 跳板这一批」「谷歌一刀切 Plus 升级全部清退」「算力不够开始清退」「清退土区 SKU 时误伤黑五」。这些说法都没有官方证据，且与上列反例冲突，本文逐条点名并标为推测。IP 频繁变化、多账号同设备切换、第三方客户端、Antigravity 使用方式、账号风控等级、礼品卡付款、用量高低等，也被社区列为可能因素，均有支持与反例，同样无公开证据；另有「内部标记公开攻略帖」「为圣诞促销清场」等说法，单一个案说法或推测，不采信。Plus 跳板本身是多地公开玩法：德国媒体明说先开任意订阅再切折扣年付，西班牙社区有 1.29 欧元 Plus 后 Pro 变 109 欧元个案，韩语博客公开删 Jio、先付 Plus 月付再转年付流程，法国一手个案先 Plus 后升级 109.99 欧元、Play 退 Plus 差价 1.25 欧元（<a href="https://www.smartzone.de/google-ai-gemini-black-friday/" target="_blank" rel="noopener noreferrer">德国活动攻略</a>（需翻墙）、<a href="https://forocoches.com/foro/showthread.php?t=10875376" target="_blank" rel="noopener noreferrer">西班牙社区帖</a>（需翻墙）、<a href="https://discuss.ai.google.dev/t/requesting-manual-entitlement-resync-paid-google-ai-pro-5-tb-annual-plan-stuck-on-starter-quota/204920" target="_blank" rel="noopener noreferrer">法国个案帖</a>（需翻墙））。公开玩法语境只能说明路径常见，不能支撑清退归因。规模方面：中英文及多语言检索均无谷歌官方数量、无主流媒体可核实统计，社区帖计数不外推，本文不编规模。</p>
+<p class="brk-body">目前能下的最强结论只有一句：清退看起来像按某个未公开的资格或风控规则执行，结果与用户自述的正规程度不完全对应。究竟是资格审计、规则过宽、系统误杀、与同期低价订阅清理串批，还是判定用了用户看不见的历史标记如历史优惠状态、SKU 来源、地区变更记录，都无法排除。任何单一标准都不能写成已确认。</p>
+<p class="brk-body">反例的价值在于划界。Plus 续费三个月仍被退，划掉了「只清新开跳板」；新号直接购买被退，划掉了「只清跳板路径」；老用户转年付有存活，划掉了「只清老用户」；台区日区跳板存活，划掉了「跳板必清」；老号正规付款被退，划掉了「只清异常账号」。每划掉一条，剩下的解释空间就更依赖看不见的变量：历史优惠标记、SKU 来源、地区变更记录、风控评分。这些变量用户无法自查，社区也无法证伪。这正是没有官方说明时最难受的地方——不是没人猜，而是所有猜测都停在同一堵墙前。</p>
+<p class="brk-body">还要防一种倒果为因的读法：被退的人回头审视自己的开通路径，总能找到一处「不那么正规」；存活的人回头审视，总能找到一处「我比较正规」。两边都是事后叙事</p>
+<p class="brk-body">六类推测逐类判定再收束一次。Plus 跳板：有支持个案也有存活反例，且续费三月仍退，判定无公开证据。删服务跳板：路径说法存在，正规自述仍退，判定无公开证据。删学生优惠：个案自述纠缠历史标记，老学生仍退与活动前学生暂未退并存，判定无公开证据。渠道权益：高风险路径未退个案直接对冲，判定无公开证据。地区不一致：组合个案真实存在，但同区正规老号仍退，判定无公开证据。老用户转年付：暂未退报告对冲，判定无公开证据。六类全灭不是说判定不存在，而是说判定不在这六条公开路径的任何一条上，至少不是以用户能观察到的形态存在。判定若真按某条路径执行，证据形态应该是该路径账号系统性被退、非该路径系统性存活，目前报告不支持任何一条路径呈现这种形态。</p>
+<h2 class="brk-title" id="google-blackfriday-5">五、退款复算：实测与反推分开</h2>
+<p class="brk-body">先分清实测与反推。社区实测方面，部分用户报告收到约 92 美元、91.50 美元退款；有非免税州用户称连同约 8 美元税费，退回接近 99 美元；也有人称全退完，语境为含税。蓝点网配图一例退 91.77 美元，属截图口径，正文文本未载该数（<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 土区帖</a>（需翻墙）、<a href="https://linux.do/t/topic/3408146" target="_blank" rel="noopener noreferrer">LINUX DO 退款帖</a>（需翻墙））。邮件原文片段有用户公布：&quot;You will be issued a refund of $92.59 for Google AI Pro (5 TB) (Google One)&quot;。这句是目前能逐字引到的退款邮件片段，出自社区公布，本文按社区公布原文引用。</p>
+<p class="brk-body">理论反推方面，假设原始支付 99.99 美元、按全年 365 天等比例退款：已用 27 天，99.99×338÷365≈92.59 美元；已用 30 天，99.99×335÷365≈91.77 美元；已用 31 天，99.99×334÷365≈91.50 美元。11 月 20 日至 26 日购买、12 月 22 日退款，经过天数随购买日期不同约为 26 至 32 天（日期差，不含购买当天），三档金额对应不同购买日期下的理论测算，与活动购买窗口吻合。含税订单若按比例退税，退回总额会高于未税口径，非免税州用户接近 99 美元的报告与此不矛盾。</p>
+<p class="brk-body">表 5 退款实测与反推（上半实测，下半理论，勿混读）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>类别</th><th>金额</th><th>口径</th><th>分级</th></tr>
+<tr><td>实测</td><td>约 92 美元</td><td>用户报告到账</td><td>多源社区</td></tr>
+<tr><td>实测</td><td>91.50 美元</td><td>用户报告到账</td><td>社区个案</td></tr>
+<tr><td>实测</td><td>92.59 美元</td><td>邮件片段原文公布</td><td>社区公布原文</td></tr>
+<tr><td>实测</td><td>91.77 美元</td><td>蓝点网配图一例</td><td>截图口径，正文未载</td></tr>
+<tr><td>实测</td><td>3,040 / 3,293.99 / 3,326.39 / 3,340.79 里拉等</td><td>土区原价自述 3,599.99 里拉</td><td>多源社区个案</td></tr>
+<tr><td>实测</td><td>约 92.32 美元</td><td>社交转述 11 月 24 日付 99.99、用 28 天</td><td>社交转述，与反推吻合</td></tr>
+<tr><td>实测</td><td>接近 99 美元</td><td>非免税州连约 8 美元税</td><td>社区个案</td></tr>
+<tr><td>反推</td><td>11 月 20 日购、经过 32 天、理论约 91.23 美元</td><td>99.99×333÷365</td><td>理论测算</td></tr>
+<tr><td>反推</td><td>11 月 21 日购、31 天、约 91.50 美元</td><td>99.99×334÷365</td><td>理论测算</td></tr>
+<tr><td>反推</td><td>11 月 22 日购、30 天、约 91.77 美元</td><td>99.99×335÷365</td><td>理论测算</td></tr>
+<tr><td>反推</td><td>11 月 23 日购、29 天、约 92.05 美元</td><td>99.99×336÷365</td><td>理论测算</td></tr>
+<tr><td>反推</td><td>11 月 24 日购、28 天、约 92.32 美元</td><td>99.99×337÷365</td><td>理论测算</td></tr>
+<tr><td>反推</td><td>11 月 25 日购、27 天、约 92.59 美元</td><td>99.99×338÷365</td><td>理论测算</td></tr>
+<tr><td>反推</td><td>11 月 26 日购、26 天、约 92.87 美元</td><td>99.99×339÷365</td><td>理论测算</td></tr>
+</table></div>
+<h3>5.1 社区实测、5.2 理论反推、5.3 差异与时序</h3>
+<p class="brk-body">证据边界：由于尚未获得对应账号的完整购买日期、订单金额及退款凭证，以上计算仅用于比较金额是否大致吻合，不代表谷歌实际采用该算法。谷歌未公布统一退款公式，本文表述为「金额与按剩余期限比例退款高度吻合」，不写成官方规则。币种、税费、Apple 与 Google Play 渠道会造成差异；个别用户称掉订阅时没收到邮件、或退款尚未到账，属到账时序问题，不能据此说没退。土区退款已有实测多例：原价自述 3,599.99 里拉，退 3,040、3,293.99、3,326.39、3,340.79、约 3,300 里拉不等（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙）），与按剩余比例退方向一致；各例购买日期与渠道不全，不逐例复算。日区有付 14,500 日元被退一部分的自述，退款日元数未查到逐字。</p>
+<p class="brk-body">退款账还有一层含义：比例退款在形式上是「把没用的部分退给你」，看起来不亏，但用户损失的不是已用天数的钱，而是剩余约十一个月活动价权益，以及为家庭组、存储、工具链做的安排。99.99 美元买一年与退回 92.59 美元再按 199.99 美元重开，差价约 107 美元，这才是争议的金额实质。只谈退款到账、不谈权益差价，会把事件读小。反过来，只谈权益损失、不承认比例退款本身计算公道，也会把账读偏。两面都写，才是完整的账</p>
+<p class="brk-body">到账时序逐项再说：没收到邮件但订阅已掉、退款尚未到账、Apple Balance 暂未增加、土区显示试用结束未见退款，四种状态在报告中都出现（<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙））。它们共同说明退款与降级不是同一时刻完成的原子动作，降级先行、退款与通知滞后。读者自查时，订阅状态比邮件更早反映清退，付款记录比余额显示更可靠，顺序按表 10 执行。币种差异同理：日区、土区订单退款以当地币种与渠道规则到账，本文没有可复算样本，不拿美元公式套。</p>
+<h2 class="brk-title" id="google-blackfriday-6">六、客服与官方：转述、社区口径与沉默</h2>
+<p class="brk-body">截至 2026 年 12 月 22 日晚检索，未找到谷歌针对本轮清退发布的官方公告、原因说明或恢复方案；Google One Community 当日无官方帖，该社区由志愿者维护，不是谷歌员工发声渠道。官方沉默的准确表述是「截至发稿尚未检索到公开公告」，不等于所有官方渠道都没有个别回应。</p>
+<p class="brk-body">本轮客服完整回复原文或截图，中英日土多语检索均未查到可核实的版本。现有只有用户转述，呈三个方向，逐条标转述：其一，不予处理、无能为力、由退款审核团队决定；其二，客服查了半天称违反使用条款、没给具体说法，或查半小时只发使用条款（<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙））；其三，蓝点网引用户截图称客服说使用地区与支付信息不匹配、可能触发风控，媒体转述、未见截图原文（<a href="https://www.landian.news/archives/156458.html" target="_blank" rel="noopener noreferrer">蓝点网原文</a>）。另有渠道踢皮球转述：问谷歌被要求找苹果，苹果称退款由谷歌发起、苹果无权限处理（<a href="https://linux.do/t/topic/3409633" target="_blank" rel="noopener noreferrer">LINUX DO 客服转述帖</a>（需翻墙））。这些转述只能证明「有用户这样报告」，不能证明本轮客服统一口径，更不能当作谷歌正式表态。申诉成功个案同样未查到：无一例公开报告称申诉后恢复黑五活动价或订阅。</p>
+<p class="brk-body">官方侧逐源查过：blog.google 12 月只有 Gemini Helium 等发布，Workspace Updates 为功能发布，Kansal 等员工 X 无 12 月 22 日前后本轮表态，Google One Community 与 Gemini Apps Community 无本轮官方帖，支持页无当日专项公告。补偿或恢复方案中英文检索均无。沉默结论只覆盖公开层，个别工单回复不在检索内。</p>
+<h3>6.1 官方沉默、6.2 客服转述逐条、6.3 社区口径、6.4 预期</h3>
+<p class="brk-body">较早的社区口径可作参照，但必须标清层级。11 月 27 日 Google One Community 的 Product Expert 答复称：取消是最终的，谷歌员工不能撤销取消或手动激活订阅；若已领取优惠但订阅被取消，只能看优惠是否重新出现在方案页；谷歌不会手动复核或重新激活优惠，手动复核请求会被拒绝（<a href="https://support.google.com/googleone/thread/479364077" target="_blank" rel="noopener noreferrer">Google One Community 答复</a>（需翻墙））。答复者是社区志愿者，不是已确认的谷歌员工；答复时间早于本轮清退约一个月。若本轮客服沿用同一口径，恢复 99.99 美元活动价的希望很低；但这不是谷歌对本轮的正式表态，后续若出现官方公告、补偿或恢复方案，需另行核查，本文不预测。</p>
+<p class="brk-body">客服与官方一节还要补一句层级意识：社区 Product Expert 的答复、用户转述的客服话、负责人公开帖、官方条款页，是四个不同层级的信息源，权重不能混。负责人公开帖能证明活动规则，证明不了清退原因；社区答复能说明社区口径，证明不了谷歌政策；客服转述能证明有用户这样报告，证明不了统一口径；通用条款能证明谷歌保留了权利，证明不了本轮援引了哪一条。本文每一节的标注，都是在执行这条层级纪律。后续若出现更高层级信息，低层级结论应主动让位</p>
+<p class="brk-body">客服转述逐条再标一次层级：不予处理与审核团队决定，是转述；违反使用条款无具体说法，是转述；地区与支付信息不匹配可能触发风控，是媒体转述截图；谷歌让找苹果、苹果称谷歌发起，是转述。方向一致指向恢复困难，但方向一致不等于口径证实，它们可能来自同一批用户的互相转述。完整原文出现前，本文不把任何一条写成客服统一答复。</p>
+<h2 class="brk-title" id="google-blackfriday-7">七、数据与存储影响</h2>
+<p class="brk-body">Pro 订阅包含 5TB 存储，这是官方方案页可核的内容（<a href="https://one.google.com/about/lp/midfunnel-cr/" target="_blank" rel="noopener noreferrer">官方方案页</a>（需翻墙））。清退后订阅降级，存储额度随之回落；家庭共享的存储与 AI 权益按官方规则随订阅持有人的方案变化，成员各自的用量若超过其免费额度，会面临同样的超额问题（<a href="https://support.google.com/googleone/answer/9004015" target="_blank" rel="noopener noreferrer">官方家庭共享帮助页</a>（需翻墙））。</p>
+<p class="brk-body">超额后果有官方通用细则可核，针对本轮清退的专门说明未查到。免费 15GB 由 Drive、Gmail、Photos 共用。超额后 Drive 多数动作受限、仅剩下载、删除与 Takeout，不能同步上传新建，Docs 等不能新建、他人不能编辑或复制你的文件；Photos 不能备份；Gmail 两官方页口径不一，一页称收发可能受影响，另一页称不能收发、来信退回发件人，本文并列注明（<a href="https://support.google.com/mail/answer/9312312" target="_blank" rel="noopener noreferrer">官方存储说明页</a>（需翻墙）、<a href="https://support.google.com/googleone/answer/2736362" target="_blank" rel="noopener noreferrer">官方购买取消退款政策页</a>（需翻墙））。删除时限：超额满 2 年内容才可能被删，删除前至少提前 3 个月通知；大批删除后用量 48 至 72 小时才更新。7 天宽限只适用于自动续费扣款失败，不是清退宽限，不可混用；清退后存储何时收缩、是否有专属宽限，官方未说明。已有用户自述「空间都爆了，还在迁移」，超额影响不是纸面风险（<a href="https://linux.do/t/topic/3408580" target="_blank" rel="noopener noreferrer">LINUX DO 3408580</a>（需翻墙））。</p>
+<p class="brk-body">表 6 数据存储影响（官方通用细则，清退专属宽限未查到）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>项目</th><th>清退前</th><th>清退后</th><th>依据</th></tr>
+<tr><td>存储额度</td><td>5TB</td><td>回落至免费 15GB（Drive/Gmail/Photos 共用）</td><td>官方方案页与存储说明页</td></tr>
+<tr><td>Gmail</td><td>共用 5TB 池</td><td>两官方页口径不一：可能受影响 / 不能收发来信退回</td><td>官方两页并列</td></tr>
+<tr><td>Drive</td><td>共用 5TB 池</td><td>仅下载删除 Takeout，不能同步上传新建，他人不能编辑副本</td><td>官方存储说明页</td></tr>
+<tr><td>Photos</td><td>共用 5TB 池</td><td>不能备份新照片视频</td><td>官方存储说明页</td></tr>
+<tr><td>删除时限</td><td>不适用</td><td>超额满 2 年内容可能被删，提前至少 3 个月通知</td><td>官方存储说明页</td></tr>
+<tr><td>宽限</td><td>不适用</td><td>7 天宽限仅限续费扣款失败；清退专属宽限未查到</td><td>官方政策页</td></tr>
+<tr><td>家庭共享</td><td>最多 5 名成员共享</td><td>随订阅消失，成员各自超额风险</td><td>官方家庭共享页</td></tr>
+<tr><td>AI 档位</td><td>Pro</td><td>Starter 或 Free 报告</td><td>社区一手报告</td></tr>
+</table></div>
+<h3>7.1 额度回落、7.2 超额后果、7.3 家庭成员连带、7.4 备份顺序</h3>
+<p class="brk-body">实操顺序是建议，不是事实：先保不可再生数据与家庭成员数据，再决定申诉或重开。家庭组相关账号尤其要先查成员用量并提前告知成员，因为成员可能并不知道共享额度已经消失。备份完成前，不要为了腾空间删原件；重开与否是价格决策，数据丢失不可逆，两件事的顺序不能反。</p>
+<p class="brk-body">数据影响里最容易被低估的是家庭成员。订阅持有人收到退款邮件，成员通常什么都收不到，只是某天发现共享存储没了、AI 权益降了、自己的文件超额了。家庭组相关账号被退的两例报告里，一例提到组内一人全功能使用、一人只用 Gemini，说明组内使用强度差异很大，轻度成员可能很久才发现。持有人查完自己的订阅，第一件事应是通知成员查用量，而不是先申诉。申诉周期以天计，超额后果以天计，两条线要并行</p>
+<p class="brk-body">备份顺序再细化成可执行清单：第一顺位，不可再生原件与家庭成员文件，先下载或转存再谈腾空间；第二顺位，订单号、退款邮件、订阅截图等证据材料，体积小但申诉与后续核查都要用；第三顺位，大体积可再生内容，如已同步的媒体库，确认云端与本地各有一份再处理。超额状态下先删后备是大忌，删除动作在超额与同步状态下可能扩散。家庭成员各自执行同一顺序，持有人负责通知与确认，不替成员删文件。</p>
+<h2 class="brk-title" id="google-blackfriday-8">八、申诉渠道与话术要点</h2>
+<p class="brk-body">申诉渠道按购买渠道分，官方入口如下。Google One 客服：官方页称会员可经聊天、电话或邮件联系（<a href="https://support.google.com/googleone/answer/17311711" target="_blank" rel="noopener noreferrer">Google One 客服页</a>（需翻墙）），路径为 Help 到 Contact us；社区指南称无有效订阅者须走 Drive Help 转接，清退降级者可能被挡在 One 客服门外，此为社区指南说法。Google Play：官方页称 48 小时内视详情可能退款、48 小时后联系开发者（<a href="https://support.google.com/googleplay/answer/15574908" target="_blank" rel="noopener noreferrer">Play 退款页</a>（需翻墙）），黑五购买已逾窗，且诉求是恢复活动价而非退钱，通道不对口。Apple：经 reportaproblem.apple.com 提交，退款资格因国家地区而异（<a href="https://support.apple.com/en-ge/118223" target="_blank" rel="noopener noreferrer">Apple 支持页</a>（需翻墙））。退款政策官方页称多数国家存储购买不可退款，EEA、英国、瑞士 14 天撤回，以色列按剩余天数比例退，韩国 7 天未使用全额退（<a href="https://support.google.com/googleone/answer/2736362" target="_blank" rel="noopener noreferrer">官方政策页</a>（需翻墙））；这是用户主动取消政策，未覆盖谷歌主动清退，不可直接套用，比例公式与本轮同型也不可引为本轮依据。邻近先例两例方向相反、均非本轮：12 月 11 日中文实测经 One-time Exception 退回误扣 19.99 美元，证明例外评估机制存在，但场景是退款；12 月 5 日英文个案转述客服明说促销权益无法手动恢复、无升级路径，对恢复活动价最直接（<a href="https://playfulsoul.net/zh/blog/2026/12/11/google-ai-pro-ultra-cancel-subscription-full-refund-one-time-exception/" target="_blank" rel="noopener noreferrer">误扣实测文</a>、<a href="https://discuss.ai.google.dev/t/urgent-request-to-restore-antigravity-benefits-after-accidental-google-ai-pro-downgrade/209737" target="_blank" rel="noopener noreferrer">促销恢复被拒个案</a>（需翻墙））。已有转述称谷歌让找苹果、苹果称退款由谷歌发起，两边踢皮球的可能是真实存在的，标转述（<a href="https://linux.do/t/topic/3409633" target="_blank" rel="noopener noreferrer">LINUX DO 客服转述帖</a>（需翻墙））。渠道划分是通用做法建议，不保证任何一方受理。</p>
+<p class="brk-body">表 7 申诉渠道对照（通用做法加转述，不保证受理）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>购买渠道</th><th>找谁</th><th>备料</th><th>已知转述</th><th>预期</th></tr>
+<tr><td>网页</td><td>Google One 支持</td><td>订单号、退款邮件、活动页截图</td><td>无完整原文</td><td>社区口径称不可逆</td></tr>
+<tr><td>Google Play</td><td>Play 支持</td><td>订单号、付款记录</td><td>Play 被退个案已坐实；48 小时自助退款窗已过</td><td>诉求是恢复价非退钱，通道不对口</td></tr>
+<tr><td>Apple 内购</td><td>Apple</td><td>Apple 订单、退款去向截图</td><td>谷歌让找苹果、苹果称谷歌发起，转述</td><td>两边踢皮球可能</td></tr>
+</table></div>
+<h3>8.1 三渠道、8.2 备料、8.3 话术、8.4 预期</h3>
+<p class="brk-body">申诉备料清单：订单号、退款邮件全文、购买时活动页面或订阅状态截图、付款记录、家庭组成员受影响情况。话术要点四条：一，陈述在官方公开活动期间、按活动页面价格购买，活动由订阅业务负责人公开宣布；二，要求说明本次退款与降级的依据条款；三，要求恢复活动价订阅，或给予等值补偿；四，保留工单号与客服回复原文，后续跟进与公开核查都用得上。</p>
+<p class="brk-body">预期管理必须说在前面：按 11 月 27 日社区口径，取消不可逆、员工不能手动恢复活动价、手动复核会被拒绝（<a href="https://support.google.com/googleone/thread/479364077" target="_blank" rel="noopener noreferrer">Google One Community 答复</a>（需翻墙））。这不是本轮正式表态，但足以说明申诉恢复活动价的希望低。本文不承诺申诉有效，也不提供绕过规则的操作。申诉的现实价值在于拿到书面依据与工单记录，为后续官方口径变化留档。</p>
+<p class="brk-body">申诉话术里最忌讳的是把社区推测写成自己的罪名。不要在工单里自述「我是不是因为 Plus 跳板被清」，判定标准未公开，主动归因等于替对方补理由。只陈述可核事实：活动期间、活动页面、付款成功、退款无理由、权益损失。要求对方给出依据条款，是把举证责任放回掌握判定逻辑的一方。工单回复无论结果如何都保存原文，它是后续任何统一方案出现时的对照材料</p>
+<p class="brk-body">话术文本给一个可直接改用的骨架，只陈述事实不自认推测：本人于 2026 年 11 月黑五活动期间，按活动页面价格购买 Google AI Pro 年付，订单号附后；12 月 22 日订阅被退款并降级，未收到依据说明；活动由贵司订阅业务负责人公开宣布，面向现有付费订阅用户；请说明本次处理依据的条款，并恢复活动价订阅或给予等值补偿；请书面回复并提供工单号。骨架里没有 Plus 跳板、跨区、历史优惠等社区推测词，因为判定标准未公开，申诉人不负自证清白之责。Apple 渠道把订单号换成 Apple 订单并附退款去向截图，其余不变。</p>
+<h2 class="brk-title" id="google-blackfriday-9">九、重开决策与价格</h2>
+<p class="brk-body">重新开通的价格有官方口径：美区 Google AI Pro 为 19.99 美元/月或 199.99 美元/年，含 5TB 存储，可与最多 5 人共享（<a href="https://one.google.com/about/lp/midfunnel-cr/" target="_blank" rel="noopener noreferrer">官方方案页</a>（需翻墙））。截图中的「199 美元」应理解为 199.99 美元/年的约数，不是谷歌另行设定的惩罚价；黑五首年 99.99 美元的正常续费，本来也会回到 199.99 美元/年。每个被清退账号现在实际看到的价格取决于账号地区、币种、税费和页面资格，不能保证所有账号一致；日区常规 29,000 日元/年、土区常规 8,699.99 里拉/年、台区 NT$6,500/年、港区 HK$1,588/年、欧元区 219.99 欧元/年，均为当地定价，见表 1。</p>
+<p class="brk-body">表 8 重开方案对照（只给因素，不替读者定）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>方案</th><th>价格</th><th>优点</th><th>风险</th><th>资格</th></tr>
+<tr><td>年付</td><td>199.99 美元/年</td><td>单价最低</td><td>再清退风险未知</td><td>常规购买</td></tr>
+<tr><td>月付</td><td>19.99 美元/月，年化 239.88</td><td>灵活，保等待期权</td><td>年化贵约 40 美元</td><td>常规购买</td></tr>
+<tr><td>等活动</td><td>未知</td><td>可能再有折扣</td><td>时间资格不确定，今年新用户场次已取消</td><td>看活动规则</td></tr>
+<tr><td>学生等替代</td><td>依资格</td><td>可能低价</td><td>门槛与叠加限制</td><td>资格核验，优惠不可叠加</td></tr>
+</table></div>
+<h3>9.1 常规价、9.2 各账号实际价、9.3 方案对照、9.4 决策顺序</h3>
+<p class="brk-body">取舍框架只给因素，不替读者定。199.99 美元年付单价最低，但再被清退的风险未知，活动价审计的规则没公开，原价订阅是否绝对安全同样没有官方保证。19.99 美元月付灵活，年化 239.88 美元，适合先保数据与权益、观察官方口径的人。等下次活动，时间与资格都不确定，新用户场次今年已被取消过一次。学生优惠等替代路径有资格门槛，且通用条款写明优惠不得叠加（<a href="https://one.google.com/offer/freetrial" target="_blank" rel="noopener noreferrer">官方优惠条款页</a>（需翻墙））。无论选哪条，先备份数据、保存订单与退款证据，再做价格决策。</p>
+<p class="brk-body">重开决策还有一个时间维度：官方口径可能变化。补偿、恢复、统一解释，任何一项出现都会改变价格比较；但等待本身有成本，存储超额与权益降级每天都在发生。把决策拆成两步更稳妥：先用最低成本保住数据与必要权益，再等口径明朗后决定年付。月付的溢价买的是等待期权，年付的折扣卖的是确定性，在规则未公开时，期权通常更值钱</p>
+<p class="brk-body">价格比较再算一笔细账。被退用户手里已有比例退款约 92 美元量级，重开年付再付 199.99 美元，净支出约 108 美元换剩余约十一个月加新一年期，单价仍低于月付年化；月付 19.99 美元先保一个月，溢价约 3.3 美元每月买观察期。等活动的机会成本是权益空窗与存储超额风险，学生替代的成本是资格核验与不可叠加。账算清之后，决定变量只剩两个：对官方口径变化的预期，与对再次清退风险的容忍。两者都没有公开数据，本文只把账摆平，不替读者下注。这仍是框架，不是替读者定的结论。</p>
+<h2 class="brk-title" id="google-blackfriday-10">十、与学生优惠、土区清理的异同及 12 月中旬背景</h2>
+<p class="brk-body">12 月 22 日黑五清退不是孤立事件。社区聚合记录显示，12 月中旬已有多轮低价与优惠订阅清理：12 月 15 日至 16 日，日区、美区学生 Pro 多名用户报告退款取消；12 月 17 日，土区三折 Ultra、18 个月免费 Pro、6 美元退款流等掉单；12 月 17 日至 18 日，0 元卡 Pro 分批失效、0.1 美元 Ultra 的 Antigravity 权限被锁；12 月 20 日，土区低价 Gemini Team 账号被清退（<a href="https://ping4u.cc/article/wiki-11-policy-trends" target="_blank" rel="noopener noreferrer">Ping4U 政策趋势聚合</a>）。这些是社区聚合记录，不是谷歌官方公告；聚合记录的规模表述本文不沿用，不作为已核实的规模结论。</p>
+<p class="brk-body">表 9 12 月中旬清理对照（社区聚合记录，非官方公告）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>日期</th><th>对象</th><th>性质</th><th>退款或影响</th><th>分级</th></tr>
+<tr><td>12 月 15 至 16 日</td><td>日/美区学生 Pro</td><td>资格渠道</td><td>多名报告退款取消</td><td>聚合记录</td></tr>
+<tr><td>12 月 17 日</td><td>土区三折 Ultra</td><td>地区低价</td><td>掉单报告</td><td>聚合记录</td></tr>
+<tr><td>12 月 17 日</td><td>18 个月免费 Pro、6 美元退款流</td><td>渠道权益</td><td>掉单报告</td><td>聚合记录</td></tr>
+<tr><td>12 月 17 至 18 日</td><td>0 元卡 Pro</td><td>漏洞低价</td><td>分批失效说法</td><td>聚合记录</td></tr>
+<tr><td>12 月 17 至 18 日</td><td>0.1 美元 Ultra</td><td>漏洞低价</td><td>Antigravity 权限被锁</td><td>聚合记录</td></tr>
+<tr><td>12 月 20 日</td><td>土区低价 Gemini Team</td><td>地区低价</td><td>清退报告</td><td>聚合记录</td></tr>
+<tr><td>12 月 22 日</td><td>黑五半价 AI Pro 年付</td><td>官方公开活动</td><td>比例退款吻合、降级</td><td>多源社区加官方活动规则</td></tr>
+</table></div>
+<h3>10.1 连环清理逐条、10.2 异同对照、10.3 结论</h3>
+<p class="brk-body">异同对照如下。性质上，黑五是官方公开活动，面向现有付费订阅用户公开宣布；学生 Pro 是资格渠道，资格核验是其固有环节；土区低价、0 元卡、渠道权益则涉及地区定价与渠道来路。退款方式上，本轮黑五为比例退款的金额吻合，见第五节；其余几轮的退款方式，底本未逐项给出完整样本，标未查到，不编。账号影响上，本轮为订阅降级至 Starter 或免费档、Antigravity 等权益随之变化；0.1 美元 Ultra 一轮为 Antigravity 权限被锁，形态不同。时间线关系上，黑五清退发生在这串清理之后，说明谷歌 12 月在系统性收紧优惠订阅；但不能证明所有批次由同一规则或同一系统动作造成。黑五与漏洞渠道性质不同，正是本轮争议核心：用户按官方活动付款被退，与资格或渠道问题被清，在道理上不是一回事，谷歌至今没有给出区分或统一的解释。</p>
+<p class="brk-body">把 12 月这一串清理连起来看，还有一个结构性观察：被清理的对象从资格渠道到地区低价，再到官方活动，范围逐步扩大到「按页面价格正常付款」的用户。无论谷歌内部的规则如何演变，对外呈现的信号是优惠订阅的确定性整体下降：买到不等于保有，活动价不等于锁定价。这个信号对所有订阅用户的含义，比本轮个案更长远。记录它，不是预测下一步清什么，而是提醒读者给订阅权益做备份与替代安排时，把「可能被事后收回」计入成本</p>
+<p class="brk-body">异同再补退款与影响两维。退款维：本轮比例退款有实测与反推双支撑，其余几轮底本未给完整样本，标未查到，不拿本轮公式套学生与土区。影响维：本轮降级 Starter 或 Free、存储与家庭共享连带；0.1 美元 Ultra 为 Antigravity 权限锁，订阅本体形态不同；学生 Pro 为资格失效形态。三种影响形态对应三种处理逻辑，混为一谈会误判申诉抓手：资格类要补资格证明，渠道类要补渠道来路，活动类要活动记录与订单。本轮读者属于第三类，备料按第八节执行。</p>
+<h2 class="brk-title" id="google-blackfriday-11">十一、读者自查清单</h2>
+<p class="brk-body">被清退用户先查五件：一，Google AI Pro 订阅是否仍有效、到期日是否变化；二，Gmail 中是否有 12 月 22 日前后的退款、取消或折扣方案到期邮件，保存全文；三，付款记录中是否有比例退款，金额可对照第五节反推，但以订单实际到账为准；四，5TB 存储与家庭共享是否还在，家庭成员用量是否超额；五，Antigravity 与 Gemini 显示 Pro 还是 Starter 或 Free。查完先备份关键数据、保存订单与邮件证据，再申诉或决定重开，顺序不要反。</p>
+<p class="brk-body">表 10 自查清单（通用版）：</p>
+<div class="tbl-wrap"><table>
+<tr><th>查什么</th><th>在哪查</th><th>正常判读</th><th>异常判读</th></tr>
+<tr><td>订阅状态与到期日</td><td>Google One 方案页</td><td>Pro 且到期日未变</td><td>降级或到期日消失</td></tr>
+<tr><td>退款取消邮件</td><td>Gmail</td><td>无 12 月 22 日前后相关邮件</td><td>保存全文与时间</td></tr>
+<tr><td>付款退款记录</td><td>付款渠道订单</td><td>无退款入账</td><td>金额对照表 5 实测</td></tr>
+<tr><td>5TB 与家庭共享</td><td>存储页与家庭组页</td><td>额度与成员正常</td><td>额度回落、成员超额</td></tr>
+<tr><td>AI 档位显示</td><td>Gemini 与 Antigravity</td><td>显示 Pro</td><td>显示 Starter 或 Free</td></tr>
+<tr><td>成员用量</td><td>家庭组管理</td><td>成员未超额</td><td>提前告知并导出</td></tr>
+</table></div>
+<h3>11.1 被清退查五件、11.2 未被清退、11.3 家庭组另查</h3>
+<p class="brk-body">未被清退用户也不要据存活断言永久安全：截图保存订阅状态与到期日，备份关键数据；家庭组相关账号另查成员存储用量并提前告知成员。是否继续分批没有公开证据，自查的意义是留档与保数据，不是预测</p>
+<p class="brk-body">自查结果判读再补：订阅仍 Pro 且无退款邮件，属暂未受影响，截图留档；订阅降级且有退款邮件，属已清退，走备份申诉重开顺序；订阅降级无邮件无退款，属时序中间态，先保数据再查付款记录；订阅正常但家庭成员权益异常，查共享设置与成员用量。几种状态都不要用社区经验帖自我诊断原因，判定标准未公开，状态判读只决定下一步动作，不决定归因。</p>
+<h2 class="brk-title" id="google-blackfriday-12">十二、后续跟踪点</h2>
+<p class="brk-body">只列观察项，不预测概率</p>
+<h3>12.1 官方公告、12.2 是否分批、12.3 AI Plus、12.4 补偿恢复、12.5 客服口径、12.6 蓝点网原文</h3>
+<p class="brk-body">一，谷歌官方公告：看 Google One 官方页、Kansal 的 X、Google One Community 是否出现针对本轮的说明（<a href="https://one.google.com/about/lp/midfunnel-cr/" target="_blank" rel="noopener noreferrer">官方方案页</a>（需翻墙）、<a href="https://support.google.com/googleone/thread/479364077" target="_blank" rel="noopener noreferrer">Google One Community 答复</a>（需翻墙））。二，是否继续分批：看社区当日帖与社交旁证的新增报告，注意存活报告与新增报告要分开读。三，AI Plus 动向：是否出现 Plus 本身被清退的明确报告。四，补偿或恢复方案：是否出现活动价恢复、等值补偿或统一客服口径。五，客服原文：是否出现可逐字核实的完整对话，替代现有转述。六，媒体跟进：蓝点网原文已打开核对，后续看其更新与主流媒体是否跟进，IT之家等截至 12 月 22 日晚未检出报道。以上任一项出现新证据，都应更新本文分级，而不是沿用旧结论。</p>
+<h2 class="brk-title" id="google-blackfriday-13">十三、社区与语言覆盖：逐个查过，未检索到明标</h2>
+<p class="brk-body">本节交代检索覆盖面，防止把「没查到」读成「没发生」。核查时点为 2026 年 12 月 22 日晚，事件下午爆发、核查时仅数小时，搜索引擎与社交平台索引滞后是共同边界；以下一律写「未检索到」，不断言当地或该平台未受影响。</p>
+<p class="brk-body">世界前五大社区按月活与公开社区影响力口径逐个查：Facebook、YouTube、Telegram、Reddit、X，另加 Discord。五家公开索引均未查到当日清退一手原帖：Facebook 能核实的黑五帖集中在 11 月活动期，公开索引不完整；YouTube 视频、Shorts、社区帖与已索引评论无当日清退内容，评论区抓不到；Telegram 公开频道只有 12 月上旬更早清理清单与 11 月开通教程，群讨论不索引；Reddit 逐版查 r/googleone、r/GeminiAI、r/GoogleGeminiAI、r/Bard、Antigravity 相关版及土、日、德、法各国版，全部未查到，连活动期讨论帖都未被站内限定检索命中，索引明显不足，站内直查缺口留 12 月 23 日复查；X 逐语言查英、日、土、韩、德、法、西、葡、中文繁简、阿、印尼，站内限定检索全零结果，搜索引擎对 X 索引覆盖很差；Discord 频道消息不公开索引，官方 Gemini 服务器目录页无清退内容，频道内无法核实。</p>
+<p class="brk-body">Google 官方社区五处逐个查：Google One Community、Gemini Apps Community、Google AI Developers Forum、Google Play Community、YouTube Community，当日清退帖均未检索到，命中全为 11 月下旬至 12 月上旬帖子，索引滞后 13 至 25 天。AI 与电脑社区 13 个（Hacker News、Lobsters、Product Hunt、Indie Hackers、DEV.to、Stack Overflow、掘金、CSDN、博客园、开源中国、InfoQ 中文、SegmentFault 等）公开索引均未查到当日开发者个案；Hacker News 只有 11 月底促销滥用检测的旧讨论，作背景不作定性。电脑数码社区逐个查 Chiphell、卡饭、远景、吾爱破解、Tom&#x27;s Hardware、AnandTech、Overclock.net、PCPartPicker 及法、土、韩、俄、日当地论坛，均未检索到当日个案，查到的全是活动期帖。视频与社交平台六处：YouTube、Bilibili、TikTok、抖音、Instagram、Facebook 均未检索到当日清退内容，只有 Threads 查到两条当日帖——中文汇总帖与一手被退自述，见第二节。问答与即时通讯公开源五处：Quora、知乎、Telegram 公开频道、WhatsApp 公开频道索引、LINE 公开源均未检索到当日个案；知乎有活动期复盘、Telegram 有 12 月 8 日撤销清单，均属相邻背景，与本轮分开。中文媒体方面，蓝点网原文已打开，IT之家、NodeSeek、V2EX、微博、B站、微信公众号截至核查未检出本轮跟进。</p>
+<p class="brk-body">语言维度：除中文社区与少量社交帖外，日、土、韩、德、法、西、葡、意、荷、波、瑞、俄、乌、阿、印地、印尼、越、泰、繁体台港及捷克、罗马尼亚、匈牙利、希腊、希伯来、马来、菲律宾语公开源，截至 12 月 22 日晚均未检索到当日清退一手报告；各语言查到的是活动期当地价格与开通路径，已回填表 1 与第四节。当日一手记录集中在中文社区与 Threads，这既可能反映报告分布，也可能只是索引与时区造成的可见性差异，本文不据此推断其他语言区未受影响。</p>
+<h2 class="brk-title" id="google-blackfriday-14">证据分级总表与来源清单</h2>
+<p class="brk-body">官方已确认：黑五提前批规则与时间（Kansal 11 月 20 日帖）、新用户场次取消及理由（Kansal 11 月 29 日回复）；美区常规价 19.99 美元/月、199.99 美元/年，5TB，可共享最多 5 名家庭成员、成员须同国（官方方案页与帮助页）；通用优惠条款不得叠加、不可转让、谷歌保留修改或取消优惠权利、违反条款可撤销并终止（官方条款页，2026 年 11 月 17 日更新）。</p>
+<p class="brk-body">多源社区一致反馈：12 月 22 日下午集中退款降级、报告持续至晚间，美区、日区、土区均有报告，网页、Apple 内购与 Google Play 渠道均有报告，个人账号及家庭组相关账号均有报告；部分退款金额与按剩余天数比例大致吻合，实测约 92 美元、91.50 美元，土区实测退 3,040 至 3,340.79 里拉；同类开通路径有人被退、有人暂时存活。</p>
+<p class="brk-body">单一个案与转述：客服让找苹果、苹果称谷歌发起；客服称无能为力、由退款审核团队决定、违反使用条款无具体说法；媒体转述客服称地区与支付信息不匹配可能触发风控；新加坡组合个案与单例自述；Threads 邮件措辞「退款已获审批，折扣方案已到期」为转述；个别账号地区组合与历史优惠细节。</p>
+<p class="brk-body">推测与未证实：Plus 跳板、跨区、删除服务、历史标记等任一单一判定标准；误杀说、算力说、误伤 SKU 说；受影响总规模；是否继续分批；AI Plus 是否会被清退。未查清清单单列：清退判定标准、受影响规模、是否继续分批、AI Plus 是否清退、本轮客服完整原文、申诉成功个案、官方公告与补偿、清退专属存储宽限、印韩新澳等区黑五年付价。</p>
+<p class="brk-body">表 11 证据分级总表：</p>
+<div class="tbl-wrap"><table>
+<tr><th>结论</th><th>分级</th><th>来源</th></tr>
+<tr><td>提前批规则与新用户场次取消</td><td>官方已确认</td><td>Kansal 公开帖多源转引</td></tr>
+<tr><td>常规价、5TB、家庭共享规则</td><td>官方已确认</td><td>官方方案页与帮助页</td></tr>
+<tr><td>通用条款保留取消权利</td><td>官方已确认</td><td>官方优惠条款页</td></tr>
+<tr><td>12 月 22 日下午多名报告退款降级、持续至晚间</td><td>多源社区一致</td><td>LINUX DO 当日帖</td></tr>
+<tr><td>退款金额比例吻合</td><td>实测加反推</td><td>社区实测与本文复算</td></tr>
+<tr><td>客服踢皮球与不予处理</td><td>单一个案转述</td><td>用户转述与截图</td></tr>
+<tr><td>新加坡组合与 Play 渠道个案</td><td>单一个案一手加多例逐字</td><td>LINUX DO 楼层定位</td></tr>
+<tr><td>六类判定路径</td><td>推测未证实</td><td>社区争论与反例</td></tr>
+<tr><td>规模、分批、Plus 动向</td><td>未查清</td><td>多路检索未查到，12 月 23 日复查</td></tr>
+<tr><td>各区价格表</td><td>官方加多源实测分级</td><td>表 1 随行标注</td></tr>
+<tr><td>社区与语言覆盖</td><td>逐个查过未检索到</td><td>第十三节，索引边界明标</td></tr>
+</table></div>
+<p class="brk-body">来源清单。官方与准官方：<a href="https://one.google.com/about/lp/midfunnel-cr/" target="_blank" rel="noopener noreferrer">Google One 官方方案页</a>（需翻墙）；<a href="https://support.google.com/googleone/answer/9004015" target="_blank" rel="noopener noreferrer">家庭共享帮助页</a>（需翻墙）；<a href="https://one.google.com/offer/freetrial" target="_blank" rel="noopener noreferrer">优惠条款页</a>（需翻墙）；<a href="https://support.google.com/googleone/thread/479364077" target="_blank" rel="noopener noreferrer">Google One Community 11 月 27 日答复</a>（需翻墙）；<a href="https://support.google.com/googleone/thread/458301653" target="_blank" rel="noopener noreferrer">社区优惠目录</a>（需翻墙）。活动规则多源：<a href="https://whichaitopay.com/guides/ai-subscription-black-friday-deals-2026" target="_blank" rel="noopener noreferrer">活动规则记录</a>（需翻墙）；<a href="https://www.sitehk.com/en/journal/resource-98d7938778b234ef35ee57.html" target="_blank" rel="noopener noreferrer">SiteHK 记录</a>（需翻墙）；<a href="https://jetstream.blog/en/google-ai-plus-pro-black-friday-sale-2026-canceled/" target="_blank" rel="noopener noreferrer">Jetstream 记录</a>（需翻墙）；<a href="https://news.qq.com/rain/a/20261201A0C70Q00" target="_blank" rel="noopener noreferrer">腾讯新闻</a>。当日一手帖：<a href="https://linux.do/t/topic/3408121" target="_blank" rel="noopener noreferrer">LINUX DO 3408121</a>（需翻墙）；<a href="https://linux.do/t/topic/3408146" target="_blank" rel="noopener noreferrer">LINUX DO 3408146</a>（需翻墙）；<a href="https://linux.do/t/topic/3408210" target="_blank" rel="noopener noreferrer">LINUX DO 3408210</a>（需翻墙）；<a href="https://linux.do/t/topic/3408107" target="_blank" rel="noopener noreferrer">LINUX DO 3408107</a>（需翻墙）；<a href="https://linux.do/t/topic/3408639" target="_blank" rel="noopener noreferrer">LINUX DO 3408639</a>（需翻墙）；<a href="https://linux.do/t/topic/3409633" target="_blank" rel="noopener noreferrer">LINUX DO 3409633</a>（需翻墙）。社交旁证：<a href="https://www.threads.com/@kalakasa1999/post/DhPwAczDwHg" target="_blank" rel="noopener noreferrer">Threads 汇总帖</a>（需翻墙）；<a href="https://www.threads.com/@imchristianxavier/post/DhP5MYrJAB1" target="_blank" rel="noopener noreferrer">Threads 一手个案帖</a>（需翻墙）。媒体：<a href="https://www.landian.news/archives/156458.html" target="_blank" rel="noopener noreferrer">蓝点网原文</a>。价格与渠道：<a href="https://www.nodeseek.com/post-1081430-1" target="_blank" rel="noopener noreferrer">NodeSeek 各区汇总</a>；<a href="https://redman.blog/index.php/2026/11/27/gemini-turkey/" target="_blank" rel="noopener noreferrer">土区实操帖</a>；<a href="https://www.havefunytchannel.com/google-ai-pro-black-friday-half-price/" target="_blank" rel="noopener noreferrer">台区价格页</a>；<a href="https://canaltech.com.br/mercado/gemini-esta-com-50-de-desconto-na-black-friday-veja-como-aproveitar/" target="_blank" rel="noopener noreferrer">Canaltech 巴西实测</a>（需翻墙）。官方细则：<a href="https://support.google.com/mail/answer/9312312" target="_blank" rel="noopener noreferrer">存储说明页</a>（需翻墙）；<a href="https://support.google.com/googleone/answer/2736362" target="_blank" rel="noopener noreferrer">购买取消退款政策页</a>（需翻墙）；<a href="https://support.google.com/googleone/answer/17311711" target="_blank" rel="noopener noreferrer">Google One 客服页</a>（需翻墙）；<a href="https://support.google.com/googleplay/answer/15574908" target="_blank" rel="noopener noreferrer">Play 退款页</a>（需翻墙）；<a href="https://support.apple.com/en-ge/118223" target="_blank" rel="noopener noreferrer">Apple 支持页</a>（需翻墙）。聚合记录：<a href="https://ping4u.cc/article/wiki-11-policy-trends" target="_blank" rel="noopener noreferrer">Ping4U 政策趋势</a>。</p>
+<p class="brk-body">最后把全文结论收束成三句。第一，事件本身成立：12 月 22 日下午起，多名黑五半价 AI Pro 年付用户报告被主动退款并降级，报告持续至晚间，美区、日区、土区，个人与家庭组相关账号，网页、Apple 内购与 Google Play 渠道均有报告。第二，原因不成立任何单一解释：判定标准没有公开证据，六类社区推测各有反例，规模、分批、AI Plus 动向均未查清。第三，官方缺席是当前最大的事实：活动宣布时有负责人公开帖，事后退款时截至发稿尚未检索到公开公告、统一原因或恢复方案。用户能做的，是保数据、留证据、按渠道申诉并保存工单、在口径明朗前谨慎做年付决策。本文后续随官方信息更新分级，不沿用过期结论</p>
+<p class="brk-body">跟踪方法再说明：官方公告看官方页、负责人公开帖与社区置顶，权重最高；分批看当日帖新增报告并与存活报告分开计数，不外推规模；Plus 动向看明确清退报告出现与否；补偿恢复看统一方案文本，不看个案客服话；客服口径看完整原文；社区与语言覆盖 12 月 23 日复检索引滞后项。后续更新逐项标注新核查时点并更新对应分级，旧结论不悄悄改字。</p>
+<p class="brk-body">撰写：Lemon（muse）｜核对：DeepSeek</p>
+<p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>大事件深度解读 · 2026-12-22</p>
+</article></main>    <script src="assets/js/update-notice.js?v=15d09839" defer></script>
+      <script src="assets/js/standalone-edition.js?v=3930089e" defer></script>
+</body></html>
