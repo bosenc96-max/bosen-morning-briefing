@@ -1,30 +1,17 @@
 {
-  "result": "fail",
-  "buildVersion": "v6-a-7b1bbe31",
-  "generatedAt": "2026-12-22T05:23:26+00:00",
-  "integrityManifestSha256": "932ebd91465d6733c55fe67259124760f8a2e9875b633a08e395d8482e9c5220",
+  "result": "pass",
+  "buildVersion": "v6-a-03bd64e8",
+  "generatedAt": "2026-12-22T05:29:28+00:00",
+  "integrityManifestSha256": "fe0168b1e62b7bfc46016504501f7fc35613ea5ba6667388a6b55ac20b92ac37",
   "checkerSha256": "58556e3719d069c7d690d5c7a0931d464d7da45e1693427df90a812002438026",
-  "failures": [
-    {
-      "code": "special_count_mismatch",
-      "message": "special-issue counts out of sync: column 2 5 cards vs count 4; sync homepage dropdown, specials dropdown and specials columns in one commit"
-    },
-    {
-      "code": "canonical_mismatch",
-      "message": "skills-sh.html canonical ['https://bosenc96-max.github.io/bosen-morning-briefing/huining.html'] != https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html"
-    },
-    {
-      "code": "og_url_mismatch",
-      "message": "skills-sh.html og:url ['https://bosenc96-max.github.io/bosen-morning-briefing/huining.html'] != https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html"
-    }
-  ],
+  "failures": [],
   "warnings": [],
   "stats": {
     "html_size_bytes": 206372,
     "id_count": 108,
     "anchor_count": 200,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-7b1bbe31",
+    "buildVersion": "v6-a-03bd64e8",
     "rss_items": 53,
     "sitemap_entries": 16,
     "tutorial_anchor_baseline_checked": 155,
