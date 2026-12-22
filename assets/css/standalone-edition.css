@@ -363,13 +363,31 @@ body.ed-sp-ready .masthead .mast-inner {
   .ed-sp-subbar { display: none; }
   body.ed-sp-has-rail {
     display: grid;
-    grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+    grid-template-columns: 208px minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
-    column-gap: 32px;
-    max-width: 1180px;
+    column-gap: 40px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 0 24px;
   }
+  body.ed-sp-has-rail > .masthead .ed-sp-bar-inner,
+  body.ed-sp-has-rail > .masthead .mast-inner { max-width: 1192px; }
+  /* feat-shell 自带一套目录栅格，与外层 rail 叠加会把正文挤窄，桌面端只留外层 */
+  body.ed-sp-has-rail > .feat-shell {
+    display: block;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  body.ed-sp-has-rail > .feat-shell > main.feat {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 36px 0 48px;
+  }
+  body.ed-sp-has-rail .feat h1,
+  body.ed-sp-has-rail .brk-title { text-wrap: balance; }
   body.ed-sp-has-rail > .masthead {
     grid-column: 1 / -1;
     margin: 0 -24px;
@@ -397,7 +415,7 @@ body.ed-sp-ready .masthead .mast-inner {
     grid-column: 2;
     grid-row: 2;
     width: 100%;
-    max-width: 820px;
+    max-width: none;
     margin: 20px 0 40px;
     padding: 0;
   }
@@ -405,7 +423,7 @@ body.ed-sp-ready .masthead .mast-inner {
     grid-column: 2;
     grid-row: 3;
     width: 100%;
-    max-width: 820px;
+    max-width: none;
     margin: 0;
     padding-left: 0;
     padding-right: 0;
