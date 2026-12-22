@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-86f79c69",
+  "buildVersion": "v6-a-8969b416",
   "deployMode": "split-static",
   "totalIssues": 52,
   "issues": [
@@ -3059,6 +3059,7 @@
         "breaking-empty",
         "breaking-detail",
         "breaking-root",
+        "brk-2026-12-22-google-blackfriday",
         "brk-2026-12-14-huining-update",
         "brk-2026-12-14-huining",
         "brk-2026-12-02-shen-xiaoming",
@@ -3081,7 +3082,7 @@
         "brk-2026-11-04-us-midterms",
         "brk-2026-11-03-pboc-fx-reserve"
       ],
-      "sha256": "8da9e884023d680011bf630f83b1b6bbdb7ffde643086f5a4d48d4bc6f655dc7"
+      "sha256": "fbcb58086400d2a174e069369572bf68e90298d046941ad998a8220939c6d633"
     },
     {
       "moduleId": "anime",

@@ -1,8 +1,8 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-86f79c69",
-  "generatedAt": "2026-12-22T11:47:25+00:00",
-  "integrityManifestSha256": "3eb13e12bc8793c2e8eff96caf6305cbc8797f8d3fcf8ced6a68505c04021ba4",
+  "buildVersion": "v6-a-8969b416",
+  "generatedAt": "2026-12-22T13:56:23+00:00",
+  "integrityManifestSha256": "5e1d9d5ca24592642435bd9ca3d6ce77798902d880f2ca857b59e0301486118e",
   "checkerSha256": "9321a9e32da669effb99ddc9118ac7a27a82fa204d5e5946bae22088e646688d",
   "failures": [],
   "warnings": [],
@@ -33,9 +33,9 @@
     "carb_bold_max": 47,
     "carb_bold_max_file": "036.html",
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-86f79c69",
+    "buildVersion": "v6-a-8969b416",
     "rss_items": 52,
-    "extra_rss_items": 21,
+    "extra_rss_items": 22,
     "specials_rss_items": 13,
     "sitemap_entries": 17,
     "tutorial_anchor_baseline_checked": 155,
@@ -49,13 +49,13 @@
     "broken_anchors": 0,
     "inline_script_external_refs": 0,
     "external_cdn_assets": 0,
-    "aria_refs_checked": 87,
+    "aria_refs_checked": 88,
     "json_files": 10,
     "fragment_hashes_checked": 59,
     "weeks_checked": 9,
     "search_entries_cross_checked": 3015,
     "derived_data_mismatches": 0,
-    "integrity_files_checked": 334
+    "integrity_files_checked": 282
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }

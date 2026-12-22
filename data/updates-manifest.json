@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-86f79c69",
+  "buildVersion": "v6-a-8969b416",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "brk-2026-12-22-google-blackfriday",
+      "type": "extra",
+      "title": "谷歌开始清退黑五半价 Google AI Pro 年付：美区、日区、土区均有用户报告，官方尚无说明",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-22-google-blackfriday",
+      "publishedAt": "2026-12-22T21:58:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-declaude-v1",
       "type": "special",
