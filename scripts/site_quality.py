@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """Read-only, offline structural checks for the Yu Meng GitHub Pages website.
 
+- .ttl whole-paragraph bold gate (2026-12-19 fix, 2026-12-22 recurrence):
+  every <p class="ttl"> in data/issues/*.html must keep direct bold text
+  (outside ttl-meta descendants; ttl-body/ttl-meta-line are siblings)
+  at most 52 chars. Title stays bold, metadata goes to ttl-meta, body
+  text to ttl-body. A longer direct-bold run fails as
+  ttl_whole_paragraph_bold in every mode, strict included. Only .ttl is
+  checked; .q English long quotations (028/029) are intentional display
+  quotes and are not in scope.
+
 No network access, no source changes and no external packages.
 
 R2 batch F/H (O021/O024-O027) hardening:
@@ -1174,6 +1183,50 @@ def _x_key_items(week,data):
     return items
 
 
+
+TTL_BOLD_MAX = 52
+
+
+def _ttl_bold_len(inner):
+    """Direct bold length of a .ttl element: visible text outside
+    ttl-meta descendants (ttl-body/ttl-meta-line are regular-weight
+    siblings, never inside .ttl). Whitespace collapsed, entities decoded."""
+    stripped = re.sub(r'<span\b[^>]*\bclass="[^"]*\bttl-meta\b[^"]*"[^>]*>'
+                      r'.*?</span>', '', inner, flags=re.S | re.I)
+    return len(_x_pregen_text(stripped))
+
+
+def _ttl_bold_violations(root):
+    """Scan data/issues/*.html for .ttl whole-paragraph bold.
+
+    Returns (violations, ttl_count, bold_max); each violation is
+    (relative_path, section_id, bold_len, head_text)."""
+    violations = []
+    ttl_count = 0
+    bold_max = 0
+    issues_dir = root / 'data' / 'issues'
+    if not issues_dir.is_dir():
+        return violations, ttl_count, bold_max
+    for f in sorted(issues_dir.glob('*.html')):
+        try:
+            text = f.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError):
+            continue
+        secs = list(re.finditer(r'<section\b[^>]*\bid="([^"]+)"', text))
+        for m in re.finditer(r'<p\b[^>]*\bclass="([^"]*)"[^>]*>(.*?)</p>',
+                             text, flags=re.S | re.I):
+            if 'ttl' not in m.group(1).split():
+                continue
+            ttl_count += 1
+            bl = _ttl_bold_len(m.group(2))
+            bold_max = max(bold_max, bl)
+            if bl > TTL_BOLD_MAX:
+                sec = [x.group(1) for x in secs if x.start() < m.start()]
+                head = _x_pregen_text(m.group(2))[:60]
+                violations.append((f'data/issues/{f.name}',
+                                   sec[-1] if sec else '?', bl, head))
+    return violations, ttl_count, bold_max
+
 def inspect(root, verify_report=True):
     failures = []
     warnings = []
@@ -1346,6 +1399,18 @@ def inspect(root, verify_report=True):
                 brk_ids.update(
                     a or b for a, b in re.findall(
                         r'<article[^>]*' + _ID_ATTR_RE, text))
+
+    # .ttl whole-paragraph bold gate: title only in .ttl (<=52 direct
+    # bold chars), metadata in ttl-meta, body in ttl-body. Hard fail in
+    # every mode so --strict (and plain runs) both block a recurrence.
+    _ttl_violations, _ttl_count, _ttl_bold_max = _ttl_bold_violations(root)
+    stats['ttl_count'] = _ttl_count
+    stats['ttl_bold_max'] = _ttl_bold_max
+    for _rel, _sec, _bl, _head in _ttl_violations:
+        fail('ttl_whole_paragraph_bold',
+             f'{_rel} section {_sec}: .ttl direct bold {_bl} chars '
+             f'> {TTL_BOLD_MAX}: {_head}...; split title / ttl-meta / '
+             'ttl-body (whole paragraph must not sit in .ttl)')
 
     def is_dynamic_route(frag):
         # Prefix classifies, the real set decides (O106). Bare slugs

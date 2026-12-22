@@ -10,10 +10,10 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from site_quality import (inspect, _x_entities, _id_attrs, _x_balanced,
                           _x_top_sections, _published_beijing_date,
-                          _inline_script_external_refs)
+                          _inline_script_external_refs, _ttl_bold_len)
 
 VERSION = 'v6-a-test0001'
-NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' */\n"
+NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' 'kyoani.html' 'harbin-pork.html' 'skills-sh.html' 'declaude.html' */\n"
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
 SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 RSS = f'''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>{SITE}</link><description>D</description><lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate><item><title>Day</title><link>{SITE}#2026-12-06</link><guid isPermaLink="true">{SITE}#2026-12-06</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
@@ -37,6 +37,10 @@ SITEMAP_ENTRIES = [
     (BASE + '/nvidia.html', '2026-11-12'),
     (BASE + '/maeda.html', '2026-12-09'),
     (BASE + '/huining.html', '2026-12-16'),
+    (BASE + '/kyoani.html', '2026-12-18'),
+    (BASE + '/harbin-pork.html', '2026-12-21'),
+    (BASE + '/skills-sh.html', '2026-12-22'),
+    (BASE + '/declaude.html', '2026-12-22'),
     (BASE + '/tutorial-antigravity.html', '2026-12-04'),
     (BASE + '/tutorial-codex.html', '2026-12-09'),
     (BASE + '/tutorial-google.html', '2026-12-10'),
@@ -46,7 +50,8 @@ SITEMAP_ENTRIES = [
     (BASE + '/anime-archive.html', '2026-12-05'),
 ]
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
-              'maeda.html', 'huining.html',
+              'maeda.html', 'huining.html', 'kyoani.html',
+              'harbin-pork.html', 'skills-sh.html', 'declaude.html',
               'tutorial-antigravity.html', 'tutorial-codex.html',
               'tutorial-google.html', 'tutorial-muse.html',
               'tutorial-six-platforms.html',
@@ -85,10 +90,10 @@ class TestSiteQuality(unittest.TestCase):
             if name == 'specials.html':
                 # O206 seed: card special pages match the whitelist.
                 # O225 seed: dropdown items/head count/column cards and
-                # per-column counts all reconcile (4 total, 2 per col).
+                # per-column counts all reconcile (8 total, 2 biography + 6 events).
                 body += ('<div id="list"></div><span id="cat-biography"></span><span id="cat-events"></span>'
                          '<div class="special-dropdown-head">'
-                         '<span>精选特刊</span><span>共 4 篇</span></div>'
+                         '<span>精选特刊</span><span>共 8 篇</span></div>'
                          '<a class="special-item" role="menuitem" '
                          'href="buffett.html">b</a>'
                          '<a class="special-item" role="menuitem" '
@@ -97,14 +102,26 @@ class TestSiteQuality(unittest.TestCase):
                          'href="nvidia.html">n</a>'
                          '<a class="special-item" role="menuitem" '
                          'href="huining.html">h</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="kyoani.html">k</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="harbin-pork.html">p</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="skills-sh.html">s</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="declaude.html">d</a>'
                          '<section class="special-col" aria-labelledby="cat-biography">'
                          '<span class="special-col-count">共 2 篇</span>'
                          '<a class="special-card" href="buffett.html">b</a>'
                          '<a class="special-card" href="maeda.html">m</a></section>'
                          '<section class="special-col" aria-labelledby="cat-events">'
-                         '<span class="special-col-count">共 2 篇</span>'
+                         '<span class="special-col-count">共 6 篇</span>'
                          '<a class="special-card" href="nvidia.html">n</a>'
-                         '<a class="special-card" href="huining.html">h</a></section>')
+                         '<a class="special-card" href="huining.html">h</a>'
+                         '<a class="special-card" href="kyoani.html">k</a>'
+                         '<a class="special-card" href="harbin-pork.html">p</a>'
+                         '<a class="special-card" href="skills-sh.html">s</a>'
+                         '<a class="special-card" href="declaude.html">d</a></section>')
             if name == 'tutorial-antigravity.html':
                 # R2-O292 seed: three version bodies whose h2/h3 all
                 # carry frozen explicit ids.
@@ -255,11 +272,11 @@ class TestSiteQuality(unittest.TestCase):
             json.dumps({'issues': []}), encoding='utf-8')
         # R2-O212: required static core seeded unconditionally.
         (p / 'src').mkdir()
-        # O225 seed: template dropdown mirrors specials (4 items).
+        # O225 seed: template dropdown mirrors specials (8 items).
         (p / 'src' / 'index.template.html').write_text(
             '<html lang="zh"><body>'
             '<div class="special-dropdown-head">'
-            '<span>精选特刊</span><span>共 4 篇</span></div>'
+            '<span>精选特刊</span><span>共 8 篇</span></div>'
             '<a class="special-item" role="menuitem" '
             'href="buffett.html">b</a>'
             '<a class="special-item" role="menuitem" '
@@ -268,6 +285,14 @@ class TestSiteQuality(unittest.TestCase):
             'href="nvidia.html">n</a>'
             '<a class="special-item" role="menuitem" '
             'href="huining.html">h</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="kyoani.html">k</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="harbin-pork.html">p</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="skills-sh.html">s</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="declaude.html">d</a>'
             '</body></html>', encoding='utf-8')
         import struct as _struct
         for _icon, _sz in (('icon-192.png', 192), ('icon-512.png', 512),
@@ -414,6 +439,39 @@ class TestSiteQuality(unittest.TestCase):
             self.assertNotIn('tutorial_heading_id', self.codes(errors))
             self.assertEqual(stats['tutorial_headings_checked'], 6)
             self.assertEqual(stats['tutorial_anchor_baseline_checked'], 6)
+
+
+    def test_ttl_whole_paragraph_bold_fails(self):
+        # .ttl holds only the title (<=52 direct bold chars); metadata
+        # in ttl-meta and body in ttl-body do not count. A whole
+        # paragraph stuffed into .ttl hard-fails.
+        self.assertEqual(
+            _ttl_bold_len('《书名》<span class="ttl-meta">——作者。</span>'), 4)
+        self.assertGreater(_ttl_bold_len('整段正文塞进标题类' * 10), 52)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues' / '036.html'
+            text = f.read_text(encoding='utf-8')
+            f.write_text(
+                text + '<section id="d1206-song"><p class="ttl">'
+                + '整段正文塞进标题类全加粗' * 8
+                + '</p></section>', encoding='utf-8')
+            errors, _, stats = inspect(p)
+            self.assertIn('ttl_whole_paragraph_bold', self.codes(errors))
+            self.assertGreater(stats['ttl_bold_max'], 52)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues' / '036.html'
+            text = f.read_text(encoding='utf-8')
+            f.write_text(
+                text + '<section id="d1206-song"><p class="ttl">《歌名》'
+                '<span class="ttl-meta">——歌手（发行信息）。</span></p>'
+                '<p class="ttl-body">正文解读，不加粗。</p></section>',
+                encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertNotIn('ttl_whole_paragraph_bold', self.codes(errors))
 
     def test_duplicate_ids_fail(self):
         with TemporaryDirectory() as d:
@@ -1576,8 +1634,8 @@ class TestSiteQuality(unittest.TestCase):
                 f.write_text(text.replace(old, new, 1), encoding='utf-8')
             return fn
         cases = (
-            mutate('specials.html', '共 4 篇', '共 5 篇'),
-            mutate('src/index.template.html', '共 4 篇', '共 5 篇'),
+            mutate('specials.html', '共 8 篇', '共 9 篇'),
+            mutate('src/index.template.html', '共 8 篇', '共 9 篇'),
             mutate('specials.html',
                    'special-col-count">共 2 篇',
                    'special-col-count">共 3 篇'),

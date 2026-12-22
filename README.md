@@ -14,7 +14,7 @@
 - `specials.html` / `buffett.html` / `nvidia.html` / `tutorial-antigravity.html` / `anime-archive.html` — 独立页
 - `favicon-32.png`、`icon-192.png`、`icon-512.png`、`icon-maskable-512.png`、`apple-touch-icon.png`、`manifest.webmanifest` — 站点图标与 PWA 清单（五图标均在 integrity 清单覆盖内）
 - `scripts/build.mjs` — 唯一正式构建入口；`scripts/site_quality.py` — 离线结构检查（含片段覆盖）
-- `briefing-memory/` — 检查表与工作流文档（公开版仅保留质量标准与职责分工；账号、订阅、环境标识等内部资料不进公开仓，见下「公开仓边界」）
+- `briefing-memory/` — 检查表与工作流文档（公开版仅保留质量标准与职责分工；账号、订阅、环境标识等内部资料不进公开仓，见下「公开仓边界」）。检查表现行口径 613 名义/583 有效/30 作废（2026-12-22）；分工 Mint 日报初稿＋前端、Lizi 后端、Lemon 主编主审直接改稿、大森＋Orange 双交叉、DeepSeek 审长文/特刊、号外只 Orange 审；冻结期（2026-12-11 起）双号停登、Lemon 亲写＋Orange 只审，解封后手动派发。标题类 .ttl 只放标题、直接加粗≤52 字（元信息 ttl-meta、正文 ttl-body），merge 与 site_quality 硬拦截。
 
 ## 构建与检查
 
@@ -43,3 +43,11 @@ RSS 口径：各期 `pubDate` 默认取当期 `cutoffLabel` 标注的数据截�
 - **内容与隐私**：简报内容按检查表与审稿流程走，维护者不绕过审稿直接发布；公开版个人信息按检查表 5-4 完整口径执行（含已批准例外），署名只用公开名。
 - **图标与清单**：更换任一站点图标或 `manifest.webmanifest` 后必须重新构建，让 `build-meta/integrity-manifest.json` 的哈希覆盖到新文件；integrity 清单本身勿手改。
 - **回滚**：出问题时以 GitHub 上一个已知良好提交整批恢复（含产物与源文件），勿只回滚单个产物文件；回滚后同样逐文件核对线上版本与计数。
+
+## 2026-12-22 同步（Bosen 批准盘点并同步全部表）
+- 检查表现行口径：613 名义/583 有效/30 作废（2026-12-22）。旧同步段中的 590/598 等数字均为当时口径、只作历史沿革，不作现行依据。
+- 分工：Mint 日报初稿＋前端布局、只写不审不决定发表；Lizi 后端；lemon 主编/主审/调度并直接改稿；大森＋Orange 双交叉审日报（最终 PASS 销账才算过）；DeepSeek 2026-12-16 加入，审长文/特刊；号外只 Orange 审。双审制度不废。
+- 冻结（2026-12-11 Bosen 定）：小森/大森双号停登，lemon 不登两号、不走 Flow/Gemini/Antigravity/NotebookLM/云盘，直到 Bosen 点头；冻结期 lemon 亲写简报/版画/口播、Orange 只审（停登例外）。解封后也不直接用小森：lemon 备稿告诉 Bosen、Bosen 手动发送（手动派发，Mint 复核同理）。
+- 版画：十项评分每项≥9、总分 90+，以 Mint 037 为基准；推送前四边像素扫描＋实看全图，黑边黑条清零才推；节气图只放交节当天，图下一句图注；冻结期版画为暂定版，小森解封后复审。
+- 口播：源文本只含要读出口的字，锁读音只许同音字替换（朝用昭锁 zhāo）、绝不加注解句；语速 92、约 2 分钟、单人主持；生成后逐字听核开头刊名与全部数字专名，不对重做不推。
+- 标题类 .ttl 只放标题：曲名/番名/书名/主题/短语加粗，作者/歌手/出品/释义等元信息进 ttl-meta（常规字重），正文/摘录/剧情/解读拆 ttl-body 普通段；直接加粗文本超过 52 字由 merge 脚本与 site_quality.py 拦截（050–052 五栏整段加粗复发教训，2026-12-22）。

@@ -253,13 +253,187 @@ def quote_html(body):
             + poem + "</div></div>")
 
 
-def title_body_html(p):
-    """Title-only .ttl guard (2026-12-19): a long first paragraph is split
-    after its first sentence; the rest is regular body text, never all bold."""
-    if len(p) > 60 and "。" in p:
-        head, body = p.split("。", 1)
-        return f'<p class="ttl">{inline(head + "。")}</p><p class="ttl-body">{inline(body)}</p>'
-    return f'<p class="ttl">{inline(p)}</p>'
+# --- .ttl title-only guard (2026-12-19 fix, 2026-12-22 recurrence guard) ---
+# .ttl is 19.5px/900; .ttl-meta/.ttl-body/.ttl-meta-line are regular weight.
+# Rule: .ttl holds only the title (book/song/anime/theme/trick name);
+# author/singer/production/gloss metadata goes to ttl-meta, body text
+# (excerpt/plot/interpretation/prompt) goes to ttl-body. Whole-paragraph
+# bold in .ttl is a merge error: assert_ttl_bold stops the merge.
+TTL_BOLD_MAX = 52
+_TAG_RE = re.compile(r"<[^>]+>")
+_TOKEN_RE = re.compile(r"<[^>]+>|&(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]+);|[^<&]+|.", re.S)
+
+def _visible_text(inner):
+    return html.unescape(_TAG_RE.sub("", inner))
+
+def _split_html(inner, pos):
+    """Split inner HTML at visible-text offset pos, balancing inline tags."""
+    left, right, stack = [], [], []
+    seen, done = 0, pos <= 0
+    for tok in _TOKEN_RE.findall(inner):
+        if tok.startswith("<"):
+            m = re.match(r"<\s*(/?)\s*([A-Za-z][\w-]*)", tok)
+            if not m:
+                (right if done else left).append(tok)
+                continue
+            closing, name = m.group(1), m.group(2).lower()
+            if not done:
+                left.append(tok)
+                if closing:
+                    for i in range(len(stack) - 1, -1, -1):
+                        if stack[i][0] == name:
+                            del stack[i]
+                            break
+                elif not tok.rstrip().endswith("/>") and name not in {"br", "img", "hr", "input"}:
+                    stack.append((name, tok))
+            elif closing and stack and name == stack[-1][0]:
+                left.append(tok)
+                stack.pop()
+            else:
+                right.append(tok)
+            continue
+        text = html.unescape(tok)
+        if done:
+            right.append(tok)
+            continue
+        if seen + len(text) < pos:
+            left.append(tok)
+            seen += len(text)
+            continue
+        if seen + len(text) == pos:
+            left.append(tok)
+            seen, done = pos, True
+            continue
+        cut = pos - seen
+        if tok == text:
+            left.append(tok[:cut])
+            right.append(tok[cut:])
+        else:
+            left.append(html.escape(text[:cut], quote=False))
+            right.append(html.escape(text[cut:], quote=False))
+        seen, done = pos, True
+    if not done and pos > seen:
+        raise ValueError(f"ttl split pos {pos} beyond visible length {seen}: {_visible_text(inner)[:80]}")
+    right_text = _visible_text("".join(right))
+    closers = "".join(f"</{name}>" for name, _ in reversed(stack))
+    right_html = "".join(right)
+    reopen = []
+    for name, opening in stack:
+        right_html = right_html.replace(f"</{name}>", "", 1)
+        if name not in {"b", "strong"} and right_text:
+            reopen.append(opening)
+    return "".join(left) + closers, "".join(reopen) + right_html
+
+def _ttl_with_meta(inner, meta_start):
+    head, meta = _split_html(inner, meta_start)
+    out = head
+    if _visible_text(meta).strip():
+        out += f'<span class="ttl-meta">{meta}</span>'
+    return f'<p class="ttl">{out}</p>'
+
+def _ttl_body_split(inner, split_pos):
+    head, body = _split_html(inner, split_pos)
+    out = f'<p class="ttl">{head}</p>'
+    if _visible_text(body).strip():
+        out += f'<p class="ttl-body">{body}</p>'
+    return out
+
+def split_ttl_html(kind, inner):
+    """Three-way split per 2026-12-19 transform (issue>=41 form):
+    title bold in .ttl, metadata in ttl-meta/ttl-meta-line, body in ttl-body."""
+    if inner.startswith("<b>") and inner.endswith("</b>"):
+        inner = inner[3:-4]
+    t = _visible_text(inner)
+    if kind in {"reading", "song", "anime", "quote"} and "《" in t and "》" in t:
+        title_end = t.index("》") + 1
+        if kind in {"reading", "song"}:
+            period = t.find("。", title_end)
+            if period > 0:
+                head_inner, body = _split_html(inner, period + 1)
+                remainder = t[title_end:period + 1]
+                meta_start = title_end
+                if "——" in remainder:
+                    before_dash = remainder.split("——", 1)[0]
+                    if before_dash and len(before_dash) <= 12 and not before_dash.startswith("（"):
+                        meta_start = title_end + len(before_dash)
+                head = _ttl_with_meta(head_inner, meta_start)
+                return head + (f'<p class="ttl-body">{body}</p>' if _visible_text(body).strip() else "")
+        if kind == "anime":
+            p1 = t.find("。", title_end)
+            p2 = t.find("。", p1 + 1) if p1 > 0 else -1
+            if p1 > 0 and p2 > p1:
+                head, rest = _split_html(inner, title_end)
+                meta, body = _split_html(rest, p2 + 1 - title_end)
+                return (f'<p class="ttl">{head}</p>'
+                        f'<p class="ttl-meta-line">{meta}</p>'
+                        f'<p class="ttl-body">{body}</p>')
+        if title_end < len(t):
+            return _ttl_with_meta(inner, title_end)
+        return f'<p class="ttl">{inner}</p>'
+    if kind == "reading":
+        # No 《》 title (e.g. 052 枕草子): first sentence is title+meta,
+        # ——author goes to ttl-meta, excerpt/interpretation to ttl-body.
+        period = t.find("。")
+        if period > 0 and len(t) > TTL_BOLD_MAX:
+            head_inner, body = _split_html(inner, period + 1)
+            dash = t.find("——", 0, period)
+            head = _ttl_with_meta(head_inner, dash) if dash > 0 else f'<p class="ttl">{head_inner}</p>'
+            return head + (f'<p class="ttl-body">{body}</p>' if _visible_text(body).strip() else "")
+        return f'<p class="ttl">{inner}</p>'
+    if kind == "astronomy":
+        if "。" in t and len(t) > TTL_BOLD_MAX:
+            return _ttl_body_split(inner, t.index("。") + 1)
+        if len(t) > 42 and "——" in t:
+            return _ttl_with_meta(inner, t.index("——"))
+        return f'<p class="ttl">{inner}</p>'
+    if kind == "ai":
+        if (t.startswith("今天这一课") or t.startswith("今日一课")) and "。" in t:
+            return _ttl_body_split(inner, t.index("。") + 1)
+        if t.startswith("今日一招") and len(t) > TTL_BOLD_MAX:
+            candidates = []
+            for marker in ["，你确认", "，别每次", "，比单贴", "，顺手", "，先让它", "——"]:
+                start = 0
+                while True:
+                    i = t.find(marker, start)
+                    if i < 0:
+                        break
+                    end = i + (len(marker) if marker == "——" else 1)
+                    if 10 <= end <= TTL_BOLD_MAX and end < len(t):
+                        candidates.append(end)
+                    start = i + 1
+            if candidates:
+                return _ttl_body_split(inner, min(candidates))
+            if "可用提示词：" in t:
+                return _ttl_body_split(inner, t.index("可用提示词："))
+            if "。" in t:
+                return _ttl_body_split(inner, t.index("。") + 1)
+        return f'<p class="ttl">{inner}</p>'
+    # Fallback (poem title etc.): long paragraph splits after first sentence.
+    if len(t) > TTL_BOLD_MAX and "。" in t:
+        return _ttl_body_split(inner, t.index("。") + 1)
+    return f'<p class="ttl">{inner}</p>'
+
+def title_body_html(p, kind=None):
+    """First-paragraph .ttl for a column: always go through the split guard."""
+    return split_ttl_html(kind or "quote", inline(p))
+
+def ttl_bold_len(inner):
+    """Direct bold length: .ttl text outside ttl-meta descendants."""
+    stripped = re.sub(r'<span class="ttl-meta">.*?</span>', "", inner, flags=re.S)
+    return len(re.sub(r"\s+", " ", _visible_text(stripped)).strip())
+
+def assert_ttl_bold(issue_html):
+    """Hard guard: any .ttl direct bold > 52 chars stops the merge."""
+    secs = list(re.finditer(r'<section[^>]*id="([^"]+)"', issue_html))
+    for m in re.finditer(r'<p class="ttl">(.*?)</p>', issue_html, re.S):
+        bl = ttl_bold_len(m.group(1))
+        if bl > TTL_BOLD_MAX:
+            sec = [x.group(1) for x in secs if x.start() < m.start()]
+            sec = sec[-1] if sec else "?"
+            head = re.sub(r"\s+", " ", _visible_text(m.group(1))).strip()[:60]
+            raise AssertionError(
+                f".ttl whole-paragraph bold guard: section {sec} bold_len={bl} "
+                f"> {TTL_BOLD_MAX}: {head}... split title/ttl-meta/ttl-body before merging")
 
 def ai_html(body):
     subs = subsections(body)
@@ -269,9 +443,9 @@ def ai_html(body):
         ps = paras(b)
         inner = [f"<h3>{inline(h)}</h3>"]
         for i, p in enumerate(ps):
-            inner.append(title_body_html(p) if i == 0 else f"<p>{inline(p)}</p>")
+            inner.append(title_body_html(p, "ai") if i == 0 else f"<p>{inline(p)}</p>")
         agent = '<div class="sub-agent">' + "\n".join(inner) + "</div>"
-    return f'<div class="learn"><p class="ttl">{inline(first)}</p>\n{agent}\n</div>'
+    return f'<div class="learn">{title_body_html(first, "ai")}\n{agent}\n</div>'
 
 def flash_html(body):
     subs = dict(subsections(body))
@@ -307,10 +481,10 @@ def flash_html(body):
             + (f"<p>{inline(second)}</p>" if second else "") + "</div>")
     return out
 
-def ttl_html(body, cls):
+def ttl_html(body, cls, kind):
     ps = paras(body)
     inner = "\n".join(
-        (f'<p class="ttl">{inline(p)}</p>' if i == 0 else f"<p>{inline(p)}</p>")
+        (title_body_html(p, kind) if i == 0 else f"<p>{inline(p)}</p>")
         for i, p in enumerate(ps))
     return f'<div class="{cls}">{inner}</div>'
 
@@ -355,11 +529,11 @@ def section_body(slug, body):
     if slug == "meal": return '<div class="meal">' + p_list(body) + "</div>\n" + calc_block
     if slug == "english": return learn_html(body)
     if slug == "quote": return quote_html(body)
-    if slug == "reading": return ttl_html(body, "reading")
+    if slug == "reading": return ttl_html(body, "reading", "reading")
     if slug == "ai": return ai_html(body)
-    if slug == "astronomy": return ttl_html(body, "learn")
-    if slug == "song": return ttl_html(body, "song")
-    if slug == "anime": return ttl_html(body, "anime")
+    if slug == "astronomy": return ttl_html(body, "learn", "astronomy")
+    if slug == "song": return ttl_html(body, "song", "song")
+    if slug == "anime": return ttl_html(body, "anime", "anime")
     if slug == "flashnews": return flash_html(body)
     raise KeyError(slug)
 
@@ -394,6 +568,7 @@ src_line = [l[2:].strip() for l in md.splitlines() if l.startswith("> ")][1]
 out.append(f'<p class="src">{inline(src_line)}</p>')
 out.append("</div>")
 issue052 = "\n".join(out) + "\n"
+assert_ttl_bold(issue052)
 (ROOT / "data/issues/052.html").write_text(issue052, encoding="utf-8")
 
 # --- 051 degrade ---
