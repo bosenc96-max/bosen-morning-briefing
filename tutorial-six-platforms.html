@@ -251,16 +251,6 @@
 <section class="blk" id="six-1"><div class="blk-head"><span class="no">01</span><h2>导读：先判断能不能用，再学怎么用</h2></div>
 <p>本教程按形态分，不按国别硬分。第一组是第三方 agent：Lindy（美国）、Manus（中国创立、2025 年中总部迁新加坡；大陆不提供服务，大陆读者不得用 VPN 或代理绕过）、n8n（德国柏林，fair-code 源码可见工作流，不是 OSI 意义的开源）。第二组是模型聚合与网关：OpenRouter（美国，海外服务，大陆可用性与付费须先核条款）、APINebula（官方协议不面向中国大陆，大陆人士不得用 VPN 或代理访问，本篇只讲公开机制、不提供绕过方法）、硅基流动（中国企业运营的官方多模型 API 平台——“官方”指平台自身正规运营，不是政府背书；也不是中转站）。读者先判断自己能不能用、合不合规，再学怎么用。价格、模型、限额变化快：正文出现的具体数字均为写作时快照（各篇标注核对日期，未标注者以 2026-12-14 至 2026-12-15 核对为准），操作当天以各官网页面为准；海外链接标注（需翻墙），标注不构成绕过地区限制的建议。</p>
 </section>
-<section class="blk" id="six-ext-3d"><div class="blk-head"><span class="no">附</span><h2>外部工具参照</h2></div>
-<h3>外部工具参照：Claude 3D Builds（beta，2026-12-21 上线）</h3>
-<p>先说清：Claude 3D Builds 是 Anthropic 的功能，不是本教程六平台之一，放在这里只作外部参照。它是一种 artifact（成品）类型，用来和 Claude 一起设计实物：描述想做的东西，或给照片、草图、CAD 文件并写明关键尺寸与打算怎么做，Claude 建出 3D 模型，再在对话里改、点选局部批注改、或直接改尺寸规格；可以回退到 earlier（较早）版本。2026-12-21 起在 Claude Pro、Max、Ultra 计划 beta 可用，免费计划不在官方公布范围内。</p>
-<p>动手前先开开关：官方 Help Center 说需要开启 Cloud code execution and file creation（新版设置里叫 Create and edit files），在 Settings 的 Capabilities 里打开。入口有两条：在对话里让 Claude 用 3D Builds 并描述需求；或在网页/桌面端侧边栏 Your library 或 Artifacts 处点加号选 3D Builds（可能在 More 里）。第一版通常要几分钟，复杂的更久。</p>
-<p>做之前先试：可以在仿真里推拉、看活动部件怎么动，也可以跑 stress test（应力测试）估算哪里可能弯折或断裂。官方原话的意思是仿真只是估算；凡是承重或关系安全的部件，必须在现实里再实测，不能拿仿真当验收。</p>
-<p>做出来：Build it 视图列出所需部件与做法，可含制作文件；没看到装配步骤就在对话里要。手工改过设计后 Build it 步骤可能过期，点 Update 让 Claude 更新。导出走 Share 再 Export，可选 STL（多数 3D 软件，只有形状）、3MF（3D 打印，含颜色与打印设置）、STEP（在其他 CAD 软件打开，含形状、不含特征历史，扫描或雕塑这类网格不能导 STEP）；3D 打印也可以在 Build it 里选好打印机直接 Download 3MF，再到切片软件里查设置。导入现成设计：把 STEP、STL、3MF、OBJ 拖到已打开的设计上，或在对话里附上这些文件及 DXF、SVG 并让 Claude 在 3D Builds artifact 里打开；STEP 上限 400 MB，大文件会慢，其他 CAD 格式须先在原 CAD 软件里导出 STEP。</p>
-<p>成本与边界：3D Builds 计入计划用量限额，且一个设计比普通对话耗得多，派活前先想清尺寸、材料、工具，别反复整版重做。官方使用政策不允许武器与受版权保护的角色，Claude 会拒绝这类请求。分享与普通 artifact 相同；只有查看权或公开链接的人不能直接导出你的设计，但若他们自己有 3D Builds，可能复制后改或导出副本——分享前按这个口径想清楚。</p>
-<p>验收清单：尺寸是否写进需求并逐项对过；材料与工具是否与你的实际条件一致；仿真结论是否只当估算、承重件是否实测；导出格式是否能在你的打印机或 CAD 软件里打开；用量是否在计划限额内。</p>
-<p>来源：官方发布页 <a href="https://claude.com/resources/articles/claude-3d-builds">https://claude.com/resources/articles/claude-3d-builds</a> （需翻墙）；Help Center <a href="https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds">https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds</a> （需翻墙）</p>
-</section>
 <section class="blk" id="six-2"><div class="blk-head"><span class="no">02</span><h2>六平台对比与选型：先分形态，再选工具</h2></div>
 <blockquote><p>本章是六篇教程的共同导读与选型章。六个平台是 Lindy、Manus、n8n、OpenRouter、APINebula、硅基流动。本章不重复各篇的操作步骤，只解决一个问题：面对一件具体的事，你到底该先打开哪一个，哪些根本不该打开，哪些可以组合使用。</p><p>先立三条口径。第一，按形态分，不按国别硬分。国别只用来判断公司归属、服务地区与合规边界，不能代替功能分类。第二，不写死价格、额度、模型名单与功能上限。这类信息变化快，本章只讲成本的计算口径，具体数字一律以各平台官网、定价页、控制台和你账号里实际显示的页面为准。第三，海外链接标注（需翻墙）；标注只说明访问条件，不构成绕过任何平台地区限制的建议。凡平台协议明确不面向你所在地区的，先停，不要注册、不要充值、不要调用。</p></blockquote>
 <h3 id="six-s1">术语速查（首现先看这里）</h3>
@@ -1456,10 +1446,6 @@
 <ul><li>Manus 官方文档 Wide Research：<a href="https://www.manus.im/docs/features/wide-research" target="_blank" rel="noopener noreferrer">https://www.manus.im/docs/features/wide-research</a>（需翻墙）</li><li>Manus 官方幻灯片功能页：<a href="https://manus.im/tools/ai-presentation-generator" target="_blank" rel="noopener noreferrer">https://manus.im/tools/ai-presentation-generator</a>（需翻墙）</li><li>Manus 官方分析师场景页：<a href="https://manus.im/solutions/analysts" target="_blank" rel="noopener noreferrer">https://manus.im/solutions/analysts</a>（需翻墙）</li><li>Manus 官方营销场景页：<a href="https://manus.im/solutions/marketing" target="_blank" rel="noopener noreferrer">https://manus.im/solutions/marketing</a>（需翻墙）</li><li>Manus 官方应用介绍（视频与幻灯片口径）：<a href="https://play.google.com/store/apps/details?id=tech.butterfly.app" target="_blank" rel="noopener noreferrer">https://play.google.com/store/apps/details?id=tech.butterfly.app</a></li></ul>
 <p>说明：界面入口、可用模型、额度与价格以 Manus 当前版本与你的账号页面为准，本篇未作承诺；功能描述如与官方最新页面不一致，以官方页面为准。</p>
 <blockquote><p>本部分包括第 7—9 章。第 7 章讲怎样用 Manus 做网站和 Web 应用，并把它真正发布上线；第 8 章讲 Connectors（连接器）、MCP 与 API Key 三条接入外部服务的路；第 9 章讲 Browser Operator（浏览器操作员），也就是让 Manus 在你自己的本地浏览器里、带着你已有的登录状态去干活。</p><p>事实口径：本部分以 Manus 官方文档与官方博客为准，核对日期为 2026 年 12 月 14 日。其中 Connectors 官方文档页标注最后更新于 2026 年 11 月 2 日，目录总数 416 个连接器，分为 13 个 App、369 个 MCP、34 个 API Key 三类；Browser Operator 官方文档页标注更新于 2026 年 11 月 4 日。产品界面和目录会继续变化，凡涉及具体数字、按钮名和套餐条件，动手前请再以你账号里实际看到的界面和官方最新页面为准。文中给出的提示词、检查清单和操作顺序是教学建议，不是官方承诺；官方没有写明的能力，本教程不会替它打包票。</p></blockquote>
-<h4>Muse Video 2（2026-12-21 上线 Manus；该条公告未披露价格与开放范围）</h4>
-<p>Manus 于 2026-12-21 宣布 Muse Video 2 已在 Manus 平台上线。官方说法：可生成高写实视频，带电影级视觉特效、精确镜头控制与同步音频；生成后可交给 Manus 剪辑，细到按节拍卡点；从输入提示词到成片发布可在同一平台完成。该条官方公告未披露价格、积分、计划档位与开放范围，本教程不猜积分消耗、不写免费额度；要用先在自己账号里看入口与计费提示，确认扣多少积分再跑长片。</p>
-<p>派活时按视频活的老规矩：先写清时长、画幅、镜头运动、台词与音频、字幕、交付格式，小样先行、确认风格与积分消耗再出全片；涉及真人肖像、品牌与版权素材的，先确认授权。成片验收逐项看：画面写实度、镜头是否按要求动、音频是否同步、卡点是否对、发布前是否留源文件。</p>
-<p>来源：Manus 官方账号 <a href="https://x.com/ManusAI/status/2135030087619879382">https://x.com/ManusAI/status/2135030087619879382</a> （需翻墙）</p>
 <h3 id="six-s243">第 7 章 网站与 Web 应用：从一句话描述到发布上线</h3>
 <h4 id="six-s244">7.1 先分清：你要的是「网站」，还是「Web 应用」</h4>
 <p>Manus 的 Website Builder（网站构建器）官方定位是：把一段自然语言描述变成一个能用的网站或全栈 Web 应用。Manus 负责规划项目、写代码，并给出实时预览；它还可以继续往上加后端、数据库、用户登录、AI 功能和支付；做好之后，用 Manus 的托管服务发布。换句话说，它不是只生成一张静态页面截图，也不是只给你一段前端代码让你自己找服务器，而是试图把「做出来—预览—修改—发布」这一整条链放在同一个任务里完成。</p>
@@ -1656,7 +1642,6 @@
 <h4 id="six-s284">12.1 积分怎么扣：按活的复杂度与时长</h4>
 <p>官方帮助中心的口径是：积分消耗由任务的复杂度和时长决定，只在任务主动处理期间消耗；已完成任务的存放、产物的部署不耗积分，所以没必要为了省积分删旧任务。为保证记账准确，Manus 在下一步动作开始时计算并扣除上一步的成本。翻译成人话：积分是智能体干活的计量单位，模型思考、浏览、跑代码、调工具这些真实资源被打包成一个数字，你不必分别预算；任务越长、步骤越多、反复越多，扣得越多；没有“做一份 PPT 固定多少积分”这种价目表，官方不发布单任务固定价，任何人事前给你的精确报价都只能当估算听。</p>
 <p>Studio 的积分规则在第 11 章已提，这里钉死：Studio 与网页版共用同一份积分，没有单独余额；Studio 开着但闲置时不耗积分；本机任务与等价的云端任务按同一费率耗积分。也就是说，把活搬到自己电脑上并不会让积分变便宜，你省的是上传和环境折腾，不是计量。反过来，Cloud Computer 的月租是机器钱，和积分是两笔账：机器常开付月租，智能体在上面干活照样耗积分，预算时两项都要列。</p>
-<p>成本口径补记（2026-12-22）：Muse Video 2 该条官方公告未披露价格与积分，不计入积分测算；要用先在自己账号里确认扣多少积分再跑长片。</p>
 <h4 id="six-s285">12.2 积分的几个池子与过期规则</h4>
 <p>Manus 不是只有一个余额。理解过期规则，比理解总量更重要，因为积分过期作废是这套计费里最容易白花钱的地方。</p>
 <p>每日刷新积分：每天 300 积分，登录账户自动发放，不用手动领；每天 UTC 零点重置，未用完的移除，不累积、不并入主余额，有效期就是发放的那个 24 小时窗口。换算到北京时间，UTC 零点是早上 8 点，也就是说你的每日积分在北京时间每天早上 8 点刷新，昨晚没用完的今早作废。免费用户另有每月上限：每日积分每月最多用 1500，达到后在下一个刷新周期前不再刷新；付费用户无此上限。还要注意，每日积分只能用于 Manus 2.0 Lite 模式，拿它跑重型模式是花不出去的。</p>
@@ -2591,10 +2576,6 @@ return [{ json: { count: items.length, total } }];</code></pre>
 <p><b>设计</b>：□ 目标与不做什么写清 □ 字段表定稿 □ 幂等方案明确 □ 失败出口有人看 □ 停用方法演练过<b>数据</b>：□ 脱敏假数据测过五类情况 □ 校验在工作流内再做一遍 □ 个人信息最小化、通知脱敏 □ 台账能对平三方数量<b>权限</b>：□ 一人一号、最小权限 □ 管理员开多因素认证 □ 密钥专用、最小范围、不进正文 □ 离职回收与轮换流程明确<b>接口</b>：□ Webhook 签名/密钥校验在最前 □ 重放、刷量、注入有防护 □ 外发请求地址白名单 □ 重试有上限与人工队列<b>部署</b>：□ 镜像固定版本 □ 数据落卷/外部数据库 □ 只开必要端口、HTTPS 有效 □ 对外地址与域名一致<b>备份升级</b>：□ 四类资产全备且一份异地加密 □ 加密密钥单独保管 □ 恢复演练做过 □ 升级先看发布说明、先测后上、回滚预案在手<b>验收</b>：□ 测试用例全过 □ 抽查一周无重复无缺失 □ 说明四行留档 □ 负责人、值守与告警渠道确认</p>
 <p>全部打勾，才算交付。任何一项打不了勾，就把缺口写明、定责任人与期限，不要用“应该没问题”代替。</p>
 </section>
-<h3>附录 D 仅记录：n8n Labs Werk（研究预览，不是 n8n 本体）</h3>
-<p>n8n Werk 是 n8n Labs 的开源 agent workspace（智能体工作区），Apache 2.0，官方仓库定位为 research preview（研究预览），目前只有 Apple Silicon Mac 版（macOS 12 或更高），无托管版与团队版。它和 n8n 工作流本体是两件东西：Werk 是跑 agent、派 recurring bots（周期机器人）、可视化协作的工作区，自带 harness（运行框架），可接 Anthropic、OpenAI、Gemini、本地模型等供应商，支持 MCP、skills、worktree 管理与长期记忆。官方称 n8n 内部 60 多人日常使用；其「胜过 Claude Code、Codex、Antigravity」的说法是官方自述，本教程不背书、不据此推荐迁移。隐私一点：Werk 收集 usage data（使用数据），官方称不含个人数据、提示词、代码、文件路径与密钥，可在 Settings 的 Editor、Privacy 里关。读者只需知道它存在、是预览、Mac 限定；真要试，先在非生产环境试，别把生产工作流迁过去。</p>
-<p>来源：官方仓库 <a href="https://github.com/n8n-io/werk">https://github.com/n8n-io/werk</a> （需翻墙）</p>
-<p>版本号口径（替换正文旧口径，分发布线写，不要混）：n8n v2 发布线最新为 2.50.18（2026-12-22），仅修复 Azure Blob 缓冲读取；2.50.17（2026-12-21）同属 v2 线，新增执行列表显示发起者、Git node soft exclusion（软排除，可禁用或拦截 Git 节点），并修复 API 流式执行时主流程被阻塞的问题。v3 stable（稳定）通道截至 2026-12-22 复核为 3.7.4（2026-12-18 发布，stable 标签已指向该版）；3.8.0（2026-12-22）标 Pre-release（预发布/beta），以修复为主，生产环境不要当稳定版升级；要试先在测试实例试，升级前按第 14 章备份。来源：官方 releases <a href="https://github.com/n8n-io/n8n/releases">https://github.com/n8n-io/n8n/releases</a> （需翻墙）</p>
 <section class="blk" id="six-6"><div class="blk-head"><span class="no">06</span><h2>OpenRouter（美国，模型聚合网关）</h2></div>
 <blockquote><p><b>地区合规门（先读）</b>：OpenRouter 是美国海外服务。中国大陆读者先核官方条款、可用地区、账号与付费方式，确认自己所在地区与用途被允许再注册充值；页面标注“需翻墙”只说明访问条件，<b>能翻墙不等于可以使用</b>，不要用 VPN、代理等手段绕过任何地区限制。条款不允许或付费方式不合规时，改用硅基流动等国内合规入口。免费模型限额细则见第 6 章。</p></blockquote>
 <blockquote><p>阅读顺序：六大平台教程之一。本篇讲模型聚合与路由；先学使用、再学搭建。事实核验基准 2026-12-14，价格、模型、限额变化快，以官网当前页面为准。海外链接均标注（需翻墙）。</p></blockquote>
@@ -2962,7 +2943,6 @@ print(&quot;Key 长度：&quot;, len(key))</code></pre>
 <p>在 OpenRouter 里，模型用 author/slug 这样的形式标识。斜杠前面是作者或提供方，斜杠后面是这个模型的具体名字。你可以把斜杠前面理解成出版社，斜杠后面理解成书名。同一个出版社可以出很多本书，同一个系列也可以有不同版本。调用时要把完整的名字写对，少一个字符、错一个连字符，都可能调用失败，或者调到另一个模型身上。</p>
 <p>新手最容易犯的错误，是只记斜杠后面的部分，忽略前面的作者。不同作者可能有名字相近的模型，版本也可能很像。记录模型时，永远记录完整标识，再在旁边备注你用它的日期和用途。以后复盘成本、排查质量变化时，完整标识就是你的证据。只写一个简称，过两个月你自己都不知道当时用的到底是哪一个。</p>
 <p>还有一个细节：模型名字后面有时会带冒号后缀，不同后缀代表不同的变体或路由方式。免费变体、按速度优先、按价格优先，都会通过后缀来表达。这一章先讲选模型的通用方法，后缀的具体用法放到第 6 章和本章后半段细说。现在你只需要记住：冒号后面的部分不是装饰，它会改变计费、限额或排序方式，复制模型名时必须连后缀一起复制，一个字符都不能丢。</p>
-<p>模型名更新（2026-12-21）：Anthropic 已发布 Opus 5.6 与 Sonnet 5.6，Sonnet 5.6 为 claude.ai 免费默认，API 价分别为 4/20 与 2/10 美元每百万 token（输入/输出）。在 OpenRouter 上选这两个模型时，仍按本章方法看 author/slug、供应商与数据政策，不要只看模型名；细节见 APINebula 第 8 章 8.1A。来源：<a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</a> （需翻墙）</p>
 <h3 id="six-s525">5.3 五个维度：一张打分表走天下</h3>
 <p>选模型看五个维度：任务匹配、上下文、价格、速度、能力。每个维度打一到五分，五分最好。打分不是为了算出一个精确的冠军，而是为了逼自己把每个维度都想一遍，避免只盯着一个维度做决定。只看价格，会选到答非所问的模型；只看能力，会为简单任务付高价；只看速度，会在长文档任务上翻车。</p>
 <p>第一个维度，任务匹配。问自己：这个模型擅长的活，和我的活是不是一类？有些模型偏重推理，有些偏重代码，有些偏重多语言，有些偏重长文本。官方页面和模型说明里通常会写适用场景，先看说明，再用自己的题目验证。说明写得再好，也只是参考；你的题目测出来好，才是真的好。打分时，完全对口给五分，明显不对口给一分，拿不准给三分并标注待测。</p>
@@ -3110,7 +3090,6 @@ print(&quot;Key 长度：&quot;, len(key))</code></pre>
 <p>把文本发给任何云端模型，都要先想清楚一件事：这段内容在对方那里会留多久。不同供应商的数据保留政策不同，有的承诺不保留，有的会保留一段时间用于滥用监测或调试。对普通公开文本这无所谓；但对客户名单、合同、病历、未公开的商业计划，这就是红线问题。</p>
 <p><code>zdr: true</code> 的作用是把候选范围限定为零数据保留端点：只派给承诺不保存请求内容的供应商。它和 <code>only</code> 白名单可以配合使用：先用 <code>zdr</code> 划出「不保留」这个大圈，再在圈内按价格或速度排序。处理敏感内容的标准姿势，就是每次请求都带上 <code>&quot;provider&quot;: { &quot;zdr&quot;: true }</code>，不要靠「默认应该没事」的侥幸。</p>
 <p>也要说清它的边界，避免误解。第一，zdr 约束的是供应商端点的数据保留，不等于「这段内容从未离开你的电脑」——它仍然经网络传输、被对方的机器处理过，只是对方承诺不落盘保存。第二，开启 zdr 后候选供应商会变少，价格和速度可能不如默认路由，这是为隐私付的正常代价。第三，zdr 是请求级的开关，每次都要带；写进你封装好的请求函数里统一注入，比指望每个调用点自觉要可靠得多。第四，真正的敏感数据——密码、密钥、身份证号这类——最好的做法仍然是根本不发给任何模型，zdr 是第二道防线，不是把一切都往外发的许可证。</p>
-<p>更新指向（2026-12-22）：Verified ZDR 与 :tee 加密推理见本篇 9.5A；四级分类 2026-12-24 生效，生效前按旧口径核对。</p>
 <h3 id="six-s555">7.9 四套可以直接抄的配方</h3>
 <p>把前面字段组合起来，给你四套覆盖大多数场景的配方。把模型 ID 换成你自己的即可。</p>
 <p>配方一，省钱批量型。适合离线批处理，慢一点没关系：</p>
@@ -3189,14 +3168,6 @@ print(&quot;Key 长度：&quot;, len(key))</code></pre>
 <ol><li><b>按模型组</b>：有些模型或模型分组本身就只走支持 ZDR 的 provider 路由，选这类模型等于自动享受 ZDR。</li><li><b>按护栏（guardrail）</b>：在账户或工作区的护栏设置里要求只允许 ZDR，之后不符合的路由会被排除。这适合团队统一管控——管理员设一次，成员不用每次记得。</li><li><b>按请求参数</b>：在单次请求里带上 zdr 参数，明确要求这次请求只走 ZDR 路由。这适合「平时随意、敏感请求单独加码」的用法。</li></ol>
 <p>三条路径可以叠加理解：护栏是全局底线，模型组是选型层面的保证，请求参数是单次请求的显式声明。具体字段写法、设置入口位置以 OpenRouter 官方文档和你账户设置页当前版本为准；写代码前先查文档核对参数名，不要凭记忆或凭别的平台的写法照抄。</p>
 <p>使用 ZDR 时注意：ZDR 只管推理路由，不覆盖你另外启用的插件与服务端工具（如联网搜索），那些有各自的保留规则；provider 的内存提示词缓存不被 OpenRouter 计为保留。可用范围会变窄，不支持 ZDR 的 provider 被排除后，某些模型可能不可用或选择变少，这是隐私与便利的正常交换；ZDR 请求失败时不要静默去掉 zdr 参数重试，那等于把敏感内容发给非 ZDR 路由，应报错并由人决定；上线前用测试请求验证带参数时路由符合预期、无法满足时明确失败而非悄悄放行。</p>
-<h4>9.5A Verified ZDR 与 :tee 加密推理（2026-12-21 发布；四级分类 2026-12-24 生效）</h4>
-<p>先分清三层，不要混成一句「更安全了」。Standard ZDR 是供应商自证不留存、不训练，OpenRouter 用 canary probes（金丝雀探针）与 fingerprinting（指纹检查）持续测试。Verified ZDR 在此之上再加一道：供应商须通过季度独立审计，或通过 Stripe 的 vendor security assessment（供应商安全评估）；审计由获批安全公司查完整请求路径，主要是源代码，并查日志、缓存、存储、遥测与云配置，报告直达 OpenRouter，审计之间 canary 测试不停。官方举例：Modal 是首家审计通过的供应商；Google Vertex、Amazon Bedrock、OpenAI 经 Stripe 评估合格。每个 Verified ZDR 端点会标明合格方式，你可以只路由到 Verified ZDR 端点。Verified ZDR 对所有计划免费。</p>
-<p>canary probes 测的是什么：OpenRouter 对全部端点定时发探针，无论是否 ZDR——官方数字为 88 家供应商、1,436 个端点，含公开 ZDR 名单上的 1,162 个。每支探针钉死单个端点，在普通流量里埋一次性陷阱，如零权限凭据或唯一链接；若事后有人使用凭据、访问链接、甚至只解析唯一主机名，都会留痕并定位到端点。注意官方也说明：请求处理中为取附件或跑内置网页工具而发出的网络请求是正常的，响应结束之后还动探针内容，才说明提示词被留存并被使用。fingerprinting 测的是另一件事：端点是否真在跑宣称的模型与 checkpoint，有无悄悄换模型、转售他人 API、混跑多后端、缓存串扰。</p>
-<p>四级分类（2026-12-24 生效，写教程与做配置时按日期对齐）：Provisional，新或未验证供应商，留存与训练政策显示 Unknown，永不算 ZDR，默认路由排除，不主动开启不用；Safety Retention，可为防滥用留存提示词与回复，永不用于训练，是否允许 ZDR 请求走它由你选；Standard ZDR，自证不留存不训练，canary 与 fingerprinting 持续测；Verified ZDR，Standard 全部要求加季度独立审计或 Stripe 评估。供应商页还列 subprocessor 地区、数据中心地区、上次渗透测试日期与 SOC 2、ISO 27001 状态，敏感数据发出前先看这一页。</p>
-<p>:tee 是第三层，和 ZDR 不是一回事。TEE（trusted execution environment，可信执行环境）让模型在供应商自己也读不了的密封硬件区域里跑，提示词在供应商硬件内的 TEE 密封区域中处理，供应商人员与软件无法读取。官方 2026-12-21 口径：16 个模型有 TEE 端点，来自 NEAR AI、Cohere、Tinfoil、Chutes，Confidential AI 即将加入。用法二选一：模型 slug 后加 :tee，或请求里设 provider.tee 为 true。OpenRouter 把请求加密到 enclave（飞地）内持有的密钥且不存内容，用密钥前先验 attestation（硬件签名的软件证明），并每几分钟复验、超过一小时未复验的密钥停用。最要紧的一条：TEE 请求永不回退到普通端点，没有可用 TEE 端点就直接 404 失败——这是好事，说明不会悄悄降级，但你的程序必须处理这个失败，不要自动重试成普通请求。</p>
-<p>怎么开：整账号在隐私设置里开，整组 API key 用 guardrail（护栏），单次请求在 provider 对象里设 zdr 为 true。已经在用 ZDR 的人什么都不用改，仍是 Standard 口径（同时路由 Standard 与 Verified）；只走 Verified 是主动打开的开关，代价是可用端点变少。选型顺序建议：普通活默认路由即可；含客户资料、未发布计划、源代码的活，先开 Verified ZDR only，再看目标模型有没有 :tee 端点，有就用 :tee 并处理好 404。</p>
-<p>9.8 操作清单新增两条：敏感请求发出前，确认当前是 Standard 还是 Verified 口径、供应商处在哪一级（2026-12-24 前四级分类未生效，按旧口径核对）；用 :tee 的程序，确认失败时不会自动降级到普通端点。</p>
-<p>来源：OpenRouter 官方博客 <a href="https://openrouter.ai/blog/announcements/securing-the-inference-supply-chain/">https://openrouter.ai/blog/announcements/securing-the-inference-supply-chain/</a> （需翻墙，2026-12-21 发布）</p>
 <h3 id="six-s571">9.6 Safety Retention：为防滥用而保留，不用于训练</h3>
 <p>第二类叫 <b>Safety Retention</b>，可以译作「安全保留」。已核实的事实是：<b>这类保留只为防滥用，不用于训练</b>。</p>
 <p>为什么 provider 需要防滥用保留？因为生成式模型可能被用来生成违法或有害内容，provider 需要在一定范围内留存记录，以便发现滥用、响应合规要求、处理投诉。没有这类机制，服务商很难长期合规运营。</p>
@@ -4238,22 +4209,12 @@ $env:CODEX_HOME</code></pre>
 <h3 id="six-s756">第 8 章 Claude Code 配置：全球高防分组、无 <code>/v1</code> 地址与 <code>settings.json</code></h3>
 <h4 id="six-s757">8.1 与 Codex 的关键区别，先说在前面</h4>
 <p>Claude Code 的配置逻辑与 Codex 大体同构，都是装工具、建令牌、写配置、做验收，但有三处关键区别必须先钉死，否则照搬上一章的经验必然翻车。第一，分组不同：Claude Code 要用 <code>Claude Code全球高防</code> 分组的令牌，名字要认准，不要拿 <code>CODEX</code> 分组令牌来试，也不要看到带 Claude 字样的其他分组就随手选；官方 CLI 教程默认的就是这个分组，只有数据看板明确提供其他可用于 Claude Code 的服务器地址或分组时，才按看板说明替换。第二，地址不同，而且是最容易记反的一处：Claude Code 的 <code>ANTHROPIC_BASE_URL</code> 填 <code>https://img-api.apinebula.cc</code>，末尾不要加（需翻墙） <code>/v1</code>，也不要再接具体接口路径。Codex 的地址必须带 <code>/v1</code>，Claude Code 的地址坚决不带 <code>/v1</code>，这一正一反正是两章放在一起讲的原因。第三，配置文件不同：Claude Code 的主要配置文件是配置目录下的 <code>settings.json</code>，中转地址、令牌以及 hooks、plugins 等内容都写在这里；改配置目录的环境变量叫 <code>CLAUDE_CONFIG_DIR</code>，与 Codex 的 <code>CODEX_HOME</code> 相对应。</p>
-<h4>8.1A 先认模型：2026-12-21 起默认是 Opus 5.6 与 Sonnet 5.6</h4>
-<p>Anthropic 于 2026-12-21 发布 Claude Opus 5.6 与 Claude Sonnet 5.6，与各自前代 5.5 同价：Opus 5.6 为每百万 token 输入 4 美元、输出 20 美元，Sonnet 5.6 为输入 2 美元、输出 10 美元。Sonnet 5.6 成为 claude.ai 免费计划的默认模型；两个模型在所有付费计划与各平台可用，开发者模型 ID 为 claude-opus-5-6 与 claude-sonnet-5-6。假期用量：合资格付费计划（Pro、Max、Ultra、Team 与席位制 Enterprise）2026-12-21 至 2027-01-03 16:00（太平洋时间）最高 2 倍用量，2026-12-21 10:00（太平洋时间）前创建的 Claude 个人账号，或在该时点前创建的 Team、Enterprise 组织，自动获得；多数此前已在合资格计划的用户另有一张免费的用量重置券，须在 2026-12-24 23:59（太平洋时间）前用掉。条款以官方支持页为准，不要把「最高 2 倍」读成所有人一律 2 倍。</p>
-<p>选型上只记三句。第一，Opus 5.6 是复杂、多步、要深查来源的活的默认起点，Sonnet 5.6 是量大、边界清楚的活的默认，API 单价是 Opus 的一半。第二，两个模型思考（thinking）常开，关掉思考的请求会报错；以前用 Sonnet 5.5 不开思考的人，官方建议把 effort 设为 Low 并调高 max_tokens。第三，安全分类器会把生物、网络安全、密码学与大模型预训练研究等高风险请求改道到较早模型并通知用户，初期偏严、会有误伤；被改道不等于账号出问题，先看通知再决定是否换模型或走官方验证计划。</p>
-<p>来源：Anthropic 官方发布页 <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</a> （需翻墙）</p>
 <h4 id="six-s758">8.2 运行环境与安装：Node.js 22 是下限，LTS 是首选</h4>
 <p>Claude Code CLI 同样通过 npm 安装，最低需要 Node.js 22 或更高版本。已按上一章装好当前 LTS 的读者不用重复安装，只需在新终端验证 <code>node --version</code> 与 <code>npm --version</code>；只用桌面版的读者可跳过 Node.js，但应按官方桌面版教程操作，不要把 CLI 的 <code>settings.json</code> 写法硬套到桌面版。</p>
 <p>安装并验证：</p>
 <pre><code>npm install -g @anthropic-ai/claude-code
 claude --version</code></pre>
 <p>能输出版本号再运行 <code>claude</code>；提示登录或配置是正常现象，说明工具层就绪、待补令牌与配置。命令找不到时按上一章顺序查终端、路径与 Node.js 版本，不要反复改 <code>settings.json</code>。</p>
-<h4>8.2A 版本与默认模型（5.6 从 2.1.354 起支持；截至 2026-12-22 最新版为 2.1.355）</h4>
-<p>Claude Code 2.1.354（2026-12-21）加入 Opus 5.6（claude-opus-5-6）与 Sonnet 5.6（claude-sonnet-5-6），两者成为多数计划与多数供应商下的默认 Opus 与默认 Sonnet，均为 1M 上下文，价格 4/20 与 2/10 美元每百万 token（输入/输出）。截至 2026-12-22，最新发布版本为 2.1.355（2026-12-22），只有 bug 修复与可靠性改进，不改变 5.6 默认模型口径。官方模型配置文档说，用 Opus 5.6 与 Sonnet 5.6 须 Claude Code v2.1.354 或更高，运行 claude update 升级；先 claude --version 看自己装的是哪一版。</p>
-<p>升级后三处会自动变，先知道再动手。第一，账号里存过的 Opus 5.5 与 Sonnet 5.5 选择会迁到 5.6（Enterprise 须管理员先允许），但 settings 里的模型 ID 不变；想退回可用 /model claude-opus-5-5。第二，effort 从 medium 起步，为 5.5 存过的 effort 与 auto-compact 窗口不带过来，要用 /effort 或 /autocompact 重新设。第三，默认 Opus 现在要求数据保留，除非组织已确认可零数据保留（ZDR）使用；要留在 Opus 5.5，设 ANTHROPIC_DEFAULT_OPUS_MODEL。</p>
-<p>组织与云供应商的例外不要漏。Enterprise 计划上 5.6 初始关闭，管理员打开后 opus、sonnet 与存过的 5.5 选择才用 5.6，在此之前默认仍是 Opus 5.5。Amazon Bedrock 的 Mantle 端点尚无 5.6；Bedrock 在欧盟、日本、澳大利亚暂留较早版本（无 5.6 profile），ANTHROPIC_BEDROCK_REGION_PREFIX=global 可切到 global profile。Microsoft Foundry 默认改为 Sonnet 5.6，须部署 claude-sonnet-5-6 或用 ANTHROPIC_DEFAULT_SONNET_MODEL 指向已部署模型。Google Cloud Agent Platform 与多数 Bedrock 区域已切 5.6，无配额时请求会失败或挂起，官方给的办法是设 ANTHROPIC_DEFAULT_OPUS_MODEL 与 ANTHROPIC_DEFAULT_SONNET_MODEL。别名表以官方模型配置文档为准：Anthropic API 上 opus 为 Opus 5.6、sonnet 为 Sonnet 5.6、haiku 为 Haiku 5.5；其他供应商 haiku 多为 4.5。</p>
-<p>一句话验收：升级后开新会话，/status 看实际模型，/model 看可选列表，effort 重新设一遍，再跑一个小任务确认不报错，才算迁完。</p>
-<p>来源：官方 changelog <a href="https://code.claude.com/docs/en/changelog">https://code.claude.com/docs/en/changelog</a> （需翻墙）；官方模型配置 <a href="https://code.claude.com/docs/en/model-config">https://code.claude.com/docs/en/model-config</a> （需翻墙）</p>
 <h4 id="six-s759">8.3 创建全球高防分组令牌</h4>
 <p>登录 APINebula，打开令牌管理，新增令牌，分组选择 <code>Claude Code全球高防</code>，提交后回到令牌列表，复制完整的 API Key。注意事项与 Codex 令牌相同：复制要完整、不要带空格、<code>模型可用列表</code> 建议留空以免当前模型不在列表时返回 <code>403</code>、确认账户余额充足、给令牌起能分辨工具与设备的名字。还要特别提醒：Codex 与 Claude Code 的令牌请分开创建、分开命名、分开保管。两个工具共用一把令牌看似省事，实际上分组本就不同，硬凑只会让其中一个工具始终处于错误状态；分开之后，用量对账时也能一眼看出消耗来自哪个工具，撤销时互不牵连。</p>
 <h4 id="six-s760">8.4 手动配置 <code>settings.json</code>：地址不带 <code>/v1</code></h4>
@@ -5383,11 +5344,7 @@ print(batch.id, batch.status)</code></pre>
 <p>第一层是平台账单，定期看。个人使用每周瞄一眼费用账单的趋势即可；跑批量或对外服务时，每天对一次：昨日消费、余额、消费最高的模型。账单突然抬头而你没跑新任务，就是密钥可能被他人使用或某个脚本在空转的信号。</p>
 <p>第二层是自己记账。每次调用把响应里的 usage（输入、输出 token 数）、模型、时间、业务 ID 记进自己的日志或数据库，再乘以价格页单价，就能得到近实时的成本估算，不必等平台账单更新。自己记账的价值在归因：平台账单告诉你「花了多少」，自己的日志告诉你「花在哪个功能、哪个用户、哪批任务上」。两者定期对账，差额明显时先查单价是否抄错、模型是否选错（比如免费版与 Pro 版混了）、有没有重试导致的重复调用。提醒一句：网上旧教程里流传的「用 API 查余额」接口不要盲目依赖，写监控程序前先去官方文档确认当前是否有正式的余额/用量接口，以文档为准；没有正式接口时，就靠自己记账加控制台账单这一对组合，不要去调来历不明的非官方端点，更不要把密钥交给第三方「余额查询」网站——那等于把消费权送人。</p>
 <p>第三层是异常告警与自动刹车，全部在你自己这边实现：给每个应用设日预算和单请求 token 上限，超限拒绝执行并通知你；监控消费速率，短时间消费陡增时告警，严重时自动停用对应密钥（程序里预留开关）或先删密钥止血再排查。批量任务的总刹车（14.3 纪律四）就是这一层的一部分。告警阈值按正常用量的倍数设，比如日耗超过近七日均值三倍就告警，太敏感会让人麻木，太迟钝则失去意义。</p>
-<h4>15.4 合规更新：通过信通院零数据留存（ZDR）专项评测（2026-12-21）</h4>
-<p>2026-12-21，中国信息通信研究院在「2027 中国信通院深度观察报告会」上宣布，硅基流动通过「词元（Token）服务零数据留存（ZDR）专项评测」，官方称其为首家获得该评测认证的企业。评测依据《人工智能安全治理词元（Token）零数据留存安全要求》，该标准由信通院人工智能研究所牵头、依托 AIIA 安全治理委员会联合多家单位编制。评测从管理机制、技术实现、运行有效性三方面，对硅基流动大模型云服务平台及其所涉第三方链路全流程核验，重点查用户实时交互数据是否留存或可还原；官方称 18 项测试均通过，未发现超出声明或授权范围持久化留存用户输入与模型输出、未经授权二次使用数据、或异常处理产生额外副本。</p>
-<p>读者真正要记的是接口差异，不是「首家」两个字。平台覆盖 Chat Completions、Messages、Responses 三种接口：除非开启诊断增强，前两种路径不留存实时交互数据；Responses 是有状态接口，请求传 store: true 时平台需暂存交互数据，但会加密并设自动过期与清理。换句话说，敏感活走前两种路径、别随手开诊断增强、Responses 要用 store 就先想清暂存与过期口径，这才是这条新闻落到你配置上的三件事。评测通过不等于任何数据都可以随便发：账号密钥、客户资料仍按本章与第 3 章的规矩最小化，能脱敏先脱敏。</p>
-<p>来源：硅基流动官方 <a href="https://www.siliconflow.cn/news/3aa87fe7-2659-44e6-b558-e478a54bccaa">https://www.siliconflow.cn/news/3aa87fe7-2659-44e6-b558-e478a54bccaa</a></p>
-<h3 id="six-s933">15.5 本篇小结</h3>
+<h3 id="six-s933">15.4 本篇小结</h3>
 <p>三章收束成一张清单：接入客户端只认三样东西——地址、密钥、模型 ID 全称，地址填到哪一层看字段约定；批量先考虑官方批量推理，在线自建则限速、续跑、小批验证、总刹车四纪律齐备；报错先拿状态码和 message，401 查密钥与地址配套、403 查实名与权限、402 查余额、429 看指标降速退避、504 改流式或拆小任务；密钥一处一把、只进环境变量、泄露先删后换；账单靠平台账单与自己记账双轨，自动充值开了更要配告警。把这些做成习惯，硅基流动就是一个省心的基础设施，而不是月底对账时的惊吓来源。</p>
 <h4 id="six-s934">章间资料来源（官方文档，2026-12-14 核对）</h4>
 <ul><li>Chatbox 接入：<a href="https://docs.siliconflow.cn/docs/usercases/use-siliconcloud-in-chatbox" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/usercases/use-siliconcloud-in-chatbox</a> ；国际站版：<a href="https://docs.siliconflow.com/en/usercases/use-siliconcloud-in-chatbox" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.com/en/usercases/use-siliconcloud-in-chatbox</a></li><li>快速上手（含新版密钥与旧版失效说明）：<a href="https://docs.siliconflow.cn/docs/userguide/quickstart" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/userguide/quickstart</a></li><li>API 请求错误排查：<a href="https://docs.siliconflow.cn/docs/userguide/faqs/error-code" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/userguide/faqs/error-code</a></li><li>Rate Limits（七种指标、用量级别、动态限流）：<a href="https://docs.siliconflow.cn/docs/userguide/faqs/rate-limit-and-upgradation" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/userguide/faqs/rate-limit-and-upgradation</a></li><li>批量推理：<a href="https://docs.siliconflow.cn/docs/userguide/guides/batch" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/userguide/guides/batch</a></li><li>财务相关（充值方式与自动充值规则）：<a href="https://docs.siliconflow.cn/docs/userguide/faqs/misc_finance" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/userguide/faqs/misc_finance</a></li><li>用户充值协议（退款与开票）：<a href="https://docs.siliconflow.cn/docs/legals/recharge-policy" target="_blank" rel="noopener noreferrer">https://docs.siliconflow.cn/docs/legals/recharge-policy</a></li><li>限流与 429 重试策略（官方博客）：<a href="https://www.siliconflow.com/blog/siliconflow-api-rate-limits-rpm-tpm-429" target="_blank" rel="noopener noreferrer">https://www.siliconflow.com/blog/siliconflow-api-rate-limits-rpm-tpm-429</a></li></ul>
@@ -6456,7 +6413,7 @@ print(batch.id, batch.status)</code></pre>
   updateScrollState();
 })();
 </script>
-    <script src="assets/js/update-notice.js?v=96ab76a2" defer></script>
-      <script src="assets/js/standalone-edition.js?v=7dcb5ada" defer></script>
+    <script src="assets/js/update-notice.js?v=15d09839" defer></script>
+      <script src="assets/js/standalone-edition.js?v=3930089e" defer></script>
 </body>
 </html>
