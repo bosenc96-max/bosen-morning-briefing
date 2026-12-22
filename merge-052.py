@@ -1,14 +1,30 @@
 
 #!/usr/bin/env python3
 """052 期并入转换: md 稿 -> data/issues/052.html, 051 降级, 四项硬输入, 版画引用.
-不推送. 底本为 publish-bold-astro-fix-2026-12-19 副本（与线上 md5 一致，微交互未批准不混入）."""
-import html, json, re, shutil
+不推送. 底本为 publish-bold-astro-fix-2026-12-19 副本（与线上 md5 一致，微交互未批准不混入）.
+
+正本声明 (2026-12-22 分区2): 本文件为 merge 正本, publish 目录里的副本均为历史;
+053 从本文件复制为 merge-053.py, 逐处硬编码按
+briefing-memory/merge-053-hardcode-checklist.md 核对后再跑. 公共守卫在
+scripts/merge_guards.py, 053 原样继承; .ttl assert 在本文件内. 本脚本为一次性
+并入: assert_base 断言底本最新期 051 + 共 13 篇, 已并入的底本上重跑会先报错
+停下, 不会二次写入."""
+import html, json, re, shutil, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+from merge_guards import (assert_base, guard_issue_html, must_count,
+                          must_replace, must_search)
 
 ROOT = Path(__file__).resolve().parent
 DRAFT = Path.home() / "workspace/goals/daily-morning-briefing-shenyang-anshan-and-calgary/hidden_files/052-lemon-draft-2026-12-22.md"
 PRINT_SRC = DRAFT.parent / "052-print.webp"
 CAPTION = "12月22日，冬至正日，明入地中，朱砂小日沉入雪岭，渐盈凸月高悬，松岭覆雪。"
+
+# --- base + input guards: fail before anything is written ---
+assert_base(ROOT, expect_latest_issue=51, expect_specials=13)
+assert DRAFT.is_file(), f"draft missing: {DRAFT}"
+assert PRINT_SRC.is_file(), f"print source missing: {PRINT_SRC}"
 
 def inline(s):
     s = s.strip()
@@ -39,14 +55,15 @@ def p_list(text, cls=None):
     c = f' class="{cls}"' if cls else ""
     return "\n".join(f"<p{c}>{inline(p)}</p>" for p in paras(text))
 
-md = DRAFT.read_text(encoding="utf-8").replace("\n## 新闻速览\n", "\n")
+md = must_replace(DRAFT.read_text(encoding="utf-8"), "\n## 新闻速览\n", "\n", "draft news heading strip")
 # header bits
 sec_note = " ".join(l[2:].strip() for l in md.splitlines() if l.startswith("> "))
-lead = re.search(r"\n(周二，明夷卦当值[^\n]+)\n", md).group(1)
-qr_raw = re.search(r"3 分钟快读：\n((?:- .+\n?)+)", md).group(1)
+lead = must_search(r"\n(周二，明夷卦当值[^\n]+)\n", md, "draft lead line").group(1)
+qr_raw = must_search(r"3 分钟快读：\n((?:- .+\n?)+)", md, "draft quickread block").group(1)
 qr_items = []
 for line in qr_raw.strip().splitlines():
     m = re.match(r"- ([^：]+)：(.+?)(\[查看[^\]]+\]\(#[^)]+\))$", line.strip())
+    assert m, f"quickread line format drifted: {line[:80]}"
     tag, text, link = m.groups()
     qr_items.append((tag, text, link))
 
@@ -78,6 +95,8 @@ WX_META = {
     "京都（当地时间 2026 年 12 月 22 日，星期二）": ("当地2026年12月22日，周二", "约 13°C", "约 2 至 3°C"),
     "海斯（当地时间 2026 年 12 月 21 日，星期一）": ("当地2026年12月21日，周一", "约 19°C", "约 0°C"),
 }
+assert len(WX_META) == 5, WX_META.keys()
+
 def weather_html(body):
     cards, second = [], ""
     for h, b in subsections(body):
@@ -491,6 +510,7 @@ def ttl_html(body, cls, kind):
 # calculator block from 051
 old041 = (ROOT / "data/issues/051.html").read_text(encoding="utf-8")
 calc_src = old041
+must_count(calc_src, '<p class="flcalc-intro">', 1, "051 calculator block")
 calc_start = calc_src.index('<p class="flcalc-intro">')
 meal_end = calc_src.index("</section>", calc_start)
 calc_block = calc_src[calc_start:meal_end].rstrip() + "\n"
@@ -568,21 +588,23 @@ src_line = [l[2:].strip() for l in md.splitlines() if l.startswith("> ")][1]
 out.append(f'<p class="src">{inline(src_line)}</p>')
 out.append("</div>")
 issue052 = "\n".join(out) + "\n"
-assert_ttl_bold(issue052)
+guard_issue_html(issue052, "052", ttl_assert=assert_ttl_bold)
 (ROOT / "data/issues/052.html").write_text(issue052, encoding="utf-8")
 
 # --- 051 degrade ---
 t = old041
-t = t.replace('<div id="view-latest" role="tabpanel" aria-labelledby="tab-latest">',
-              '<div id="view-2026-12-21" class="issue-panel" role="tabpanel" hidden>', 1)
+t = must_replace(t, '<div id="view-latest" role="tabpanel" aria-labelledby="tab-latest">',
+              '<div id="view-2026-12-21" class="issue-panel" role="tabpanel" hidden>',
+              "051 degrade view-latest")
 # remove calculator (now in 049)
 if '<p class="flcalc-intro">' in t:
     cs = t.index('<p class="flcalc-intro">')
     ce = t.index("</section>", cs)
     t = t[:cs] + t[ce:]
 # issue-nav next -> 12-22
-t = t.replace('<button class="issue-nav-btn next is-disabled" type="button" disabled aria-disabled="true">下一期 &middot; 已是最新一期 &rarr;</button>',
-              '<button class="issue-nav-btn next" type="button" data-nav-date="2026-12-22" aria-label="下一期：12月22日 星期二">下一期 &middot; 12月22日 星期二 &rarr;</button>')
+t = must_replace(t, '<button class="issue-nav-btn next is-disabled" type="button" disabled aria-disabled="true">下一期 &middot; 已是最新一期 &rarr;</button>',
+              '<button class="issue-nav-btn next" type="button" data-nav-date="2026-12-22" aria-label="下一期：12月22日 星期二">下一期 &middot; 12月22日 星期二 &rarr;</button>',
+              "051 issue-nav next")
 (ROOT / "data/issues/051.html").write_text(t, encoding="utf-8")
 
 
@@ -608,15 +630,16 @@ mp.write_text(json.dumps(man, ensure_ascii=False, indent=2) + "\n", encoding="ut
 ap = ROOT / "data/extras/archive.html"
 arch = ap.read_text(encoding="utf-8")
 if 'data-open-date="2026-12-22"' not in arch:
-    arch = arch.replace('<span class="badge">最新</span>\n              ', "", 1)
+    arch = must_replace(arch, '<span class="badge">最新</span>\n              ', "", "archive badge move")
     item = ('<button class="arch-item" data-open-date="2026-12-22">\n'
             '              <span class="d"><span class="nw">2026年12月22日</span> · <span class="nw">星期二</span> · <span class="nw">农历冬月十四</span></span>\n'
             '              <span class="badge">最新</span>\n'
             '              <span class="sum">五城最高：鞍山约 5°、卡尔加里约 -8°、沈阳约 4°、京都约 13°、海斯约 19°；冬至正日，霍尔木兹两船被击；明夷卦当值，明入地中。</span>\n'
             '              <span class="go">打开 →</span>\n'
             '            </button>\n            ')
-    arch = arch.replace('<button class="arch-item" data-open-date="2026-12-21">',
-                        item + '<button class="arch-item" data-open-date="2026-12-21">', 1)
+    arch = must_replace(arch, '<button class="arch-item" data-open-date="2026-12-21">',
+                        item + '<button class="arch-item" data-open-date="2026-12-21">',
+                        "archive insert 052")
     ap.write_text(arch, encoding="utf-8")
 
 # --- rss-meta pending ---
@@ -629,7 +652,7 @@ rp.write_text(json.dumps(rss, ensure_ascii=False, indent=2) + "\n", encoding="ut
 # --- template date ---
 tp = ROOT / "src/index.template.html"
 tpl = tp.read_text(encoding="utf-8")
-tpl = tpl.replace("2026 年 12 月 21 日（星期一）", "2026 年 12 月 22 日（星期二）")
+tpl = must_replace(tpl, "2026 年 12 月 21 日（星期一）", "2026 年 12 月 22 日（星期二）", "template date roll")
 tp.write_text(tpl, encoding="utf-8")
 
 # --- print cover ---
@@ -640,7 +663,7 @@ if "'052'" not in js:
     import re as _re
     m = _re.search(r"('051': \{ src: './images/covers/051\.webp', caption: '[^']*', alt: '第 051 期版画' \})", js)
     assert m, "051 cover entry not found"
-    js = js.replace(m.group(1), m.group(1) + ",\n" + f"            '052': {{ src: './images/covers/052.webp', caption: '{CAPTION}', alt: '第 052 期版画' }}")
+    js = must_replace(js, m.group(1), m.group(1) + ",\n" + f"            '052': {{ src: './images/covers/052.webp', caption: '{CAPTION}', alt: '第 052 期版画' }}", "cover entry insert")
     pp.write_text(js, encoding="utf-8")
 
 print("052 bytes", len(issue052.encode()), "links", issue052.count('href="http'),
@@ -651,7 +674,7 @@ print("052 bytes", len(issue052.encode()), "links", issue052.count('href="http')
 import os
 shutil.copyfile(DRAFT.parent/"052.mp3", ROOT/"assets/audio/052.mp3")
 amp=ROOT/"data/audio-manifest.json"; am=json.loads(amp.read_text(encoding="utf-8"))
-am["episodes"]["052"]={"src":"assets/audio/052.mp3","date":"2026-12-22","title":"第 052 期 · 晨间口播","durationSec":116.5,"bytes":os.path.getsize(ROOT/"assets/audio/052.mp3")}
+am["episodes"]["052"]={"src":"assets/audio/052.mp3","date":"2026-12-22","title":"第 052 期 · 晨间口播","duration":116.5,"durationSec":116.5,"bytes":os.path.getsize(ROOT/"assets/audio/052.mp3")}
 amp.write_text(json.dumps(am,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print("audio bytes",am["episodes"]["052"]["bytes"])
 
