@@ -5699,8 +5699,10 @@ html {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 240px;
-  object-fit: cover;
+  /* 版画原图 960x380：不设高度上限、不裁切，整幅按原比例显示。
+     旧 max-height + cover 在电脑宽屏会裁掉上下（052 朱砂小日只剩半个）；
+     手机竖屏自然高度本就低于旧上限，去掉上限后尺寸不变。 */
+  object-fit: contain;
   object-position: center;
 }
 html.dark .ed-plate-img {
@@ -5736,7 +5738,6 @@ html.dark .ed-plate-img {
 }
 @media (max-width: 860px) {
   .ed-issue-plate { margin-bottom: 2px; }
-  .ed-plate-img { max-height: 156px; }
   .ed-plate-svg { height: 84px; }
   .ed-plate-cap { padding: 4px 8px; font-size: 10px; }
 }
