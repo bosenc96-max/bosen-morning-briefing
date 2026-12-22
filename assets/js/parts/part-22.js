@@ -709,7 +709,8 @@
             '048': { src: './images/covers/048.webp', caption: '12月18日，渐盈凸月高悬，土星在月下，风纹横过雪原，远山一轮朱砂小日。', alt: '第 048 期版画' },
             '049': { src: './images/covers/049.webp', caption: '12月19日，天下有山，雪原退向远山，渐盈凸月与土星高悬，远处一轮朱砂小日。', alt: '第 049 期版画' },
             '050': { src: './images/covers/050.webp', caption: '12月20日，雷在天上，雪岭层层，渐盈凸月近毕宿五，远处一轮朱砂小日。', alt: '第 050 期版画' },
-            '051': { src: './images/covers/051.webp', caption: '12月21日，冬至前夜，明出地上，朱砂小日初升，渐盈凸月高悬，松岭覆雪。', alt: '第 051 期版画' }
+            '051': { src: './images/covers/051.webp', caption: '12月21日，冬至前夜，明出地上，朱砂小日初升，渐盈凸月高悬，松岭覆雪。', alt: '第 051 期版画' },
+            '052': { src: './images/covers/052.webp', caption: '12月22日，冬至正日，明入地中，朱砂小日沉入雪岭，渐盈凸月高悬，松岭覆雪。', alt: '第 052 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';

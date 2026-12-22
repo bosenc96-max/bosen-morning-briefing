@@ -357,6 +357,13 @@
       "title": "第 051 期 · 晨间口播",
       "durationSec": 122.7,
       "bytes": 1983716
+    },
+    "052": {
+      "src": "assets/audio/052.mp3",
+      "date": "2026-12-22",
+      "title": "第 052 期 · 晨间口播",
+      "durationSec": 116.5,
+      "bytes": 1885028
     }
   }
 }
