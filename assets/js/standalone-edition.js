@@ -19,6 +19,7 @@
   else if (/huining/i.test(file)) { pageType = 'huining'; pageLabel = '事件深读'; }
   else if (/harbin-pork/i.test(file)) { pageType = 'harbin-pork'; pageLabel = '事件深读'; }
   else if (/skills-sh/i.test(file)) { pageType = 'skills-sh'; pageLabel = '事件深读'; }
+  else if (/declaude/i.test(file)) { pageType = 'declaude'; pageLabel = '事件深读'; }
   else if (/tutorial/i.test(file)) { pageType = 'tutorial'; pageLabel = '实战手册'; }
   else if (/anime/i.test(file)) { pageType = 'anime'; pageLabel = '追番档案'; }
   root.setAttribute('data-ed-page', pageType);
@@ -104,7 +105,7 @@
 
   var backCfg = null;
   if (!is404) {
-    if (pageType === 'buffett' || pageType === 'maeda' || pageType === 'nvidia' || pageType === 'kyoani' || pageType === 'huining' || pageType === 'harbin-pork' || pageType === 'skills-sh' || pageType === 'tutorial') {
+    if (pageType === 'buffett' || pageType === 'maeda' || pageType === 'nvidia' || pageType === 'kyoani' || pageType === 'huining' || pageType === 'harbin-pork' || pageType === 'skills-sh' || pageType === 'declaude' || pageType === 'tutorial') {
       backCfg = { href: base + 'specials.html', desktop: '精选特刊', full: '返回精选特刊' };
     } else if (pageType === 'anime') {
       backCfg = { href: base + 'index.html#anime', desktop: '番影留帧', full: '返回番影留帧' };
@@ -255,6 +256,7 @@
     { num: '特10', name: '英伟达三十八天风暴全记录', sub: '事件深读', href: 'nvidia.html', active: pageType === 'nvidia' },
     { num: '特11', name: '哈尔滨濒死猪肉产业链全记录', sub: '事件深读', href: 'harbin-pork.html', active: pageType === 'harbin-pork' },
     { num: '特12', name: 'skills.sh 投毒与 LeaderboardCoup 全记录', sub: '事件深读', href: 'skills-sh.html', active: pageType === 'skills-sh' },
+    { num: '特13', name: 'DeClaude 风波全记录', sub: '事件深读', href: 'declaude.html', active: pageType === 'declaude' },
     { num: '档', name: '追番档案', sub: '统计与精选', href: 'anime-archive.html', active: pageType === 'anime' }
   ]));
 

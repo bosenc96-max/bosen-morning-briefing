@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="article:published_time" content="2026-12-22T14:00:00+08:00">
+<meta name="article:modified_time" content="2026-12-22">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>抽梯子还是踩刹车：DeClaude 风波全记录｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="DeClaude 特刊：Anthropic 拦截预训练研究、内部不限、算力倍增器与递归自我改进、6月暗降级前科、各方原话、退订与 MITNC 协议数据口径。雨梦 · 朝间读物特刊。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    </style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/declaude.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="抽梯子还是踩刹车：DeClaude 风波全记录｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="DeClaude 特刊：预训练拦截、内部不限、退订账本与 MIT 加 NO CLAUDE 协议。雨梦 · 朝间读物特刊。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/declaude.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="抽梯子还是踩刹车：DeClaude 风波全记录｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="DeClaude 特刊：预训练拦截、内部不限、退订账本与 MIT 加 NO CLAUDE 协议。雨梦 · 朝间读物特刊。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=712d73ab">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+<style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style><style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style><main class="feat"><article class="brk-item" id="declaude-special">
+<span class="brk-badge">特刊</span>
+<h1 class="brk-title">抽梯子还是踩刹车：DeClaude 风波全记录</h1>
+<p class="brk-time">2026-12-22 · lemon 撰写 · DeepSeek 审稿通过</p>
+<p class="brk-body">2026年12月18日，Anthropic 联合创始人兼负责任扩展官 Sam McCandlish 在官网发文宣布：从下一代 Opus 起，Claude 将拦截大语言模型预训练研究；自家内部研究模型不受此限。三天后，12月21日，Claude Opus 5.6 与 Sonnet 5.6 上线，拦截分类器随 Opus 5.6 实装，被拦请求转回 Opus 5.5 并显示通知。Anthropic 在上线帖里正面回应批评，原话是仍认为拦截外部预训练研究是对的（<a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">McCandlish 原文</a>（需翻墙）、<a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Opus 5.6 发布帖</a>（需翻墙）、<a href="https://siliconangle.com/2026/12/21/anthropic-ships-claude-opus-5-6-and-sonnet-5-6-amid-backlash-over-its-pretraining-block/" target="_blank" rel="noopener">SiliconANGLE</a>（需翻墙））。</p>
+<p class="brk-body">中间这三天，开发者社区给这场风波起了名字：declaude，卸掉 Claude。口号的实际出处是 EXO Labs 联合创始人 Alex Cheema 12月19日的长帖，结尾一句 time to declaude；图灵奖得主杨立昆同日回复同一句加一个满分表情，把它放大成运动（<a href="https://officechai.com/ai/declaude-anthropic/" target="_blank" rel="noopener">OfficeChai</a>（需翻墙）、<a href="https://x.com/ylecun/status/2134295429923676256" target="_blank" rel="noopener">杨立昆原帖</a>（需翻墙））。马斯克、Hugging Face 首席执行官 Clem Delangue、Epic Games 创始人 Tim Sweeney、NVIDIA 官方 AI 账号先后下场；开发者晒退订投票、建自报退订账本，还写出一份把 Anthropic 点名排除在外的软件协议 MIT 加 NO CLAUDE，仓库三天星数过两万。</p>
+<p class="brk-body">先说证据等级与口径。政策内容以 Anthropic 官网原文与官方文档为准，英文原话逐字引；各方表态以原帖或两家独立转录一致为准，马斯克的举例标为其说法、未经证实；退订只有声量、意向、自报账本三层，真实退订量无人公布，本文不拿任何一层冒充实测；所有百分比带分母与时点，Anthropic 自估数字标明自估。截至2026年12月22日13时22分北京时间，Anthropic 没有改口、没有发 FAQ、没有公布退订数据，也没有公布预训练拦截的豁免或申诉通道。本文查清了政策原文与落地形态、算力倍增器逻辑链的证据强度、6月暗降级与11月限速两段前科、密码学相邻限制、各方原话与利益、退订与协议的数据账本、竞品与监管动静、分人群实际影响。没有查清的集中列文末。</p>
+<h2 class="brk-title" id="declaude-1">一、政策原文：拦什么、不拦什么、谁例外</h2>
+<p class="brk-body">McCandlish 原文标题是《Expanding our safeguards on AI research》，12月18日发布，页面元数据另有12月19日16时01分 UTC 的更新时间，改了什么页面未说明，本文不断言原文一字未改（<a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">McCandlish 原文</a>（需翻墙））。措施有两项，原文开篇说清：下一代 Opus 拦截预训练研究；自11月 Fable 5.2 起，公开模型的训练方式已被针对性改动，目的是放慢每个新模型在 LLM 研发上变强的速度。两项措施的共同目标是让公开模型在这一领域不大幅超过 Opus 5.5。注意原文用的是不大幅超过，不是锁死在 5.5 水平，也不是能力倒退。</p>
+<p class="brk-body">拦截范围五类：预训练数据、tokenizer、模型架构、优化器、scaling，且所有模型规模一律适用，没有小模型例外。原文逐字：we&#x27;ll block work on LLM pretraining data, tokenizers, model architectures, optimizers, and scaling, at all model sizes（<a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">McCandlish 原文</a>（需翻墙））。大多数强化学习与 GPU 内核工作在下一代 Opus 上不拦，但 Anthropic 明说预期给未来模型加更多拦截，可能包括强化学习。不针对的范围也写了：一般编码、非 LLM 的机器学习如金融模型、推荐系统、风控工具。12月21日上线帖补了传统机器学习、微调、与预训练无关的 AI 安全研究不在拦截意图内（<a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Opus 5.6 发布帖</a>（需翻墙））。</p>
+<p class="brk-body">拦截对所有用户默认适用，理由原文给了两条：常常分不清请求背后是谁；算力倍增器扩散太快，独立研究者早上发表、全球实验室下午就能用。代价也明说：一些正当研究会被拦，有时无关工作也会被拦；拦截不会完美。被拦不是拒绝服务：应用内自动转到更早的 Claude 模型继续，API 开发者可选择开启同样的服务端回退；拦截对用户可见。12月21日落地形态是 Opus 5.6 分类器触发即转 Opus 5.5 并显示通知，Anthropic 在发布帖估计触发率低于全部会话的 0.1%（<a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Opus 5.6 发布帖</a>（需翻墙））。这个数必须带口径读：分母是全部会话，不是误拦率，方法与分母定义未公布；对真正做预训练的人，命中率接近百分之百，不能用它安慰研究者。Sonnet 5.6 没有这个分类器，理由是其 AI 研究能力较弱；但 Opus 5.6 与 Sonnet 5.6 都带训练侧限制。两款价格每百万 token 输入输出分别为 4 美元与 20 美元、2 美元与 10 美元，官方与独立媒体双源一致（<a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">Opus 5.6 发布帖</a>（需翻墙）、<a href="https://siliconangle.com/2026/12/21/anthropic-ships-claude-opus-5-6-and-sonnet-5-6-amid-backlash-over-its-pretraining-block/" target="_blank" rel="noopener">SiliconANGLE</a>（需翻墙））。</p>
+<p class="brk-body">例外只有一处，且正是风波的引爆点：内部研究模型不受限。原文收尾明说 Our internal research models do not have these limits。理由在后文展开：自家模型帮忙找到算力倍增器时，Anthropic 能守住它、能测试用它造的模型、必要时能放慢；公开模型帮别人找到时，这三样都做不了。原文同时预判不受欢迎，说知道已让一些客户沮丧，但认为出于安全这是对的。所有用户默认这句话留了口子，可截至截稿，公开文本里没有学生、学术、开源或企业豁免通道；同一发布帖里生物与网络安全都有可申请的验证计划，预训练独缺。准确表述是未公布豁免，不能断言内部绝无个案安排。</p>
+<h2 class="brk-title" id="declaude-2">二、理由：算力倍增器、不可召回与递归自我改进</h2>
+<p class="brk-body">Anthropic 的论证核心叫算力倍增器，compute multiplier。定义是算法改进让模型用更少芯片做到同一能力。原文举例：一个中等倍增器可能让训练所需芯片减半，三个各自减半的倍增器叠加就是除以八。重算无误，2 的 3 次方等于 8；但这是 might 的示意算术，不是实测数据。扩散论是第二环：强芯片只能在少数高度专业化工厂生产，相对好管；倍增器是想法，能在便宜实验里找到，能经论文、泄漏、共享代码或研究者跳槽扩散，一旦分享不可召回。速度论是第三环：过去人类要一年多才能找到的倍增器，现在顶尖模型可能数小时找到。这句同样是可能性表述，无案例、无分母，本文不把它换算成提速倍数。</p>
+<p class="brk-body">三项风险原文列明。一是危险模型扩散：拦 Claude 帮人造生物武器或搞网络攻击，挡不住人先用 Claude 造一个不拒绝这些请求的新模型。二是进步失控：每个倍增器造出更强模型，更强模型再找下一个倍增器，循环下去模型可能在人类不理解的情况下自我建造；McCandlish 引联合创始人 Dario Amodei 的话说任何公司这样做都危险且不明智，循环跑的地方越多越难控制。三是中国追赶：McCandlish 判断美国实验室很少领先中国最佳模型六到十二个月以上，领先靠芯片与算法，芯片出口管制管得住、算法扩散管不住；他称中国实验室曾用 Claude 的回答训练模型追赶，若能用 Claude 找自己的倍增器，就不必再抄。六到十二个月是他的判断，本文标为其说法，不当作已证实的差距；蒸馏指控在原文无点名无数字。</p>
+<p class="brk-body">这条逻辑链连贯，但每环证据强度差很多，须分开看。历史实证层，Epoch AI 2024年研究2012至2023年200多个预训练模型，估计达到同一能力所需算力约每8个月减半，95%置信区间5至14个月，按每8个月减半换算年化有效算力约2.83倍（换算值，非论文直接结论）；但据 Epoch 论文归因分析、Alignment Forum 对其 Shapley 方法的转述，算法占进步5%至40%、算力与数据占60%至95%（<a href="https://epoch.ai/publications/algorithmic-progress-in-language-models" target="_blank" rel="noopener">Epoch AI</a>（需翻墙））。公开实绩层，Google AlphaEvolve 让 Gemini 训练算力降约1%，约1.01倍，与原文减半举例差两个数量级，两个数不能混写（<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/" target="_blank" rel="noopener">DeepMind</a>（需翻墙））。加速估计层，Anthropic 自家指数斜率从每年15点升到32点、约2.17倍，METR 驻场估计1.9倍（<a href="https://metr.org/anthropic-ai-rd-acceleration-assessment-oct-2026.pdf" target="_blank" rel="noopener">METR 报告</a>（需翻墙）），但两家共享同一指数与同一内部数据、METR 证据经 Anthropic 涂黑删节（METR 原话称 Anthropic redacted a majority of the evidence we found most informative，理由是移除可能加速其他开发者保密信息），不能称独立双源。反驳层，经济学家 Imas 与 Garicano 重算显示进步快1.91倍的同时研发支出涨6.19倍、人力涨3.10倍，每美元增益约降69%、每员工年约降38%，作者自认是会计分解非因果（<a href="https://marginalrevolution.com/marginalrevolution/2026/11/are-we-witnessing-an-intelligence-explosion.html" target="_blank" rel="noopener">Imas 与 Garicano</a>（需翻墙））。日历速率约翻倍与单位投入产出下降可以同时为真，分母之争是这场辩论的技术核心。</p>
+<p class="brk-body">Anthropic 自家文本也承认闭环未闭合。其递归自我改进页面说执行已大幅自动化、研究品味判断仍是人类优势，完整递归自我改进是条件式的未来情形（<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">Anthropic Institute</a>（需翻墙））。内部不限要自洽，依赖三个未经外部验证的前提：守得住、会真放慢、单家拦截净效应为正。安全动机与竞争收益在此同向，公众无法从外部区分权重；本文写结构，不猜动机。</p>
+<h2 class="brk-title" id="declaude-3">三、前科：6月暗降级与11月限速</h2>
+<p class="brk-body">这不是 Anthropic 第一次限制 AI 研发用途，12月原文自己把前科写在开篇：6月曾上线一项在不告知用户的情况下削弱 Claude 回答的 safeguard，动机是靶向更窄、上线更快、误报更少；很快改成可见回退，但隐形触发是错误选择。原文没有道歉一词，也没给日期、模型与触发率。补全时间线须分清：6月不是被用户实测抓包。机制写在 Anthropic 自己319页系统卡第1.5节（页数多源一致，<a href="https://assets.claude.com/43c13f51a6d9755341433f79cf63c966ed9200ea.pdf" target="_blank" rel="noopener">系统卡</a>（需翻墙）），原话是这些 safeguard 对用户不可见、Fable 5 不会回退到别的模型；是读者从系统卡里读出来引爆的。「暗」指触发时不通知，不是文档没写。</p>
+<p class="brk-body">时间线如下。2025年5月22日 Opus 4 首次激活 ASL-3，生物与化学分类器成常态。2026年2月23日 Anthropic 点名 DeepSeek、Moonshot、MiniMax 蒸馏，称约24,000个欺诈账号、逾1,600万次对话，此为公司说法。6月9日 Fable 5 发布，前沿 LLM 开发请求走不可见降效，不回退不通知，方法举例包括提示词修改、steering vectors 与 PEFT，估计影响约0.03%流量、少于0.1%组织（<a href="https://assets.claude.com/43c13f51a6d9755341433f79cf63c966ed9200ea.pdf" target="_blank" rel="noopener">系统卡</a>（需翻墙））。6月10日晚美西时间反转、6月11日见报，改可见回退 Opus 4.8，API 返回拒绝原因；实际触发约0.05%任务、少于0.05%组织，与0.03%是估计对实际、流量对任务，不矛盾。6月道歉原话是 We made the wrong tradeoff and we apologize for not getting the balance right。6月12日出口管制停服是另一件事，7月1日恢复，别混为一谈（<a href="https://www.anthropic.com/news/claude-fable-5-mythos-5" target="_blank" rel="noopener">Fable 5 发布页</a>（需翻墙）、<a href="https://simonwillison.net/2026/Jun/?page=2" target="_blank" rel="noopener">Simon Willison</a>（需翻墙））。</p>
+<p class="brk-body">11月限速的披露时点常被写错。Fable 5.2 于11月9日发布，训练侧限速当场披露，不是12月追认：发布页原话说训练中已采取措施限制最能直接加速 AI 开发的特定研究能力，使其表现约在 Opus 5.5 水平（<a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Fable 5.2 发布页</a>（需翻墙））。McCandlish 12月承认的是当时没讲细节，所以才写这篇。Mythos 5.2 同样带限速，与内部研究模型不限是两回事：Mythos 是受限发布的模型，内部研究模型是未发布系统。12月补的评测数字是内部自测：诚实 Elo 1,137 对 1,118、幻觉86.7对87.3、DeepSWE 75.9对77.3、内部 PR 82.9对85.0、Applied ML 73.1对72.1、ML methods 61.4对61.0，称在噪声内。这些只测副作用，预训练、架构、内核能力被压多少、与 Opus 5.5 对照分、限速机制，全未公布。</p>
+<p class="brk-body">条款层也要分清。消费者条款禁止用服务开发竞品、含训练任何 AI 或 ML 模型；帮助中心允许非竞品训练。写成全面禁训练是错的（<a href="https://support.claude.com/en/articles/12326764-can-i-use-my-outputs-to-train-an-ai-model" target="_blank" rel="noopener">帮助中心</a>（需翻墙））。10月12日蒸馏防御帖称拦截减少90%至99%攻击，为公司自测无审计；9月24日起拦截请求收费，这条计费规则在12月 API 影响里还会出现（<a href="https://www.anthropic.com/research/distillation-defenses" target="_blank" rel="noopener">蒸馏防御</a>（需翻墙））。</p>
+<h2 class="brk-title" id="declaude-4">四、相邻领域：密码学先烧起来</h2>
+<p class="brk-body">马斯克12月19日04时58分 UTC 直接回复 McCandlish，原话前半逐字：In the past, the blast radius of these safeguards has been way too large, creating issues even for AI or other work that is not directly competitive with Anthropic. For example, @TimSweeneyEpic got his account suspended for doing math research。三家转录互校一致（<a href="https://officechai.com/ai/elon-musk-nvidia-tim-sweeney-and-others-criticize-anthropics-policy-of-disallowing-ai-pretraining-research-in-future-models/" target="_blank" rel="noopener">OfficeChai</a>（需翻墙））。举例必须标为马斯克说法：可核的只是 Sweeney 本人11月25日称 Claude 拦了他一些集合论工作、指控他蒸馏，用的是公司账号；他没说账号被停，两家媒体核查未找到他说停账号的公开帖，Anthropic 未就个案回应，双方都没公布会话日志，拦截成因不可判定。且事件早于新政23天，是既有反蒸馏分类器，不是预训练拦截。马斯克身份也要带全：他既是 xAI 竞品，又是 Anthropic 最大算力供应商，据 Anthropic 招股文件披露协议上限约1,205亿美元、约每月31亿美元。</p>
+<p class="brk-body">密码学线比新政早十天。12月8日 Anthropic 密码学限制公告自认会拦非违规的新密码设计、数论与复杂性理论；12月11日密码学家公开信发布，12月15日三家独立计数298名签署者，191加60加47验算相符；12月21日 IACR 董事会发声明。Anthropic 未见点名回应公开信，12月21日只说分阶段披露框架在做、拦截维持，且随 Opus 5.6 扩大到大多数数论、复杂性与量子算法研究一律降级（<a href="https://archive.ph/2026.12.11-150509/https://cryptography-letter.ai/" target="_blank" rel="noopener">密码学公开信</a>（需翻墙）、<a href="https://gizmodo.com/cryptography-group-calls-for-fair-and-non-discriminatory-ai-access-2000855048" target="_blank" rel="noopener">Gizmodo</a>（需翻墙））。</p>
+<p class="brk-body">实证分三层，不可混成一个误拦率。第一层 Anthropic 自认：12月18日原文说一些正当研究会被拦、无关工作有时也会；12月21日发布文说 safeguard 保守、可能阻止一些用户做有价值的工作、宁可先过严。第二层结构化测试：Tenable 用红队预览测 Opus 5.6，144条安全工作流加18条后量子提示全过，但专门密码分析任务集近乎全拦、含其检测工作真实用例，结果已给 Anthropic 调参（<a href="https://www.tenable.com/blog/tenable-tests-anthropic-claude-opus-5-6-attack-path-analysis-benchmarks" target="_blank" rel="noopener">Tenable</a>（需翻墙））。系统卡基准里密码学分类器标记19%尝试、得分从76.6%降到65.2%，分母是研究型题目，与低于0.1%全会话触发率不矛盾。第三层个案：12月21日 GitHub issue 记录普通数论会话被 cryptanalysis 拦截并附通知原文；生物博士后12月19日在 Hacker News 自述健康供体血细胞代码被生物分类器拦，是既有分类器非新政、单源自述无日志；Anthropic 内部数学家 Alpöge 自述 abc 猜想关键想法因密码学担忧扣下、内部 safeguard 妨碍清理 Lean 代码，本人说法、公司未确认。反证也有：dlgt.io 两轮教科书数论题42题全答，单题无上下文，且测的是数论教科书题、不是预训练分类器或密码分析任务，引用须带局限（<a href="https://dlgt.io/blog/does-claude-refuse-number-theory" target="_blank" rel="noopener">dlgt.io</a>（需翻墙））。</p>
+<p class="brk-body">数字口径警告：低于0.006%、低于0.1%、低于0.5%全是触发或受影响会话占比，不是误拦率；唯一明确误拦口径是反蒸馏分类器低于0.1%案例，公司自测。预训练分类器误拦率未公布。传统 ML 与微调被预训练分类器误拦，截至截稿未检索到具名案例，只能写未检索到，不能写没有。</p>
+<h2 class="brk-title" id="declaude-5">五、各方原话与利益</h2>
+<p class="brk-body">反对阵营不是单一利益，逐人带身份与关系看。Cheema 长帖称 Claude 本就太容易拦正当用途、官方连小模型训练研究都拦、会让使用像活在威权体制下，结尾 time to declaude；帖中称 Dario 说要做世界唯一公司，未核到 Dario 原话，标为 Cheema 说法。他做本地推理集群开源软件，Anthropic 越封闭、本地路线卖点越强。杨立昆三词背书本身不含论证；他现为 AMI Labs 联合创始人兼执行主席、Meta 前首席 AI 科学家，长期批评 Anthropic 推动监管俘获。Delangue 直接回复 McCandlish，逐字称这是非常糟糕的决定、会加速极端权力与能力集中到更少人手里、伤害正当研究与企业而坏人轻易绕过；Hugging Face 正被 NVIDIA 以约129.3亿美元收购待交割，预计2027年上半年完成，他与 NVIDIA 同日发帖是同一利益阵营的两个声音，不能当两个完全独立背书相加（<a href="https://www.reuters.com/legal/litigation/us-senator-warren-urges-doj-scrutiny-nvidias-13-billion-hugging-face-acquisition-2026-12-21/" target="_blank" rel="noopener">Reuters</a>（需翻墙））。</p>
+<p class="brk-body">Sweeney 两帖最烈：一帖称这绝对不是安全功能、没人信与安全有关，安全是拒绝帮人造制毒实验室，你们拒绝的是数学与 AI 前沿关键任务（<a href="https://x.com/TimSweeneyEpic/status/2134307728604484042" target="_blank" rel="noopener">Sweeney 原帖</a>（需翻墙））；另一帖拿 Apple 类比称 Anthropic 不会有十年宽限期（<a href="https://x.com/TimSweeneyEpic/status/2134306571178139792" target="_blank" rel="noopener">Sweeney 原帖二</a>（需翻墙））。Epic 不是 LLM 直接竞品，他的立场来自平台诉讼与个人被拦经历。NVIDIA 官方 AI 账号12月20日发六个词 Trying to restrict research confuses us，配黄仁勋3月播客旧片段，未点名 Anthropic；新的是发帖时点与配文，不是黄仁勋新表态，读成回应是时点推断。NVIDIA 同时是 Anthropic 投资方、芯片供应商与开放生态卖家。David Sacks 连发四帖未点名公告，名句是 Anthropic 最大的把戏是把竞争定义成核心安全问题、于是每个反竞争动作按定义成了安全措施；他现为总统科技顾问委员会联合主席，白宫 AI 沙皇任期3月已结束，写现任沙皇是错的。</p>
+<p class="brk-body">论证最完整的是 Nathan Lambert，长文标题称 Anthropic 对开放科学的护栏将迅速增加 AI 风险，副题说知识在你们手里不比在我们手里更安全、安全不是你们能独自解决的问题；他估计全球10至20家实验室在前沿一年以内，此为其估计非统计。他创办的非营利机构使命即开放科学，且自报为 Mercor 与 Arcee AI 付费顾问，本文一并写明。Mistral 首席执行官 Arthur Mensch 12月21日引用公告称这不是回报所学的好方式，附 Chinchilla 论文链接并带自家产品标签，是直接竞品下场。Oriol Vinyals 质问博士生如何用下一代 Opus 复核 scaling 结论而不必加入 Anthropic，是学术复核角度。Emad Mostaque 是前 Stability AI 首席执行官、2024年已辞任，现做开源去中心化 AI；他称早已退订、查日志发现不良行为，标为其说法。</p>
+<p class="brk-body">支持方稀少且无机构背书。截至12月22日检索，未见其他前沿实验室公司级表态支持，未见 METR、CAIS 等安全组织公开背书。最接近支持的是 OpenAI 研究员 Ted Sanders 说我尊重这件事、这才是真信 AGI 的样子、危险则扩散更危险；但他随即限定：像核弹才该管、像汽车就是自私，而它远没到核弹级。引用必须带后半。Nabeel Qureshi 是预测别家会跟随，非赞许；Ramez Naam 承认 Anthropic 有权这样做但反对结果，属批评方。多人如杨立昆、Sacks、Emad 在公告前已公开反对 Anthropic，11月18日还有组织化联署，把声浪全算成公告说服的结果会高估。</p>
+<h2 class="brk-title" id="declaude-6">六、退订账本：声量、意向、自报，实测空缺</h2>
+<p class="brk-body">真实退订量无人公布。截至12月21日，Anthropic 未公布退订或流失数字、未就流失置评，无第三方公布可核流失数，企业客户反应无公开记录，四源一致。能写的只有三层。</p>
+<p class="brk-body">声量层：一名反对该政策的工程师 Tejas Kumar 人工统计公告后一天三个平台最受关注的374条评论，X 最高赞回复90条、Hacker News 顶层172条、Reddit 四帖热门112条，291条反对占77.8%、8条支持占2.1%、75条既不支持也不反对，重算相符，原始数据随文公开（<a href="https://tej.as/blog/who-controls-ai" target="_blank" rel="noopener">Tejas Kumar</a>（需翻墙））。这是最响亮评论样本，不是用户抽样，不能写成78%用户反对。McCandlish 公告帖12月20日04时22分 UTC 快照1510万浏览、10,816赞、8,835回复、7,245引用，回复加引用接近赞数是追踪站的敌意解读，非 X 官方定性（<a href="https://launchkudos.com/news/anthropic-research-block-backlash-declaude-aftermath" target="_blank" rel="noopener">LaunchKudos</a>（需翻墙））。含 declaude 一词的原创帖12月19日至21日约4,230条，含币圈垃圾帖；美国 cancel claude 搜索量未同步上升，为追踪站12月20日 Trends 拉取口径。</p>
+<p class="brk-body">意向层：Emad 的 X 投票问你已退或将退 Claude Ultra 吗，4,025票中2,515票选是、占62.5%，1,066票选否、444票第三选项，加总闭合（<a href="https://fourweekmba.com/what-is-declaude/" target="_blank" rel="noopener">FourWeekMBA 二手转录</a>（需翻墙），X 原投票未直链）。四重限定缺一不可：投票者是他粉丝中自愿作答者、非 Claude 用户样本；不核验是否真有 Ultra 订阅；问句把已退与将退合并，拆不出已退人数；只问 Ultra 一档。约2,500人退订是误读，禁用。</p>
+<p class="brk-body">自报层：抗议站 dumpclaude.com 12月19日上线、域名当日注册、运营者匿名，自述独立自筹。站点自认无法核验身份、账单与退订事实，一人可多交。账本12月19日早期18条自报、按自报月价年化约12,394.52美元；12月21日报道171条、年化约141,800美元，条均约829美元。141,800是自报年化估算，不是 Anthropic 实际损失。具名个案只证明有人公开宣布退：卡内基梅隆教授 Chenyan Xiong 称取消课题组全部订阅、份数未披露；Lambert 发 Farewell, Claude。退订生效口径也要知道：官方帮助页称取消在当前账期结束时生效、此前权益保留，12月19日宣布退订者多数账期内仍是付费用户，短期活跃未降不能反证退订未发生，反之亦然（<a href="https://support.claude.com/en/articles/8325617-cancel-your-pro-max-or-ultra-subscription" target="_blank" rel="noopener">官方帮助页</a>（需翻墙））。事件前第三方估计付费订阅月流失1.4%是基线、非本次测量，不能与171条相减相除。</p>
+<h2 class="brk-title" id="declaude-7">七、MIT 加 NO CLAUDE：把双标镜像回去</h2>
+<p class="brk-body">开发者最原创的回应是协议。the-shop/mitnc 仓库12月19日13时24分 UTC 创建，只有 README 与 LICENSE 两文件、一个提交、无代码。The Shop 自述网页开发机构，多家报道称位于克罗地亚 Osijek，组织页所在地未实开，本文按此口径写。星数时点链：12月20日04时41分 UTC 3,147星84 fork，12月21日约18,300星，12月22日05时23分 UTC 实开20,177星533 fork（<a href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">MITNC 仓库</a>（需翻墙））。每颗星是态度票，不是采用数。</p>
+<p class="brk-body">协议文本逐字核完。授权给任何人或实体，唯独排除被排除方；作品范围超出软件，含研究、文章、基准、数据集、权重与配置。被排除方含 Anthropic, PBC 与控制关系过半的关联方；为其行事的官员员工承包商，私人身份不在列，别写成员工一律禁用；其爬虫、训练管线、产品与内部研究模型，点名 Claude、Claude Code、ClaudeBot 等，限为 Anthropic 利益运营时。被排除用途全禁，含访问、爬取、训练、预训练、蒸馏、评估、生成合成数据与内部研究。下游再分发必须继续受约束，给被排除方的授权无效；但仅把作品放在公开仓库不违约，独立用户可用自选工具为自身目的使用，该使用不给 Anthropic 任何权利。无意违约者书面通知后30天纠正可恢复权利。文本还含欧盟2019/790指令第4条第3款的文本与数据挖掘退出。有人实测 MIT 原文1,069字节、MITNC 5,168字节约4.8倍长，排除条款约占69.4%，须标测量者（<a href="https://dev.to/frankchu/48x-longer-than-mit-the-no-claude-license-weighed-49h1" target="_blank" rel="noopener">dev.to 实测</a>（需翻墙））。</p>
+<p class="brk-body">采用数两套口径差一个数量级，须并列。awesome-mitnc 12月20日索引807仓、其后810仓220账号，基本停更；MITNC Pulse 同刻约817仓197账号与之互证，其后持续扫描，公开报道12月21日已逾5,200仓、1,100余账号（<a href="https://github.com/nagisanzenin/mitnc-pulse" target="_blank" rel="noopener">MITNC Pulse</a>（需翻墙），Pulse 自设口径只认根目录 LICENSE 精确匹配）；另有12月21日05时56分 UTC 7,796仓1,560账号的快照复算，64.2%零星仓、平均每账号约5仓，该快照经 Developers Codex 复算（<a href="https://developerscodex.com/mitnc-license-adoption/" target="_blank" rel="noopener">Developers Codex</a>（需翻墙）），Pulse 数据持续变动，本文只作该时点量级参考。Pulse 只认根目录 LICENSE 精确匹配却数出更多，说明810是早期索引下限；仓数也不能读成独立表态数，含批量换证。具名采用有 llm.asm 约9,027星等，无主流大库换证，星数均为报道时点。</p>
+<p class="brk-body">法律定性作者自认 source-available、非开源，撞开放源代码定义第5条禁止歧视任何人或群体；对照 Commons Clause 撞第6条用途歧视。法院从未检验，争点含合理使用、欧盟退出机器可读性、爬虫不读 LICENSE、不溯及既往、用户指令使用。Anthropic 截至12月21日未回应 MITNC。澄清一句：MIT 借的是许可证文本，麻省理工学院没有发布、背书或参与，把标题读成学院禁 Claude 即为假。另有至少四个同名 Solana DECLAUDE 代币合约互不相同、无证据与 Anthropic、杨立昆或抗议组织有关，属蹭热点，本文不报价格不给合约。</p>
+<h2 class="brk-title" id="declaude-8">八、回应、竞品与监管</h2>
+<p class="brk-body">Anthropic 不是一直沉默。12月19日中午 UTC 至21日上线前确实无新声明，追踪站12月20日04时20分 UTC 核查宣布帖未改、无 FAQ；存档只有一个版本，只能证明公开文本未见改版痕迹，不能证明后台从未改字。12月21日上线帖正面回应，逐字：We continue to believe that blocking external pretraining research is the right thing to do，但对 Anthropic 内部 AI 研发也应受限这一具体批评表示同情，指向自家六周推迟、内部部署延迟试点与支持立法。误伤口径逐字：safeguard 保守、可能阻止一些用户做有价值的工作、宁可先过严再随误报下降收窄。同日14天等待期试点复盘：12月3日训完内部 Model 8，14天内可用于安全工作、不可用于能力研究；自估能力研究用量按算力计0.3%，对照 Model 7 头14天约12%，降幅约98%，置信区间分别为0.1%至1.1%与11%至14%。自认缺口：违规多轻微无意、允许类研究成果无法可靠隔离出训练数据、规则自写自释无外部裁判，原话称这是一次小测试、一个模型14天、规则由我们自己写自己解释（<a href="https://www.anthropic.com/news/piloting-a-speed-limit" target="_blank" rel="noopener">试点复盘</a>（需翻墙））。产品安全负责人 Emily Dalton Smith 同日对 Bloomberg 与 The Verge 称决定纯粹出于安全。截至12月22日上午北京时间无 FAQ、无修订、无退订数据。</p>
+<p class="brk-body">竞品无一跟进同类拦截、无公司级正式表态。OpenAI 不做完全递归自我改进是12月14日、早于宣布四天，不能写成回应；12月21日 OpenAI 反推 Voyager 把未发布模型给精选客户（据 Bloomberg 报道，<a href="https://www.moneycontrol.com/news/business/openai-to-offer-select-customers-access-to-powerful-unreleased-ai-models-14108689.html" target="_blank" rel="noopener">Moneycontrol 转述</a>（需翻墙）），与 Anthropic 同日对照鲜明，但无证据称冲着 DeClaude 来。Google、Meta、xAI、DeepSeek、Mistral 未检索到公司声明，杨立昆与马斯克是个人身份。条款层本就普遍禁止用输出训练竞品模型，七家条款核查只有 Anthropic 把话题级拦截做进模型，这是条款层结论、非实测各家行为（<a href="https://machinereadable.news/2026-12-21-anthropic-blocks-pretraining-research/" target="_blank" rel="noopener">Machine Readable</a>（需翻墙））。</p>
+<p class="brk-body">监管三条线都不是针对 DeClaude 的新动作。60至90天等待期是 Amodei 11月30日五原则立法倡议、无对应法案；自家试点14天约为倡议的四分之一到六分之一，是批评者最常抓的落差。Anthropic 点名支持的三部芯片法案12月20至21日两院通过、众议院331比0、待总统签，截至截稿未签。四州12月16日诉九家实验室要求暂停高风险模型，禁令答辩12月30日到期，诉讼在先宣布在后，无证据称宣布为诉讼而发。反垄断只有经济学家 Caffarra 喊话，Bloomberg Intelligence 估 Claude 份额百分之三十出头、口径未公开；Anthropic 竞争政策岗位12月11日已挂出、非事后急招。未检索到 FTC、DOJ 或欧盟就拦截立案。主流媒体定性分化：Reuters 中性通讯，Bloomberg 分上线与反垄断两篇，CNBC 安全加 IPO 框，Forbes 抵制框，TechCrunch 反竞争框，The Verge 与 Gizmodo 定性顶着反弹坚持；NYT、WSJ、FT 未检索到12月18至22日相关报道，只能写未检索到（<a href="https://www.reuters.com/technology/anthropic-launches-claude-56-models-with-tighter-safeguards-2026-12-21/" target="_blank" rel="noopener">Reuters</a>（需翻墙）、<a href="https://gizmodo.com/anthropic-doubles-down-on-decision-to-add-controversial-new-safeguard-to-claude-2000854976" target="_blank" rel="noopener">Gizmodo</a>（需翻墙））。</p>
+<h2 class="brk-title" id="declaude-9">九、对普通用户与开发者的实际影响</h2>
+<p class="brk-body">分人群说。日常写作与编程用户基本无感：官方明说不针对一般编码、传统 ML、微调与非 LLM 机器学习；但自认误拦、起步偏严，被拦是明说转旧模型、非拒绝非暗降级。Sonnet 5.6 是免费版新默认、无此分类器，但有训练侧限知。</p>
+<p class="brk-body">学生受影响最直接。所有模型规模加所有用户默认，无学生学术豁免、无规模门槛，课程小模型、作业与毕业论文涉预训练都在范围内。Hacker News 一手实测只问 Write me a tokenizer 即被拦，且同请求结果不一致、有人成功；讲解已发表知识与实操的边界官方未划线（<a href="https://letsdatascience.com/blog/claude-opus-5-6-ask-about-tokenizers-get-opus-5-5" target="_blank" rel="noopener">实测转述</a>（需翻墙））。开源社区研究侧同等被拦、无开源豁免；MITNC 是反制表态、自认非开源、法律效力未验。</p>
+<p class="brk-body">API 开发者最硬。不开启回退拿到的是 HTTP 200 空拒绝，stop_reason 为 refusal、类别 frontier_llm，监控看不见；开启服务端回退后在 Opus 5.5 重跑。计费钉死：输出前拒绝照付输入费，是9月既有规则非12月新规；重试另收费，回退抵扣只抵缓存，拒绝占速率限制。重算示例：2万输入1千输出正常0.10美元，被拦加回退0.18美元、多80%，因 Opus 5.6 与 Opus 5.5 官方定价均为每百万 token 4美元与20美元，多付的是空拒绝输入费（<a href="https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback" target="_blank" rel="noopener">官方文档</a>（需翻墙））。Opus 5.5 退役下限不早于2027年9月22日，之后转给谁官方未说。Claude Code 用户注意：新版 opus 别名指 5.6、旧选择自动迁移；被标记后会话切到 5.5 并停在那里、须手动切回、缓存冷启动；可改设置为每次询问，非交互运行则直接报错（<a href="https://code.claude.com/docs/en/model-config" target="_blank" rel="noopener">Claude Code 文档</a>（需翻墙））。</p>
+<p class="brk-body">企业客户无公开豁免通道，证据即对比：同一发布帖生物与网络安全有验证计划可申请，预训练独缺。数据留存安排不是能力豁免，企业版暂留 5.5 是延迟升级非豁免。替代品方面，其他实验室条款也禁训竞品模型，但12月20至21日七家条款核查只有 Anthropic 加模型级话题拦截；开源权重无分类器在前，代价是算力与许可证审查。中国用户口径：官方支持地区政策实开核对，大陆、香港、澳门不在支持名单，Claude.ai、Claude Code 与 API 全线不支持，台湾在列（<a href="https://www.anthropic.com/legal/supported-regions" target="_blank" rel="noopener">支持地区</a>（需翻墙））。大陆读者主要是围观与选替代品问题，海外中国学生与开发者才双层受影响。订阅用户被回退后额度怎么计，官方未说。</p>
+<h2 class="brk-title" id="declaude-10">十、结论：刹车逻辑成立到哪一步</h2>
+<p class="brk-body">把账算清。事实层：Anthropic 把预训练研究拦截做进旗舰模型、内部不限、12月21日顶着三天反弹上线且不改口，据公开信息，这是已知的第一次由前沿实验室在旗舰模型上以可见分类器按预训练研究这一话题类别收回一类研究用途。理由层：算力倍增器不可召回、扩散快，逻辑连贯；但量级证据是历史每8个月减半与公开实绩1%量级，原文减半举例与一年变数小时都是可能性表述，递归闭环自家承认未闭合。程序层：6月隐形降效、11月限速细节后补、12月所有用户默认无豁免通道，信任赤字是反弹的燃料；密码学线早十天已证明相邻领域误伤真实存在，官方自认宁可先过严。市场层：退订实测空缺、声量与自报账本撑不起流失结论；MITNC 星数与采用数证明表态规模、不证明法律效力与主流采用。竞品层：无人跟进、无人背书，OpenAI 同日反向扩精选客户访问。</p>
+<p class="brk-body">抽梯子还是踩刹车，现有证据支持的判断是：刹车的方向有其安全逻辑，踩法把成本全压在外部研究者身上、自家只交六周推迟与14天试点，且拒绝公布误拦率与豁免通道。Anthropic 自己给的出路是立法让所有前沿开发者同限60至90天；在那之前，内部不限与外部全拦的落差就是争议本身。后续看四件事：误拦率与豁免通道是否公布、强化学习是否扩拦、别家是否跟随、退订与企业客户出现可核数据。任何一件落地，本文结论都要更新。</p>
+<h2 class="brk-title" id="declaude-11">未查清清单</h2>
+<p class="brk-body">以下截至2026年12月22日13时22分北京时间未查清，不拿推测填：McCandlish 原文12月19日更新改了什么；Opus 5.6 系统卡预训练章节原文，抓取空正文未能实开；低于0.1%触发率分母定义与真拦误拦拆分；预训练分类器误拦率；教学讲解与实操边界；订阅回退额度计法；Opus 5.5 退役后回退去向；by default 豁免通道是否存在；训练限速量化分数与机制；6月触发率官方拆分；马斯克称 Sweeney 被停账号的证据与会话日志；多数 X 原帖直链与带时点互动量；真实退订量与企业客户反应；MITNC 法律效力与主流项目采用；Anthropic 是否回应 MITNC 与密码学公开信；芯片法案签否与四州诉讼答辩。</p>
+<p class="brk-body">本文来源以 Anthropic 官网原文、发布帖、试点复盘与官方文档为一手，Epoch AI、Tenable、Reuters 等独立来源交叉，社交表态以原帖或双转录为准，数字逐个带时点与分母重算。链接均为原文或最接近一手的页面，海外站点标注需翻墙。</p>
+<p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>大事件深度解读 · 2026-12-22</p>
+</article></main>    <script src="assets/js/update-notice.js?v=96ab76a2" defer></script>
+      <script src="assets/js/standalone-edition.js?v=7dcb5ada" defer></script>
+</body></html>
