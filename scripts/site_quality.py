@@ -10,6 +10,18 @@
   checked; .q English long quotations (028/029) are intentional display
   quotes and are not in scope.
 
+Machine guards (2026-12-22, partition 2): hard fail in every mode for
+ai-note residue in index.html, duplicated latest-issue colophon issue
+marker, domestic/international numbered title prefixes, orphan issue
+columns (suffix outside the five pillars parsed from
+assets/js/parts/part-21.js LOGICAL_CHAPTERS), orphan root standalone
+pages (not on specials.html cards and not whitelisted), latest-issue
+missing-temperature text, markdown rule residue paragraphs, checklist
+checkbox/header count drift (613/583/30), and .q/.carb whole-paragraph
+bold (.carb at the .ttl threshold 52, measured max 47; .q at 140
+because the measured max is 123 for the intentional 028/029 English
+display quotes, so 52 would false-fail history).
+
 No network access, no source changes and no external packages.
 
 R2 batch F/H (O021/O024-O027) hardening:
@@ -1212,7 +1224,8 @@ def _ttl_bold_violations(root):
             text = f.read_text(encoding='utf-8-sig')
         except (OSError, UnicodeError):
             continue
-        secs = list(re.finditer(r'<section\b[^>]*\bid="([^"]+)"', text))
+        secs = [(m.start(), m.group(1) or m.group(2)) for m in
+                re.finditer(r'<section\b[^>]*' + _ID_ATTR_RE, text)]
         for m in re.finditer(r'<p\b[^>]*\bclass="([^"]*)"[^>]*>(.*?)</p>',
                              text, flags=re.S | re.I):
             if 'ttl' not in m.group(1).split():
@@ -1221,11 +1234,276 @@ def _ttl_bold_violations(root):
             bl = _ttl_bold_len(m.group(2))
             bold_max = max(bold_max, bl)
             if bl > TTL_BOLD_MAX:
-                sec = [x.group(1) for x in secs if x.start() < m.start()]
+                sec = [sid for pos, sid in secs if pos < m.start()]
                 head = _x_pregen_text(m.group(2))[:60]
                 violations.append((f'data/issues/{f.name}',
                                    sec[-1] if sec else '?', bl, head))
     return violations, ttl_count, bold_max
+
+
+# --- Machine guards (2026-12-22 partition 2) ---
+# Measured on the 052 staging tree before choosing each criterion:
+# index.html ai-note=0; latest fragment (052) issue marker once and
+# two p.colophon lines, while index.html legitimately carries the
+# marker 3 times (colophon, archive number, audio manifest), so the
+# duplicate-colophon criterion is scoped to the latest fragment plus
+# at most one colophon issue line in index.html. Title prefixes,
+# missing-temperature text and rule-residue paragraphs measure 0.
+# .q max visible length is 123 (029 English display quote; 028 is
+# 102, every other issue <=48) and .carb max is 47, hence the
+# thresholds below instead of a blanket 52 for .q.
+Q_BOLD_MAX = 140
+CARB_BOLD_MAX = TTL_BOLD_MAX
+CHECKLIST_NOMINAL, CHECKLIST_EFFECTIVE, CHECKLIST_VOID = 613, 583, 30
+# Fallback mirror of part-21.js LOGICAL_CHAPTERS, used only when the
+# part file is absent (miniature test sites); when present the file
+# is parsed and wins, so a new pillar suffix syncs from one place.
+PILLAR_SUFFIX_FALLBACK = frozenset({
+    'weather', 'news', 'events', 'campus',
+    'headlines', 'highlights', 'finance', 'sports', 'gossip',
+    'wellness', 'meal',
+    'english', 'ai', 'agent', 'history', 'quote', 'poem', 'reading',
+    'astronomy', 'astro', 'tarot', 'song', 'anime', 'flashnews'})
+# Root pages that are not specials: tutorials and the anime archive
+# have their own entrances, index/404/specials are infrastructure,
+# and the google*.html file is the Search Console verification token.
+ROOT_HTML_WHITELIST = frozenset({
+    'index.html', '404.html', 'specials.html', 'anime-archive.html',
+    'tutorial-antigravity.html', 'tutorial-codex.html',
+    'tutorial-google.html', 'tutorial-muse.html',
+    'tutorial-six-platforms.html', 'tutorial-agent-platform.html',
+    'googlea8d7fc1d19895a9b.html'})
+_TITLE_PREFIX_RE = re.compile('\\u3010(?:\\u56fd\\u5185|\\u56fd\\u9645)')
+_RULE_RESIDUE_RE = re.compile(r'<p\b[^>]*>\s*-{3,}\s*</p>', re.I)
+
+
+def _pillar_suffixes(root):
+    """Five-pillar suffix set parsed from part-21.js LOGICAL_CHAPTERS.
+
+    Returns (suffixes, source) where source is 'part-21' or
+    'fallback'. Only suffixes inside the LOGICAL_CHAPTERS array are
+    read, never stray '-word' literals elsewhere in the file."""
+    part = root / 'assets' / 'js' / 'parts' / 'part-21.js'
+    try:
+        text = part.read_text(encoding='utf-8-sig')
+    except (OSError, UnicodeError):
+        return set(PILLAR_SUFFIX_FALLBACK), 'fallback'
+    m = re.search(r'LOGICAL_CHAPTERS\s*=\s*\[(.*?)\];', text, re.S)
+    if not m:
+        return set(), 'part-21-unparsed'
+    suffixes = set(re.findall(r"'-([a-z]+)'", m.group(1)))
+    return suffixes, 'part-21'
+
+
+def _latest_issue_id(root):
+    """Latest issue id by manifest date (manifest order is not
+    chronological), falling back to the highest fragment stem."""
+    try:
+        man = json.loads((root / 'data' / 'issues-manifest.json')
+                         .read_text(encoding='utf-8'))
+        issues = man.get('issues') if isinstance(man, dict) else None
+        rows = [r for r in issues
+                if isinstance(r, dict) and _is_str(r.get('issueId'))
+                and _is_str(r.get('date'))] if isinstance(issues, list) \
+            else []
+        if rows:
+            return max(rows, key=lambda r: (r['date'], r['issueId']))['issueId']
+    except (OSError, UnicodeError, json.JSONDecodeError, AttributeError):
+        pass
+    stems = [f.stem for f in (root / 'data' / 'issues').glob('*.html')
+             if f.stem.isdigit()] if (root / 'data' / 'issues').is_dir() else []
+    return max(stems) if stems else None
+
+
+def _machine_guard_violations(root, index_text):
+    """Hard-fail guards added 2026-12-22. Returns (violations, stats)
+    with violations as (code, message) pairs; inspect() fails each."""
+    violations = []
+    stats = {}
+    issues_dir = root / 'data' / 'issues'
+    fragments = {}
+    if issues_dir.is_dir():
+        for f in sorted(issues_dir.glob('*.html')):
+            try:
+                fragments[f.name] = f.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError):
+                continue
+
+    # 1. ai-note residue in the built homepage.
+    stats['ai_note_in_index'] = index_text.count('ai-note')
+    if stats['ai_note_in_index']:
+        violations.append(('ai_note_residue',
+                           f"index.html contains ai-note "
+                           f"{stats['ai_note_in_index']} time(s); "
+                           'the merge generator must not emit it'))
+
+    # 2. Latest-issue colophon / issue marker exactly once in the
+    # fragment (the 031/032 duplicate-append failure mode), two
+    # colophon lines, and at most one colophon issue line in index.
+    latest = _latest_issue_id(root)
+    stats['machine_guard_latest_issue'] = latest
+    latest_text = fragments.get(f'{latest}.html', '') if latest else ''
+    if latest and latest_text:
+        marker = f'\u7b2c {latest} \u671f'
+        stats['latest_colophon_marker_count'] = latest_text.count(marker)
+        stats['latest_colophon_lines'] = latest_text.count(
+            '<p class="colophon">')
+        if stats['latest_colophon_marker_count'] != 1:
+            violations.append(('latest_colophon_duplicate',
+                               f'data/issues/{latest}.html issue marker '
+                               f"{marker} appears "
+                               f"{stats['latest_colophon_marker_count']} "
+                               'time(s), expected exactly 1'))
+        if stats['latest_colophon_lines'] != 2:
+            violations.append(('latest_colophon_duplicate',
+                               f'data/issues/{latest}.html has '
+                               f"{stats['latest_colophon_lines']} "
+                               'p.colophon line(s), expected 2 '
+                               '(issue line + byline)'))
+        index_colophon = len(re.findall(
+            r'<p class="colophon"><b>', index_text))
+        stats['index_colophon_issue_lines'] = index_colophon
+        if index_colophon > 1:
+            violations.append(('latest_colophon_duplicate',
+                               f'index.html has {index_colophon} colophon '
+                               'issue lines, expected at most 1'))
+        # 6. Latest issue must not carry missing-temperature text
+        # (historical issues are out of scope by design).
+        stats['latest_missing_temp_count'] = latest_text.count(
+            '\u6c14\u6e29\u672a\u67e5\u5230')
+        if stats['latest_missing_temp_count']:
+            violations.append(('latest_missing_temperature',
+                               f'data/issues/{latest}.html contains '
+                               'missing-temperature text '
+                               f"{stats['latest_missing_temp_count']} "
+                               'time(s); five-city highs are mandatory'))
+
+    # 3 + 7. Numbered domestic/international title prefixes and
+    # markdown rule residue, in every fragment and the homepage.
+    title_hits, rule_hits = [], []
+    for name, text in list(fragments.items()) + [('index.html', index_text)]:
+        n = len(_TITLE_PREFIX_RE.findall(text))
+        if n:
+            title_hits.append(f'{name} x{n}')
+        n = len(_RULE_RESIDUE_RE.findall(text))
+        if n:
+            rule_hits.append(f'{name} x{n}')
+    stats['title_prefix_hits'] = len(title_hits)
+    stats['rule_residue_hits'] = len(rule_hits)
+    if title_hits:
+        violations.append(('numbered_title_prefix',
+                           'numbered domestic/international title prefix '
+                           'in ' + ', '.join(title_hits)
+                           + '; titles carry no serial, the template '
+                             'renders the number'))
+    if rule_hits:
+        violations.append(('markdown_rule_residue',
+                           'rule-residue paragraph in '
+                           + ', '.join(rule_hits)
+                           + '; markdown separator leaked into body'))
+
+    # 4. Orphan issue columns: section.blk suffix outside the five
+    # pillars. Scoped to issue fragments; index.html also hosts
+    # non-issue panels (anime picks/industry) that are not columns.
+    suffixes, source = _pillar_suffixes(root)
+    stats['pillar_suffix_source'] = source
+    stats['pillar_suffix_count'] = len(suffixes)
+    orphans = []
+    for name, text in fragments.items():
+        for m in re.finditer(r'<section\b[^>]*>', text):
+            tag = m.group(0)
+            cls = re.search(r'class="([^"]*)"', tag)
+            if not cls or 'blk' not in cls.group(1).split():
+                continue
+            idm = re.search(r'id="([^"]+)"', tag)
+            if not idm:
+                orphans.append(f'{name}: section.blk without id')
+            elif idm.group(1).rsplit('-', 1)[-1] not in suffixes:
+                orphans.append(f'{name}: {idm.group(1)}')
+    stats['orphan_column_count'] = len(orphans)
+    if orphans:
+        violations.append(('orphan_column',
+                           'section.blk outside the five pillars '
+                           f'({source}): ' + ', '.join(orphans[:8])
+                           + '; add the suffix to LOGICAL_CHAPTERS in '
+                             'assets/js/parts/part-21.js or fix the id'))
+
+    # 5. Orphan root standalone pages: every root .html must be a
+    # specials.html card or on the tutorial/infrastructure whitelist.
+    try:
+        specials_text = (root / 'specials.html').read_text(
+            encoding='utf-8-sig')
+    except (OSError, UnicodeError):
+        specials_text = ''
+    card_pages = set(re.findall(
+        r'<a class="special-card" href="([^"]+\.html)">', specials_text))
+    root_pages = {f.name for f in root.glob('*.html')}
+    orphan_pages = sorted(root_pages - card_pages - ROOT_HTML_WHITELIST)
+    stats['orphan_special_page_count'] = len(orphan_pages)
+    if orphan_pages:
+        violations.append(('orphan_special_page',
+                           'root page(s) reachable from nowhere: '
+                           + ', '.join(orphan_pages)
+                           + '; add a specials.html card (and sync the '
+                             'counts/whitelists) or whitelist a tutorial'))
+
+    # 8. Checklist count contract: checkboxes and the current-calibre
+    # header must agree at 613 nominal / 583 effective / 30 void.
+    checklist = root / 'briefing-memory' / 'checklist.md'
+    try:
+        checklist_text = checklist.read_text(encoding='utf-8-sig')
+    except (OSError, UnicodeError):
+        checklist_text = None
+    if checklist_text is None:
+        stats['checklist_checkbox_count'] = None
+        violations.append(('checklist_count_mismatch',
+                           'briefing-memory/checklist.md missing; '
+                           'the 613/583/30 count contract cannot be '
+                           'verified'))
+    else:
+        boxes = len(re.findall(r'^\s*-\s*\[[ xX]\]', checklist_text,
+                               re.M))
+        stats['checklist_checkbox_count'] = boxes
+        header_ok = any(
+            '\u73b0\u884c\u53e3\u5f84' in line
+            and str(CHECKLIST_NOMINAL) in line
+            and str(CHECKLIST_EFFECTIVE) in line
+            and str(CHECKLIST_VOID) in line
+            for line in checklist_text.splitlines())
+        stats['checklist_header_ok'] = header_ok
+        if boxes != CHECKLIST_NOMINAL or not header_ok \
+                or CHECKLIST_NOMINAL - CHECKLIST_VOID \
+                != CHECKLIST_EFFECTIVE:
+            violations.append(('checklist_count_mismatch',
+                               f'checklist checkboxes {boxes}, header '
+                               f'current-calibre 613/583/30 present: '
+                               f'{header_ok}; expected {CHECKLIST_NOMINAL} '
+                               'checkboxes and a matching header'))
+
+    # 9. .q/.carb whole-paragraph bold (thresholds measured above).
+    for cls, limit in (('q', Q_BOLD_MAX), ('carb', CARB_BOLD_MAX)):
+        worst, worst_file, count = 0, None, 0
+        for name, text in fragments.items():
+            for m in re.finditer(
+                    r'<p\b[^>]*\bclass="([^"]*)"[^>]*>(.*?)</p>',
+                    text, re.S | re.I):
+                if cls not in m.group(1).split():
+                    continue
+                count += 1
+                length = len(_x_pregen_text(m.group(2)))
+                if length > worst:
+                    worst, worst_file = length, name
+                if length > limit:
+                    violations.append((
+                        f'{cls}_whole_paragraph_bold',
+                        f'data/issues/{name}: .{cls} visible length '
+                        f'{length} > {limit}; split the paragraph out '
+                        f'of the display class'))
+        stats[f'{cls}_count'] = count
+        stats[f'{cls}_bold_max'] = worst
+        stats[f'{cls}_bold_max_file'] = worst_file
+    return violations, stats
+
 
 def inspect(root, verify_report=True):
     failures = []
@@ -1412,6 +1690,14 @@ def inspect(root, verify_report=True):
              f'> {TTL_BOLD_MAX}: {_head}...; split title / ttl-meta / '
              'ttl-body (whole paragraph must not sit in .ttl)')
 
+    # Machine guards (2026-12-22): hard fail in every mode, strict
+    # included; see _machine_guard_violations for measured criteria.
+    _guard_violations, _guard_stats = _machine_guard_violations(
+        root, index_text)
+    stats.update(_guard_stats)
+    for _code, _msg in _guard_violations:
+        fail(_code, _msg)
+
     def is_dynamic_route(frag):
         # Prefix classifies, the real set decides (O106). Bare slugs
         # (anime, breaking, latest...) are view panels without the
@@ -1454,7 +1740,7 @@ def inspect(root, verify_report=True):
     for rel in required_files:
         if not (root / rel).is_file():
             fail('missing_required_file', rel + ' missing (required file set)')
-    for name in ('feed.xml', 'sitemap.xml', 'robots.txt'):
+    for name in ('feed.xml', 'extra-feed.xml', 'specials-feed.xml', 'sitemap.xml', 'robots.txt'):
         if not (root / name).is_file():
             fail('missing_file', name + ' missing')
 
@@ -1476,6 +1762,35 @@ def inspect(root, verify_report=True):
             fail('version_mismatch',
                  f'{source} buildVersion {value!r} != index {build_version!r}')
 
+    # 2026-12-22 three-feed contract: main=daily only, extra=extras,
+    # specials=specials/tutorials; counts reconcile with updates/issues.
+    for _fname, _key, _pat in (
+            ('feed.xml', 'rss_items', r'#\d{4}-\d{2}-\d{2}$'),
+            ('extra-feed.xml', 'extra_rss_items', r'#brk-[a-z0-9-]+$'),
+            ('specials-feed.xml', 'specials_rss_items', r'/[a-z0-9-]+\.html$')):
+        _fp = root / _fname
+        if not _fp.is_file():
+            continue
+        try:
+            _items = ET.parse(_fp).getroot().find('channel').findall('item')
+        except Exception as _e:
+            fail('rss_structure', f'{_fname} unparseable: {_e}')
+            continue
+        stats[_key] = len(_items)
+        for _it in _items:
+            _link = (_it.findtext('link') or '').strip()
+            if not re.search(_pat, _link):
+                fail('rss_bad_link', f'{_fname} item link shape: {_link[:100]}')
+    try:
+        _upd = json.loads((root / 'data/updates-manifest.json').read_text(encoding='utf-8'))['items']
+        _exp_extra = sum(1 for i in _upd if i.get('type') == 'extra')
+        _exp_spec = len(_upd) - _exp_extra
+        if stats.get('extra_rss_items') not in (None, _exp_extra):
+            fail('rss_count', f"extra-feed {stats.get('extra_rss_items')} != updates extras {_exp_extra}")
+        if stats.get('specials_rss_items') not in (None, _exp_spec):
+            fail('rss_count', f"specials-feed {stats.get('specials_rss_items')} != updates specials/tutorials {_exp_spec}")
+    except Exception:
+        pass
     feed = root / 'feed.xml'
     if feed.is_file():
         try:
@@ -2805,7 +3120,7 @@ def inspect(root, verify_report=True):
             # must not bypass coverage (that undid O190). Fixtures
             # seed these files; no existence gate for them.
             REQUIRED_STATIC_CORE = (
-                'feed.xml', 'sitemap.xml', 'robots.txt',
+                'feed.xml', 'extra-feed.xml', 'specials-feed.xml', 'sitemap.xml', 'robots.txt',
                 'src/index.template.html', 'manifest.webmanifest',
                 'assets/css/flcalc.css', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css',
                 'assets/fonts/yumeng-serif-400.woff2',

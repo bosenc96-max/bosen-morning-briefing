@@ -43,7 +43,7 @@ test('O348 sitemap assertions use homepage lastmod + standalone set', () => {
 });
 
 test('O349 determinism separates dynamic files, integrity vs disk', () => {
-  assert.ok(drill.includes("const DYNAMIC_FILES = new Set(['feed.xml', 'data/collections.json'])"));
+  assert.ok(drill.includes("const DYNAMIC_FILES = new Set(['feed.xml', 'extra-feed.xml', 'specials-feed.xml', 'data/collections.json'])"));
   assert.ok(drill.includes('assertIntegrityMatchesDisk(sandbox)'));
   assert.ok(drill.includes('sha256FeedNormalized'));
   assert.ok(drill.includes('sha256JsonNormalized'));

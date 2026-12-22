@@ -10,6 +10,7 @@ const api = require('../assets/js/update-notice.js');
 const build = fs.readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
 const gate = fs.readFileSync(new URL('../scripts/site_quality.py', import.meta.url), 'utf8');
 const gitignore = fs.readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+const app = fs.readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
 // Beijing wall time -> epoch ms
 const bj = (y, mo, d, h = 0, mi = 0) => Date.UTC(y, mo - 1, d, h - 8, mi);
 const dayItem = { id: 'x', type: 'extra', title: 'T',
@@ -73,6 +74,10 @@ test('O319-R1/O322-R1 contracts are written, algorithms unchanged', () => {
   assert.ok(build.includes('优先覆盖当周前 5 个有刊日（完整周为周一至周五）'));
   assert.ok(!build.includes('避免周初垄断、周末恒 0'));
   assert.ok(gate.includes('weekday-first contract'));
-  assert.ok(build.includes('data-tool contract is deferred'));
-  assert.ok(gate.includes('data-tool contract deferred'));
+  // data-tool contract (2026-12-22): runtime-only attribute set by
+  // app.js from batch.tool on the batch section and each lesson row;
+  // build/gate deliberately carry no data-tool validation (deferred).
+  assert.equal(app.split("setAttribute('data-tool', batch.tool)").length - 1, 2);
+  assert.ok(!build.includes('data-tool'));
+  assert.ok(!gate.includes('data-tool'));
 });

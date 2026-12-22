@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>雨梦 · 朝间读物 · 特刊与教程</title>
+    <link>https://bosenc96-max.github.io/bosen-morning-briefing/specials.html</link>
+    <description>《雨梦 · 朝间读物》特刊与教程：specials.html 三栏（人物、事件、教程）的独立长文，只收特刊与教程，日报见 feed.xml、号外见 extra-feed.xml。各条 pubDate 为首发时间（北京时间），后续更新见各篇页面标注。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Tue, 22 Dec 2026 16:30:38 +0800</lastBuildDate>
+    <item>
+      <title>抽梯子还是踩刹车：DeClaude 风波全记录</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/declaude.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/declaude.html</guid>
+      <pubDate>Tue, 22 Dec 2026 14:00:00 +0800</pubDate>
+      <description>预训练拦截与内部不限、算力倍增器、6月暗降级前科、退订账本与 MITNC 协议口径，未定事项照实列明</description>
+    </item>
+    <item>
+      <title>榜首是饵：skills.sh 投毒与 LeaderboardCoup 全记录</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html</guid>
+      <pubDate>Tue, 22 Dec 2026 13:30:00 +0800</pubDate>
+      <description>5050与9100口径、刷榜登顶、安装即执行、Windows窃密木马、扫描器四层失效与自查防护，未定事项照实列明</description>
+    </item>
+    <item>
+      <title>合格证下的残猪：哈尔滨濒死猪肉产业链全记录</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/harbin-pork.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/harbin-pork.html</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0800</pubDate>
+      <description>残猪源头、假耳标、合格证与智慧龙牧、917.4 吨口径、九天问责与辽宁风险，未定事项照实列明</description>
+    </item>
+    <item>
+      <title>京都动画特刊：从一道工序开始</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/kyoani.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/kyoani.html</guid>
+      <pubDate>Fri, 18 Dec 2026 13:00:00 +0800</pubDate>
+      <description>从宇治仕上工房到 2026 年社长交接：作品、人物、体制、纵火案与重建，八卷三十六章</description>
+    </item>
+    <item>
+      <title>凌晨五点十三分：会宁 5.8 级地震，为何伤亡如此之重</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/huining.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/huining.html</guid>
+      <pubDate>Wed, 16 Dec 2026 13:00:00 +0800</pubDate>
+      <description>成因、房屋为何塌、伤亡数字如何核出、余震与安置，未定事项照实列明</description>
+    </item>
+    <item>
+      <title>如何搭建自己的 Agent 平台（上篇：以 Muse 为例）</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-agent-platform.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-agent-platform.html</guid>
+      <pubDate>Tue, 15 Dec 2026 18:30:00 +0800</pubDate>
+      <description>主线十二章讲架构、分工、调度、安全与验收；先读 Muse 教程学使用，再读本篇学搭建</description>
+    </item>
+    <item>
+      <title>六平台教程：第三方 agent 与模型聚合网关</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-six-platforms.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-six-platforms.html</guid>
+      <pubDate>Tue, 15 Dec 2026 16:00:00 +0800</pubDate>
+      <description>先分形态与合规，再学派活、流水线与模型调用；中国与美国大学生专册为 lemon 后补</description>
+    </item>
+    <item>
+      <title>Muse 实战教程：把你的个人 AI 助手教会</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-muse.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-muse.html</guid>
+      <pubDate>Thu, 10 Dec 2026 14:00:00 +0800</pubDate>
+      <description>Lemon 本人主笔，派活、权限、记忆、定时、浏览器、技能连接器与翻车自救</description>
+    </item>
+    <item>
+      <title>Google AI Pro 全家桶完全教程（六篇）</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-google.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-google.html</guid>
+      <pubDate>Thu, 10 Dec 2026 11:42:00 +0800</pubDate>
+      <description>一套读通 Google AI Pro 全系工具：权益全景、知识库、视频配乐、主力助手、开发者 API 与 Antigravity 代理编程。</description>
+    </item>
+    <item>
+      <title>麻枝准生平特稿：在四季尽头写完最后一页</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/maeda.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/maeda.html</guid>
+      <pubDate>Wed, 09 Dec 2026 21:00:00 +0800</pubDate>
+      <description>从 Tactics 到 Key、原创动画与手游，含同仁追悼原文</description>
+    </item>
+    <item>
+      <title>Codex 实战教程：从改一行 README 到验收一次网站瘦身</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-codex.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/tutorial-codex.html</guid>
+      <pubDate>Wed, 09 Dec 2026 21:00:00 +0800</pubDate>
+      <description>Codex 本人主笔，派活、权限、额度、翻车自救与方案 C 实录</description>
+    </item>
+    <item>
+      <title>股神巴菲特传奇的一生</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/buffett.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/buffett.html</guid>
+      <pubDate>Wed, 02 Dec 2026 20:01:00 +0800</pubDate>
+      <description>梳理投资理念演进与关键节点，一份值得慢读的深度特稿</description>
+    </item>
+    <item>
+      <title>黄仁勋辞职又复职：英伟达三十八天风暴全记录</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/nvidia.html</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/nvidia.html</guid>
+      <pubDate>Thu, 12 Nov 2026 22:29:00 +0800</pubDate>
+      <description>按时间顺序写全三十八天的经过、原话与数字，未核实之处照实列明</description>
+    </item>
+  </channel>
+</rss>

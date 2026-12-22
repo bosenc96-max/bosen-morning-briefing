@@ -39,10 +39,10 @@ test('O358 AGENTS matches the split-build architecture', () => {
     '642 项检查表', '改完直接推就是新版',
   ]) assert.ok(!agents.includes(stale), stale);
   for (const needle of [
-    '拆分构建', '勿手改', '18 栏', '588 项名义、有效 563 项',
+    '拆分构建', '勿手改', '18 栏', '613 项名义、有效 583 项、作废 30 项',
     'node scripts/build.mjs', 'tests/*.mjs',
     'site_quality.py --verify-report --strict',
-    'Mint 写初稿', 'Dasen 与 Orange 双交叉核校',
+    '小森解封回来主笔日报/版画/长文', 'lemon＋DeepSeek 双审',
     '等他说「可以」再推',
   ]) assert.ok(agents.includes(needle), needle);
 });

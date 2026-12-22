@@ -35,7 +35,7 @@ const md5File = (p) => crypto.createHash('md5').update(fs.readFileSync(p)).diges
 // 构建时刻属设计行为；integrity 清单里这两文件的哈希随之而变，
 // 故完整性清单的确定性比对剔除动态文件条目，改为每轮单独校验
 // 清单条目与沙箱实物哈希一致（业务确定性与清单一致性分离）。
-const DYNAMIC_FILES = new Set(['feed.xml', 'data/collections.json']);
+const DYNAMIC_FILES = new Set(['feed.xml', 'extra-feed.xml', 'specials-feed.xml', 'data/collections.json']);
 const sha256FeedNormalized = (p) => {
   const txt = fs.readFileSync(p, 'utf8').replace(/<lastBuildDate>.*<\/lastBuildDate>/, '<lastBuildDate>X</lastBuildDate>');
   return crypto.createHash('sha256').update(txt).digest('hex');

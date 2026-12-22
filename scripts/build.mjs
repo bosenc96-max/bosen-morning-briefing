@@ -17,8 +17,11 @@
  *       用原文长描述；保留 <lastBuildDate>（更新为构建时刻）；无 atom
  *       命名空间与自链；description 用人工摘要（旧 feed 原文复用），
  *       新期摘要必须由 data/rss-meta.json 的 pending 提供，缺失即报错。
- *   D9: 号外 feed 项来自 data/rss-extras-meta.json（extract 自旧 feed 生成），
- *       不再依赖不存在即静默丢弃的文件；新号外按“同日 issue 项之后”插入。
+ *   D9: 三 feed 分工（2026-12-22）：主 feed.xml 只收日报，号外走
+ *       extra-feed.xml、特刊/教程走 specials-feed.xml，后两者的条目与
+ *       发布时间取 updatesItems 派生（breaking.html / specials.html
+ *       卡片），data/rss-extras-meta.json 仅作存量号外人工摘要的
+ *       优先来源并与派生条目逐字段核对，不再并入主 feed。
  *   D10: 生成 sitemap.xml（首页 lastmod=max(最新期日期, 全部 contentModifiedAt)，
  *       另含 specials/buffett/nvidia/tutorial/anime-archive 五个独立页）。
  *   D11: 6 处模板占位符强校验——缺失/重复即报错；替换后残留 {{...}} 即报错；
@@ -2315,12 +2318,19 @@ function main() {
     if (!compiledHtml.includes('data-lazy-src="./data/extras/about.html"')) fail('拆分断言失败：split-static 的 index.html 缺少 view-about 占位 div 的 data-lazy-src');
   }
 
-  // ---- 4. feed.xml（D7/D8/D9：旧 feed 原文复用 + 新项按原格式生成）----
+  // ---- 4. 三 feed（D7/D8/D9：主 feed 只收日报，号外/特刊独立）----
   if (!rssMeta) {
     fail('缺少 data/rss-meta.json：无法原样复用旧 feed（人工摘要不可再生）。extract-source.mjs 已归档至 scripts/legacy/ 且带硬 Guard 拒绝运行，请从 Git 历史/备份恢复该文件，勿运行归档脚本，或手工补入 data/rss-meta.json。');
   }
   function makeFeedItem({ title, link, guid, isPermaLink, pubDate, description }) {
-    return `    <item>\n      <title>${escapeXml(title)}</title>\n      <link>${escapeXml(link)}</link>\n      <guid isPermaLink="${isPermaLink ? 'true' : 'false'}">${escapeXml(guid)}</guid>\n      <pubDate>${escapeXml(pubDate)}</pubDate>\n      <description>${escapeXml(description)}</description>\n    </item>`;
+    // pubDate 为 null 时整行省略：仅日级精度条目（precision:'date'）
+    // 允许，守 R2-O308 不补 T00:00 伪造午夜；日报与完整时刻条目
+    // 在下方逐项断言 pubDate 必备。
+    const pubLine = pubDate ? `\n      <pubDate>${escapeXml(pubDate)}</pubDate>` : '';
+    return `    <item>\n      <title>${escapeXml(title)}</title>\n      <link>${escapeXml(link)}</link>\n      <guid isPermaLink="${isPermaLink ? 'true' : 'false'}">${escapeXml(guid)}</guid>${pubLine}\n      <description>${escapeXml(description)}</description>\n    </item>`;
+  }
+  function makeFeedXml({ title, link, description, language }, items) {
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(title)}</title>\n    <link>${escapeXml(link)}</link>\n    <description>${escapeXml(description)}</description>\n    <language>${escapeXml(language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${items.map((it) => makeFeedItem(it)).join('\n')}\n  </channel>\n</rss>\n`;
   }
   function cnDate(dateStr) {
     const [y, mo, d] = dateStr.split('-').map(Number);
@@ -2347,6 +2357,13 @@ function main() {
     }
     for (const l of feedItems.keys()) {
       if (!seenLinks.has(l)) fail(`data/rss-meta.json items 含 order 中不存在的链接（不会输出）：${l}`);
+    }
+    // 三 feed 分工：主 feed 只收日报，号外（#brk-）一律走
+    // extra-feed.xml；rss-meta 再混入号外直接硬失败，防回归。
+    for (const l of feedOrder) {
+      if (l.includes('#brk-')) {
+        fail(`data/rss-meta.json 含号外条目（主 feed 只收日报，号外走 extra-feed.xml）：${l}`);
+      }
     }
   }
   let newIssueCount = 0;
@@ -2389,36 +2406,11 @@ function main() {
   }
   // newIssues 已按日期倒序，整段置顶；逐个 unshift 会把多期补刊顺序反转（O-570）。
   feedOrder = [...newIssueLinks, ...feedOrder];
-  // 号外：新号外插入同日 issue 项之后（与原 feed 中 11-16 号外的位置惯例一致）
+  // 号外不再并入主 feed（走 extra-feed.xml，见 4b）；rss-extras-meta
+  // 仅作存量号外人工摘要的优先来源，在 4b 与派生条目逐字段核对。
   let rssExtrasMeta = [];
   if (fs.existsSync(path.join(ROOT, 'data/rss-extras-meta.json'))) {
     rssExtrasMeta = readJson('data/rss-extras-meta.json');
-  }
-  let newExtraCount = 0;
-  for (const ext of rssExtrasMeta) {
-    if (feedItems.has(ext.link)) {
-      // R2-O142：rss-meta 是存量权威表，rss-extras-meta 仅作冻结
-      // 补录源；重叠条目逐字段比对，完全一致才跳过，不一致硬失败，
-      // 严禁静默吞掉号外更正。
-      const cur = feedItems.get(ext.link);
-      for (const f of ['title', 'description', 'pubDate', 'guid', 'isPermaLink']) {
-        if (cur[f] !== ext[f]) {
-          fail(`号外 feed 重叠条目字段不一致（${f}）：${ext.link}；请改 data/rss-meta.json 权威条目，勿只改 rss-extras-meta.json`);
-        }
-      }
-      continue;
-    }
-    const item = { ...ext, raw: makeFeedItem(ext) };
-    feedItems.set(ext.link, item);
-    // 按 pubDate（实际发布时刻）倒序插入；slug 日期是事件日，不得用作排序键（O-572）。
-    const t = assertValidRfc2822Plus0800(ext.pubDate, ext.link);
-    let pos = feedOrder.length;
-    for (let i = 0; i < feedOrder.length; i++) {
-      const cur = feedItems.get(feedOrder[i]);
-      if (cur && assertValidRfc2822Plus0800(cur.pubDate, feedOrder[i]) < t) { pos = i; break; }
-    }
-    feedOrder.splice(pos, 0, ext.link);
-    newExtraCount++;
   }
   // R2-O314: validate every item (stock included) before sorting;
   // the comparator only ever sees validated timestamps.
@@ -2435,7 +2427,117 @@ function main() {
   // 初始录入时刻（11-08 已按 17:00 截稿口径更正），不伪造新时刻。
   const channelDescription = rssMeta.channel.description
     + '各期 pubDate 取当期数据截止时刻口径，并非实际发布时间，实际发布于审校后的午后；2026-11-01 至 11-09 早期归档条目沿用初始录入时刻。';
-  const feedXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${escapeXml(rssMeta.channel.title)}</title>\n    <link>${escapeXml(rssMeta.channel.link)}</link>\n    <description>${escapeXml(channelDescription)}</description>\n    <language>${escapeXml(rssMeta.channel.language)}</language>\n    <lastBuildDate>${rfc2822Now()}</lastBuildDate>\n${feedOrder.map((l) => makeFeedItem(feedItems.get(l))).join('\n')}\n  </channel>\n</rss>\n`;
+  if (feedOrder.length !== issuesData.length) {
+    fail(`主 feed 条数 ${feedOrder.length} 与日报期数 ${issuesData.length} 不一致（主 feed 只收日报）`);
+  }
+  const feedXml = makeFeedXml(
+    { ...rssMeta.channel, description: channelDescription },
+    feedOrder.map((l) => feedItems.get(l)));
+
+  // ---- 4b. extra-feed.xml / specials-feed.xml ----
+  // 条目、标题、链接、发布时间一律取 updatesItems（已由
+  // deriveUpdatesManifest 从 breaking.html / specials.html 卡片派生
+  // 并按 publishedAt 倒序），此处不另算一份，避免两处口径分叉。
+  // description：号外取正文首个实质段落（跳过更新注/事件日期行），
+  // rss-extras-meta 存量人工摘要优先；特刊/教程取卡片
+  // special-card-desc。任一缺失硬失败，不静默漏收。
+  const isoToRfc2822Beijing = (iso, label) => {
+    const ms = Date.parse(iso);
+    if (Number.isNaN(ms)) fail(`feed：${label} 的 publishedAt 解析失败：${iso}`);
+    const d = new Date(ms + 8 * 3600000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return rfc2822(
+      `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
+      `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`);
+  };
+  const brkDescById = new Map();
+  for (const m of readUtf8('data/extras/breaking.html')
+    .matchAll(/<article class="brk-item" id="(brk-[^"]+)">([\s\S]*?)<\/article>/g)) {
+    if (brkDescById.has(m[1])) fail(`extra-feed：号外 id 重复：${m[1]}`);
+    const paras = [...m[2].matchAll(/<p class="brk-body">([\s\S]*?)<\/p>/g)]
+      .map((x) => stripHtmlToText(x[1]))
+      .filter((t) => t && !t.startsWith('更新注') && !t.startsWith('事件日期'));
+    if (!paras.length) fail(`extra-feed：号外 ${m[1]} 正文无可用 description 段落`);
+    brkDescById.set(m[1], paras[0]);
+  }
+  const extraUpdates = updatesItems.filter((i) => i.type === 'extra');
+  const extraFeedItems = extraUpdates.map((u) => {
+    const description = brkDescById.get(u.id);
+    if (!description) fail(`extra-feed：号外 ${u.id} 在 breaking.html 无正文段落`);
+    // 日级精度（precision:'date'）不填 pubDate：真实发布时刻未知，
+    // 不补午夜、也不拿事件判定时刻冒充发布时间（R2-O308）。
+    const pubDate = u.precision === 'date'
+      ? null : isoToRfc2822Beijing(u.publishedAt, u.id);
+    if (pubDate) assertValidRfc2822Plus0800(pubDate, u.url);
+    return {
+      title: `号外｜${u.title}`, link: u.url, guid: u.url, isPermaLink: true,
+      pubDate,
+      description: u.precision === 'date'
+        ? `${description}（本条发布时间仅知日期 ${u.publishedAt}，为日级精度，故不填 pubDate 时刻。）`
+        : description,
+    };
+  });
+  // rss-extras-meta 存量条目必须能在派生号外中找到且逐字段一致，
+  // 一致才以其人工摘要覆盖正文首段；找不到或不一致硬失败，
+  // 严禁静默吞掉号外更正（原 R2-O142 口径，迁移至 extra feed）。
+  for (const ext of rssExtrasMeta) {
+    const idx = extraFeedItems.findIndex((it) => it.link === ext.link);
+    if (idx < 0) {
+      fail(`rss-extras-meta 条目在 breaking.html 派生号外中不存在：${ext.link}`);
+    }
+    const cur = extraFeedItems[idx];
+    for (const f of ['title', 'pubDate', 'guid', 'isPermaLink']) {
+      if (cur[f] !== ext[f]) {
+        fail(`号外 feed 存量条目字段不一致（${f}）：${ext.link}；请同步 breaking.html 与 data/rss-extras-meta.json`);
+      }
+    }
+    extraFeedItems[idx] = { ...cur, description: ext.description };
+  }
+  if (extraFeedItems.length !== brkDescById.size) {
+    fail(`extra-feed 条数 ${extraFeedItems.length} 与 breaking.html 号外数 ${brkDescById.size} 不一致`);
+  }
+  const extraFeedXml = makeFeedXml({
+    title: '雨梦 · 朝间读物 · 号外',
+    link: SITE_BASE_URL,
+    description: '《雨梦 · 朝间读物》号外：重大突发事件的不定期快讯，只收号外，日报见 feed.xml、特刊与教程见 specials-feed.xml。各条 pubDate 为号外实际发布时间（北京时间）；个别早期条目发布时间仅知日期（日级精度），不填 pubDate 时刻并在摘要中注明。',
+    language: rssMeta.channel.language,
+  }, extraFeedItems);
+
+  const specialDescByHref = new Map();
+  for (const m of readUtf8('specials.html')
+    .matchAll(/<a class="special-card" href="([^"]+\.html)">([\s\S]*?)<\/a>/g)) {
+    if (specialDescByHref.has(m[1])) fail(`specials-feed：specials.html 卡片 href 重复：${m[1]}`);
+    const descM = m[2].match(/<p class="special-card-desc">([\s\S]*?)<\/p>/);
+    if (!descM || !stripHtmlToText(descM[1])) {
+      fail(`specials-feed：specials.html 卡片 ${m[1]} 缺 special-card-desc`);
+    }
+    specialDescByHref.set(m[1], stripHtmlToText(descM[1]));
+  }
+  const specialUpdates = updatesItems
+    .filter((i) => i.type === 'special' || i.type === 'tutorial');
+  const specialsFeedItems = specialUpdates.map((u) => {
+    const href = u.url.slice(SITE_BASE_URL.length);
+    const description = specialDescByHref.get(href);
+    if (!description) fail(`specials-feed：${u.id}（${href}）在 specials.html 无卡片摘要`);
+    if (u.precision === 'date') {
+      fail(`specials-feed：${u.id} 发布时间为日级精度，无 pubDate 时刻口径，须先定口径再入 feed`);
+    }
+    const pubDate = isoToRfc2822Beijing(u.publishedAt, u.id);
+    assertValidRfc2822Plus0800(pubDate, u.url);
+    return {
+      title: u.title, link: u.url, guid: u.url, isPermaLink: true,
+      pubDate, description,
+    };
+  });
+  if (specialsFeedItems.length !== specialDescByHref.size) {
+    fail(`specials-feed 条数 ${specialsFeedItems.length} 与 specials.html 卡片数 ${specialDescByHref.size} 不一致`);
+  }
+  const specialsFeedXml = makeFeedXml({
+    title: '雨梦 · 朝间读物 · 特刊与教程',
+    link: `${SITE_BASE_URL}specials.html`,
+    description: '《雨梦 · 朝间读物》特刊与教程：specials.html 三栏（人物、事件、教程）的独立长文，只收特刊与教程，日报见 feed.xml、号外见 extra-feed.xml。各条 pubDate 为首发时间（北京时间），后续更新见各篇页面标注。',
+    language: rssMeta.channel.language,
+  }, specialsFeedItems);
 
   // ---- 5b. updates-manifest.json 已在搜索段前派生（R2-O333）----
 
@@ -2554,6 +2656,8 @@ function main() {
   const outputs = [
     { rel: 'index.html', content: compiledHtml },
     { rel: 'feed.xml', content: feedXml },
+    { rel: 'extra-feed.xml', content: extraFeedXml },
+    { rel: 'specials-feed.xml', content: specialsFeedXml },
     { rel: 'sitemap.xml', content: sitemapXml },
     { rel: 'data/issues-manifest.json', content: JSON.stringify(issuesManifest, null, 2) + '\n' },
     { rel: 'data/search-index.json', content: searchIndexJson },
@@ -2567,7 +2671,8 @@ function main() {
     outputs.push(pw);
   }
   const trackedFiles = [
-    'index.html', 'feed.xml', 'sitemap.xml', 'src/index.template.html',
+    'index.html', 'feed.xml', 'extra-feed.xml', 'specials-feed.xml',
+    'sitemap.xml', 'src/index.template.html',
     ...(themesCss ? ['assets/css/themes.css'] : []),
     'assets/css/main.css', 'assets/css/flcalc.css',
     ...(fs.existsSync(path.join(ROOT, 'assets/css/standalone-edition.css')) ? ['assets/css/standalone-edition.css'] : []),
@@ -2623,6 +2728,14 @@ function main() {
           { recursive: true }).sort()
         .filter((f) => fs.statSync(path.join(ROOT, 'images', f)).isFile())
         .map((f) => `images/${f.split(path.sep).join('/')}`) : []),
+    ...(fs.existsSync(path.join(ROOT, 'assets/audio'))
+      ? fs.readdirSync(path.join(ROOT, 'assets/audio')).sort()
+        .filter((f) => f.endsWith('.mp3')).map((f) => `assets/audio/${f}`) : []),
+    ...(fs.existsSync(path.join(ROOT, 'data/audio-manifest.json')) ? ['data/audio-manifest.json'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'data/audio-src'))
+      ? fs.readdirSync(path.join(ROOT, 'data/audio-src')).sort()
+        .filter((f) => fs.statSync(path.join(ROOT, 'data/audio-src', f)).isFile())
+        .map((f) => `data/audio-src/${f}`) : []),
     ...(fs.existsSync(path.join(ROOT, 'assets/fonts'))
       ? fs.readdirSync(path.join(ROOT, 'assets/fonts'),
           { recursive: true }).sort()
@@ -2635,7 +2748,7 @@ function main() {
       ? Buffer.from(contentMap.get(rel), 'utf8')
       : fs.readFileSync(path.join(ROOT, rel));
     const text = buf.toString('utf8');
-    const isBinary = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf)$/i.test(rel);
+    const isBinary = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|mp3)$/i.test(rel);
     return { path: rel, lines: isBinary ? null : countLines(text), bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
   });
   let logicalLines = 0, totalLinks = 0, totalAnchors = 0, totalBylines = 0;
@@ -2743,7 +2856,7 @@ function main() {
 
   console.log(`[BUILD SUCCESS] 模式=${deployMode} | 版本=${buildVersion}`);
   console.log(`[COUNTS] 期数=${issuesData.length} | 逻辑行数=${logicalLines} | href=${totalLinks} | id=${totalAnchors} | ✦=${totalBylines}`);
-  console.log(`[FEED] ${feedOrder.length} 项（旧 ${rssMeta.order.length} + 新期 ${newIssueCount} + 新号外 ${newExtraCount}）；sitemap ${smUrls.length} 个 URL（新 ${newSmCount}）`);
+  console.log(`[FEED] 主 feed ${feedOrder.length} 项日报（旧 ${rssMeta.order.length} + 新期 ${newIssueCount}）；extra-feed ${extraFeedItems.length} 则号外；specials-feed ${specialsFeedItems.length} 篇特刊/教程；sitemap ${smUrls.length} 个 URL（新 ${newSmCount}）`);
   console.log(`[SEARCH] ${searchIndexObj.totalEntries} 条索引`);
   console.log(`[UPDATES] updates-manifest ${updatesItems.length} 条（号外 ${updatesItems.filter((i) => i.type === 'extra').length} / 特刊 ${updatesItems.filter((i) => i.type === 'special').length} / 教程 ${updatesItems.filter((i) => i.type === 'tutorial').length}）`);
   console.log(`[INTEGRITY] build-meta/integrity-manifest.json 独立 SHA-256 = ${sha256(integrityJson)}`);

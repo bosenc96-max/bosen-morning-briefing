@@ -151,6 +151,8 @@ class TestSiteQuality(unittest.TestCase):
             encoding='utf-8')
         (p / 'favicon-32.png').write_bytes(b'\x89PNG\r\n')
         (p / 'feed.xml').write_text(RSS, encoding='utf-8')
+        (p / 'extra-feed.xml').write_text(RSS.replace('#2026-12-06', '#brk-some-extra'), encoding='utf-8')
+        (p / 'specials-feed.xml').write_text(RSS.split('<item>')[0] + '</channel></rss>', encoding='utf-8')
         (p / 'sitemap.xml').write_text(sitemap(SITEMAP_ENTRIES), encoding='utf-8')
         (p / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
         (p / 'assets' / 'js').mkdir(parents=True)
@@ -170,7 +172,17 @@ class TestSiteQuality(unittest.TestCase):
             '<section id="d1206-weather"><h2>Weather</h2>sunny</section>'
             '<section class="blk" id="d1206-reading">'
             '<p class="ttl">Book</p></section>'
-            '<details class="quickread"><ul><li>Day</li></ul></details>',
+            '<details class="quickread"><ul><li>Day</li></ul></details>'
+            # Machine-guard seed: latest-issue colophon, marker once.
+            '<p class="colophon"><b>Test</b> | '
+            '\u7b2c 036 \u671f</p>'
+            '<p class="colophon">byline</p>',
+            encoding='utf-8')
+        # Machine-guard seed: checklist count contract 613/583/30.
+        (p / 'briefing-memory').mkdir(parents=True, exist_ok=True)
+        (p / 'briefing-memory' / 'checklist.md').write_text(
+            '> \u73b0\u884c\u53e3\u5f84: 613 / 583 / 30\n'
+            + ''.join(f'- [ ] item {i}\n' for i in range(613)),
             encoding='utf-8')
         (p / 'data' / 'extras' / 'breaking.html').write_text(
             '<article class="brk-item" id="brk-some-extra"></article>', encoding='utf-8')
@@ -331,7 +343,7 @@ class TestSiteQuality(unittest.TestCase):
                      'assets/css/main.css', 'data/issues/035.html',
                      'data/issues/036.html', 'data/extras/breaking.html',
                      # O105 residual static core present in the seed
-                     'feed.xml', 'sitemap.xml', 'robots.txt',
+                     'feed.xml', 'extra-feed.xml', 'specials-feed.xml', 'sitemap.xml', 'robots.txt',
                      'data/rss-extras-meta.json',
                      'build-meta/extract-manifest.json',
                      'favicon-32.png',
@@ -1510,7 +1522,7 @@ class TestSiteQuality(unittest.TestCase):
                 (p / 'feed.xml').write_text(feed, encoding='utf-8')
                 errors, _, _ = inspect(p)
                 self.assertIn(code, self.codes(errors), label)
-        # Opaque guid and brk route stay legal.
+        # Opaque guid legal; brk route in main feed now illegal (three-feed).
         with TemporaryDirectory() as d:
             p = Path(d)
             self.seed(p)
@@ -1522,7 +1534,7 @@ class TestSiteQuality(unittest.TestCase):
             (p / 'feed.xml').write_text(feed, encoding='utf-8')
             errors, _, _ = inspect(p)
             self.assertNotIn('rss_bad_guid', self.codes(errors))
-            self.assertNotIn('rss_bad_link', self.codes(errors))
+            self.assertIn('rss_bad_link', self.codes(errors))
         sm_cases = {
             'foreign loc': ([(loc.replace(BASE, 'https://example.com/x')
                               if loc.endswith('/buffett.html') else loc, lm)
