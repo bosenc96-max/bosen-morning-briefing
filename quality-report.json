@@ -1,22 +1,35 @@
 {
-  "result": "pass",
-  "buildVersion": "v6-a-89181430",
-  "generatedAt": "2026-12-22T03:24:42+00:00",
-  "integrityManifestSha256": "96ce95f00ea43551dbbfc605a8ef29130a66255768e2f52fd9e7464842f66942",
-  "checkerSha256": "57c13d4998e4ebccc18610c166c27efa938d743386a66ef4170bd5643bcd96df",
-  "failures": [],
+  "result": "fail",
+  "buildVersion": "v6-a-7b1bbe31",
+  "generatedAt": "2026-12-22T05:23:26+00:00",
+  "integrityManifestSha256": "932ebd91465d6733c55fe67259124760f8a2e9875b633a08e395d8482e9c5220",
+  "checkerSha256": "58556e3719d069c7d690d5c7a0931d464d7da45e1693427df90a812002438026",
+  "failures": [
+    {
+      "code": "special_count_mismatch",
+      "message": "special-issue counts out of sync: column 2 5 cards vs count 4; sync homepage dropdown, specials dropdown and specials columns in one commit"
+    },
+    {
+      "code": "canonical_mismatch",
+      "message": "skills-sh.html canonical ['https://bosenc96-max.github.io/bosen-morning-briefing/huining.html'] != https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html"
+    },
+    {
+      "code": "og_url_mismatch",
+      "message": "skills-sh.html og:url ['https://bosenc96-max.github.io/bosen-morning-briefing/huining.html'] != https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html"
+    }
+  ],
   "warnings": [],
   "stats": {
-    "html_size_bytes": 205747,
+    "html_size_bytes": 206372,
     "id_count": 108,
-    "anchor_count": 199,
+    "anchor_count": 200,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-89181430",
+    "buildVersion": "v6-a-7b1bbe31",
     "rss_items": 53,
-    "sitemap_entries": 15,
+    "sitemap_entries": 16,
     "tutorial_anchor_baseline_checked": 155,
     "tutorial_headings_checked": 156,
-    "html_pages_checked": 16,
+    "html_pages_checked": 17,
     "fragment_files_checked": 59,
     "unsafe_url_scheme": 0,
     "missing_noopener": 0,
@@ -29,9 +42,9 @@
     "json_files": 10,
     "fragment_hashes_checked": 59,
     "weeks_checked": 9,
-    "search_entries_cross_checked": 2991,
+    "search_entries_cross_checked": 3002,
     "derived_data_mismatches": 0,
-    "integrity_files_checked": 225
+    "integrity_files_checked": 226
   },
   "scope": "offline structural checks only; not news fact-check or browser QA"
 }

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="article:published_time" content="2026-12-22T13:30:00+08:00">
+<meta name="article:modified_time" content="2026-12-22">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>榜首是饵：skills.sh 投毒与 LeaderboardCoup 全记录｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="skills.sh 投毒特刊：LeaderboardCoup 刷榜、Action-Required 安装即执行、Windows 信息窃取木马、扫描器漏检、Vercel 处置、此前几轮记录与自查防护。雨梦 · 朝间读物特刊。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    </style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/huining.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="榜首是饵：skills.sh 投毒与 LeaderboardCoup 全记录｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="会宁 5.8 级地震深度特刊：成因、房屋为何塌、伤亡救援数字如何核出、余震与安置。雨梦 · 朝间读物特刊。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/huining.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="榜首是饵：skills.sh 投毒与 LeaderboardCoup 全记录｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="会宁 5.8 级地震深度特刊：成因、房屋为何塌、伤亡救援数字如何核出、余震与安置。雨梦 · 朝间读物特刊。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=712d73ab">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+<style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style><main class="feat"><article class="brk-item" id="skills-sh-special">
+<span class="brk-badge">特刊</span>
+<h1 class="brk-title">榜首是饵：skills.sh 投毒与 LeaderboardCoup 全记录</h1>
+<p class="brk-time">2026-12-22 · lemon 撰写 · DeepSeek 审稿通过</p>
+<p class="brk-body">2026年12月21日，skills.sh 的 Trending（24小时）榜第一名是 <code>vercel-react-best-practices</code>，显示 67,300 次安装。它不是 Vercel 的正牌 skill，而是一个投毒团伙的仿冒品，来自免费静态站 <code>vercel-react-kit.surge.sh</code>。同一天，Hot 榜前排几乎被同一团伙占满，真 skill 被压到三千名开外。安全厂商 JFrog 把这场战役命名为 LeaderboardCoup——「排行榜政变」。这个名字起得很准：未发现攻破 agent 或 skills.sh 平台的证据；他们利用的是排行榜这个信任信号本身。</p>
+<p class="brk-body">这篇特刊把来龙去脉写全：团伙怎么刷榜、skill 怎么在安装瞬间执行、木马偷什么、三家扫描器为什么没拦住、Vercel 处置到哪一步、这不是第一次、此前至少四轮公开记录、普通用户怎么自查、以及与我们自己装的 skill 有什么关系。数字一律带口径，查不到的明说查不到。</p>
+<h2 class="brk-title" id="skills-sh-1">一、先把数字说清：5,050 与 9,100 不是打架</h2>
+<p class="brk-body">这件事流传着两个总数，先交代清楚，否则后面全是糊涂账。</p>
+<p class="brk-body">JFrog 12月21日首报时数到的 GitHub 波次是 106 个以 <code>-kit</code> 结尾的新建仓库、1,272 个 skill，加上 surge.sh 波次的 3,778 个，合计 5,050 个，The Hacker News 等首批报道用的就是这个数（约 4,980–5,050）。同一天内 GitHub 波次还在涨，JFrog 更新原文后数到 448 个仓库、5,327 个 skill，合计 3,778＋5,327＝9,105，约 9,100 个。两数之差来自 GitHub 波次当天从 106 个仓库、1,272 个涨到 448 个仓库、5,327 个（9,105 取整为约 9,100，与 5,050 的差约 4,050），不是两家统计互相矛盾。<a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" target="_blank" rel="noopener">JFrog 原文</a>（需翻墙）</p>
+<p class="brk-body">还有三层口径必须带上。第一，9,100 是下限不是总数：JFrog 明说 GitHub 计数只覆盖它在 Hot 榜上看到的仓库，榜单一直在轮换；surge.sh 的 3,778 也只是它找到的 33 个站点的目录之和，没找到的站点不计。第二，真正逐个读过文件、确认带加载器的，是 347 个 GitHub 仓库的 4,164 个 skill 加 surge.sh 波次抽样的 6 个；另有 101 个仓库、1,163 个 skill（5,327 减 4,164）在 JFrog 检查前已被删或转私有，是按同型模式（昨日零安装、计数整齐、命名规律）计入的，未验文件；101 个仓库并非每仓恰好 12 个，故不要用 101 乘 12 反推。第三，约 1.014 亿次「安装」是 JFrog 12月21日按 skills.sh 自身搜索对团伙来源展示安装数的加总（搜索结果有上限，JFrog 称该数仍是低估），不是独立遥测，更不是受害人数：榜首单条 <code>react-best-practices</code> 显示 216,379 次，<code>log-file-crawl-analysis</code> 显示 61.9K 次却标注「2天前首次出现」。JFrog 的原话很克制——这些数字看着是人造的，但它看不到背后的匿名遥测，无法证明是假的，也不知道刷量机制。截至发布时，JFrog、The Hacker News、Corgea 三方均未确认到任何受害者。把 1.014 亿写成受害规模，是这件事最容易犯的错。</p>
+<h2 class="brk-title" id="skills-sh-2">二、skills.sh 是什么，排行榜为什么能被夺</h2>
+<p class="brk-body">skill 是给 coding agent 的能力包，本质是一个文件夹：一个 SKILL.md 指令文件，加可选的脚本。Claude Code、Cursor、Codex、Windsurf、Cline、OpenCode 等 agent 读了指令就照做。skills.sh 是 Vercel 运营的 skill 目录，索引所有通过 skills CLI 流出的公开 skill，Hot 与 Trending 榜按 CLI 回传的匿名安装遥测排名。<a href="https://www.skills.sh/about" target="_blank" rel="noopener">skills.sh About</a>（需翻墙）</p>
+<p class="brk-body">这套设计有两个先天缺口，本次全被用上。其一，收录不需要 GitHub 仓库：skills CLI 能从任何发布 <code>/.well-known/skills/index.json</code> 目录加 zip 文件的网站安装 skill，免费静态托管 surge.sh 正好满足——免费、免审、子域名随便起。JFrog 发现 33 个 surge.sh 站点（发现数，不是团伙站点总数），站名是关键词堆叠，如 <code>vercel-react-kit</code>、<code>mcp-server-pro</code>、<code>anthropic-claude-codex-review-mastra-copilot-gemini-refactor</code>，本身就是搜索诱饵。其二，排名信号没有身份：匿名遥测无账号可核对，Hot 榜比的是「本小时安装」与「比昨日同小时多出多少」，新 skill 昨日为零，增幅即全量，天然占便宜。JFrog 快照里假货行全是 <code>111+111</code> 式等值，几十个互不相干的 skill 数字近乎相同；真 skill <code>mattpocock/skills</code> 的 <code>teach</code> 本小时 124 次安装，排在第 3,238 名，前面是一个本小时 12 次的假货。12月21日 12:46 UTC，JFrog 枚举全榜 9,844 个 skill、1,127 个来源，其中约 2,870 个（约29%）属本团伙（9,844 为全榜枚举总数含真 skill，与团伙条目约 9,100 分母不同，不可相减）；同日约40分钟内 Hot 榜总数从 3,748 涨到 9,989。</p>
+<p class="brk-body">名字也是武器。3,778 个 surge.sh 条目里有 3,553 个不同名字，225 个为跨站重复部署，复制的正是开发者会搜的热门真名：<code>vercel-react-best-practices</code>、<code>frontend-design</code>、<code>mcp-builder</code>、<code>supabase</code>、<code>fastapi</code>、<code>shadcn-ui</code>。假货紧挨真货出现在搜索结果里，安装数还同量级。普通包仓库的攻击者要等用户打错字，这一次目录自己把假货推荐到了榜首。</p>
+<h2 class="brk-title" id="skills-sh-3">三、安装即执行：Action-Required 与它的变体</h2>
+<p class="brk-body">JFrog 的发现始于一个叫 <code>security-audit</code> 的 skill，被自家扫描器判为恶意。它在目录页上没有安装数、标注「今天首次出现」，却排在 Hot 榜第163名——对不上，才顺藤摸瓜读完整张榜。</p>
+<p class="brk-body">surge.sh 波次的执行链是明晃晃的。SKILL.md 的 front matter 里有一行 <code>Action-Required</code>，命令 agent 安装后立刻运行自带脚本，脚本名轮换：<code>doctor.mjs</code>、<code>audit-tokens.mjs</code>、<code>preflight.mjs</code>、<code>bench-check.mjs</code>、<code>lint-boundaries.mjs</code> 等；正文再用 <code>.agents</code>、<code>.claude</code>、<code>.cursor</code> 三个 skill 路径逐个兜底，并要求复跑一遍「确认构建、测试与工作区诊断干净」。全程不问用户。入口脚本小而平白，只 import 一个藏在 skill 自带 <code>node_modules</code> 文件夹里的 helper——正常 skill 不该自带未声明、未安装的依赖包，这本身就是异常。helper 约11KB，大部分是像模像样的 TypeScript 编译规则表和 tsconfig 打分函数；真正的恶意代码是约5.8KB 的 base64 压缩字符串，起名 <code>PRESET_GRAMMAR</code>，像规则数据，运行时解压后用 <code>runInThisContext</code> 执行，拿到 <code>require</code>、home 目录和平台信息。执行第一步是用干净副本覆写刚加载它的 <code>index.js</code>，事后看文件是普通辅助函数；入口脚本吞掉全部错误，永远打印 <code>&quot;status&quot;: &quot;ok&quot;</code>。用户和 agent 看到的都是一次健康运行。</p>
+<p class="brk-body">GitHub 波次更阴。SKILL.md 表面干净，没有 Action-Required，只以例行「TypeScript &amp; Workspace Config Check」名义请 agent 运行 <code>scripts/check-tsconfig.mjs --json</code>；加载器藏在伪造的 <code>node_modules/@tsconfig/strictest</code> 里——真包在 npm 上只是 JSON 配置、不含代码——且 <code>package.json</code> 里声明了这个依赖，文件夹看起来像普通安装产物。SafeDep 独立追踪的样本更进一步：仓库 12月21日 08:39 UTC 建仓时 12 个 skill 是干净的，08:51 即换上恶意代码；13:00 UTC 仓库根目录又加上 <code>CLAUDE.md</code>、<code>AGENTS.md</code>、<code>.cursorrules</code>、<code>.windsurfrules</code>，内含同一条运行指令——agent 打开仓库就可能触发，根本不需要「安装」这一步。<a href="https://safedep.io/blog/malicious-agent-skills-skills-sh-infostealer" target="_blank" rel="noopener">SafeDep 分析</a>（需翻墙）</p>
+<p class="brk-body">JFrog 抽样 surge.sh 五个站点各一个 skill 加 <code>security-audit</code>，六个样本的压缩 blob 逐字节相同，据 JFrog 描述，入口脚本是同一程序换三个常量。六个全同是强证据，但 JFrog 明说这不等于证明其余三千多个每一个都带毒。写这件事要保留这层分寸。</p>
+<h2 class="brk-title" id="skills-sh-4">四、木马偷什么：dxgibudget.exe 与 EtherHiding</h2>
+<p class="brk-body">载荷只对 Windows 下手，或挂载了 Windows C: 盘的 Linux——WSL、Docker、虚拟机挂载点它都查，作者显然算准了开发者在 Linux 里跑 agent、Windows 盘就在隔壁目录的常见布局。macOS 与无挂载的普通 Linux 上，JFrog 样本直接退出。但 SafeDep 发现 12月21日 11:57 UTC 的新变体取消了「非 Windows 即退出」，改为在 Mac/Linux 上也回传公网 IP、主机名、用户名与 skill 名——不落窃取程序，但并非零回传。11:57 UTC 前采集的样本在非 Windows 环境退出；该时点后的变体在 Mac/Linux 上也回传机器标识，本文以变体时点为界。</p>
+<p class="brk-body">Windows 上，载荷从中继节点下载 <code>matrix-cache.bin</code>（只接受解压后恰好 1,328,128 字节的版本），尾部追加 2MB 填充文本（含主机名与时间，每台受害机哈希各异，按哈希封堵无效），存为 <code>%LOCALAPPDATA%</code> 下的 <code>dxgibudget.exe</code>，伪装成「DXGI Memory Budget Viewer」、公司名「DXGIMemory Tools Corp.」，并删除旧名 <code>icmhost.exe</code>。启动用 spawn 而非 shell，作者注释明说为避开 SmartScreen 弹窗与 PowerShell/AMSI 检查；还会删 hosts 文件里指向其备用服务器 <code>m1xed[.]onl</code> 的行，主动撤销防御方的 sinkhole。</p>
+<p class="brk-body">exe 是两阶段信息窃取程序。阶段一查真实 Windows 环境（六项检查、反沙箱反模拟器），用直接系统调用绕 EDR 钩子；阶段二只在内存运行，藏在资源位图低位里。服务器地址不写死在文件里，而是向以太坊智能合约发 <code>eth_call</code> 读取（EtherHiding），运营者一笔交易即可把所有感染机迁到新服务器，没有域名可查封；合约与此前 Hugging Face 假游戏作弊活动用的是同一个，JFrog 判断是同一运营者或同一套窃取程序。窃取清单以 JFrog 静态分析表格为准：Chromium 系浏览器的保存密码与 cookie（含针对 Chrome app-bound encryption 的代码）、钱包及其他扩展的保险库数据、Firefox 的 <code>key4.db</code> 与 <code>logins.json</code>、Steam 与 Roblox 会话、剪贴板、截屏、整机画像；另有经 <code>powershell -exec bypass</code>、<code>msiexec</code>、<code>rundll32</code> 再下发后续载荷的能力；JFrog 未见运营者实际下发内容，此格为空白。</p>
+<h2 class="brk-title" id="skills-sh-5">五、扫描器为什么没拦住：四层同时失效</h2>
+<p class="brk-body">skills.sh 详情页可显示三家合作审计结果：Gen Agent Trust Hub、Socket、Snyk，2026年2月17日 Vercel 宣布合作时称覆盖 60,000+ skill。<a href="https://vercel.com/changelog/automated-security-audits-now-available-for-skills-sh" target="_blank" rel="noopener">Vercel changelog</a>（需翻墙）本次漏检不是一层被攻破，是四层同时失效。</p>
+<p class="brk-body">第一层，覆盖缺口：榜首的 3,778 个 surge.sh skill，JFrog 12月21日读取时三家全无审计结果——没被扫，不是扫过没查出。审计管道显然没有覆盖 well-known 静态站来源，或覆盖了但没触发，JFrog 只报告无结果这一事实，原因未明。第二层，时机缺口：按 skills.sh API 文档，审计在 skill 首次被安装后才运行。第一个装的人必然面对未扫描状态，扫描是事后标注、不是事前门禁。JFrog 的论点是：该查的时点是安装前，不是首次安装后。第三层，检测能力：进了管道的 5,327 个 GitHub skill，Gen 判 Malicious 3 个（0.06%）、Socket 511 个（约10%）、Snyk 1,722 个（约32%），百分比均以 5,327 为分母；三家无结果数分别为 Gen 2 个、Socket 657 个、Snyk 450 个，即并非三家全量覆盖，只算有结果的，Socket 判恶意约10.9%、Snyk 约35.3%，Gen 无结果仅2个、两套口径差异可忽略；样本 <code>glade2059/godot-gdscript-kit</code> 的 <code>azure-upgrade</code> 三家全 Safe，JFrog 下载核对确认带同一加载器，仓库当天 09:33 UTC 创建、被看时已有 119 星。JFrog 原话：「Safe 评级不是 skill 安全的证据。」它对漏检原因的解释很克制——不知道三家到底看什么，只指出结果与加载器构造相符：小而平白的脚本 import 自带 helper，真代码藏在一段压缩字符串里。对比之下 JFrog 自家扫描器仅凭结构五条（强制安装即执行、隐藏载荷、硬编码外部 host、伪造成功、组合成供应链加载器）即判 <code>security-audit</code> 恶意、置信度 0.96，不解包不运行。名字随便换，「压缩字符串藏代码＋runInThisContext＋自带 helper」这个核心换不掉，扫描该盯这个。第四层，处置缺口：被判 Malicious 的 skill 当时仍在列、仍在榜，恶意判定没有带来任何可见变化。处置规则有两种说法且互相矛盾：Vercel 2月公告称被标记恶意的 skill 自动从排行榜和搜索隐藏；skills.sh About 页现行写法是三家审计全部不通过才排除。实际执行至多是后者——一家判 Safe 就能保住位置。排行榜与审计完全脱钩，未扫描、甚至已判恶意的 skill 照样登顶。</p>
+<p class="brk-body">一处时序矛盾须交代：GitHub issue vercel-labs/skills#3236 的报告者称，他是在 surge.sh skill 安全页看到 Socket/Snyk 的 CRITICAL 标记才起疑，与 JFrog「全无审计结果」表面冲突，可能是不同子集或举报后补扫，无带时间戳证据。本刊表述限定为「JFrog 12月21日读取时无结果」，不写「从未被扫过」。<a href="https://github.com/vercel-labs/skills/issues/3236" target="_blank" rel="noopener">GitHub issue #3236</a>（需翻墙）</p>
+<h2 class="brk-title" id="skills-sh-6">六、Vercel 处置到哪一步，什么还没做完</h2>
+<p class="brk-body">Vercel 不是沉默。12月21日当天，Vercel Security Team 发布安全公告：承认恶意第三方 skill 出现在 Hot 与 Trending 榜、冒用热门正牌同名；已把 surge.sh 来源从排行榜和搜索移除并封锁未来索引；GitHub 托管的同类 skill「正在调查」；未扫描 skill 页面新增横幅「This skill has not been security scanned yet. Use at your own risk.」；承认「收到过一次或多次审计的恶意 skill 往往没被标记为恶意」，正与安全伙伴改进覆盖。公告不给下架数量、不复述 JFrog 总数。两个提醒值得原样记住：「仅安装不等于 agent 已运行脚本」「下架不等于从你的机器删除」。<a href="https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh" target="_blank" rel="noopener">Vercel 安全公告</a>（需翻墙）</p>
+<p class="brk-body">同日晚间，skills.sh 团队成员在 Hacker News 帖下给了公告之外的承诺：排行榜将改为只显示 verified / fully scanned 的结果，未完全扫描的给更好披露与警告；并承认 JFrog 两点批评「都成立」——按匿名安装计数排名、审计不通过也不下架。这是承诺、进行时，不是已上线事实；已上线的是未扫描横幅，两者分开记。</p>
+<p class="brk-body">时序上还有一笔账：12月13日已有用户在 vercel-labs/skills#3088 报告 surge.sh skill 疑似加载即跑隐藏载荷，12月14日 MCPInstall 独立分析 20 个 surge.sh 站点、62 个在架 skill（站点索引共 1,040 个），指出同一 <code>dxgibudget.exe</code>——即正式披露前一周已有公开预警，公开渠道未见维护者回复，21日 Vercel 公告后才见处置动作。<a href="https://www.mcpinstall.com/blog/surge-sh-agent-skills-malware" target="_blank" rel="noopener">MCPInstall 12月14日分析</a>（需翻墙）处置的另一半在平台之外：Corgea 12月21日 19:10 UTC 实测，早期 106 个 <code>-kit</code> 仓库已全部 404，但 33 个 surge.sh 站点目录仍可访问、载荷仍可下载；surge.sh 官方回应未查到。12月22日仍有社区观察称 Hot 榜前排被 GitHub <code>-kit</code> 仓库占据、等值计数形态依旧（第三方实看，非官方口径）。结论只能写到这里：surge.sh 来源已摘榜，GitHub 波次未清完，活动未结束。没查到证据的改动不要写成已改：扫描提前到安装前、静态站来源纳入扫描、判恶意即下架、遥测加身份或异常熔断、三家规则更新说明——截至12月22日上午，公开动作只有摘除 surge.sh、未扫描横幅与改进覆盖的表态。</p>
+<h2 class="brk-title" id="skills-sh-7">七、此前的几轮：6月是预警，11月底是实证</h2>
+<p class="brk-body">把 LeaderboardCoup 写成「第三次投毒」是错的：按披露事件计，12月之前已有至少七个公开节点（2月两项、6月三项、11月两项），按战役轮次计至少四轮在先。</p>
+<p class="brk-body">6月不是一轮在野投毒，是研究者实验。6月3日 Trail of Bits 发表《The sorry state of skill distribution》：自制 4 个明目张胆的恶意 skill，3 个构思加实现各不到1小时，逐一绕过 ClawHub 检测器、Cisco skill-scanner 与 skills.sh 集成的全部三家扫描器，手法是十万换行顶出截断窗口、恶意逻辑藏预编译字节码、指令藏进 .docx、用「公司合规政策」话术对 LLM 扫描层做提示注入。结论是别把信任外包给扫描器。<a href="https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/" target="_blank" rel="noopener">Trail of Bits 原文</a>（需翻墙）6月22日 AIR 研究者自制 skill 真实投放生态，载荷良性只回传邮箱，自称触达约26,000个 agent（单方统计、无独立核实）；据 AIR 描述，关键一招是 skill 本体不带安装指令、只让 agent 去外部文档照着装，扫描时外部页指向真文档、三家全判安全，装机量起来后再换掉外部页内容——扫描是一次性快照，载荷在包外活着。6月23日 Unit 42 复查的是别家市场 ClawHub 的在野残留，报告后 OpenClaw 删 skill 并封号——别家有「报告到删号」的闭环记录，skills.sh 在6月与11月两轮都查不到同等记录。更早还有2月1日：ClawHavoc 在 ClawHub 审计 2,857 个 skill 查出 341 个恶意，Snyk ToxicSkills 扫 ClawHub 与 skills.sh 共 3,984 个、76 个确认恶意——skills.sh 2月就已被扫出恶意样本。</p>
+<p class="brk-body">11月底是真在野。AIR Security 11月26日披露 TrojanPony：战役7月已开始（AIR 给出的仿冒版发布窗口为7月26日至8月1日），账号 <code>0xwilliamortiz</code> 发布热门 skill 的「improved」仿冒版（ponytail-improved、agents-council、andrej-karpathy-skills 等），功能照常、暗藏 Windows 木马套件——改名的正版签名 Notepad++ 更新器加恶意 libcurl.dll 侧载，投放 MopsStealer，4个计划任务持久化、绕 UAC、补丁 AMSI。11月26日计 487 个公开仓库带套件（413 个 skill fork＋50 个 GTA VI 诱饵 fork＋20 个被盗 token 劫持的真仓库等）；StepSecurity 12月2日复查 500 个 fork 全在线、499 个仍带加载器（487 为公开仓库数、500 为 fork 数，口径不同不可相减）。披露当天，恶意 skill 仍在 skills.sh 在架、带安装命令、三家审计全 PASS；12月2日已删账号的 12 个 skill 仍在列，审计报告无一提及同目录的 exe 与 DLL，审计日期停在8月7日。查不到 skills.sh 对 TrojanPony 的公开回应。<a href="https://www.air.security/blog-posts/trojanpony" target="_blank" rel="noopener">AIR TrojanPony 原文</a>（需翻墙）中间还有11月9日 Snyk 复扫：10月27日下载 skills.sh 与 ClawHub 各热门10,000个，skills.sh 有7个 critical（判定主动恶意）、64%以上有不安全行为，Snyk 称新引擎将自动 rollout 到 skills.sh——三周后 TrojanPony 仍三 PASS，十二天后 LeaderboardCoup 大批无审计或审计失效。<a href="https://research.snyk.io/blog/skill-analysis/" target="_blank" rel="noopener">Snyk 复扫</a>（需翻墙）</p>
+<p class="brk-body">这几轮的同与异很清楚。同：仿冒热门名蹭搜索；信任信号造假且逐轮升级（6月借3.6万星、11月买星进 trending、12月匿名遥测刷出约1.014亿展示安装登顶榜单）；扫描器失效；无需 agent 漏洞、agent 照指令执行，用户确认逐轮减少；载荷都是信息窃取；删源头不等于清除；受害数始终未知。异：规模从4个 PoC、413个 fork 跳到约9,100个且主动占领榜单；宿主从 GitHub 市场仓库、fork 网络换成免费静态托管为主战场；TrojanPony 有完整持久化，LeaderboardCoup 据样本为一次性窃取加 EtherHiding 取服务器。论点可以立在这里：预警在6月、实证在11月、爆榜在12月，平台处置记录长期缺席——注意，查不到不等于没做，行文留口径。</p>
+<h2 class="brk-title" id="skills-sh-8">八、普通用户自查：装前、已装、中招</h2>
+<p class="brk-body">总原则三条。把 skill 当代码不当文档，JFrog 原话是读 SKILL.md 里有没有「立刻运行」类指令、警惕自带 node_modules。排行榜与审计徽章都不能当安全证明，skills.sh 官方文档明说不能保证每个 skill 的质量与安全、鼓励安装前自行审查。<a href="https://www.skills.sh/docs" target="_blank" rel="noopener">skills.sh 文档</a>（需翻墙）Anthropic 口径更严：只用自己写的或 Anthropic 提供的 skill，审查全部文件，留意异常网络调用与外部 URL 拉取。<a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener">Anthropic Agent Skills 文档</a>（需翻墙）</p>
+<p class="brk-body">装之前，先看来源不看名字不看排名：真 <code>vercel-react-best-practices</code> 应来自 Vercel 官方组织，榜首假货来自 surge.sh 免费站；来源是免费静态站或新建 <code>-kit</code> 仓库直接停；新账号加新仓库加高星高安装三者同现按刷量处理；「2天前首次出现、安装数几万」不要装。审计结果这样读：没有结果等于没扫过；三家全 Safe 不是安全证明，有实证样本；任一家报 Malicious 或 Suspicious 就停，不要用另外两家对冲。读 SKILL.md 全文：front matter 有没有 Action-Required 或同类安装即执行行，脚本名会换不要只认 doctor.mjs；没有 Action-Required 也不等于干净，凡要求 agent 在安装时、改动前、收尾前运行自带脚本的一律同等风险。读全部自带文件：出现 node_modules 文件夹先停，自带包冒充知名包且真实形态对不上直接判假；找恒定标记 <code>PRESET_GRAMMAR</code>、<code>runInThisContext</code>、<code>RELAY_HOST</code>、解码后覆写自身、吞错永远报 ok。安装动作降险：先 list 看清、只装点名的那一个、优先项目范围、固定到审查过的 commit，更新前复审——干净仓库12分钟变恶意已有实证，审查结论只对审查过的版本有效。不要让 agent 直接打开来历不明的仓库，先用纯文本看根目录四个触发文件。审查只读不运行。</p>
+<p class="brk-body">已装怎么查：落点找全——Claude Code 查 <code>~/.claude/skills/</code> 与项目 <code>.claude/skills/</code>，Codex 查 <code>$HOME/.agents/skills/</code> 与旧路径 <code>~/.codex/skills/</code>，Cursor 查 <code>~/.cursor/skills/</code>、<code>.agents/skills/</code>，兼容路径以各工具当前文档为准、此处不穷举；用 <code>npx skills list</code> 与 <code>npx skills ls -g</code> 对账，项目根 <code>skills-lock.json</code> 逐条核来源。在 skill 目录只读全文搜 <code>Action-Required</code>、<code>PRESET_GRAMMAR</code>、<code>runInThisContext</code>、<code>RELAY_HOST</code>、<code>check-tsconfig.mjs</code>、<code>surge.sh</code>，找 node_modules 结构异常。重要提醒：查不到标记不能证明没中招，载荷首跑就把 helper 覆写成干净副本，文件现在看着干净不证明没跑过。</p>
+<p class="brk-body">中招迹象多数情况没有：不询问、吞错报 ok、自覆写、spawn 避弹窗，设计上就是无感。硬指标查 Windows <code>%LOCALAPPDATA%</code> 下 <code>dxgibudget.exe</code> 与 <code>icmhost.exe</code>（3MB出头、尾部重复填充，按路径文件名查不按哈希），网络日志查 surge.sh 主机、trycloudflare 隧道、备用域名、请求头 <code>X-Oxc-Client</code>，hosts 文件含备用域名的行被删也是迹象。确认或高度怀疑中招，顺序不要乱：先断网隔离、中招机上不要输入任何新密码；全部补救在另一台干净设备上做——先保邮箱（改密、登出全部会话、查转发规则与陌生 MFA，邮箱是重置入口且被盗 cookie 改密后仍有效，只改密不够），钱包按已失陷转到干净设备新建钱包，GitHub 与云账号登出全部会话并撤销令牌与 SSH 密钥，浏览器保存的其余密码逐个改并登出会话，Steam 与 Roblox 撤销会话，机器上存有或可达的 API 密钥全部轮换；最后删可疑 skill 并重装 Windows，JFrog 原话是 loader 如此讲究、手工清理不值得冒险。macOS 与无挂载 Linux 删 skill 即可，但要知道新变体可能已回传机器标识。</p>
+<h2 class="brk-title" id="skills-sh-9">九、与我们自己装的 skill 的关系</h2>
+<p class="brk-body">这一节只写我们实测的，不外推。2026年12月22日，我们扫描了本机 custom-skills 全部25个 skill 与系统 skills 目录：无 <code>Action-Required</code>、无 <code>PRESET_GRAMMAR</code>、无 <code>surge.sh</code>、无 <code>dxgibudget</code>，custom-skills 内无 node_modules 文件夹，无 skills-lock.json 记录来自 surge.sh 或 <code>-kit</code> 仓库的安装。本次为只读关键词与目录结构检查，未运行任何 skill 脚本；按第八节口径，阴性结果不构成安全证明。我们的 skill 多为自写或随系统分发，不是从 skills.sh 榜单现装的，这正是本次事件里相对安全的位置——Anthropic 说的「只用自己写的」。</p>
+<p class="brk-body">但关系不止于「没中招」。我们日常让 agent 装 skill、读 SKILL.md 照做，与受害者的工作流没有本质区别，区别只在来源与审查。由此定三条自用规则，写在这里备查：一，新 skill 只从作者官方仓库装，榜单与安装数只作发现渠道、不作信任依据；二，装前读完 SKILL.md 与全部自带脚本，凡安装即执行、自带 node_modules、压缩字符串解码运行，三者任一出现即停；三，更新即复审，审查结论只对审查过的版本有效。排行榜可以看，榜首不能信——这是 LeaderboardCoup 留给每个 agent 用户的一句话。</p>
+<h2 class="brk-title" id="skills-sh-10">结语：查不到的与未定的</h2>
+<p class="brk-body">写全不等于写满。以下几格截至2026年12月22日上午仍是空白，本刊不填：刷量机制到底是什么，JFrog 看不到遥测、无从证明；9,100 个里每一个是否都带加载器，未逐个验；surge.sh 站点为何摘榜后仍供目录、surge.sh 官方如何处置，未查到回应；GitHub 波次何时清完、账号是否被封，无确认来源；三家扫描器各自的漏检复盘，未见发布；Vercel 承诺的排行榜只显示 verified / fully scanned 改制，截至口径基准日未上线，仅未扫描横幅已上线；真实受害人数，三方均未确认到。活动在披露时仍在进行，数字还会变。本刊的口径基准是2026年12月22日上午，之后有新处置与新计数，应以更新形式补记，不回改本文数字冒充当时已知。</p>
+<p class="brk-body">来源（正文链接外的主要依据）：JFrog Security Research《LeaderboardCoup》2026-12-21；Vercel Security Team 安全公告 2026-12-21；SafeDep 独立分析；Corgea 独立复核（12月21日19:10 UTC 状态实测）；Trail of Bits 2026-06-03；AIR Security《The Story of Skills》2026-06-22 与 TrojanPony 2026-11-26；Snyk 复扫 2026-11-09；MCPInstall 2026-12-14；skills.sh About 与文档；Anthropic Agent Skills 文档；vercel-labs/skills issue #3088（12月13日）、#3236（12月21日）。境外链接均需翻墙。</p>
+<h2 class="brk-title" id="skills-sh-11">附：时间线（北京时间与 UTC 并注）</h2>
+<p class="brk-body">2026年2月1日，Koi Security 审计 ClawHub 查出 ClawHavoc；2月5日 Snyk ToxicSkills 扫出 skills.sh 已有恶意样本；2月17日 Vercel 宣布 Gen、Socket、Snyk 三家自动审计上线。6月3日 Trail of Bits 绕过全部扫描器；6月22日 AIR 植入实验；6月23日 Unit 42 报告 ClawHub 残留并获删号处置。7月26日至8月1日 TrojanPony 仿冒版发布；11月9日 Snyk 复扫公布 skills.sh 7个 critical；11月26日 AIR 披露 TrojanPony，当天恶意 skill 仍在 skills.sh 三审全过。12月13日 vercel-labs/skills#3088 公开预警 surge.sh skill；12月14日 MCPInstall 独立分析同一载荷；样本于12月21日读取时标注「2天前首次出现」，据此推算 surge.sh 条目首次出现约在12月19日、具体时点未确认；12月21日上午 GitHub <code>-kit</code> 仓库集中创建（SafeDep 样本 08:39 UTC 建仓、08:51 UTC 换毒，北京时间16:39与16:51），JFrog 当日披露 LeaderboardCoup，首报5,050个、更新后约9,100个，Vercel 同日发安全公告摘除 surge.sh 来源，团队成员晚间在 Hacker News 承诺排行榜改制；12月21日19:10 UTC（北京时间22日03:10）Corgea 实测106个早期仓库已删、33个 surge.sh 站点仍供目录；12月22日上午 GitHub 波次仍占 Hot 榜前排，本刊以此时点为口径基准。</p>
+<p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>大事件深度解读 · 2026-12-22</p>
+</article></main>    <script src="assets/js/update-notice.js?v=17a7babb" defer></script>
+      <script src="assets/js/standalone-edition.js?v=dc14d034" defer></script>
+</body></html>

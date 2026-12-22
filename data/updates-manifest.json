@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-89181430",
+  "buildVersion": "v6-a-7b1bbe31",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "special-skills-sh-v1",
+      "type": "special",
+      "title": "榜首是饵：skills.sh 投毒与 LeaderboardCoup 全记录",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/skills-sh.html",
+      "publishedAt": "2026-12-22T13:30:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-harbin-pork-v1",
       "type": "special",

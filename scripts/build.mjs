@@ -1100,7 +1100,7 @@ function deriveUpdatesManifest() {
            controlled boundary; a new special page must sync it in
            update-notice.js + site_quality.py or the build fails here. */
         if (type === 'special' &&
-            !['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html'].includes(href)) {
+            !['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html'].includes(href)) {
           fail(`updates-manifest：特刊页 ${href} 不在白名单内，新增特刊须同步 assets/js/update-notice.js 与 scripts/site_quality.py 两处白名单`);
         }
         // R2-O311: tutorial href shape, same calibre as
@@ -1617,7 +1617,7 @@ function main() {
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
     'data/audio-manifest.json',
   ].map(canonicalBusinessJson);
-  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html',
+  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html',
     'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
@@ -1957,6 +1957,39 @@ function main() {
     tutorialEntryCount += pageEntries;
     console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
   }
+  // ---- 2f. 搜索补齐 (e)：skills.sh 投毒特刊页（2026-12-22 上线）。
+  // 与京阿尼同法：按带 id 的 h2 切分，复用 tutorial 类型与 moduleId 跳转。
+  {
+    const file = 'skills-sh.html';
+    const label = '特刊 · skills.sh投毒';
+    const pageHtml = readUtf8(file);
+    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
+    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
+    const h2Re = /<h2\b[^>]*>/gi;
+    const h2s = [];
+    let hm;
+    while ((hm = h2Re.exec(mainHtml)) !== null) {
+      const hid = matchIdAttr(hm[0]);
+      if (hid) h2s.push({ id: hid, start: hm.index });
+    }
+    let pageEntries = 0;
+    for (let i = 0; i < h2s.length; i++) {
+      const chunkHtml = mainHtml.slice(h2s[i].start, i + 1 < h2s.length ? h2s[i + 1].start : mainHtml.length);
+      const text = stripHtmlToText(chunkHtml);
+      if (!text) continue;
+      const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+      searchEntries.push({
+        type: 'tutorial', moduleId: file,
+        date: label, anchorId: h2s[i].id,
+        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
+        text: 'skills.sh投毒特刊 LeaderboardCoup ' + text,
+      });
+      pageEntries++;
+    }
+    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
+    tutorialEntryCount += pageEntries;
+    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
+  }
   // 搜索索引瘦身：正文 text 每条截断至 1500 字（按 Unicode 码点计，
   // 与 site_quality.py 的 [:1500] 同口径），标题与锚点/跳转字段
   // （title/anchorId/viewId/moduleId 等）原样保留。全文索引曾达
@@ -2191,7 +2224,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2208,7 +2241,7 @@ function main() {
     js: sha256(readUtf8('assets/js/standalone-edition.js')).slice(0, 8),
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
-  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','specials.html',
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','specials.html',
       'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
@@ -2447,6 +2480,7 @@ function main() {
     ['huining.html', pageDate('huining.html'), 'weekly', '0.7'],
     ['kyoani.html', pageDate('kyoani.html'), 'weekly', '0.7'],
     ['harbin-pork.html', pageDate('harbin-pork.html'), 'weekly', '0.7'],
+    ['skills-sh.html', pageDate('skills-sh.html'), 'weekly', '0.7'],
     ['tutorial-codex.html', pageDate('tutorial-codex.html'), 'monthly', '0.7'],
     ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
     ['tutorial-muse.html', pageDate('tutorial-muse.html'), 'monthly', '0.7'],
@@ -2525,6 +2559,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'huining.html')) ? ['huining.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'kyoani.html')) ? ['kyoani.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'harbin-pork.html')) ? ['harbin-pork.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'skills-sh.html')) ? ['skills-sh.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-codex.html')) ? ['tutorial-codex.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-muse.html')) ? ['tutorial-muse.html'] : []),
