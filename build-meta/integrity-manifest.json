@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-2fc95a3e",
+  "buildVersion": "v6-a-3366c32b",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 52,
@@ -14,29 +14,29 @@
       "path": "index.html",
       "lines": 1652,
       "bytes": 208941,
-      "md5": "c6050d45a10705ce41a732f48354586b",
-      "sha256": "c0cd5ef92956df5d46cd6b3f585ccd96772fdc9f0855533e9b7d8d6cbbc2ff49"
+      "md5": "fd8901bbb0bdd718b4d321f37e0b42a1",
+      "sha256": "e33f2e5302dfe2b20abdf8fea8855fc0f4ccffb81d1f37f1d47bbfd57588af1f"
     },
     {
       "path": "feed.xml",
       "lines": 374,
       "bytes": 45377,
-      "md5": "b222fb003624fb7ed09bde4e736ad455",
-      "sha256": "24f152d08dc00f75006582b638b6a6363e118b32dc6924e11706a564621cf43d"
+      "md5": "bdf01bf0faa69afeb66a5d6428e1277c",
+      "sha256": "f513e66660f1c40fcf82e7ad54aebab30c4ec5b7474faafc31a539e6b6a262fb"
     },
     {
       "path": "extra-feed.xml",
       "lines": 163,
       "bytes": 16966,
-      "md5": "bce097cd9252d3561755c1aa677d35f0",
-      "sha256": "d3604bd1a99b74c242166cf303461cfd519ca3ecec57f38c1b4697c90bee9bcd"
+      "md5": "2f6455bb7a1cc735bf2f55db0fb683f3",
+      "sha256": "2bf6213828803da3b5418b4e2014319eadba63acf428bb6f3b7ab8962379eb4e"
     },
     {
       "path": "specials-feed.xml",
       "lines": 108,
       "bytes": 7704,
-      "md5": "c6b87aafd59ac11ab15ed2c2c962d534",
-      "sha256": "7c63be20cc668983c08ea6e00814add25f1a7999dfc5ba302a0d3b7199ac68be"
+      "md5": "cd63e649709b30986b1079df49dbf48e",
+      "sha256": "d2818b5582bcce97a4c3d13553205cf099692b0e8ebb2f70b06fc38c03e7696b"
     },
     {
       "path": "sitemap.xml",
@@ -68,10 +68,10 @@
     },
     {
       "path": "assets/css/standalone-edition.css",
-      "lines": 1018,
-      "bytes": 28087,
-      "md5": "e80cb8bfe9da94aac3480140db2d98ef",
-      "sha256": "c79f032d47dd6b35b2bff5794488d94c51d4351d4ac3d27393136796f3fc8a35"
+      "lines": 1023,
+      "bytes": 28335,
+      "md5": "41d601c5a6716095bfbf06169fd21877",
+      "sha256": "24f1e71a6ebc5a04add73facccc60164f0e9b8f9f1455a136247da526743b08c"
     },
     {
       "path": "assets/js/standalone-edition.js",
@@ -245,43 +245,43 @@
       "path": "assets/js/app.js",
       "lines": 8243,
       "bytes": 428129,
-      "md5": "d582e113354b2a919250479000415ce8",
-      "sha256": "ca6a57b770a9a6d79fd264bceed005ce92dddd0671e60665f5786dcd02dfdd84"
+      "md5": "11edbee108e0785bb48e7af5bd3b83e7",
+      "sha256": "2fdfa8d1035aea96000e9fd56b55f98d8410286162ae0882f21b0fd3bbc038e3"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4749,
       "bytes": 260605,
-      "md5": "cbcd72eb5768bb354c658214398c56ca",
-      "sha256": "701cd8189a6c3091186db475da5384db6bfb9551d2c46648854cc133d433d094"
+      "md5": "4a34e830141310da53575ba0585a031f",
+      "sha256": "904e68949bf86266b55f451bc400cee6b808d324717b2ea68e839caf43cfa7a9"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 3126,
       "bytes": 72279,
-      "md5": "21a0af5c896b432677a472dd6ff0042b",
-      "sha256": "6cf71c5e966f94aa698bdf691bec018c4b49981fb90cff855c7eb61490b1f959"
+      "md5": "13fc343776fc2e82a0081b32b6d13e41",
+      "sha256": "6df5260254479b44c4da5a1dc01466c379546b676203b8af48707ffe93dda250"
     },
     {
       "path": "data/search-index.json",
       "lines": 1,
       "bytes": 3813602,
-      "md5": "4af443f936460784dd30fd8bbd4b0a33",
-      "sha256": "ad4e775593ece17cae5a1fef3d81022119f6f5fdce4d6a5414c81d482e2f844b"
+      "md5": "d402da0fe1d2e7b03a7f0a0300a029ec",
+      "sha256": "d4ac33a73aa5735037711e9412fdb325c97117976506a1e4f0e492d7ce6557e8"
     },
     {
       "path": "data/collections.json",
       "lines": 4376,
       "bytes": 177098,
-      "md5": "1931d7e328bf17238ecf885941f4c795",
-      "sha256": "ff4bed533cba442376b4614b280ee7b93f8b9ba0819b1a30ed04dc61f1fde39d"
+      "md5": "be0124c7b2953e353bb5438fe2f7dce5",
+      "sha256": "01afba2d36a25942e83e599ae4e8c6a55f1382f5117b69cae42d0940190b710e"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 298,
       "bytes": 12216,
-      "md5": "9ef333579bb68fcd1d0408e108a7e37d",
-      "sha256": "8adc0332fd5e3559e953bde1bb72556eb1b939c96077672f91329be5305607ed"
+      "md5": "b10380bace0816ab290f15bf49711a80",
+      "sha256": "3a6630923f6f6716ba8cef8e890f4b67d0cd8a9150eba8f2e38c9e5087a16112"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -735,99 +735,99 @@
       "path": "buffett.html",
       "lines": 504,
       "bytes": 83671,
-      "md5": "1aaff74b338ad8438c71477d2668695f",
-      "sha256": "5c665db7db5a257dd75775cd0bc5079985c74887d93443098cc4c5601fe00cc0"
+      "md5": "84e7e7291679f9c6843b74bd344d3948",
+      "sha256": "d1e9c982964bd19b6b56313fc00561e78c20a8171d5105963d38e07e4ee54b6f"
     },
     {
       "path": "maeda.html",
       "lines": 380,
       "bytes": 34915,
-      "md5": "b6a5f1360a6ffebba3b7b6b03085265b",
-      "sha256": "4150670413fc8e87482f5a019ad1ee9db91c1efce679e0b99f67bd8cad0081c8"
+      "md5": "e6753ff389d6e939203c096a031d2201",
+      "sha256": "e79a7cfd591d8fd017a85de668d59bb4813ad4d5e3283cf53263c6a868b53c70"
     },
     {
       "path": "huining.html",
       "lines": 417,
       "bytes": 48141,
-      "md5": "6bb12e74c9077aeb0ba6afb329be13dd",
-      "sha256": "74fa41b4b3a1c92f99ccf141a031dbcfa346424f93ed5d83a45f1b64c5acea7e"
+      "md5": "d28fef476c2d16f84c9602c211d911dc",
+      "sha256": "176061b0823560ecee51ebf6c01acea86b17fa0b8ffbdfd735053b70a84587a9"
     },
     {
       "path": "kyoani.html",
       "lines": 6130,
       "bytes": 4652810,
-      "md5": "21e52d26162e21dba33359e529030042",
-      "sha256": "a49116e2d9701885ea641afea4d346ad27df2b47fd6a1dc5cead57b0959369cd"
+      "md5": "52c3d1ada2bb92a697f6736036d8a813",
+      "sha256": "6afeefad734d760aa9c8cc89980bdb83e52fd1bc0e889ee572c23ed9627e0f17"
     },
     {
       "path": "harbin-pork.html",
       "lines": 479,
       "bytes": 102422,
-      "md5": "74190b21515c2de8741fe8f8902af98a",
-      "sha256": "81f32af08301917f06dde81e061fcaa1f66e31dcc95370b314c257ed5c1d086b"
+      "md5": "a0f6840e70291d1630d003d19a1574df",
+      "sha256": "0690debc3c9cc317321d4ee9ec07639a11b4517116c5ce99faab04ac7d599bba"
     },
     {
       "path": "skills-sh.html",
       "lines": 289,
       "bytes": 49331,
-      "md5": "9c338ac7bda4f914077d2e0c56e6a4ca",
-      "sha256": "3340058912bf87556fafd27842a371af037fc8136c58286d214b7273ddce4a06"
+      "md5": "58cf30e1f6543c4ea02d390c6ed64a0e",
+      "sha256": "90351da36e212134c4c6ca4f28fb9f6ce018cbcd176bb51f87c941638e5f008c"
     },
     {
       "path": "declaude.html",
       "lines": 297,
       "bytes": 58998,
-      "md5": "869bf2d431f9c2f7f5b32564f03f8684",
-      "sha256": "bc8b5c3c780fb9c02319d48db27d1dc0cd5c161ba2b6560b8a3ea558064cdae6"
+      "md5": "2e68924ee588d848f01adcae5abd5888",
+      "sha256": "1a2a92334fbe9d6d0b6b231f48f13283ee8481864db4692ba773b48683488ae3"
     },
     {
       "path": "google-blackfriday.html",
       "lines": 497,
       "bytes": 111135,
-      "md5": "ab149f486e1f66a7a61894c651929061",
-      "sha256": "b8aaef18136b7cd0a7d8b0eba8ca28954b5ec523726377b86270efa28750d9d2"
+      "md5": "14a8e41539bea89c05de45297d2033a3",
+      "sha256": "81ee0c1c9760e46531e7143362ec3396bfdd953f09d7f1ba744732fc11d79889"
     },
     {
       "path": "tutorial-codex.html",
       "lines": 4486,
       "bytes": 870139,
-      "md5": "65dee0b1d92129e70d8e509111f78a86",
-      "sha256": "73c51bd57943e4cd5eb102ce25e9a04e5d0d593dd89b8090e8bfacb4411db7a0"
+      "md5": "6b00edeb198f36976a873fb739e97ee2",
+      "sha256": "1d01d61032308befd1614f7e4c9ae0fbe28b51098e05458abd0a58a2f04942b5"
     },
     {
       "path": "tutorial-google.html",
       "lines": 7418,
       "bytes": 1020005,
-      "md5": "56d68b3452fd0aa15da817aad2b9882d",
-      "sha256": "c32c9b79fd80ddd71bd4249aa980046140053b352f039b5ad35c543006778689"
+      "md5": "e3efc4c76c2bb8bee6823e85fc506144",
+      "sha256": "896000c9a8ca81f125999b739fbcbb12b4988a4327080ad59b52ad74ccc4360c"
     },
     {
       "path": "tutorial-muse.html",
       "lines": 5739,
       "bytes": 1403937,
-      "md5": "1cd6b89628ce909a7898e98ebcc4f52c",
-      "sha256": "9fe28b10978346ae303a8ac66d34de893f6d8ba5bdd0b3fbddf69c5f86890658"
+      "md5": "b0d0b07f10a2cbd7f5caef40124a4832",
+      "sha256": "efe1046dd9efafcfd6ac98371beb7cbbce25b1374c76580136143144363dbf94"
     },
     {
       "path": "tutorial-six-platforms.html",
       "lines": 6419,
       "bytes": 1644443,
-      "md5": "2b50caf554081ad20da271164cac9565",
-      "sha256": "97ea972217c79e5c5217932ce8b4210956526b1fa5263de0e7fe31858f375a4a"
+      "md5": "26ec1396f365f06a739c7bd060c36408",
+      "sha256": "e729fa168e80e36cce06e8ab3a27af11672d5a39c731039f675c4b4189d78da4"
     },
     {
       "path": "tutorial-agent-platform.html",
       "lines": 5938,
       "bytes": 1436473,
-      "md5": "bd5395f6a56daf442890ceab4dd58d31",
-      "sha256": "f9f33bde70a48c26f2a080965a05efe013aea852a5d8896cb5766ef3f160fd36"
+      "md5": "c8496c27122b01ebdcfd4d2d7fbfa05c",
+      "sha256": "077d7ccc293a5939c13f3f332db5c2517fb2acf2829988696006e04133eeb342"
     },
     {
       "path": "tutorial-antigravity.html",
       "lines": 2117,
       "bytes": 476993,
-      "md5": "32e95cbadad130edb65edfbd288ddecc",
-      "sha256": "cb43e37c8b8c8106a43819c6d2d2bf8565fc66d0e8c2fe6ef45f9c51a8c9dcc8"
+      "md5": "99401c62f5daa6c155048b3b211d5875",
+      "sha256": "481e96635bc72ce8b780173e699ca1fcb068bafdedd090f44c5eb71e91e801e8"
     },
     {
       "path": "tests/fixtures/tutorial-anchor-baseline.json",
@@ -882,22 +882,22 @@
       "path": "specials.html",
       "lines": 1705,
       "bytes": 73061,
-      "md5": "48f969c434f646ca0f043e1f0ab0ffcc",
-      "sha256": "8560fcee8453693bc5db6261115a0fbefd35dbfe988d62527929d72429b7412b"
+      "md5": "605233602e424ec04a286acae3310c55",
+      "sha256": "d4f68f93be1858e152a23f8daabc16ae1324c5a586f13d475df2625dff09b244"
     },
     {
       "path": "nvidia.html",
       "lines": 644,
       "bytes": 154215,
-      "md5": "f9478f204922af150e47823bdc0d6f0e",
-      "sha256": "4554b279d4156990866752aa59f3da00d593672ecd008eb2ab8ffe2570a3e975"
+      "md5": "42b27996bd450d695f5d592edd1e5724",
+      "sha256": "9d1f63cd2932f1efb60c4e2ca76bd9c357abce3e7153645fad35e9374167c027"
     },
     {
       "path": "anime-archive.html",
       "lines": 1808,
       "bytes": 84710,
-      "md5": "3d780a42fae60350bdfda74505b8328b",
-      "sha256": "7312dca773cd035c9868f8c2c9970f7d74acd5fcd4c87b00c0f9a9a66afb4de6"
+      "md5": "e2611f4b2611490ec927a0ae400a789f",
+      "sha256": "37d78cec65f3e8409456b5c5ad2eb2ba9c3bc461f103d6f3d0d1b2f35091667e"
     },
     {
       "path": "data/anime-archive.json",
@@ -917,8 +917,8 @@
       "path": "404.html",
       "lines": 53,
       "bytes": 3069,
-      "md5": "769b8288d2f2a0f2f5ba6f28b726f572",
-      "sha256": "e430378cfe8535af372a0dc2e1fc8ac1cdfe4e2434496a6ee8a887e5fe8966ef"
+      "md5": "056749b9e43c3b6c8720f26cd80849c6",
+      "sha256": "67a664a79687dfd5e561ce41d9d6f91b7b2fcf024d30271dcc79d96e7d8d2f50"
     },
     {
       "path": "moments-header.png",

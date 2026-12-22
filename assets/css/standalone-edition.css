@@ -1016,3 +1016,8 @@ html[data-ed-page="nvidia"] .brk-quote {
   .masthead, .ed-sp-subbar, .ed-sp-rail, .ed-sp-toc-pop, .ed-mob-scrim, .ed-mob-catalog, .ed-sp-readbar, .ed-sp-copy-btn, .ed-sp-inline-copy, .ed-sp-density-bar, .ed-tut-check-stat, .ed-sync-panel { display: none !important; }
   body.ed-sp-has-rail { display: block !important; max-width: none !important; padding: 0 !important; }
 }
+
+/* 特刊表格：撑满正文宽，右列不被滚动区截断；窄表不留空截。手机端 min-width 保留横滚 */
+.tbl-wrap { max-width: 100%; }
+.tbl-wrap > table { width: 100%; }
+.brk-item th, .brk-item td { overflow-wrap: break-word; }
