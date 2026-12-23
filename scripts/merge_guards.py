@@ -57,7 +57,8 @@ def must_search(pattern, text, label, flags=0):
     return m
 
 
-def assert_base(root, expect_latest_issue, expect_specials):
+def assert_base(root, expect_latest_issue, expect_specials,
+                allow_latest=None):
     """Assert the pre-merge base: extract-manifest latest issue and
     the specials count text in template + specials page.
 
@@ -70,11 +71,14 @@ def assert_base(root, expect_latest_issue, expect_specials):
                      .read_text(encoding='utf-8'))
     nums = [r['issueNum'] for r in man['issues']]
     latest = max(nums) if nums else None
-    if latest != expect_latest_issue:
+    if latest != expect_latest_issue and latest != allow_latest:
         raise AssertionError(
             f'merge guard [base latest issue]: expected base latest '
-            f'{expect_latest_issue}, found {latest}; wrong or '
-            'already-merged base, stop before writing')
+            f'{expect_latest_issue}'
+            + (f' (or {allow_latest} on an idempotent rerun)'
+               if allow_latest is not None else '')
+            + f', found {latest}; wrong or already-merged base, '
+            'stop before writing')
     needle = f'\u5171 {expect_specials} \u7bc7'
     for rel in ('src/index.template.html', 'specials.html'):
         text = (root / rel).read_text(encoding='utf-8')
@@ -96,6 +100,13 @@ def guard_issue_html(issue_html, issue_no, ttl_assert=None):
             'merge guard [issue numbered title prefix]: numbered '
             'domestic/international prefix found; titles carry no '
             'serial, the template renders the number')
+    bad_href = re.findall(r'href="[^"]*\]\([^"]*"', issue_html)
+    if bad_href:
+        raise AssertionError(
+            'merge guard [issue markdown href residue]: '
+            f'{len(bad_href)} href(s) swallowed markdown link syntax, '
+            f'first: {bad_href[0][:120]}; fix the inline link regex, '
+            'links must not cross CJK punctuation into the next link')
     if _RULE_RESIDUE_RE.search(issue_html):
         raise AssertionError(
             'merge guard [issue markdown rule residue]: rule-residue '

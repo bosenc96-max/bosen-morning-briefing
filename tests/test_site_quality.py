@@ -13,7 +13,7 @@ from site_quality import (inspect, _x_entities, _id_attrs, _x_balanced,
                           _inline_script_external_refs, _ttl_bold_len)
 
 VERSION = 'v6-a-test0001'
-NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' 'kyoani.html' 'harbin-pork.html' 'skills-sh.html' 'declaude.html' */\n"
+NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' 'kyoani.html' 'harbin-pork.html' 'skills-sh.html' 'declaude.html' 'google-blackfriday.html' */\n"
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
 SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 RSS = f'''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>{SITE}</link><description>D</description><lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate><item><title>Day</title><link>{SITE}#2026-12-06</link><guid isPermaLink="true">{SITE}#2026-12-06</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
@@ -41,6 +41,7 @@ SITEMAP_ENTRIES = [
     (BASE + '/harbin-pork.html', '2026-12-21'),
     (BASE + '/skills-sh.html', '2026-12-22'),
     (BASE + '/declaude.html', '2026-12-22'),
+    (BASE + '/google-blackfriday.html', '2026-12-22'),
     (BASE + '/tutorial-antigravity.html', '2026-12-04'),
     (BASE + '/tutorial-codex.html', '2026-12-09'),
     (BASE + '/tutorial-google.html', '2026-12-10'),
@@ -52,6 +53,7 @@ SITEMAP_ENTRIES = [
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
               'maeda.html', 'huining.html', 'kyoani.html',
               'harbin-pork.html', 'skills-sh.html', 'declaude.html',
+              'google-blackfriday.html',
               'tutorial-antigravity.html', 'tutorial-codex.html',
               'tutorial-google.html', 'tutorial-muse.html',
               'tutorial-six-platforms.html',
@@ -90,10 +92,10 @@ class TestSiteQuality(unittest.TestCase):
             if name == 'specials.html':
                 # O206 seed: card special pages match the whitelist.
                 # O225 seed: dropdown items/head count/column cards and
-                # per-column counts all reconcile (8 total, 2 biography + 6 events).
+                # per-column counts all reconcile (9 total, 2 biography + 7 events).
                 body += ('<div id="list"></div><span id="cat-biography"></span><span id="cat-events"></span>'
                          '<div class="special-dropdown-head">'
-                         '<span>精选特刊</span><span>共 8 篇</span></div>'
+                         '<span>精选特刊</span><span>共 9 篇</span></div>'
                          '<a class="special-item" role="menuitem" '
                          'href="buffett.html">b</a>'
                          '<a class="special-item" role="menuitem" '
@@ -110,18 +112,21 @@ class TestSiteQuality(unittest.TestCase):
                          'href="skills-sh.html">s</a>'
                          '<a class="special-item" role="menuitem" '
                          'href="declaude.html">d</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="google-blackfriday.html">g</a>'
                          '<section class="special-col" aria-labelledby="cat-biography">'
                          '<span class="special-col-count">共 2 篇</span>'
                          '<a class="special-card" href="buffett.html">b</a>'
                          '<a class="special-card" href="maeda.html">m</a></section>'
                          '<section class="special-col" aria-labelledby="cat-events">'
-                         '<span class="special-col-count">共 6 篇</span>'
+                         '<span class="special-col-count">共 7 篇</span>'
                          '<a class="special-card" href="nvidia.html">n</a>'
                          '<a class="special-card" href="huining.html">h</a>'
                          '<a class="special-card" href="kyoani.html">k</a>'
                          '<a class="special-card" href="harbin-pork.html">p</a>'
                          '<a class="special-card" href="skills-sh.html">s</a>'
-                         '<a class="special-card" href="declaude.html">d</a></section>')
+                         '<a class="special-card" href="declaude.html">d</a>'
+                         '<a class="special-card" href="google-blackfriday.html">g</a></section>')
             if name == 'tutorial-antigravity.html':
                 # R2-O292 seed: three version bodies whose h2/h3 all
                 # carry frozen explicit ids.
@@ -284,11 +289,11 @@ class TestSiteQuality(unittest.TestCase):
             json.dumps({'issues': []}), encoding='utf-8')
         # R2-O212: required static core seeded unconditionally.
         (p / 'src').mkdir()
-        # O225 seed: template dropdown mirrors specials (8 items).
+        # O225 seed: template dropdown mirrors specials (9 items).
         (p / 'src' / 'index.template.html').write_text(
             '<html lang="zh"><body>'
             '<div class="special-dropdown-head">'
-            '<span>精选特刊</span><span>共 8 篇</span></div>'
+            '<span>精选特刊</span><span>共 9 篇</span></div>'
             '<a class="special-item" role="menuitem" '
             'href="buffett.html">b</a>'
             '<a class="special-item" role="menuitem" '
@@ -305,6 +310,8 @@ class TestSiteQuality(unittest.TestCase):
             'href="skills-sh.html">s</a>'
             '<a class="special-item" role="menuitem" '
             'href="declaude.html">d</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="google-blackfriday.html">g</a>'
             '</body></html>', encoding='utf-8')
         import struct as _struct
         for _icon, _sz in (('icon-192.png', 192), ('icon-512.png', 512),
@@ -1646,8 +1653,8 @@ class TestSiteQuality(unittest.TestCase):
                 f.write_text(text.replace(old, new, 1), encoding='utf-8')
             return fn
         cases = (
-            mutate('specials.html', '共 8 篇', '共 9 篇'),
-            mutate('src/index.template.html', '共 8 篇', '共 9 篇'),
+            mutate('specials.html', '共 9 篇', '共 10 篇'),
+            mutate('src/index.template.html', '共 9 篇', '共 10 篇'),
             mutate('specials.html',
                    'special-col-count">共 2 篇',
                    'special-col-count">共 3 篇'),

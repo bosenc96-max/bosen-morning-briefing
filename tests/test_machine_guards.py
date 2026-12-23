@@ -33,10 +33,19 @@ GUARD_CODES = {
     'numbered_title_prefix', 'orphan_column', 'orphan_special_page',
     'latest_missing_temperature', 'markdown_rule_residue',
     'checklist_count_mismatch', 'q_whole_paragraph_bold',
-    'carb_whole_paragraph_bold',
+    'carb_whole_paragraph_bold', 'markdown_href_residue',
 }
 PREFIX = '\u3010\u56fd\u5185 1\u3011'
 MISSING_TEMP = '\u6c14\u6e29\u672a\u67e5\u5230'
+
+
+def bad_href_html():
+    # The 10 real broken hrefs measured in 053.html on 2026-12-23.
+    samples = json.loads(
+        (ROOT / 'tests' / 'fixtures' / 'bad-href-053.json')
+        .read_text(encoding='utf-8'))
+    assert len(samples) == 10
+    return ''.join(f'<a href="{s}">x</a>' for s in samples)
 
 
 class TestMachineGuards(unittest.TestCase):
@@ -94,6 +103,8 @@ class TestMachineGuards(unittest.TestCase):
             'carb_whole_paragraph_bold': append(
                 'data/issues/036.html',
                 '<p class="carb">' + 'carb ' * 15 + '</p>'),
+            'markdown_href_residue': append(
+                'data/issues/036.html', bad_href_html()),
         }
         for code, mutate in cases.items():
             with self.subTest(code=code), TemporaryDirectory() as d:
@@ -101,6 +112,29 @@ class TestMachineGuards(unittest.TestCase):
                 self.seed(p)
                 mutate(p)
                 self.assertIn(code, self.codes(p), code)
+
+    def test_markdown_href_baseline_stock(self):
+        # Historical stock at baseline (050 x4, 051 x8, 052 x9)
+        # passes; one above baseline, or any in index/latest, fails.
+        samples = json.loads(
+            (ROOT / 'tests' / 'fixtures' / 'bad-href-053.json')
+            .read_text(encoding='utf-8'))
+        self.assertEqual(len(samples), 10)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            for name, n in (('050.html', 4), ('051.html', 8),
+                            ('052.html', 9)):
+                (p / 'data' / 'issues' / name).write_text(
+                    ''.join(f'<a href="{s}">x</a>'
+                            for s in samples[:n]),
+                    encoding='utf-8')
+            self.assertNotIn('markdown_href_residue', self.codes(p))
+            f = p / 'data' / 'issues' / '052.html'
+            f.write_text(f.read_text(encoding='utf-8')
+                         + f'<a href="{samples[9]}">x</a>',
+                         encoding='utf-8')
+            self.assertIn('markdown_href_residue', self.codes(p))
 
     def test_pillar_table_parsed_from_part21(self):
         # A part-21 that omits -reading makes the seeded reading
@@ -150,6 +184,9 @@ class TestMergeGuards(unittest.TestCase):
             for rel in ('src/index.template.html', 'specials.html'):
                 (p / rel).write_text('\u5171 13 \u7bc7', encoding='utf-8')
             self.assertEqual(merge_guards.assert_base(p, 51, 13), 51)
+            self.assertEqual(
+                merge_guards.assert_base(p, 50, 13, allow_latest=51),
+                51)
             with self.assertRaises(AssertionError):
                 merge_guards.assert_base(p, 52, 13)
             with self.assertRaises(AssertionError):
@@ -163,7 +200,8 @@ class TestMergeGuards(unittest.TestCase):
                     good + good,
                     good + f'<p>{MISSING_TEMP}</p>',
                     good + f'<li>{PREFIX} t</li>',
-                    good + '<p>---</p>'):
+                    good + '<p>---</p>',
+                    good + bad_href_html()):
             with self.assertRaises(AssertionError):
                 merge_guards.guard_issue_html(bad, '053')
 

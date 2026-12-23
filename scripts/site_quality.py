@@ -1502,6 +1502,57 @@ def _machine_guard_violations(root, index_text):
         stats[f'{cls}_count'] = count
         stats[f'{cls}_bold_max'] = worst
         stats[f'{cls}_bold_max_file'] = worst_file
+
+    # 10. Markdown href residue (2026-12-23 P0): a merge inline-link
+    # regex crossed CJK punctuation and swallowed following markdown
+    # links into one broken href (053: 10 groups, 20 links lost;
+    # site_quality passed it). Any href containing '](' is residue.
+    # Historical stock measured 2026-12-23 before the fix: 050 x4,
+    # 051 x8, 052 x9 (already published; fixing back issues is
+    # Bosen's call, not this guard's). Those exact counts are the
+    # baseline: at or below baseline passes, above baseline fails,
+    # and every other file (latest issue and index.html included)
+    # must be zero, so a recurrence fails in every mode.
+    _href_baseline = {'050.html': 4, '051.html': 8, '052.html': 9}
+    _href_re = re.compile(r'href="[^"]*\]\([^"]*"')
+    _href_counts = {}
+    _href_files = [(f'data/issues/{name}', name, text)
+                   for name, text in fragments.items()]
+    _href_files.append(('index.html', 'index.html', index_text))
+    for _sub in ('data/extras',):
+        _d = root / _sub
+        if _d.is_dir():
+            for _f in sorted(_d.glob('*.html')):
+                try:
+                    _href_files.append(
+                        (f'{_sub}/{_f.name}', _f.name,
+                         _f.read_text(encoding='utf-8-sig')))
+                except (OSError, UnicodeError):
+                    continue
+    for _f in sorted(root.glob('*.html')):
+        if _f.name == 'index.html':
+            continue
+        try:
+            _href_files.append(
+                (_f.name, _f.name,
+                 _f.read_text(encoding='utf-8-sig')))
+        except (OSError, UnicodeError):
+            continue
+    for _rel, _name, _text in _href_files:
+        _n = len(_href_re.findall(_text))
+        if _n:
+            _href_counts[_rel] = _n
+        _allowed = _href_baseline.get(_name, 0) \
+            if _rel.startswith('data/issues/') else 0
+        if _n > _allowed:
+            violations.append((
+                'markdown_href_residue',
+                f'{_rel}: {_n} href(s) contain markdown link residue '
+                f"'](' (baseline {_allowed}); a merge inline-link "
+                'regex swallowed following links, fix the regex and '
+                're-merge, do not hand-edit the fragment'))
+    stats['markdown_href_residue_counts'] = _href_counts
+    stats['markdown_href_residue_total'] = sum(_href_counts.values())
     return violations, stats
 
 
