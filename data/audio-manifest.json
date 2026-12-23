@@ -416,6 +416,14 @@
       "duration": 116.5,
       "durationSec": 116.5,
       "bytes": 1885028
+    },
+    "053": {
+      "src": "assets/audio/053.mp3",
+      "date": "2026-12-23",
+      "title": "第 053 期 · 晨间口播",
+      "duration": 112.1,
+      "durationSec": 112.1,
+      "bytes": 1815524
     }
   }
 }
