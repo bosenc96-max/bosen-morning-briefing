@@ -424,6 +424,14 @@
       "duration": 112.1,
       "durationSec": 112.1,
       "bytes": 1815524
+    },
+    "054": {
+      "src": "assets/audio/054.mp3",
+      "date": "2026-12-24",
+      "title": "第 054 期 · 晨间口播",
+      "duration": 105.2,
+      "durationSec": 105.2,
+      "bytes": 1704932
     }
   }
 }
