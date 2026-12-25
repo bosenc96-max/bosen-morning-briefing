@@ -105,7 +105,37 @@
                 window.__getNavEpoch() !== startEpoch) { return; }
             if (!sec.isConnected || (sec.closest && sec.closest('[hidden]'))) { return; }
             if (typeof window.__expandSectionIfFolded === 'function') { window.__expandSectionIfFolded(sec); }
-            sec.scrollIntoView({ behavior: (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth'), block: 'start' }); /* R2-O044 */
+            /* 目录跳转修复 2026-12-25：section.blk 用 content-visibility:auto
+               + 600px 占位高，未渲染节的高度是假的，按假高度滚动会停在
+               目标上方数节（其十五首点差约7节）。跳转前先让本期各节
+               按真实高度渲染，布局稳定后再滚，滚完再校正一次。 */
+            var box = sec.closest ? (sec.closest('#view-latest, .issue-panel') || document) : document;
+            var allSecs = box.querySelectorAll ? box.querySelectorAll('section.blk') : [];
+            for (var ai = 0; ai < allSecs.length; ai++) { allSecs[ai].style.contentVisibility = 'visible'; }
+            var doScroll = function (beh) {
+              sec.scrollIntoView({ behavior: beh, block: 'start' });
+            };
+            var beh0 = (window.__scrollBehavior ? window.__scrollBehavior() : 'smooth');
+            if (typeof window.requestAnimationFrame === 'function') {
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () { doScroll(beh0); });
+              });
+            } else { doScroll(beh0); }
+            var cancelled = false;
+            var cancelFix = function () { cancelled = true; };
+            window.addEventListener('touchstart', cancelFix, { passive: true, once: true });
+            window.addEventListener('wheel', cancelFix, { passive: true, once: true });
+            window.setTimeout(function () {
+              window.removeEventListener('touchstart', cancelFix);
+              window.removeEventListener('wheel', cancelFix);
+              if (cancelled || !sec.isConnected) { return; }
+              if (startEpoch !== undefined && typeof window.__getNavEpoch === 'function' &&
+                  window.__getNavEpoch() !== startEpoch) { return; }
+              var margin = 0;
+              try { margin = parseFloat(window.getComputedStyle(sec).scrollMarginTop) || 0; } catch (_) {}
+              var delta = sec.getBoundingClientRect().top - margin;
+              if (Math.abs(delta) > 12) { doScroll('auto'); }
+            }, 900);
             if (sec.id && window.history && typeof window.history.replaceState === 'function') {
               try { window.history.replaceState(null, '', '#' + sec.id); } catch (_) {}
             }
