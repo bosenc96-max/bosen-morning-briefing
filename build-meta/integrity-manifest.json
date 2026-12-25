@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-060fe1d7",
+  "buildVersion": "v6-a-bf120931",
   "deployMode": "split-static",
   "authoritativeLogicalCounts": {
     "totalIssues": 55,
@@ -14,29 +14,29 @@
       "path": "index.html",
       "lines": 1698,
       "bytes": 221651,
-      "md5": "1019c8851a09fdf7ddcab66c9229ee05",
-      "sha256": "097e6106bc59bb1ee440bf7226f4037238c0d5b3d82eab75f9c18197511fa5af"
+      "md5": "e7c9f7bfb94f92c7a04fbaf1cb62ae3b",
+      "sha256": "c818695d56191de538f30baddd3803cdc96392d672ac0995b62d7c7d33fb220c"
     },
     {
       "path": "feed.xml",
       "lines": 395,
       "bytes": 48339,
-      "md5": "079563fe9ce133fb2f91a014c9d5036b",
-      "sha256": "5017852f58324a81ffe371bac977cab40e20a371d63072e3a4ddfdaa36e020cb"
+      "md5": "de7429f92f6b15929948b932fc95bf39",
+      "sha256": "56e3e1daacf5bbad5063cbdcacefe52638dffb0ce52212033e95550163a08506"
     },
     {
       "path": "extra-feed.xml",
       "lines": 163,
       "bytes": 16966,
-      "md5": "9a3bf9e41f81255e71a85a81b9f9c2a8",
-      "sha256": "1d563931cdede64bcd97a95e12d884c43947ccda3a4c499896681444eb6b45d9"
+      "md5": "602af119d4cd548d5501eafab2795a0e",
+      "sha256": "3853930b5bc0721c60b31c1a4ecbb1a2b246bc510e15cc08a950f899f15da20e"
     },
     {
       "path": "specials-feed.xml",
       "lines": 108,
       "bytes": 7704,
-      "md5": "f45e90a7748a02b5a8eabcd91e5d7656",
-      "sha256": "63b9bff780e13d1cd22f8883e6b4ff0f0630328d6652bf783c4e7a94b860bca1"
+      "md5": "e3669960694482dacbf759bb60e830e2",
+      "sha256": "ac33118dd2b46c2b8f8086db6e9c30ebef35f4213a8f93148b97b0094e08cb6b"
     },
     {
       "path": "sitemap.xml",
@@ -245,43 +245,43 @@
       "path": "assets/js/app.js",
       "lines": 8243,
       "bytes": 428129,
-      "md5": "1072c432a35eb3d80b6ded7fac82a5c5",
-      "sha256": "c49629c93c164c4b3eb260d5f06d20ce25c3bb29ef4386c18f00404c98f65d3f"
+      "md5": "29a432002aaf8482a8b28096354a8dc0",
+      "sha256": "3c678864c1a4f1ddec37e5a801b841af7563a513e3a60e589c9d42ac94659535"
     },
     {
       "path": "assets/js/search.js",
       "lines": 4782,
       "bytes": 263109,
-      "md5": "6d6b246bf8f96acf05ebfe76558c9de5",
-      "sha256": "9bd3e62a097bd3876a20de419032c370e8f3c2a46425f5ab8982097cdbae8b2a"
+      "md5": "aa199818217b1ba355cbd4e2706dc891",
+      "sha256": "bb5a0d421bf44a390bba813ffe06695eeb419124876bce06a5bc854b78954581"
     },
     {
       "path": "data/issues-manifest.json",
       "lines": 3282,
       "bytes": 75855,
-      "md5": "93106e6f709d0e2aa6edfb04ed17072d",
-      "sha256": "f9850982369b8ca5f22ec5f8e0f36b3cb2a6d51ddf5920c47b4b50ae9c261869"
+      "md5": "63dffb1912be1c94be235f198cedb82c",
+      "sha256": "0963da4cfb69df056ce3ee60ef76e020af24516930b2d66a0e6859a15c9cc824"
     },
     {
       "path": "data/search-index.json",
       "lines": 1,
-      "bytes": 3886238,
-      "md5": "a934277d103b55b98402d733266f3d04",
-      "sha256": "144c8b2c5827a2e1949c5433a022c2f18740d3b39cedfffd4188b0be9775c62a"
+      "bytes": 3886262,
+      "md5": "1dcade9122443227d4909fe2853bc728",
+      "sha256": "e7b106d544f3c019aa6b61b376173a7b5c46ade5ee10c7804f080cd571ed811d"
     },
     {
       "path": "data/collections.json",
       "lines": 4703,
       "bytes": 194602,
-      "md5": "38a53ba4dea52bf5c3ac36ae6a147801",
-      "sha256": "46983c8e5ada831153b088376ee950cf7aacf509b8c46123db1b15cba3efa866"
+      "md5": "cb2b250c7cdf9010d1dfa920486e2e11",
+      "sha256": "f2c474fa4a9621098708b50551613f456917590125f6ab1fc91602bb007bcdf0"
     },
     {
       "path": "data/updates-manifest.json",
       "lines": 298,
       "bytes": 12216,
-      "md5": "1177812068a1c5975ed5a3910266972b",
-      "sha256": "5993e5e2eedd592a60c0ee7e831261c5c616f59391ec16ebd9d4eb562c6a2ef7"
+      "md5": "2594e32a7d525b8381cf4b2a4b63eaaa",
+      "sha256": "3b60d9cf585561b44ef739064a4e1535f6dab0fd8113ff4a5b40891571bb1286"
     },
     {
       "path": "assets/js/update-notice.js",
@@ -803,10 +803,10 @@
     },
     {
       "path": "google-blackfriday.html",
-      "lines": 590,
-      "bytes": 181422,
-      "md5": "991ee3454c2265b186701b570eec63a9",
-      "sha256": "ee3b18f1f6a1b0be028464120cf349dd7e75b0ac2c0c0cacd83e137dedcaf1a0"
+      "lines": 595,
+      "bytes": 188162,
+      "md5": "15012cf5f9e244a01983536ce2a1672a",
+      "sha256": "20cfc39b235cbcbb7a5c8d8d1b85d23e1f93fa4ffac0e219cf74e03d6d455499"
     },
     {
       "path": "tutorial-codex.html",
