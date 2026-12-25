@@ -432,6 +432,14 @@
       "duration": 105.2,
       "durationSec": 105.2,
       "bytes": 1704932
+    },
+    "055": {
+      "src": "assets/audio/055.mp3",
+      "date": "2026-12-25",
+      "title": "第 055 期 · 晨间口播",
+      "duration": 94.6,
+      "durationSec": 94.6,
+      "bytes": 1534436
     }
   }
 }

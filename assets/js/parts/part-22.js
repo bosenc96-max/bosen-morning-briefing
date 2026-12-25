@@ -712,7 +712,8 @@
             '051': { src: './images/covers/051.webp', caption: '12月21日，冬至前夜，明出地上，朱砂小日初升，渐盈凸月高悬，松岭覆雪。', alt: '第 051 期版画' },
             '052': { src: './images/covers/052.webp', caption: '12月22日，冬至正日，明入地中，朱砂小日沉入雪岭，渐盈凸月高悬，松岭覆雪。', alt: '第 052 期版画' },
             '053': { src: './images/covers/053.webp', caption: '12月23日，冬至后一日，朱砂小日沉雪岭，雾锁辽沈，松岭覆雪。', alt: '第 053 期版画' },
-            '054': { src: './images/covers/054.webp', caption: '12月24日，平安夜，冷月沉雪原，松枝覆雪，远处一点红灯。', alt: '第 054 期版画' }
+            '054': { src: './images/covers/054.webp', caption: '12月24日，平安夜，冷月沉雪原，松枝覆雪，远处一点红灯。', alt: '第 054 期版画' },
+            '055': { src: './images/covers/055.webp', caption: '12月25日，圣诞节，雪原一棵圣诞树，红星红果，亏凸月高悬。', alt: '第 055 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
