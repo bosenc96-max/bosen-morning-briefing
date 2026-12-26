@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-bf120931";
+window.__APP_JS_VERSION__ = "v6-a-241fdd73";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -208,6 +208,69 @@ window.__APP_JS_VERSION__ = "v6-a-bf120931";
         for (var i = 0; i < navs.length; i++) {
           wrapSecnav(navs[i]);
         }
+        /* Secnav/quickread anchor correction (2026-12-26, 056 acceptance):
+           plain anchors land short for late sections because
+           section.blk uses content-visibility:auto with placeholder
+           heights; the directory panel got this fix on 2026-12-25,
+           secnav links did not (星野拾遗 first click stopped ~1530px
+           short). Same remedy: render all sections at real height,
+           scroll, then correct once after layout settles. */
+        document.addEventListener('click', function (ev) {
+          var a = ev.target && ev.target.closest
+            ? ev.target.closest('.secnav-scroll a[href^="#"], .quickread a[href^="#"], a.mint-rail-link[href^="#"]')
+            : null;
+          if (!a) { return; }
+          var id = (a.getAttribute('href') || '').slice(1);
+          var sec = id && document.getElementById(id);
+          if (!sec) { return; }
+          ev.preventDefault();
+          if (typeof window.__userNav === 'function') { window.__userNav(); }
+          if (typeof window.__expandSectionIfFolded === 'function') {
+            window.__expandSectionIfFolded(sec);
+          }
+          var box = sec.closest
+            ? (sec.closest('#view-latest, .issue-panel') || document)
+            : document;
+          var allSecs = box.querySelectorAll
+            ? box.querySelectorAll('section.blk') : [];
+          for (var ai = 0; ai < allSecs.length; ai++) {
+            allSecs[ai].style.contentVisibility = 'visible';
+          }
+          var doScroll = function (beh) {
+            sec.scrollIntoView({ behavior: beh, block: 'start' });
+          };
+          var beh0 = (window.__scrollBehavior
+            ? window.__scrollBehavior() : 'smooth');
+          if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(function () {
+              window.requestAnimationFrame(function () { doScroll(beh0); });
+            });
+          } else { doScroll(beh0); }
+          var cancelled = false;
+          var cancelFix = function () { cancelled = true; };
+          window.addEventListener('touchstart', cancelFix,
+            { passive: true, once: true });
+          window.addEventListener('wheel', cancelFix,
+            { passive: true, once: true });
+          window.setTimeout(function () {
+            window.removeEventListener('touchstart', cancelFix);
+            window.removeEventListener('wheel', cancelFix);
+            if (cancelled || !sec.isConnected) { return; }
+            var margin = 0;
+            try {
+              margin = parseFloat(
+                window.getComputedStyle(sec).scrollMarginTop) || 0;
+            } catch (_) {}
+            var delta = sec.getBoundingClientRect().top - margin;
+            if (Math.abs(delta) > 12) { doScroll('auto'); }
+          }, 900);
+          if (window.history &&
+              typeof window.history.replaceState === 'function') {
+            try {
+              window.history.replaceState(null, '', '#' + id);
+            } catch (_) {}
+          }
+        });
       })();
 
       /* Section-nav pinning (batch-13, 2026-11-10): the bar is
