@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 from merge_guards import (assert_base, guard_issue_html, must_count,
                           must_replace, must_search)
+from wx_cond import WX_COND_MAX, wx_cond_split as _wx_cond_split
 
 ROOT = Path(__file__).resolve().parent
 DRAFT = Path.home() / "workspace/goals/daily-morning-briefing-shenyang-anshan-and-calgary/hidden_files/056-lemon-draft-2026-12-26.md"
@@ -194,8 +195,6 @@ def assert_wx_consistency():
 
 assert_wx_consistency()
 
-WX_COND_MAX = 120
-
 def _wx_clause_split(s):
     """Split on ，at parenthesis depth 0 only."""
     parts, depth, cur = [], 0, ''
@@ -208,33 +207,6 @@ def _wx_clause_split(s):
             cur += ch
     if cur: parts.append(cur)
     return parts
-
-def _wx_cond_split(text):
-    """cond holds only the short condition line (<=120 chars, Bosen
-    2026-12-26); overflow goes to .wx-detail. Split at the first
-    sentence end, else before a depth-0 parenthetical."""
-    if len(text) <= WX_COND_MAX:
-        return text, ''
-    first_end = text.find('。') + 1
-    if 0 < first_end <= WX_COND_MAX:
-        return text[:first_end], text[first_end:].strip()
-    depth, cands = 0, []
-    for i, ch in enumerate(text[:WX_COND_MAX]):
-        if ch == '（' and depth == 0: cands.append(i)
-        if ch in '（(': depth += 1
-        elif ch in '）)': depth = max(0, depth - 1)
-    for c in cands:
-        if c >= 15:
-            return text[:c], text[c:].strip()
-    if cands:
-        return text[:cands[-1]], text[cands[-1]:].strip()
-    depth, best = 0, None
-    for i, ch in enumerate(text[:WX_COND_MAX]):
-        if ch in '（(': depth += 1
-        elif ch in '）)': depth = max(0, depth - 1)
-        elif ch in '；，、' and depth == 0: best = i + 1
-    assert best, f'wx-cond cannot split within {WX_COND_MAX}: {text[:80]}'
-    return text[:best], text[best:].strip()
 
 def weather_html(body):
     cards, second = [], ""
@@ -285,6 +257,11 @@ def weather_html(body):
                 cond_sents.append(s)
         cond, detail = _wx_cond_split("".join(cond_sents))
         assert len(cond) <= WX_COND_MAX, f'wx-cond {len(cond)} > {WX_COND_MAX}: {cond[:80]}'
+        # front-line check (2026-12-26 restore): cond must carry
+        # tonight/source/temp, not an empty shell; detail folded.
+        assert re.search(r'今夜|夜间|夜低|最低|气象台|weather\.com|tenki|NWS|'
+                         r'Environment|Open-Meteo|两源|三源|官方|实况|预报|'
+                         r'需翻墙|℃|°', cond), f'wx-cond front incomplete: {cond[:80]}'
         date, hi, lo = WX_META[h]
         city = re.split(r"（", h)[0]
         dl_html = "<dl>" + "".join(f"<div><dt>{k}</dt><dd>{inline(v)}</dd></div>" for k, v in dl) + "</dl>"

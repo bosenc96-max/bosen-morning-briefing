@@ -10,10 +10,15 @@
   checked; .q English long quotations (028/029) are intentional display
   quotes and are not in scope.
 - .wx-cond whole-paragraph bold gate (2026-12-26, Bosen phone check):
-  wx-cond is the short bold condition line, at most 120 visible chars;
+  wx-cond is the bold front line (complete first sentence: condition +
+  high + source parenthesis + tonight), at most 120 visible chars;
   overflow belongs in .wx-detail (regular weight, folded) and the
   humidity/wind/AQI/sunrise sentence in dl rows. Longer fails as
-  wx_cond_whole_paragraph_bold in every mode, strict included.
+  wx_cond_whole_paragraph_bold in every mode, strict included. A card
+  with .wx-detail whose cond carries no tonight/source/temp marker
+  fails as wx_cond_front_incomplete (2026-12-26 restore: the first
+  fix cut cond to an 8-29 char shell); the two 040 cards whose whole
+  first sentence is short are the only stock exceptions.
 
 Machine guards (2026-12-22, partition 2): hard fail in every mode for
 ai-note residue in index.html, duplicated latest-issue colophon issue
@@ -1259,17 +1264,31 @@ def _ttl_bold_violations(root):
 WX_COND_MAX = 120
 
 
-def _wx_cond_violations(root):
-    """Scan data/issues/*.html for .wx-cond whole-paragraph bold.
+WX_FRONT_MARKER = re.compile(
+    r'今夜|夜间|夜低|最低|气象台|weather\.com|Weather\.com|tenki|NWS|'
+    r'Environment|Open-Meteo|timeanddate|两源|三源|官方|实况|预报|'
+    r'需翻墙|℃|°')
+# Stock exceptions: 040 卡尔加里/京都 whole first sentence is short and
+# detail is the source expansion; cond is complete as written.
+WX_FRONT_EXCEPTIONS = frozenset({
+    ('040.html', '多云为主，冬日偏暖。'),
+    ('040.html', '阴天午后转雨（降水概率 12–18 时 60%–90%、18–24 时 70%–80%）。'),
+})
 
-    Returns (violations, cond_count, cond_max); each violation is
-    (relative_path, cond_len, head_text)."""
-    violations = []
+
+def _wx_cond_violations(root):
+    """Scan data/issues/*.html for .wx-cond whole-paragraph bold and
+    empty-shell front lines on cards that carry .wx-detail.
+
+    Returns (violations, cond_count, cond_max, front_violations);
+    violations are (relative_path, cond_len, head_text),
+    front_violations are (relative_path, head_text)."""
+    violations, front_violations = [], []
     cond_count = 0
     cond_max = 0
     issues_dir = root / 'data' / 'issues'
     if not issues_dir.is_dir():
-        return violations, cond_count, cond_max
+        return violations, cond_count, cond_max, front_violations
     for f in sorted(issues_dir.glob('*.html')):
         try:
             text = f.read_text(encoding='utf-8-sig')
@@ -1280,13 +1299,20 @@ def _wx_cond_violations(root):
             if 'wx-cond' not in m.group(1).split():
                 continue
             cond_count += 1
-            bl = len(_x_pregen_text(m.group(2)))
+            cond_text = _x_pregen_text(m.group(2))
+            bl = len(cond_text)
             cond_max = max(cond_max, bl)
             if bl > WX_COND_MAX:
                 violations.append((f'data/issues/{f.name}', bl,
-                                   _x_pregen_text(m.group(2))[:60]))
-    return violations, cond_count, cond_max
-
+                                   cond_text[:60]))
+            # front check only where detail was split off: the next
+            # paragraph being .wx-detail marks a transformed card
+            tail = text[m.end():m.end() + 40]
+            if 'wx-detail' in tail and not WX_FRONT_MARKER.search(cond_text) \
+                    and (f.name, cond_text) not in WX_FRONT_EXCEPTIONS:
+                front_violations.append((f'data/issues/{f.name}',
+                                         cond_text[:60]))
+    return violations, cond_count, cond_max, front_violations
 
 # --- Machine guards (2026-12-22 partition 2) ---
 # Measured on the 052 staging tree before choosing each criterion:
@@ -1788,16 +1814,23 @@ def inspect(root, verify_report=True):
              f'> {TTL_BOLD_MAX}: {_head}...; split title / ttl-meta / '
              'ttl-body (whole paragraph must not sit in .ttl)')
 
-    # .wx-cond whole-paragraph bold gate (2026-12-26): short condition
-    # line only (<=120 chars), overflow in .wx-detail / dl rows.
-    _wx_violations, _wx_count, _wx_max = _wx_cond_violations(root)
+    # .wx-cond whole-paragraph bold gate (2026-12-26): front line
+    # <=120 chars with tonight/source/temp, overflow in .wx-detail.
+    (_wx_violations, _wx_count, _wx_max,
+     _wx_front) = _wx_cond_violations(root)
     stats['wx_cond_count'] = _wx_count
     stats['wx_cond_max'] = _wx_max
+    stats['wx_cond_front_violations'] = len(_wx_front)
     for _rel, _bl, _head in _wx_violations:
         fail('wx_cond_whole_paragraph_bold',
              f'{_rel}: .wx-cond bold {_bl} chars > {WX_COND_MAX}: '
              f'{_head}...; split cond / wx-detail, humidity sentence '
              'into dl rows')
+    for _rel, _head in _wx_front:
+        fail('wx_cond_front_incomplete',
+             f'{_rel}: .wx-cond front line has no tonight/source/temp '
+             f'marker: {_head}...; cond must carry the complete first '
+             'sentence (source + tonight) within 120 chars')
 
     # Machine guards (2026-12-22): hard fail in every mode, strict
     # included; see _machine_guard_violations for measured criteria.

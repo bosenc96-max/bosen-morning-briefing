@@ -507,8 +507,8 @@ class TestSiteQuality(unittest.TestCase):
             self.assertNotIn('ttl_whole_paragraph_bold', self.codes(errors))
 
     def test_wx_cond_whole_paragraph_bold_fails(self):
-        # wx-cond is the short bold condition line (<=120 chars);
-        # overflow belongs in .wx-detail / dl rows (2026-12-26).
+        # wx-cond is the bold front line (<=120 chars, complete first
+        # sentence with source + tonight); overflow in .wx-detail.
         with TemporaryDirectory() as d:
             p = Path(d)
             self.seed(p)
@@ -532,6 +532,19 @@ class TestSiteQuality(unittest.TestCase):
                 + '</p></article>', encoding='utf-8')
             errors, _, _ = inspect(p)
             self.assertNotIn('wx_cond_whole_paragraph_bold', self.codes(errors))
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues' / '036.html'
+            text = f.read_text(encoding='utf-8')
+            # empty-shell front line + detail: front incomplete
+            f.write_text(
+                text + '<article class="wx"><p class="wx-cond">晴</p>'
+                '<p class="wx-detail">今夜约 -3℃（中央气象台）</p>'
+                '</article>', encoding='utf-8')
+            errors, _, stats = inspect(p)
+            self.assertIn('wx_cond_front_incomplete', self.codes(errors))
+            self.assertGreaterEqual(stats['wx_cond_front_violations'], 1)
 
     def test_duplicate_ids_fail(self):
         with TemporaryDirectory() as d:
