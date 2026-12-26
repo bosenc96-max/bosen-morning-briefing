@@ -2063,7 +2063,7 @@ function main() {
   // 与 site_quality.py 的 [:1500] 同口径），标题与锚点/跳转字段
   // （title/anchorId/viewId/moduleId 等）原样保留。全文索引曾达
   // 6.04MB，push-files 单批 413；截断后须 <3.9MB，下方硬校验。
-  const SEARCH_TEXT_MAX_CHARS = 600;
+  const SEARCH_TEXT_MAX_CHARS = 580; // 2026-12-26: 600->580, index hit 3.91MB push cap at 056
   const SEARCH_INDEX_MAX_BYTES = 3_900_000;
   for (const entry of searchEntries) {
     const chars = [...entry.text];

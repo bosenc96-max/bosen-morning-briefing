@@ -206,7 +206,7 @@ SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 # Mirror of build.mjs SEARCH_TEXT_MAX_CHARS: search entry body text
 # is truncated to this many Unicode code points (title/anchor kept)
 # so search-index.json stays under the push-files batch limit.
-SEARCH_TEXT_MAX_CHARS = 600
+SEARCH_TEXT_MAX_CHARS = 580
 # R2-O253: shipped feed/sitemap route shapes. Feed items are hash
 # routes on the homepage; sitemap lists the homepage plus the five
 # standalone pages (O143 scheme A). Anything else -- foreign
