@@ -280,6 +280,20 @@ class TestSiteQuality(unittest.TestCase):
                 'urls': [{'loc': BASE + '/', 'lastmod': '2026-12-06'}]},
         }
         for name, payload in data.items():
+            if name == 'search-index.json':
+                # [2026-12-26 拆索引] seed as manifest + one shard.
+                shard = {'buildVersion': VERSION, 'shard': 'all',
+                         'totalEntries': len(payload['entries']),
+                         'entries': [dict(e, _seq=i) for i, e in enumerate(payload['entries'])]}
+                (p / 'data' / 'search').mkdir(exist_ok=True)
+                shard_text = json.dumps(shard)
+                (p / 'data' / 'search' / 'all.json').write_text(
+                    shard_text, encoding='utf-8')
+                payload = {'buildVersion': VERSION,
+                           'totalEntries': len(payload['entries']),
+                           'shards': [{'file': 'data/search/all.json',
+                                       'totalEntries': len(payload['entries']),
+                                       'bytes': len(shard_text.encode())}]}
             (p / 'data' / name).write_text(json.dumps(payload), encoding='utf-8')
         # R2-O190 authoritative business inputs in integrity coverage.
         (p / 'data' / 'rss-extras-meta.json').write_text(
@@ -364,7 +378,7 @@ class TestSiteQuality(unittest.TestCase):
                      'moments-header.png']
                     + STANDALONE
                     + ['data/' + n for n in (
-                        'issues-manifest.json', 'search-index.json',
+                        'issues-manifest.json', 'search-index.json', 'search/all.json',
                         'collections.json', 'updates-manifest.json',
                         'rss-meta.json', 'sitemap-meta.json')])
         files = []
@@ -491,6 +505,33 @@ class TestSiteQuality(unittest.TestCase):
                 encoding='utf-8')
             errors, _, _ = inspect(p)
             self.assertNotIn('ttl_whole_paragraph_bold', self.codes(errors))
+
+    def test_wx_cond_whole_paragraph_bold_fails(self):
+        # wx-cond is the short bold condition line (<=120 chars);
+        # overflow belongs in .wx-detail / dl rows (2026-12-26).
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues' / '036.html'
+            text = f.read_text(encoding='utf-8')
+            f.write_text(
+                text + '<article class="wx"><p class="wx-cond">'
+                + '整段天气详情塞进加粗条件行' * 10
+                + '</p></article>', encoding='utf-8')
+            errors, _, stats = inspect(p)
+            self.assertIn('wx_cond_whole_paragraph_bold', self.codes(errors))
+            self.assertGreater(stats['wx_cond_max'], 120)
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            self.seed(p)
+            f = p / 'data' / 'issues' / '036.html'
+            text = f.read_text(encoding='utf-8')
+            f.write_text(
+                text + '<article class="wx"><p class="wx-cond">晴，最高约 5℃</p>'
+                '<p class="wx-detail">' + '普通字重详情' * 30
+                + '</p></article>', encoding='utf-8')
+            errors, _, _ = inspect(p)
+            self.assertNotIn('wx_cond_whole_paragraph_bold', self.codes(errors))
 
     def test_duplicate_ids_fail(self):
         with TemporaryDirectory() as d:
@@ -1009,6 +1050,16 @@ class TestSiteQuality(unittest.TestCase):
         data = json.loads(f.read_text(encoding='utf-8'))
         fn(data)
         f.write_text(json.dumps(data), encoding='utf-8')
+        if name.startswith('search/'):
+            mf = p / 'data' / 'search-index.json'
+            manifest = json.loads(mf.read_text(encoding='utf-8'))
+            for sh in manifest['shards']:
+                if sh['file'] == 'data/' + name:
+                    sh['bytes'] = len(f.read_bytes())
+                    sh['totalEntries'] = data['totalEntries']
+            manifest['totalEntries'] = sum(
+                sh['totalEntries'] for sh in manifest['shards'])
+            mf.write_text(json.dumps(manifest), encoding='utf-8')
         self.refresh_integrity(p)
         self.refresh_report(p)
 
@@ -1039,7 +1090,7 @@ class TestSiteQuality(unittest.TestCase):
             p = Path(td)
             self.seed(p)
             self._mutate_json(
-                p, 'search-index.json',
+                p, 'search/all.json',
                 lambda d: d['entries'][1].update(issueId='999'))
             errors, _, _ = inspect(p)
             self.assertIn('derived_data_mismatch', self.codes(errors))
@@ -1047,7 +1098,7 @@ class TestSiteQuality(unittest.TestCase):
             p = Path(td)
             self.seed(p)
             self._mutate_json(
-                p, 'search-index.json',
+                p, 'search/all.json',
                 lambda d: d['entries'][4].update(title='Forged'))
             errors, _, _ = inspect(p)
             self.assertIn('derived_data_mismatch', self.codes(errors))
@@ -1089,10 +1140,10 @@ class TestSiteQuality(unittest.TestCase):
         cases['keyItem href'] = ('collections.json', key_item_href)
         def section_title(d):
             d['entries'][1]['title'] = 'Forged section'
-        cases['section title'] = ('search-index.json', section_title)
+        cases['section title'] = ('search/all.json', section_title)
         def section_text(d):
             d['entries'][1]['text'] = 'unrelated keyword'
-        cases['section text'] = ('search-index.json', section_text)
+        cases['section text'] = ('search/all.json', section_text)
         for label, (name, mutate) in cases.items():
             with self.subTest(case=label), TemporaryDirectory() as td:
                 p = Path(td)
@@ -1110,7 +1161,7 @@ class TestSiteQuality(unittest.TestCase):
                 lambda d: d['groups'][0]['rows'][0].update(
                     title='Forged Book'))
             self._mutate_json(
-                p, 'search-index.json',
+                p, 'search/all.json',
                 lambda d: d['entries'][4].update(
                     title='Forged Book',
                     text='Forged Book 2026年12月6日'))
@@ -1175,7 +1226,7 @@ class TestSiteQuality(unittest.TestCase):
     def test_core_json_type_pollution_fails(self):
         cases = {
             'issues-manifest.json': ('issues', None),
-            'search-index.json': ('entries', 123),
+            'search-index.json': ('shards', 123),
             'updates-manifest.json': ('items', {}),
             'rss-meta.json': ('order', False),
             'sitemap-meta.json': ('urls', 'x'),
@@ -1195,11 +1246,16 @@ class TestSiteQuality(unittest.TestCase):
             # Total/count reconciliation and duplicate primary keys.
             p = Path(d)
             self.seed(p)
-            f = p / 'data' / 'search-index.json'
+            f = p / 'data' / 'search' / 'all.json'
             data = json.loads(f.read_text(encoding='utf-8'))
-            data['totalEntries'] = 99
             data['entries'].append(dict(data['entries'][0]))
+            data['totalEntries'] = len(data['entries'])
             f.write_text(json.dumps(data), encoding='utf-8')
+            mf = p / 'data' / 'search-index.json'
+            manifest = json.loads(mf.read_text(encoding='utf-8'))
+            manifest['totalEntries'] = 99
+            manifest['shards'][0]['bytes'] = len(f.read_bytes())
+            mf.write_text(json.dumps(manifest), encoding='utf-8')
             errors, _, _ = inspect(p)
             self.assertIn('json_schema', self.codes(errors))
 

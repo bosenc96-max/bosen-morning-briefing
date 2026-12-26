@@ -1534,12 +1534,64 @@ function main() {
             return res;
           }, function (err) { clearTimeout(timer); throw err; });
         };
-    searchIndexPromise = fetchIdx('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
-      .then(function (res) {
+    /* [2026-12-26 拆索引] search-index.json 现为分片清单：先拉清单，
+       再并行拉 data/search/*.json 分片，按清单顺序合并 entries
+       （顺序与拆分前整文件一致，排序/首条不变）。任一分片版本或
+       结构不对按版本不一致同路降级；网络失败走 catch 横幅降级。 */
+    function fetchJsonChecked(url) {
+      return fetchIdx(url, {cache:'no-store'}).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
+      });
+    }
+    var mismatchSentinel = { __searchMismatch: true };
+    searchIndexPromise = fetchJsonChecked('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
+      .then(function (manifest) {
+        if (!manifest || manifest.buildVersion !== pageVersion
+            || !Array.isArray(manifest.shards) || manifest.shards.length === 0
+            || typeof manifest.totalEntries !== 'number') {
+          return mismatchSentinel;
+        }
+        var sum = 0;
+        for (var si = 0; si < manifest.shards.length; si++) {
+          var sh = manifest.shards[si];
+          if (!sh || typeof sh.file !== 'string'
+              || !/^data\\/search\\/[a-z0-9-]+\\.json$/.test(sh.file)
+              || typeof sh.totalEntries !== 'number' || sh.totalEntries <= 0) {
+            return mismatchSentinel;
+          }
+          sum += sh.totalEntries;
+        }
+        if (sum !== manifest.totalEntries) return mismatchSentinel;
+        return Promise.all(manifest.shards.map(function (sh) {
+          return fetchJsonChecked('./' + sh.file + '?v=' + encodeURIComponent(pageVersion))
+            .then(function (part) {
+              if (!part || part.buildVersion !== pageVersion
+                  || !Array.isArray(part.entries)
+                  || part.totalEntries !== sh.totalEntries
+                  || part.entries.length !== sh.totalEntries) {
+                return mismatchSentinel;
+              }
+              return part.entries;
+            });
+        })).then(function (parts) {
+          var merged = [];
+          for (var pi = 0; pi < parts.length; pi++) {
+            if (parts[pi] === mismatchSentinel) return mismatchSentinel;
+            merged = merged.concat(parts[pi]);
+          }
+          for (var qi = 0; qi < merged.length; qi++) {
+            if (!merged[qi] || typeof merged[qi]._seq !== 'number') {
+              return mismatchSentinel;
+            }
+          }
+          merged.sort(function (a, b) { return a._seq - b._seq; });
+          return { buildVersion: pageVersion,
+                   totalEntries: manifest.totalEntries, entries: merged };
+        });
       })
       .then(function (idx) {
+        if (idx === mismatchSentinel) idx = null;
         /* [R2-O002] 索引 buildVersion 必须恰等于页面版本才算已验证，
            缺字段同样不通过。 [R2-O127] 版本对上还不够：写入已验证
            缓存前全量逐条验结构（entries 数组、必填/可选字段类型、
@@ -2072,12 +2124,52 @@ function main() {
     }
   }
   const searchIndexObj = { buildVersion, deployMode, totalEntries: searchEntries.length, entries: searchEntries };
-  const searchIndexJson = JSON.stringify(searchIndexObj) + '\n'; // 2026-12-21: compact JSON (whitespace only), same content, keeps file under push cap as entries grow
+  // [2026-12-26 拆索引] 整文件 3.84MB 贴近 push 单批安全线，拆为
+  // data/search/*.json 分片 + search-index.json 清单。分片键按条目
+  // 来源：期按月、合集/号外/extra 一片、教程按页、特刊一片。
+  // 每条带 _seq 原序号，前端合并后按序排序，与拆分前逐条一致。
+  const SEARCH_SPECIAL_PAGES = new Set(['kyoani.html', 'harbin-pork.html',
+    'skills-sh.html', 'declaude.html', 'google-blackfriday.html']);
+  const searchShardKey = (e) => {
+    if (e.type === 'issue' || e.type === 'issue-section') {
+      return 'issues-' + String(e.date).slice(0, 7);
+    }
+    if (e.type === 'tutorial') {
+      return SEARCH_SPECIAL_PAGES.has(e.moduleId)
+        ? 'specials' : String(e.moduleId).replace(/\.html$/, '');
+    }
+    return 'collections';
+  };
+  // 期条目原序并非按月连续（11-21 起、12 月、再回 11-01），故每条
+  // 带 _seq 原序号，前端合并后按 _seq 排序，顺序与拆分前逐条一致。
+  const searchShards = [];
+  const shardByKey = new Map();
+  searchEntries.forEach((entry, seq) => {
+    const key = searchShardKey(entry);
+    if (!shardByKey.has(key)) {
+      const sh = { key, entries: [] };
+      shardByKey.set(key, sh);
+      searchShards.push(sh);
+    }
+    shardByKey.get(key).entries.push({ ...entry, _seq: seq });
+  });
+  const searchShardOutputs = searchShards.map((sh) => {
+    const content = JSON.stringify({ buildVersion, shard: sh.key,
+      totalEntries: sh.entries.length, entries: sh.entries }) + '\n';
+    const bytes = Buffer.byteLength(content, 'utf8');
+    if (bytes >= SEARCH_INDEX_MAX_BYTES) {
+      fail(`搜索索引分片 ${sh.key} ${bytes} 字节，达到/超过 ${SEARCH_INDEX_MAX_BYTES} 字节上限（push-files 单批安全线），请再拆分片或调低 SEARCH_TEXT_MAX_CHARS`);
+    }
+    return { rel: `data/search/${sh.key}.json`, content,
+             totalEntries: sh.entries.length, bytes };
+  });
+  const searchIndexJson = JSON.stringify({ buildVersion, deployMode,
+    totalEntries: searchEntries.length,
+    shards: searchShardOutputs.map((o) => ({ file: o.rel,
+      totalEntries: o.totalEntries, bytes: o.bytes })) }) + '\n';
   const searchIndexBytes = Buffer.byteLength(searchIndexJson, 'utf8');
-  if (searchIndexBytes >= SEARCH_INDEX_MAX_BYTES) {
-    fail(`搜索索引 ${searchIndexBytes} 字节，达到/超过 ${SEARCH_INDEX_MAX_BYTES} 字节上限（push-files 单批安全线），请调低 SEARCH_TEXT_MAX_CHARS`);
-  }
-  console.log(`[SEARCH] search-index.json ${searchIndexBytes} 字节（上限 ${SEARCH_INDEX_MAX_BYTES}，正文每条 ≤${SEARCH_TEXT_MAX_CHARS} 字）`);
+  console.log(`[SEARCH] search-index.json 清单 ${searchIndexBytes} 字节 + ${searchShardOutputs.length} 分片共 ${searchShardOutputs.reduce((a, o) => a + o.bytes, 0)} 字节（单片上限 ${SEARCH_INDEX_MAX_BYTES}，正文每条 ≤${SEARCH_TEXT_MAX_CHARS} 字）：`
+    + searchShardOutputs.map((o) => `${o.rel}=${o.bytes}B/${o.totalEntries}条`).join(' '));
   if (totalStrays > 0) {
     console.log(`[WARN] 搜索索引切分：共遇到 ${totalStrays} 处游离 </section>（历史遗留，已忽略，未截断任何条目）`);
   }
@@ -2695,6 +2787,7 @@ function main() {
     { rel: 'sitemap.xml', content: sitemapXml },
     { rel: 'data/issues-manifest.json', content: JSON.stringify(issuesManifest, null, 2) + '\n' },
     { rel: 'data/search-index.json', content: searchIndexJson },
+    ...searchShardOutputs.map((o) => ({ rel: o.rel, content: o.content })),
     { rel: 'data/collections.json', content: JSON.stringify(collectionsObj, null, 2) + '\n' },
     { rel: 'data/updates-manifest.json', content: updatesManifestJson },
   ];
@@ -2713,7 +2806,8 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'assets/js/standalone-edition.js')) ? ['assets/js/standalone-edition.js'] : []),
     ...parts.map((p) => p.file),
     'assets/js/app.js', 'assets/js/search.js',
-    'data/issues-manifest.json', 'data/search-index.json', 'data/collections.json',
+    'data/issues-manifest.json', 'data/search-index.json',
+    ...searchShardOutputs.map((o) => o.rel), 'data/collections.json',
     'data/updates-manifest.json', 'assets/js/update-notice.js',
     /* R2-O105: rss/sitemap meta join integrity coverage; the quality
        gate's core coverage set requires every required JSON listed. */

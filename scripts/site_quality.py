@@ -9,6 +9,11 @@
   ttl_whole_paragraph_bold in every mode, strict included. Only .ttl is
   checked; .q English long quotations (028/029) are intentional display
   quotes and are not in scope.
+- .wx-cond whole-paragraph bold gate (2026-12-26, Bosen phone check):
+  wx-cond is the short bold condition line, at most 120 visible chars;
+  overflow belongs in .wx-detail (regular weight, folded) and the
+  humidity/wind/AQI/sunrise sentence in dl rows. Longer fails as
+  wx_cond_whole_paragraph_bold in every mode, strict included.
 
 Machine guards (2026-12-22, partition 2): hard fail in every mode for
 ai-note residue in index.html, duplicated latest-issue colophon issue
@@ -190,7 +195,7 @@ import xml.etree.ElementTree as ET
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html',
               'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'anime-archive.html']
 REQUIRED_JSON = {'issues-manifest.json': ('buildVersion', 'issues'),
-                 'search-index.json': ('buildVersion', 'entries'),
+                 'search-index.json': ('buildVersion', 'shards'),
                  'collections.json': ('buildVersion',),
                  'updates-manifest.json': ('buildVersion', 'items'),
                  'rss-meta.json': ('channel', 'order', 'items'),
@@ -720,22 +725,32 @@ def _schema_errors(name, data):
             unique([i.get('sourcePath') for i in extras if isinstance(i, dict)],
                    'extras[].sourcePath')
     elif name == 'search-index.json':
+        # [2026-12-26 拆索引] search-index.json is now a shard
+        # manifest; entry-level schema runs on the merged shards
+        # in inspect() where the files can be read from disk.
         need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
-        entries = data.get('entries')
-        need(isinstance(entries, list), 'entries must be a list')
-        if isinstance(entries, list):
+        shards = data.get('shards')
+        need(isinstance(shards, list) and bool(shards),
+             'shards must be a non-empty list')
+        if isinstance(shards, list):
+            total = 0
+            for i, sh in enumerate(shards):
+                if str_fields(sh, ('file',), f'shards[{i}]'):
+                    need(bool(re.fullmatch(
+                        r'data/search/[a-z0-9-]+\.json', sh['file'])),
+                        f'shards[{i}].file must be data/search/<key>.json')
+                need(_is_int(sh.get('totalEntries'))
+                     and sh.get('totalEntries', 0) > 0,
+                     f'shards[{i}].totalEntries must be a positive int')
+                need(_is_int(sh.get('bytes')) and sh.get('bytes', 0) > 0,
+                     f'shards[{i}].bytes must be a positive int')
+                if _is_int(sh.get('totalEntries')):
+                    total += sh['totalEntries']
             need(_is_int(data.get('totalEntries'))
-                 and data['totalEntries'] == len(entries),
-                 'totalEntries must equal len(entries)')
-            for i, it in enumerate(entries):
-                if str_fields(it, ('type', 'anchorId', 'title', 'text'),
-                              f'entries[{i}]'):
-                    # date is a display label (issue date, collection
-                    # name, or empty for extra modules): type only.
-                    need(isinstance(it.get('date'), str),
-                         f'entries[{i}].date must be a string')
-            unique([i.get('anchorId') for i in entries if isinstance(i, dict)],
-                   'entries[].anchorId')
+                 and data['totalEntries'] == total,
+                 'totalEntries must equal sum of shards[].totalEntries')
+            unique([sh.get('file') for sh in shards
+                    if isinstance(sh, dict)], 'shards[].file')
     elif name == 'collections.json':
         need(_is_str(data.get('buildVersion')), 'buildVersion must be a string')
         for f in ('totalIssues', 'totalDates'):
@@ -1219,6 +1234,7 @@ def _ttl_bold_violations(root):
     issues_dir = root / 'data' / 'issues'
     if not issues_dir.is_dir():
         return violations, ttl_count, bold_max
+
     for f in sorted(issues_dir.glob('*.html')):
         try:
             text = f.read_text(encoding='utf-8-sig')
@@ -1239,6 +1255,37 @@ def _ttl_bold_violations(root):
                 violations.append((f'data/issues/{f.name}',
                                    sec[-1] if sec else '?', bl, head))
     return violations, ttl_count, bold_max
+
+WX_COND_MAX = 120
+
+
+def _wx_cond_violations(root):
+    """Scan data/issues/*.html for .wx-cond whole-paragraph bold.
+
+    Returns (violations, cond_count, cond_max); each violation is
+    (relative_path, cond_len, head_text)."""
+    violations = []
+    cond_count = 0
+    cond_max = 0
+    issues_dir = root / 'data' / 'issues'
+    if not issues_dir.is_dir():
+        return violations, cond_count, cond_max
+    for f in sorted(issues_dir.glob('*.html')):
+        try:
+            text = f.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError):
+            continue
+        for m in re.finditer(r'<p\b[^>]*\bclass="([^"]*)"[^>]*>(.*?)</p>',
+                             text, flags=re.S | re.I):
+            if 'wx-cond' not in m.group(1).split():
+                continue
+            cond_count += 1
+            bl = len(_x_pregen_text(m.group(2)))
+            cond_max = max(cond_max, bl)
+            if bl > WX_COND_MAX:
+                violations.append((f'data/issues/{f.name}', bl,
+                                   _x_pregen_text(m.group(2))[:60]))
+    return violations, cond_count, cond_max
 
 
 # --- Machine guards (2026-12-22 partition 2) ---
@@ -1740,6 +1787,17 @@ def inspect(root, verify_report=True):
              f'{_rel} section {_sec}: .ttl direct bold {_bl} chars '
              f'> {TTL_BOLD_MAX}: {_head}...; split title / ttl-meta / '
              'ttl-body (whole paragraph must not sit in .ttl)')
+
+    # .wx-cond whole-paragraph bold gate (2026-12-26): short condition
+    # line only (<=120 chars), overflow in .wx-detail / dl rows.
+    _wx_violations, _wx_count, _wx_max = _wx_cond_violations(root)
+    stats['wx_cond_count'] = _wx_count
+    stats['wx_cond_max'] = _wx_max
+    for _rel, _bl, _head in _wx_violations:
+        fail('wx_cond_whole_paragraph_bold',
+             f'{_rel}: .wx-cond bold {_bl} chars > {WX_COND_MAX}: '
+             f'{_head}...; split cond / wx-detail, humidity sentence '
+             'into dl rows')
 
     # Machine guards (2026-12-22): hard fail in every mode, strict
     # included; see _machine_guard_violations for measured criteria.
@@ -2541,6 +2599,81 @@ def inspect(root, verify_report=True):
                      + (f' (+{len(errs) - 8} more)' if len(errs) > 8 else ''))
         if jsonfile.name in DERIVED_JSON and isinstance(data, dict):
             check_version('data/' + jsonfile.name, data.get('buildVersion'))
+    # [2026-12-26 拆索引] load + validate search shards, merge
+    # entries in manifest order into parsed_core so every
+    # downstream cross-check sees the same entry list as before.
+    _search_manifest = parsed_core.get('search-index.json')
+    if isinstance(_search_manifest, dict) and isinstance(
+            _search_manifest.get('shards'), list):
+        _merged_entries = []
+        _listed_shards = set()
+        for _sh in _search_manifest['shards']:
+            if not isinstance(_sh, dict):
+                continue
+            _rel = _sh.get('file')
+            if not isinstance(_rel, str) or not re.fullmatch(
+                    r'data/search/[a-z0-9-]+\.json', _rel):
+                continue
+            _listed_shards.add(_rel)
+            _target = root / _rel
+            if not _target.is_file():
+                fail('search_shard_missing', _rel + ' listed but missing')
+                continue
+            _raw = _target.read_bytes()
+            if _sh.get('bytes') != len(_raw):
+                fail('search_shard_bytes',
+                     f'{_rel} manifest bytes {_sh.get("bytes")} != disk {len(_raw)}')
+            if len(_raw) >= 3_900_000:
+                fail('search_shard_too_large',
+                     f'{_rel} {len(_raw)} bytes >= push batch cap')
+            try:
+                _part = json.loads(_raw.decode('utf-8'))
+            except (UnicodeError, json.JSONDecodeError) as e:
+                fail('invalid_json', _rel + ': ' + str(e))
+                continue
+            if not isinstance(_part, dict) \
+                    or _part.get('buildVersion') != _search_manifest.get('buildVersion') \
+                    or not isinstance(_part.get('entries'), list) \
+                    or _part.get('totalEntries') != len(_part.get('entries') or []) \
+                    or _part.get('totalEntries') != _sh.get('totalEntries'):
+                fail('search_shard_mismatch',
+                     _rel + ' buildVersion/totalEntries mismatch')
+                continue
+            for _i, _it in enumerate(_part['entries']):
+                if not isinstance(_it, dict) or not all(
+                        isinstance(_it.get(_k), str) and _it.get(_k)
+                        for _k in ('type', 'anchorId', 'title', 'text')) \
+                        or not isinstance(_it.get('date'), str):
+                    fail('json_schema',
+                         f'{_rel} entries[{_i}] missing string fields')
+                    break
+            _merged_entries.extend(_part['entries'])
+        _anchors = [e.get('anchorId') for e in _merged_entries
+                    if isinstance(e, dict)]
+        if len(_anchors) != len(set(_anchors)):
+            fail('json_schema', 'search entries[].anchorId must be unique')
+        if _search_manifest.get('totalEntries') != len(_merged_entries):
+            fail('search_shard_mismatch',
+                 'merged shard entries != manifest totalEntries')
+        _search_dir = root / 'data' / 'search'
+        if _search_dir.is_dir():
+            for _orphan in sorted(_search_dir.glob('*.json')):
+                _orel = 'data/search/' + _orphan.name
+                if _orel not in _listed_shards:
+                    fail('search_shard_orphan',
+                         _orel + ' on disk but not in manifest')
+        _seqs = [e.get('_seq') for e in _merged_entries
+                 if isinstance(e, dict)]
+        if sorted(_seqs, key=lambda v: (not _is_int(v), v)) != list(
+                range(len(_merged_entries))):
+            fail('search_shard_mismatch',
+                 'shard _seq values are not a 0..n-1 permutation')
+        _merged_entries.sort(key=lambda e: e.get('_seq', 0)
+                             if isinstance(e, dict) else 0)
+        for _e in _merged_entries:
+            if isinstance(_e, dict):
+                _e.pop('_seq', None)
+        _search_manifest['entries'] = _merged_entries
     stats['json_files'] = len(json_files)
     if not json_files:
         warn('structured_data_not_present', 'No data/*.json found')

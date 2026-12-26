@@ -219,8 +219,10 @@ function main() {
     const hist001 = builtIssuesManifest.issues.find((i) => i.issueId === '001');
     assert(hist001 && hist001.sha256 === sha256File(issue001Path),
       '历史期数 001 更正已反映到 issues-manifest 片段哈希');
-    const builtSearchIndex = JSON.parse(fs.readFileSync(path.join(sandbox, 'data/search-index.json'), 'utf8'));
-    assert(builtSearchIndex.entries.some((e) => e.issueId === '999'), '新期 999 已进入 data/search-index.json');
+    const builtSearchManifest = JSON.parse(fs.readFileSync(path.join(sandbox, 'data/search-index.json'), 'utf8'));
+    const builtSearchEntries = builtSearchManifest.shards.flatMap((sh) =>
+      JSON.parse(fs.readFileSync(path.join(sandbox, sh.file), 'utf8')).entries);
+    assert(builtSearchEntries.some((e) => e.issueId === '999'), '新期 999 已进入搜索分片');
     const builtCollections = JSON.parse(fs.readFileSync(path.join(sandbox, 'data/collections.json'), 'utf8'));
     assert(builtCollections.dates.includes('2099-12-31'), '新期 999 已进入 collections.json 日期表');
     assert(builtCollections.groups.every((g) => g.rows.some((r) => r.ds === '2099-12-31')),

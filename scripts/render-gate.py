@@ -39,8 +39,8 @@ MISSING_TEMP = '气温未查到'
 def artifact_counts(root):
     counts = {}
     search = root / 'data' / 'search-index.json'
-    counts['search_entries'] = len(json.loads(
-        search.read_text(encoding='utf-8'))['entries']) \
+    counts['search_entries'] = json.loads(
+        search.read_text(encoding='utf-8'))['totalEntries'] \
         if search.is_file() else 0
     sitemap = root / 'sitemap.xml'
     counts['sitemap_urls'] = sitemap.read_text(

@@ -3,6 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+function loadSearchEntries() {
+  const manifest = JSON.parse(fs.readFileSync(
+    new URL('../data/search-index.json', import.meta.url), 'utf8'));
+  return manifest.shards.flatMap((sh) => JSON.parse(fs.readFileSync(
+    new URL('../' + sh.file, import.meta.url), 'utf8')).entries);
+}
+
 
 const build = fs.readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
 function extract(name) {
@@ -36,8 +43,7 @@ test('O331 hang comment names the trigger', () => {
 test('O332 agent search text includes row.tool', () => {
   assert.ok(build.includes(
     'collText(row.title, row.sub, row.ds, row.tool)'));
-  const idx = JSON.parse(fs.readFileSync(
-    new URL('../data/search-index.json', import.meta.url), 'utf8'));
+  const idx = { entries: loadSearchEntries() };
   const coll = JSON.parse(fs.readFileSync(
     new URL('../data/collections.json', import.meta.url), 'utf8'));
   for (const row of coll.agent.rows) {
@@ -52,8 +58,7 @@ test('O333 breaking ds is published Beijing date, not slug date', () => {
     { publishedAt: '2026-12-01T20:30:00+00:00' }), '2026-12-02');
   assert.equal(api.publishedBeijingDate(
     { publishedAt: '2026-11-04', precision: 'date' }), '2026-11-04');
-  const idx = JSON.parse(fs.readFileSync(
-    new URL('../data/search-index.json', import.meta.url), 'utf8'));
+  const idx = { entries: loadSearchEntries() };
   const um = JSON.parse(fs.readFileSync(
     new URL('../data/updates-manifest.json', import.meta.url), 'utf8'));
   const byId = new Map(um.items.filter((i) => i.type === 'extra')
