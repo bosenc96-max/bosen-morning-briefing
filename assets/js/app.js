@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-cdb42cd8";
+window.__APP_JS_VERSION__ = "v6-a-3661183f";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -5655,6 +5655,9 @@ window.__APP_JS_VERSION__ = "v6-a-cdb42cd8";
             var sum = document.createElement('summary');
             sum.textContent = '展开逐时 · 风力 · 湿度 · 空气质量 · 明日详情';
             det.appendChild(sum);
+            /* wx-cond cap 120 (2026-12-26): overflow detail folds with dl */
+            var wxDetail = card.querySelector(':scope > .wx-detail');
+            if (wxDetail) det.appendChild(wxDetail);
             det.appendChild(dl);
             if (src) det.appendChild(src);
             if (warn) card.appendChild(warn);

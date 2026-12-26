@@ -242,6 +242,10 @@
           if (card.querySelector('.wx-actions')) { return; }
           var condEl = card.querySelector('.wx-cond');
           var cond = condEl ? condEl.textContent : '';
+          /* cond capped at 120 chars (2026-12-26): precipitation/AQI
+             facts may sit in .wx-detail; face extraction reads both. */
+          var detailEl = card.querySelector('.wx-detail');
+          var condFull = detailEl ? cond + detailEl.textContent : cond;
           if (!condEl) {
             /* Plain-paragraph card (041 期起): the detail text lives in
                .wx-more <p>s. Derive the face line from that own text —
@@ -250,7 +254,27 @@
             cond = moreP ? moreP.textContent : '';
           }
           var parts = [];
+          /* cond first; detail only as fallback, else precipitation
+             clauses repeat with different qualifiers on the face. */
           var rain = rainOf(cond);
+          if (!rain) {
+            rain = rainOf(condFull);
+            if (rain && rain.indexOf('有降水') !== -1) {
+              /* detail fallback can yield 有降水/白天有降水/可能有降水
+                 for one fact; keep the most qualified single variant. */
+              var rp = rain.split('，'), variants = rp.filter(function (x) {
+                return /有降水$/.test(x);
+              });
+              if (variants.length > 1) {
+                var keep = variants.filter(function (x) { return /可能|附近/.test(x); })[0] ||
+                           variants.filter(function (x) { return /白天|夜间/.test(x); })[0] ||
+                           variants[0];
+                rain = rp.filter(function (x) {
+                  return !/有降水$/.test(x) || x === keep;
+                }).join('，');
+              }
+            }
+          }
           if (rain) { parts.push(rain); }
           var aqi = aqiOf(card);
           if (!aqi && !condEl && cond) {
@@ -353,6 +377,8 @@
           var condEl = card.querySelector('.wx-cond');
           var tempText = tempEl ? tempEl.textContent.replace(/\s+/g, ' ').trim() : '';
           var condText = condEl ? condEl.textContent.replace(/\s+/g, ' ').trim() : '';
+          var detailEl2 = card.querySelector('.wx-detail');
+          if (detailEl2) { condText += ' ' + detailEl2.textContent.replace(/\s+/g, ' ').trim(); }
           var hiMissing = /(?:当日|今日)?最高[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
                           /最高[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(tempText);
           var loMissing = /(?:当日|今日|夜间)?最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
@@ -2162,10 +2188,15 @@
             if (typeof window.fetch !== 'function') { cmdkMeta.textContent = '当前浏览器不支持快捷检索，请用站内搜索。'; return; }
             cmdkLoading = true;
             cmdkMeta.textContent = '正在载入全站索引…';
-            var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
-            var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 15000) : null;
-            window.fetch('./data/search-index.json' + (window.__BUILD_VERSION__ ? '?v=' + encodeURIComponent(window.__BUILD_VERSION__) : ''), { cache: 'default', signal: ctl ? ctl.signal : undefined })
-              .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } return res.json(); })
+            var to = null;
+            /* [2026-12-26 拆索引] 清单+分片由 ensureSearchIndex 并行
+               拉取合并（版本/结构校验同顶栏搜索），CmdK 只消费合并
+               结果；monolith 用内联索引。 */
+            var indexPromise = (window.__MONOLITH_MODE__ && window.__INLINE_SEARCH_INDEX__)
+              ? Promise.resolve(window.__INLINE_SEARCH_INDEX__)
+              : (typeof window.ensureSearchIndex === 'function'
+                  ? window.ensureSearchIndex() : Promise.resolve(null));
+            indexPromise
               .then(function (data) {
                 if (to) { window.clearTimeout(to); }
                 cmdkLoading = false;

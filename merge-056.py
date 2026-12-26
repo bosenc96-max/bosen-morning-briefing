@@ -194,6 +194,48 @@ def assert_wx_consistency():
 
 assert_wx_consistency()
 
+WX_COND_MAX = 120
+
+def _wx_clause_split(s):
+    """Split on ，at parenthesis depth 0 only."""
+    parts, depth, cur = [], 0, ''
+    for ch in s:
+        if ch in '（(': depth += 1
+        elif ch in '）)': depth = max(0, depth - 1)
+        if ch == '，' and depth == 0:
+            parts.append(cur); cur = ''
+        else:
+            cur += ch
+    if cur: parts.append(cur)
+    return parts
+
+def _wx_cond_split(text):
+    """cond holds only the short condition line (<=120 chars, Bosen
+    2026-12-26); overflow goes to .wx-detail. Split at the first
+    sentence end, else before a depth-0 parenthetical."""
+    if len(text) <= WX_COND_MAX:
+        return text, ''
+    first_end = text.find('。') + 1
+    if 0 < first_end <= WX_COND_MAX:
+        return text[:first_end], text[first_end:].strip()
+    depth, cands = 0, []
+    for i, ch in enumerate(text[:WX_COND_MAX]):
+        if ch == '（' and depth == 0: cands.append(i)
+        if ch in '（(': depth += 1
+        elif ch in '）)': depth = max(0, depth - 1)
+    for c in cands:
+        if c >= 15:
+            return text[:c], text[c:].strip()
+    if cands:
+        return text[:cands[-1]], text[cands[-1]:].strip()
+    depth, best = 0, None
+    for i, ch in enumerate(text[:WX_COND_MAX]):
+        if ch in '（(': depth += 1
+        elif ch in '）)': depth = max(0, depth - 1)
+        elif ch in '；，、' and depth == 0: best = i + 1
+    assert best, f'wx-cond cannot split within {WX_COND_MAX}: {text[:80]}'
+    return text[:best], text[best:].strip()
+
 def weather_html(body):
     cards, second = [], ""
     for h, b in subsections(body):
@@ -201,7 +243,6 @@ def weather_html(body):
             second = b
             continue
         ps = paras(b)
-        # last para may be second-source block after 海斯
         src = ""
         body_ps = []
         for p in ps:
@@ -215,42 +256,43 @@ def weather_html(body):
         if " 来源：" in text:
             text, src = text.split(" 来源：", 1)
             src = "来源：" + src
-        # split sentences keeping 。
-        sents = [s for s in re.split(r"(?<=。)", text) if s.strip()]
+        # strip each sentence before routing: a humidity sentence on its
+        # own draft line joins with a leading space and startswith failed
+        # from 053 on, dumping the whole detail into bold wx-cond.
+        sents = [s.strip() for s in re.split(r"(?<=。)", text) if s.strip()]
         cond_sents, dl = [], []
         for s in sents:
             if s.startswith("逐时："):
                 dl.append(("逐时", s[3:]))
             elif s.startswith("湿度"):
-                # 湿度...,风...,AQI...,日出...。 split clauses
-                clauses = s.rstrip("。").split("，")
+                clauses = _wx_clause_split(s.rstrip("。"))
                 hw, aqi, sun = [], [], []
                 for c in clauses:
-                    if "AQI" in c or (aqi and ("不健康" in c or c.strip() in ("优", "中等）"))):
+                    if "AQI" in c or (aqi and ("不健康" in c or c.strip() in ("优", "中等）", "良", "中等"))):
                         aqi.append(c)
-                    elif "日出" in c or "日落" in c or "当地时间" in c:
+                    elif "日出" in c or "日落" in c:
                         sun.append(c)
                     else:
                         hw.append(c)
                 if hw: dl.append(("湿度与风", "，".join(hw) + "。"))
                 if aqi: dl.append(("空气质量", "，".join(aqi) + "。"))
                 if sun: dl.append(("日出 / 日落", "，".join(sun) + "。"))
+            elif re.match(r"日出\s*\d", s):
+                dl.append(("日出 / 日落", s))
             elif s.startswith("明日"):
                 dl.append(("明日展望", s))
             else:
                 cond_sents.append(s)
-        # front line must contain AQI: append AQI clause to wx-cond
-        aqi_dd = next((v for k, v in dl if k == "空气质量"), "")
-        cond = "".join(cond_sents)
-        if aqi_dd and "AQI" not in cond:
-            cond = cond + "空气质量：" + aqi_dd
+        cond, detail = _wx_cond_split("".join(cond_sents))
+        assert len(cond) <= WX_COND_MAX, f'wx-cond {len(cond)} > {WX_COND_MAX}: {cond[:80]}'
         date, hi, lo = WX_META[h]
         city = re.split(r"（", h)[0]
         dl_html = "<dl>" + "".join(f"<div><dt>{k}</dt><dd>{inline(v)}</dd></div>" for k, v in dl) + "</dl>"
+        detail_html = f'<p class="wx-detail">{inline(detail)}</p>' if detail else ''
         cards.append(
             f'<article class="wx"><h3>{city}</h3><p class="wx-date">{date}</p>'
             f'<p class="wx-temp">{hi} <small>/ {lo}</small></p>'
-            f'<p class="wx-cond">{inline(cond)}</p>{dl_html}'
+            f'<p class="wx-cond">{inline(cond)}</p>{detail_html}{dl_html}'
             f'<p class="wx-src">{inline(src)}</p></article>')
     assert len(cards) == 5, len(cards)
     extra = f"\n<p>{inline(second)}</p>" if second else ""

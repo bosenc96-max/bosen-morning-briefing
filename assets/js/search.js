@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-cdb42cd8";
+window.__SEARCH_JS_VERSION__ = "v6-a-3661183f";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1731,6 +1731,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cdb42cd8";
           if (card.querySelector('.wx-actions')) { return; }
           var condEl = card.querySelector('.wx-cond');
           var cond = condEl ? condEl.textContent : '';
+          /* cond capped at 120 chars (2026-12-26): precipitation/AQI
+             facts may sit in .wx-detail; face extraction reads both. */
+          var detailEl = card.querySelector('.wx-detail');
+          var condFull = detailEl ? cond + detailEl.textContent : cond;
           if (!condEl) {
             /* Plain-paragraph card (041 期起): the detail text lives in
                .wx-more <p>s. Derive the face line from that own text —
@@ -1739,7 +1743,27 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cdb42cd8";
             cond = moreP ? moreP.textContent : '';
           }
           var parts = [];
+          /* cond first; detail only as fallback, else precipitation
+             clauses repeat with different qualifiers on the face. */
           var rain = rainOf(cond);
+          if (!rain) {
+            rain = rainOf(condFull);
+            if (rain && rain.indexOf('有降水') !== -1) {
+              /* detail fallback can yield 有降水/白天有降水/可能有降水
+                 for one fact; keep the most qualified single variant. */
+              var rp = rain.split('，'), variants = rp.filter(function (x) {
+                return /有降水$/.test(x);
+              });
+              if (variants.length > 1) {
+                var keep = variants.filter(function (x) { return /可能|附近/.test(x); })[0] ||
+                           variants.filter(function (x) { return /白天|夜间/.test(x); })[0] ||
+                           variants[0];
+                rain = rp.filter(function (x) {
+                  return !/有降水$/.test(x) || x === keep;
+                }).join('，');
+              }
+            }
+          }
           if (rain) { parts.push(rain); }
           var aqi = aqiOf(card);
           if (!aqi && !condEl && cond) {
@@ -1842,6 +1866,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cdb42cd8";
           var condEl = card.querySelector('.wx-cond');
           var tempText = tempEl ? tempEl.textContent.replace(/\s+/g, ' ').trim() : '';
           var condText = condEl ? condEl.textContent.replace(/\s+/g, ' ').trim() : '';
+          var detailEl2 = card.querySelector('.wx-detail');
+          if (detailEl2) { condText += ' ' + detailEl2.textContent.replace(/\s+/g, ' ').trim(); }
           var hiMissing = /(?:当日|今日)?最高[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
                           /最高[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(tempText);
           var loMissing = /(?:当日|今日|夜间)?最低[^，。；]{0,6}(?:未查到|未查|不详|未知)/.test(condText) ||
@@ -3651,10 +3677,15 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cdb42cd8";
             if (typeof window.fetch !== 'function') { cmdkMeta.textContent = '当前浏览器不支持快捷检索，请用站内搜索。'; return; }
             cmdkLoading = true;
             cmdkMeta.textContent = '正在载入全站索引…';
-            var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
-            var to = ctl ? window.setTimeout(function () { ctl.abort(); }, 15000) : null;
-            window.fetch('./data/search-index.json' + (window.__BUILD_VERSION__ ? '?v=' + encodeURIComponent(window.__BUILD_VERSION__) : ''), { cache: 'default', signal: ctl ? ctl.signal : undefined })
-              .then(function (res) { if (!res.ok) { throw new Error('http ' + res.status); } return res.json(); })
+            var to = null;
+            /* [2026-12-26 拆索引] 清单+分片由 ensureSearchIndex 并行
+               拉取合并（版本/结构校验同顶栏搜索），CmdK 只消费合并
+               结果；monolith 用内联索引。 */
+            var indexPromise = (window.__MONOLITH_MODE__ && window.__INLINE_SEARCH_INDEX__)
+              ? Promise.resolve(window.__INLINE_SEARCH_INDEX__)
+              : (typeof window.ensureSearchIndex === 'function'
+                  ? window.ensureSearchIndex() : Promise.resolve(null));
+            indexPromise
               .then(function (data) {
                 if (to) { window.clearTimeout(to); }
                 cmdkLoading = false;
@@ -4737,12 +4768,64 @@ window.__SEARCH_JS_VERSION__ = "v6-a-cdb42cd8";
             return res;
           }, function (err) { clearTimeout(timer); throw err; });
         };
-    searchIndexPromise = fetchIdx('./data/search-index.json?v=' + encodeURIComponent(pageVersion), {cache:'no-store'})
-      .then(function (res) {
+    /* [2026-12-26 拆索引] search-index.json 现为分片清单：先拉清单，
+       再并行拉 data/search/*.json 分片，按清单顺序合并 entries
+       （顺序与拆分前整文件一致，排序/首条不变）。任一分片版本或
+       结构不对按版本不一致同路降级；网络失败走 catch 横幅降级。 */
+    function fetchJsonChecked(url) {
+      return fetchIdx(url, {cache:'no-store'}).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
+      });
+    }
+    var mismatchSentinel = { __searchMismatch: true };
+    searchIndexPromise = fetchJsonChecked('./data/search-index.json?v=' + encodeURIComponent(pageVersion))
+      .then(function (manifest) {
+        if (!manifest || manifest.buildVersion !== pageVersion
+            || !Array.isArray(manifest.shards) || manifest.shards.length === 0
+            || typeof manifest.totalEntries !== 'number') {
+          return mismatchSentinel;
+        }
+        var sum = 0;
+        for (var si = 0; si < manifest.shards.length; si++) {
+          var sh = manifest.shards[si];
+          if (!sh || typeof sh.file !== 'string'
+              || !/^data\/search\/[a-z0-9-]+\.json$/.test(sh.file)
+              || typeof sh.totalEntries !== 'number' || sh.totalEntries <= 0) {
+            return mismatchSentinel;
+          }
+          sum += sh.totalEntries;
+        }
+        if (sum !== manifest.totalEntries) return mismatchSentinel;
+        return Promise.all(manifest.shards.map(function (sh) {
+          return fetchJsonChecked('./' + sh.file + '?v=' + encodeURIComponent(pageVersion))
+            .then(function (part) {
+              if (!part || part.buildVersion !== pageVersion
+                  || !Array.isArray(part.entries)
+                  || part.totalEntries !== sh.totalEntries
+                  || part.entries.length !== sh.totalEntries) {
+                return mismatchSentinel;
+              }
+              return part.entries;
+            });
+        })).then(function (parts) {
+          var merged = [];
+          for (var pi = 0; pi < parts.length; pi++) {
+            if (parts[pi] === mismatchSentinel) return mismatchSentinel;
+            merged = merged.concat(parts[pi]);
+          }
+          for (var qi = 0; qi < merged.length; qi++) {
+            if (!merged[qi] || typeof merged[qi]._seq !== 'number') {
+              return mismatchSentinel;
+            }
+          }
+          merged.sort(function (a, b) { return a._seq - b._seq; });
+          return { buildVersion: pageVersion,
+                   totalEntries: manifest.totalEntries, entries: merged };
+        });
       })
       .then(function (idx) {
+        if (idx === mismatchSentinel) idx = null;
         /* [R2-O002] 索引 buildVersion 必须恰等于页面版本才算已验证，
            缺字段同样不通过。 [R2-O127] 版本对上还不够：写入已验证
            缓存前全量逐条验结构（entries 数组、必填/可选字段类型、

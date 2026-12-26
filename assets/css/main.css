@@ -1034,6 +1034,10 @@
         font-weight: 600; font-size: 14.5px; line-height: 1.78; color: var(--ink);
         margin: 12px 0 8px; padding-top: 12px; border-top: 1px dashed var(--line);
       }
+      .wx .wx-detail {
+        font-weight: 400; font-size: 13.5px; line-height: 1.75; color: var(--ink-2);
+        margin: 0 0 8px;
+      }
       .wx dl { margin: 0; font-size: 13.5px; line-height: 1.75; }
       .wx dl div { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; border-top: 1px dashed var(--line); }
       .wx dt { color: var(--ink-3); flex: 0 0 148px; font-weight: 600; }
@@ -1056,7 +1060,7 @@
          without JS the page is unchanged. Warnings (.warn) always
          stay visible. */
       .wx .wx-face { font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 0 0 10px; }
-      .wx.wx-collapsed dl, .wx.wx-collapsed .tip, .wx.wx-collapsed .wx-src, .wx.wx-collapsed .wx-more { display: none; }
+      .wx.wx-collapsed dl, .wx.wx-collapsed .tip, .wx.wx-collapsed .wx-src, .wx.wx-collapsed .wx-more, .wx.wx-collapsed .wx-detail { display: none; }
       .wx:has(.wx-toggle) .wx-more { border-top: none; padding-top: 0; margin-top: 8px; }
       .wx:has(.wx-toggle) .wx-more > summary { display: none; }
       .wx-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
@@ -5699,10 +5703,8 @@ html {
   display: block;
   width: 100%;
   height: auto;
-  /* 版画原图 960x380：不设高度上限、不裁切，整幅按原比例显示。
-     旧 max-height + cover 在电脑宽屏会裁掉上下（052 朱砂小日只剩半个）；
-     手机竖屏自然高度本就低于旧上限，去掉上限后尺寸不变。 */
-  object-fit: contain;
+  max-height: 240px;
+  object-fit: cover;
   object-position: center;
 }
 html.dark .ed-plate-img {
@@ -5738,6 +5740,7 @@ html.dark .ed-plate-img {
 }
 @media (max-width: 860px) {
   .ed-issue-plate { margin-bottom: 2px; }
+  .ed-plate-img { max-height: 156px; }
   .ed-plate-svg { height: 84px; }
   .ed-plate-cap { padding: 4px 8px; font-size: 10px; }
 }
