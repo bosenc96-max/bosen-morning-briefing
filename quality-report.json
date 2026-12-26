@@ -1,9 +1,9 @@
 {
   "result": "pass",
-  "buildVersion": "v6-a-3ebc9651",
-  "generatedAt": "2026-12-26T12:30:07+00:00",
-  "integrityManifestSha256": "e8f7c1c4d186c42483b5cceba3711f1050050ffaaa57e5df35616fdbce4e7de5",
-  "checkerSha256": "d213eb3734c3bd96210cb884d27f8806cd2f2172ba9e20f8957d19ae78977ebf",
+  "buildVersion": "v6-a-17c55352",
+  "generatedAt": "2026-12-26T12:55:26+00:00",
+  "integrityManifestSha256": "47099e100fc40627dfac7e707cff768830ed4f23e4cdc1e2a3a2b4102e829f0c",
+  "checkerSha256": "d81340ac3a46a4e5374c8aeb77fa105fdb934e495f227a59b0e1ff278c88d437",
   "failures": [],
   "warnings": [],
   "stats": {
@@ -41,7 +41,7 @@
     },
     "markdown_href_residue_total": 21,
     "broken_static_fragment_links": 0,
-    "buildVersion": "v6-a-3ebc9651",
+    "buildVersion": "v6-a-17c55352",
     "rss_items": 56,
     "extra_rss_items": 22,
     "specials_rss_items": 14,
@@ -61,7 +61,7 @@
     "json_files": 10,
     "fragment_hashes_checked": 63,
     "weeks_checked": 9,
-    "search_entries_cross_checked": 3129,
+    "search_entries_cross_checked": 3172,
     "derived_data_mismatches": 0,
     "integrity_files_checked": 304
   },

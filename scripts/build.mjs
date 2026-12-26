@@ -1945,13 +1945,24 @@ function main() {
     if (pageEntries === 0) fail(`搜索索引：${tp.file} 未解析出任何教程条目，拒绝静默漏收`);
     tutorialEntryCount += pageEntries;
   }
-  // ---- 2e. 搜索补齐 (c)：京都动画特刊页。无 <section>，按带 id 的
-  // h2（序言/卷/章/结语/附录）切分；复用 tutorial 类型与 moduleId
-  // 跳转（运行时按 moduleId+anchorId 打开独立页），label 标明特刊。
-  {
-    const file = 'kyoani.html';
-    const label = '特刊 · 京都动画';
-    const pageHtml = readUtf8(file);
+  // ---- 2e. 搜索补齐 (c)：特刊页（2026-12-26 补齐全部 9 篇：
+  // 原 5 篇 kyoani/harbin/skills-sh/declaude/google-blackfriday，
+  // 新增 maeda/buffett/huining/nvidia）。无 <section>，按带 id 的
+  // h2 切分；复用 tutorial 类型与 moduleId 跳转。原 5 篇顺序不变，
+  // 新 4 篇追加在后，既有条目相对序不变。
+  const SPECIAL_SEARCH_PAGES = [
+    { file: 'kyoani.html', label: '特刊 · 京都动画', prefix: '京都动画特刊 京阿尼 ' },
+    { file: 'harbin-pork.html', label: '特刊 · 哈尔滨猪肉', prefix: '哈尔滨猪肉特刊 残猪 ' },
+    { file: 'skills-sh.html', label: '特刊 · skills.sh投毒', prefix: 'skills.sh投毒特刊 LeaderboardCoup ' },
+    { file: 'declaude.html', label: '特刊 · DeClaude', prefix: 'DeClaude特刊 Anthropic预训练拦截 ' },
+    { file: 'google-blackfriday.html', label: '特刊 · 谷歌黑五清退', prefix: '谷歌黑五AI Pro清退特刊 Google AI Pro退款 ' },
+    { file: 'maeda.html', label: '特刊 · 麻枝准', prefix: '麻枝准特刊 Key ' },
+    { file: 'buffett.html', label: '特刊 · 巴菲特', prefix: '巴菲特特刊 伯克希尔 ' },
+    { file: 'huining.html', label: '特刊 · 会宁地震', prefix: '会宁地震特刊 ' },
+    { file: 'nvidia.html', label: '特刊 · 英伟达', prefix: '英伟达特刊 黄仁勋 Megaspeed ' },
+  ];
+  for (const sp of SPECIAL_SEARCH_PAGES) {
+    const pageHtml = readUtf8(sp.file);
     const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
     const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
     const h2Re = /<h2\b[^>]*>/gi;
@@ -1968,154 +1979,22 @@ function main() {
       if (!text) continue;
       const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
       searchEntries.push({
-        type: 'tutorial', moduleId: file,
-        date: label, anchorId: h2s[i].id,
-        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
-        text: '京都动画特刊 京阿尼 ' + text,
+        type: 'tutorial', moduleId: sp.file,
+        date: sp.label, anchorId: h2s[i].id,
+        title: hMatch ? stripHtmlToText(hMatch[1]) : sp.label,
+        text: sp.prefix + text,
       });
       pageEntries++;
     }
-    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
+    if (pageEntries === 0) fail(`搜索索引：${sp.file} 未解析出任何特刊条目，拒绝静默漏收`);
     tutorialEntryCount += pageEntries;
-    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
-  }
-  // ---- 2f. 搜索补齐 (d)：哈尔滨猪肉特刊页（2026-12-21 上线）。
-  // 与京阿尼同法：按带 id 的 h2 切分，复用 tutorial 类型与 moduleId 跳转。
-  {
-    const file = 'harbin-pork.html';
-    const label = '特刊 · 哈尔滨猪肉';
-    const pageHtml = readUtf8(file);
-    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
-    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
-    const h2Re = /<h2\b[^>]*>/gi;
-    const h2s = [];
-    let hm;
-    while ((hm = h2Re.exec(mainHtml)) !== null) {
-      const hid = matchIdAttr(hm[0]);
-      if (hid) h2s.push({ id: hid, start: hm.index });
-    }
-    let pageEntries = 0;
-    for (let i = 0; i < h2s.length; i++) {
-      const chunkHtml = mainHtml.slice(h2s[i].start, i + 1 < h2s.length ? h2s[i + 1].start : mainHtml.length);
-      const text = stripHtmlToText(chunkHtml);
-      if (!text) continue;
-      const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
-      searchEntries.push({
-        type: 'tutorial', moduleId: file,
-        date: label, anchorId: h2s[i].id,
-        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
-        text: '哈尔滨猪肉特刊 残猪 ' + text,
-      });
-      pageEntries++;
-    }
-    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
-    tutorialEntryCount += pageEntries;
-    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
-  }
-  // ---- 2f. 搜索补齐 (e)：skills.sh 投毒特刊页（2026-12-22 上线）。
-  // 与京阿尼同法：按带 id 的 h2 切分，复用 tutorial 类型与 moduleId 跳转。
-  {
-    const file = 'skills-sh.html';
-    const label = '特刊 · skills.sh投毒';
-    const pageHtml = readUtf8(file);
-    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
-    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
-    const h2Re = /<h2\b[^>]*>/gi;
-    const h2s = [];
-    let hm;
-    while ((hm = h2Re.exec(mainHtml)) !== null) {
-      const hid = matchIdAttr(hm[0]);
-      if (hid) h2s.push({ id: hid, start: hm.index });
-    }
-    let pageEntries = 0;
-    for (let i = 0; i < h2s.length; i++) {
-      const chunkHtml = mainHtml.slice(h2s[i].start, i + 1 < h2s.length ? h2s[i + 1].start : mainHtml.length);
-      const text = stripHtmlToText(chunkHtml);
-      if (!text) continue;
-      const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
-      searchEntries.push({
-        type: 'tutorial', moduleId: file,
-        date: label, anchorId: h2s[i].id,
-        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
-        text: 'skills.sh投毒特刊 LeaderboardCoup ' + text,
-      });
-      pageEntries++;
-    }
-    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
-    tutorialEntryCount += pageEntries;
-    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
-  }
-  // ---- 2g. 搜索补齐 (f)：DeClaude 特刊页（2026-12-22 上线）。
-  // 与京阿尼同法：按带 id 的 h2 切分，复用 tutorial 类型与 moduleId 跳转。
-  {
-    const file = 'declaude.html';
-    const label = '特刊 · DeClaude';
-    const pageHtml = readUtf8(file);
-    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
-    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
-    const h2Re = /<h2\b[^>]*>/gi;
-    const h2s = [];
-    let hm;
-    while ((hm = h2Re.exec(mainHtml)) !== null) {
-      const hid = matchIdAttr(hm[0]);
-      if (hid) h2s.push({ id: hid, start: hm.index });
-    }
-    let pageEntries = 0;
-    for (let i = 0; i < h2s.length; i++) {
-      const chunkHtml = mainHtml.slice(h2s[i].start, i + 1 < h2s.length ? h2s[i + 1].start : mainHtml.length);
-      const text = stripHtmlToText(chunkHtml);
-      if (!text) continue;
-      const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
-      searchEntries.push({
-        type: 'tutorial', moduleId: file,
-        date: label, anchorId: h2s[i].id,
-        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
-        text: 'DeClaude特刊 Anthropic预训练拦截 ' + text,
-      });
-      pageEntries++;
-    }
-    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
-    tutorialEntryCount += pageEntries;
-    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
-  }
-  // ---- 2h. 搜索补齐 (g)：谷歌黑五清退特刊页（2026-12-22 上线）。
-  // 与京阿尼同法：按带 id 的 h2 切分，复用 tutorial 类型与 moduleId 跳转。
-  {
-    const file = 'google-blackfriday.html';
-    const label = '特刊 · 谷歌黑五清退';
-    const pageHtml = readUtf8(file);
-    const mainMatch = pageHtml.match(/<main[\s\S]*?<\/main>/i);
-    const mainHtml = mainMatch ? mainMatch[0] : pageHtml;
-    const h2Re = /<h2\b[^>]*>/gi;
-    const h2s = [];
-    let hm;
-    while ((hm = h2Re.exec(mainHtml)) !== null) {
-      const hid = matchIdAttr(hm[0]);
-      if (hid) h2s.push({ id: hid, start: hm.index });
-    }
-    let pageEntries = 0;
-    for (let i = 0; i < h2s.length; i++) {
-      const chunkHtml = mainHtml.slice(h2s[i].start, i + 1 < h2s.length ? h2s[i + 1].start : mainHtml.length);
-      const text = stripHtmlToText(chunkHtml);
-      if (!text) continue;
-      const hMatch = chunkHtml.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
-      searchEntries.push({
-        type: 'tutorial', moduleId: file,
-        date: label, anchorId: h2s[i].id,
-        title: hMatch ? stripHtmlToText(hMatch[1]) : label,
-        text: '谷歌黑五AI Pro清退特刊 Google AI Pro退款 ' + text,
-      });
-      pageEntries++;
-    }
-    if (pageEntries === 0) fail(`搜索索引：${file} 未解析出任何特刊条目，拒绝静默漏收`);
-    tutorialEntryCount += pageEntries;
-    console.log(`[SEARCH] ${file} 特刊条目 ${pageEntries} 条`);
+    console.log(`[SEARCH] ${sp.file} 特刊条目 ${pageEntries} 条`);
   }
   // 搜索索引瘦身：正文 text 每条截断至 1500 字（按 Unicode 码点计，
   // 与 site_quality.py 的 [:1500] 同口径），标题与锚点/跳转字段
   // （title/anchorId/viewId/moduleId 等）原样保留。全文索引曾达
   // 6.04MB，push-files 单批 413；截断后须 <3.9MB，下方硬校验。
-  const SEARCH_TEXT_MAX_CHARS = 580; // 2026-12-26: 600->580, index hit 3.91MB push cap at 056
+  const SEARCH_TEXT_MAX_CHARS = 600; // 2026-12-26: 分片后恢复 600（056 时整文件 3.91MB 曾降 580）
   const SEARCH_INDEX_MAX_BYTES = 3_900_000;
   for (const entry of searchEntries) {
     const chars = [...entry.text];
@@ -2128,8 +2007,7 @@ function main() {
   // data/search/*.json 分片 + search-index.json 清单。分片键按条目
   // 来源：期按月、合集/号外/extra 一片、教程按页、特刊一片。
   // 每条带 _seq 原序号，前端合并后按序排序，与拆分前逐条一致。
-  const SEARCH_SPECIAL_PAGES = new Set(['kyoani.html', 'harbin-pork.html',
-    'skills-sh.html', 'declaude.html', 'google-blackfriday.html']);
+  const SEARCH_SPECIAL_PAGES = new Set(SPECIAL_SEARCH_PAGES.map((sp) => sp.file));
   const searchShardKey = (e) => {
     if (e.type === 'issue' || e.type === 'issue-section') {
       return 'issues-' + String(e.date).slice(0, 7);

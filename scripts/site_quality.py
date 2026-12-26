@@ -211,7 +211,7 @@ SITE_BASE_URL = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 # Mirror of build.mjs SEARCH_TEXT_MAX_CHARS: search entry body text
 # is truncated to this many Unicode code points (title/anchor kept)
 # so search-index.json stays under the push-files batch limit.
-SEARCH_TEXT_MAX_CHARS = 580
+SEARCH_TEXT_MAX_CHARS = 600
 # R2-O253: shipped feed/sitemap route shapes. Feed items are hash
 # routes on the homepage; sitemap lists the homepage plus the five
 # standalone pages (O143 scheme A). Anything else -- foreign
@@ -1649,7 +1649,7 @@ def inspect(root, verify_report=True):
     # exactly match the explicit whitelist kept in update-notice.js
     # and _valid_update_url above; a new special page fails here
     # with the sync locations named, never silently drops reminders.
-    _special_whitelist = {'specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html'}
+    _special_whitelist = {'specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html', 'maeda.html', 'buffett.html', 'huining.html', 'nvidia.html'}
     try:
         _specials_text = (root / 'specials.html').read_text(
             encoding='utf-8-sig')
@@ -3073,7 +3073,7 @@ def inspect(root, verify_report=True):
         # Tutorial-page search entries (Google/Codex): moduleId is the
         # target page; anchor must exist on that page. Antigravity is
         # fetched at runtime and must not also appear here.
-        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html'}
+        tutorial_pages = {'tutorial-google.html', 'tutorial-codex.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html', 'maeda.html', 'buffett.html', 'huining.html', 'nvidia.html'}
         tutorial_ids = {}
         seen_tutorial = set()
         for e in entries_x:
