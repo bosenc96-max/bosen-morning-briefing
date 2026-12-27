@@ -448,6 +448,14 @@
       "duration": 98.5,
       "durationSec": 98.5,
       "bytes": 1597028
+    },
+    "057": {
+      "src": "assets/audio/057.mp3",
+      "date": "2026-12-27",
+      "title": "第 057 期 · 晨间口播",
+      "duration": 90.5,
+      "durationSec": 90.5,
+      "bytes": 1469156
     }
   }
 }

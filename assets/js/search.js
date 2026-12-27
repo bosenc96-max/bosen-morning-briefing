@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-f6519743";
+window.__SEARCH_JS_VERSION__ = "v6-a-3cc32df4";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -1886,7 +1886,10 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f6519743";
               loApprox = hiApprox = !!(m[1] || m[3] || m[4] || m[6]);
             }
           }
-          if (bothMissing || hiMissing || loMissing || lo === null || hi === null) {
+          /* 057: cond 里「白天实测最高未查到」指实测值缺失, 温度行已有
+             预报最高/最低时不判缺失; 真缺失时温度行本身解析不出 lo/hi,
+             仍走下面的缺失分支. */
+          if (lo === null || hi === null) {
             var note = '气温未查到';
             if (hiMissing && !loMissing) {
               var lm = condText.match(/最低\s*(约\s*)?([+\-−]?\d+(?:\.\d+)?)\s*°\s*C?/i);
@@ -2229,7 +2232,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-f6519743";
             '053': { src: './images/covers/053.webp', caption: '12月23日，冬至后一日，朱砂小日沉雪岭，雾锁辽沈，松岭覆雪。', alt: '第 053 期版画' },
             '054': { src: './images/covers/054.webp', caption: '12月24日，平安夜，冷月沉雪原，松枝覆雪，远处一点红灯。', alt: '第 054 期版画' },
             '055': { src: './images/covers/055.webp', caption: '12月25日，圣诞节，雪原一棵圣诞树，红星红果，亏凸月高悬。', alt: '第 055 期版画' },
-            '056': { src: './images/covers/056.webp', caption: '12月26日，节礼日，雪地礼盒红丝带松开，亏凸月高悬，松枝在侧。', alt: '第 056 期版画' }
+            '056': { src: './images/covers/056.webp', caption: '12月26日，节礼日，雪地礼盒红丝带松开，亏凸月高悬，松枝在侧。', alt: '第 056 期版画' },
+            '057': { src: './images/covers/057.webp', caption: '12月27日，寒潮退场，冰湖裂纹，亏凸月高悬，雪松枝与远岸红亭。', alt: '第 057 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
