@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-f215ce63",
+  "buildVersion": "v6-a-a82ab6b5",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "brk-2026-12-28-havana",
+      "type": "extra",
+      "title": "特朗普称美军空袭哈瓦那，摧毁古巴无人机与导弹项目",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-28-havana",
+      "publishedAt": "2026-12-28T19:00:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-google-blackfriday-v1",
       "type": "special",
