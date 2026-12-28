@@ -456,6 +456,14 @@
       "duration": 90.5,
       "durationSec": 90.5,
       "bytes": 1469156
+    },
+    "058": {
+      "src": "assets/audio/058.mp3",
+      "date": "2026-12-28",
+      "title": "第 058 期 · 晨间口播",
+      "duration": 105.8,
+      "durationSec": 105.8,
+      "bytes": 1714532
     }
   }
 }

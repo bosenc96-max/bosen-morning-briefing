@@ -1,4 +1,4 @@
-window.__SEARCH_JS_VERSION__ = "v6-a-3cc32df4";
+window.__SEARCH_JS_VERSION__ = "v6-a-0658c74f";
       /* Site search 2026-11-09 (additive): fully client-side, no external
          library or index is loaded. The index is built at runtime from the
          briefing text already on this page — every issue panel (#view-latest
@@ -2233,7 +2233,8 @@ window.__SEARCH_JS_VERSION__ = "v6-a-3cc32df4";
             '054': { src: './images/covers/054.webp', caption: '12月24日，平安夜，冷月沉雪原，松枝覆雪，远处一点红灯。', alt: '第 054 期版画' },
             '055': { src: './images/covers/055.webp', caption: '12月25日，圣诞节，雪原一棵圣诞树，红星红果，亏凸月高悬。', alt: '第 055 期版画' },
             '056': { src: './images/covers/056.webp', caption: '12月26日，节礼日，雪地礼盒红丝带松开，亏凸月高悬，松枝在侧。', alt: '第 056 期版画' },
-            '057': { src: './images/covers/057.webp', caption: '12月27日，寒潮退场，冰湖裂纹，亏凸月高悬，雪松枝与远岸红亭。', alt: '第 057 期版画' }
+            '057': { src: './images/covers/057.webp', caption: '12月27日，寒潮退场，冰湖裂纹，亏凸月高悬，雪松枝与远岸红亭。', alt: '第 057 期版画' },
+            '058': { src: './images/covers/058.webp', caption: '12月28日，岁末回温，冰湖裂纹，亏凸月近火星，雪松枝与远岸红亭。', alt: '第 058 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
