@@ -464,6 +464,14 @@
       "duration": 105.8,
       "durationSec": 105.8,
       "bytes": 1714532
+    },
+    "059": {
+      "src": "assets/audio/059.mp3",
+      "date": "2026-12-29",
+      "title": "第 059 期 · 晨间口播",
+      "duration": 83.6,
+      "durationSec": 83.6,
+      "bytes": 1358564
     }
   }
 }
