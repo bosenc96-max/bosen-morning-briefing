@@ -1103,7 +1103,7 @@ function deriveUpdatesManifest() {
            controlled boundary; a new special page must sync it in
            update-notice.js + site_quality.py or the build fails here. */
         if (type === 'special' &&
-            !['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html'].includes(href)) {
+            !['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html', 'horse-goat.html'].includes(href)) {
           fail(`updates-manifest：特刊页 ${href} 不在白名单内，新增特刊须同步 assets/js/update-notice.js 与 scripts/site_quality.py 两处白名单`);
         }
         // R2-O311: tutorial href shape, same calibre as
@@ -1672,7 +1672,7 @@ function main() {
     'build-meta/extract-manifest.json', 'data/sitemap-meta.json',
     'data/audio-manifest.json',
   ].map(canonicalBusinessJson);
-  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html',
+  const standaloneForHash = ['specials.html', 'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html', 'horse-goat.html',
     'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html', 'anime-archive.html', '404.html', 'data/anime-archive.json',
     'assets/js/update-notice.js', 'assets/js/standalone-edition.js', 'assets/css/standalone-edition.css']
     .filter((rel) => fs.existsSync(path.join(ROOT, rel)))
@@ -1960,6 +1960,7 @@ function main() {
     { file: 'buffett.html', label: '特刊 · 巴菲特', prefix: '巴菲特特刊 伯克希尔 ' },
     { file: 'huining.html', label: '特刊 · 会宁地震', prefix: '会宁地震特刊 ' },
     { file: 'nvidia.html', label: '特刊 · 英伟达', prefix: '英伟达特刊 黄仁勋 Megaspeed ' },
+    { file: 'horse-goat.html', label: '特刊 · 赤马红羊', prefix: '赤马红羊特刊 马年 羊年 跨年 ' },
   ];
   for (const sp of SPECIAL_SEARCH_PAGES) {
     const pageHtml = readUtf8(sp.file);
@@ -2263,7 +2264,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','horse-goat.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2280,7 +2281,7 @@ function main() {
     js: sha256(readUtf8('assets/js/standalone-edition.js')).slice(0, 8),
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
-  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','specials.html',
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','horse-goat.html','specials.html',
       'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
@@ -2621,6 +2622,7 @@ function main() {
     ['skills-sh.html', pageDate('skills-sh.html'), 'weekly', '0.7'],
     ['declaude.html', pageDate('declaude.html'), 'weekly', '0.7'],
     ['google-blackfriday.html', pageDate('google-blackfriday.html'), 'weekly', '0.7'],
+    ['horse-goat.html', pageDate('horse-goat.html'), 'weekly', '0.7'],
     ['tutorial-codex.html', pageDate('tutorial-codex.html'), 'monthly', '0.7'],
     ['tutorial-google.html', pageDate('tutorial-google.html'), 'monthly', '0.7'],
     ['tutorial-muse.html', pageDate('tutorial-muse.html'), 'monthly', '0.7'],
@@ -2707,6 +2709,7 @@ function main() {
     ...(fs.existsSync(path.join(ROOT, 'skills-sh.html')) ? ['skills-sh.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'declaude.html')) ? ['declaude.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'google-blackfriday.html')) ? ['google-blackfriday.html'] : []),
+    ...(fs.existsSync(path.join(ROOT, 'horse-goat.html')) ? ['horse-goat.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-codex.html')) ? ['tutorial-codex.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-google.html')) ? ['tutorial-google.html'] : []),
     ...(fs.existsSync(path.join(ROOT, 'tutorial-muse.html')) ? ['tutorial-muse.html'] : []),
