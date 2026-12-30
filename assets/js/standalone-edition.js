@@ -674,7 +674,7 @@
   pctSpan.className = 'ed-sp-rail-pct';
   pctSpan.textContent = '0%';
   var timeSpan = document.createElement('span');
-  timeSpan.textContent = pageType === 'specials' ? '共 3 卷 · 10 篇' : '约 ' + mins + ' 分钟';
+  timeSpan.textContent = pageType === 'specials' ? ((document.getElementById('specials-total') || {}).textContent || ('共 ' + document.querySelectorAll('.special-col').length + ' 卷 · ' + document.querySelectorAll('.special-card').length + ' 篇')) : '约 ' + mins + ' 分钟';
   railMeta.appendChild(timeSpan);
   railMeta.appendChild(pctSpan);
   rail.insertBefore(railMeta, rTitle.nextSibling);
