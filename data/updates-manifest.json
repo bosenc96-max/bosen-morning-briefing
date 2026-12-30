@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-4fc6008e",
+  "buildVersion": "v6-a-d1f78879",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "special-horse-goat-v1",
+      "type": "special",
+      "title": "马年将尽，羊年未到：赤马红羊到底在说什么",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/horse-goat.html",
+      "publishedAt": "2026-12-30T16:41:00+08:00",
+      "status": "published"
+    },
     {
       "id": "brk-2026-12-28-havana",
       "type": "extra",

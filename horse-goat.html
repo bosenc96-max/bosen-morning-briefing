@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="article:published_time" content="2026-12-30T16:41:00+08:00">
+<meta name="article:modified_time" content="2026-12-30">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>马年将尽，羊年未到：赤马红羊到底在说什么｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="沈阳中街22点与全国跨年收紧、恶性事件传言分层、赤马红羊出处与历次丙午丁未、马羊神话传说、八卦易经分层与2027预言逐条核。事实、传言、传说分开写。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    .brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/horse-goat.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="马年将尽，羊年未到：赤马红羊到底在说什么｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="沈阳中街22点与全国跨年收紧、恶性事件传言分层、赤马红羊出处与历次丙午丁未、马羊神话传说、八卦易经分层与2027预言逐条核。事实、传言、传说分开写。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/horse-goat.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="马年将尽，羊年未到：赤马红羊到底在说什么｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="沈阳中街22点与全国跨年收紧、恶性事件传言分层、赤马红羊出处与历次丙午丁未、马羊神话传说、八卦易经分层与2027预言逐条核。事实、传言、传说分开写。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=24f1e71a">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+<style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
+<main class="feat"><article class="brk-item" id="horse-goat-special">
+<span class="brk-badge">特刊</span>
+<h1 class="brk-title">马年将尽，羊年未到：赤马红羊到底在说什么</h1>
+<p class="brk-time">2026-12-30 · Lemon 撰写 · DeepSeek 审稿通过</p>
+<p class="brk-body">2026年12月30日写。先把时间说清：按农历春节算，2026丙午马年从2026年2月17日到2027年2月5日除夕；2027丁未羊年从2027年2月6日正月初一到2028年1月25日。按命理常用的立春换年，丁未从2027年2月4日立春起算，只差两天。也就是说，公历跨年夜还在马年尾巴里，羊年并没有在1月1日开始。</p>
+<p class="brk-body">这两年被叫作“赤马红羊”：丙、丁在五行里属火，火色为赤；地支午配马，未配羊。丙午是赤马，丁未是红羊。名字本身是干支加五行的拼法，没有悬念。真正吓人的是后面多出来的一个“劫”字。</p>
+<h2 class="brk-title" id="horse-goat-1">一、沈阳中街22点：取消的到底是什么</h2>
+<p class="brk-body">先说眼前的事，因为传言就是从这里烧起来的。</p>
+<p class="brk-body">事实是分开的两件事。沈阳中街吾悦广场、沈阳中街大悦城不举办跨年倒计时，2026年12月31日营业时间为10:00—22:00。另一边，中街方城“情满方城 扬帆起航”系列主题跨年活动仍在列，主会场盛京大家庭，第七届方城跨年晚会照常；开始时刻各汇总说法不一，有写22:00开场、零点倒计时，也有写22:30—24:00，出发前以官方最新公告为准，本文不取一说为定论；太原街、铁西万达等地也有各自活动。把“两家商场22点关门、不做倒计时”说成“沈阳中街跨年晚会取消”，是把商场营业安排和方城晚会混成了一件事。来源见<a href="https://feng.ifeng.com/c/8z8tqWqIigN" target="_blank" rel="noopener">沈阳中街、太原街跨年活动汇总</a>。</p>
+<p class="brk-body">全国多地确有收紧。连云港、西安、开封、泉州、广州、徐州、长沙、郑州、东莞等地先后明确热门商圈、地标区域不组织跨年活动，措辞高度一致。12月24日中办国办《关于做好2027年元旦春节期间有关工作的通知》第五条要求“严格文旅体活动治安管理，强化展览展销、文艺演出、庙会灯会等大型群众性活动和群众自发聚集节庆活动安全监管”，并强调繁华商圈等人员密集场所巡逻防控、严防暴恐和极端事件。去年同名文件没有“群众自发聚集节庆活动”这个表述，今年单列出来，这是口径变化的实据。但须分清层级：多地不组织官方活动是已公布的事实；中央通知是安全监管的原则要求，并未逐城下令取消，更未规定商场22点关门，22点是各商场在属地要求下的具体安排，不能写成全国统一令。通知原文见<a href="https://www.wuhan.gov.cn/zwgk/tzgg/202612/t20261226_2903615.shtml" target="_blank" rel="noopener">武汉市人民政府转载</a>，多地名单与对比见<a href="https://www.163.com/dy/article/LFAN5BVO0519APGA.html" target="_blank" rel="noopener">时代周报经网易转载</a>。</p>
+<p class="brk-body">所以收紧的公开理由是安全：瞬时大客流、拥挤踩踏、消防通道、交通疏散、气球孔明灯烟花等明火风险，加上商场自发聚集没有明确承办者、责任主体模糊。22点关门是商场把人流峰值往前截断的做法。它和赤马红羊之间，没有任何一份公开文件建立关联。谁说“因为红羊劫所以取消”，谁就要拿出文件；拿不出来，就是推测。</p>
+<h2 class="brk-title" id="horse-goat-2">二、恶性事件传言：能确认的和不能确认的</h2>
+<p class="brk-body">2026年11月底到12月，网上流传多起持刀、驾车冲撞等恶性事件说法，涉及鞍山、杭州、简阳、哈尔滨、吉林、西安等地。先立边界：截至本文写作时，下列网传事件的经过、伤亡与性质，未见官方正式通报逐项确认的，一律只作传言看待，不作事实引用。必须分层看：</p>
+<p class="brk-body">第一层，有警情通报转述、伤亡数字相对明确的个案，可以按通报写，但仍要注明来源和时间。</p>
+<p class="brk-body">第二层，只有视频片段和自媒体整理的，地点、人数、动机都未经官方正式通报确认，不能把网传数字写成事实，更不能把“报复社会”当成已查明的动机。</p>
+<p class="brk-body">第三层，把多起未证实事件排成清单、再推出“社会要乱、所以跨年收紧、所以应了红羊劫”，这是叙事拼接，不是证据链。中央通知写的是安全监管和严防极端事件，没有点名这些网传事件；地方公告写的也是客流和安全。时间上相邻，不等于因果。</p>
+<p class="brk-body">这不等于说风险不存在。大型聚集的安全收紧本身说明管理者把极端事件和踩踏风险算进了账。读者要做的也很具体：跨年夜避开无组织的人流瓶颈，留意疏散口，不围观突发事件，不转发未经证实的伤亡数字。恐慌传播本身就是风险的一部分。</p>
+<h2 class="brk-title" id="horse-goat-3">三、赤马红羊的出处：南宋人先写了“变故”，后人加上“劫”</h2>
+<p class="brk-body">这个说法不是古代经典原有，而是南宋人回望历史后总结出来的。</p>
+<p class="brk-body">洪迈《容斋五笔》卷十有一则就叫〈丙午丁未〉，开头写：“丙午、丁未之岁，中国遇此辄有变故，非祸生于内，则夷狄外侮。”他出生在1123年，幼年就赶上靖康之变：1126丙午金兵围汴京，1127丁未北宋灭亡、徽钦二帝被掳。这是他一生最深的创伤记忆，他把这两年写成规律，并不奇怪。</p>
+<p class="brk-body">1246年又逢丙午，柴望把秦昭襄王到五代后汉之间21组丙午丁未的动乱天灾整理成《丙丁龟鉴》献给皇帝，本意是借干支劝谏修德理政。他在序里说“求天于天者，果不若求天于我”，与其问天，不如问自己。书呈上去，他还被下狱，不久放归。</p>
+<p class="brk-body">注意两点。第一，洪迈原文没有“赤马红羊”，也没有“劫”；“红羊劫”三字连用要到元代张翥诗、清代厉鹚才见，“赤马红羊”四字连用的可查出处是明代编成的《汉天师世家》，成书比洪迈晚，不能当靖康之前已有预言的证据。第二，洪迈和柴望讲的都是国家层面的变故，没有讲属羊的人会怎样，也没有教人作法消灾、买化解商品。源流考证见<a href="https://gods-birth.com/hongyang-jie/" target="_blank" rel="noopener">赤马红羊劫是什么</a>（需翻墙）。</p>
+<p class="brk-body">分清谁在说什么：洪迈是归纳者，柴望是进言者，两人都是这一说法的提出方，不是批判方。批判来自后人。清代《四库全书总目》评《丙丁龟鉴》“其术纯用术数家言，不出经典”，又说“史传所书，乱多治少，亦不必尽系于丙丁”——史书本来就专记乱事，把乱事归到丙丁头上，证据不够。清代俞樾、梁章钜进一步指出其选择性举证、多属牵强附会，俞樾留下一句“其应与不应急，亦视人事修废、气运盛衰，不可一概而论”。</p>
+<h2 class="brk-title" id="horse-goat-4">四、历次丙午丁未：有大乱，也有盛世</h2>
+<p class="brk-body">只挑大乱的那几轮看，当然吓人。把反例摆上桌，规律就站不住了。</p>
+<p class="brk-body">646丙午、647丁未，正值贞观之治后期，唐太宗设安西都护府，国力鼎盛。706丁未虽有宫廷政变，未酿成大乱，随后是开元盛世。1126—1127靖康之变，是最惨的一轮。1246丙午，柴望进书被下狱又放归，国家没有因为这一年就崩。1426丙午、1427丁未是明宣德初年，史称仁宣之治。1486丙午、1546丙午只有局部灾异，整体平淡。1906丙午、1907丁未，清末革命起事接连发生，萍浏醴起义、黄冈起义都在这两年，但同一时期清廷也在推预备立宪，历史走向是多因的。1966丙午文化大革命全面展开，1967丁未香港六七暴动造成51人死亡、832人受伤，这是离我们最近、也最常被拿来举证的一轮。</p>
+<p class="brk-body">问题出在挑选方法上。任何一个六十年周期里挑两年，翻遍史书都能找到战争、政变、地震、洪水；中国历史密度这么高，哪两年找不到“变故”？柴望的21组是先有结论、再找证据，而且他只收录出事的，不统计平安的。这叫选择性举证。反例只要成立一轮，“辄有变故”就不能当规律，只能当南宋人带着靖康创伤写下的警句。</p>
+<h2 class="brk-title" id="horse-goat-5">五、近百年马年：好事坏事都有</h2>
+<p class="brk-body">马年十二年一轮。近百年数下来：1930庚午，中原大战、首届世界杯；1942壬午，抗战最艰苦阶段；1954甲午，第一届全国人大召开、新中国第一部宪法颁布；1966丙午，文革开始；1978戊午，十一届三中全会、改革开放；1990庚午，北京亚运会、浦东开发开放、上交所成立；2002壬午，中国入世后第一年，非典疫情年末在广东出现；2014甲午，大运河与丝绸之路申遗成功、北京APEC，同年12月31日上海外滩踩踏36人死亡。</p>
+<p class="brk-body">你看，同一个生肖年里，改革开放和文革都出现过。这一串是举例，不是统计：挑好事能挑出一串，挑坏事也能。举例能说明的只有一件事——马年不决定吉凶，决定吉凶的是那一年的人在做什么。2014年外滩踩踏恰好说明跨年夜人流风险是真实的物理问题，不需要借干支来解释；今年多地收紧，防的正是这种可计算的风险。</p>
+<h2 class="brk-title" id="horse-goat-6">六、近百年羊年：同样如此</h2>
+<p class="brk-body">1931辛未，九一八事变；1943癸未，开罗会议；1955乙未，万隆会议，周恩来率团出席；1967丁未，六七暴动；1979己未，中越边境自卫反击战、中美建交；1991辛未，海湾战争、苏联解体；2003癸未，非典高峰，神舟五号首次载人航天；2015乙未，天津港爆炸、股市异常波动，屠呦呦获诺贝尔奖。</p>
+<p class="brk-body">羊年既有九一八，也有万隆和神舟五号。同样是举例而非统计，说明的是羊年本身不带吉凶。把2027年预先定性为“劫年”，等于把还没发生的事先判了刑。属羊的人2027年是本命年，民间有穿红、安太岁的习俗，那是求心安的风俗，和“红羊劫”讲国家变故是两回事，不要混。</p>
+<h2 class="brk-title" id="horse-goat-7">插叙：马与羊的神话意象——传说归传说，史实归史实</h2>
+<p class="brk-body">先把边界说清：下面讲的全是神话、传说和民俗象征，不是史实，更不是预言。它们能说明古人怎么想象马和羊，不能说明2027年会发生什么。</p>
+<p class="brk-body">马在传说里总是往上走的。《山海经》里有天马，状如白犬而黑头，见人则飞；汉武帝得大宛汗血马，作《天马歌》，把好马写成天降祥瑞。龙马负图出河、伏羲据此画八卦，是后世经学家附会的起源传说，没有考古证据。伯乐相马、千里马常有而伯乐不常有，出自韩愈《马说》，是借马喻人才的寓言。马到成功、龙马精神、一马当先，都是吉祥话。地支午属火、马性奔腾，民俗把马年想象成动荡或奋进，源头是这种意象联想，不是统计规律。</p>
+<p class="brk-body">羊在传说里恰恰相反，多是温顺、祥瑞和牺牲。古字里“羊”通“祥”，青铜器铭文“吉羊”即吉祥；三羊开泰本是“三阳开泰”，《周易》泰卦三阳爻生、冬去春来，民间借同音画三只羊当年画。羊是古代祭祀的牺牲，替人受过，所以“替罪羊”的意象中外都有。神兽里带羊形的不少：《山海经》的䍶䍶、土蝼多羊身；饕餮纹常被画成羊角兽面，但那是青铜纹饰的后世命名；麒麟有时作羊头、鹿身、牛尾，是仁兽象征，同样只存在于传说。白泽通万物之情、能言语，也是神话，不是动物学。</p>
+<p class="brk-body">把两组意象并排看就明白民俗叙事怎么来的：赤马是火、是奔、是动；红羊是火、是祭、是替罪。火上加火的画面感太强，讲故事的人自然往“劫”上靠。但意象不是证据。马年出过改革开放，羊年出过神舟五号，传说解释不了这些，历史也不欠传说一个交代。欣赏神话可以，拿神话定吉凶、卖化解，不行。</p>
+<h2 class="brk-title" id="horse-goat-8">七、八卦易经分层：哪一层是经典，哪一层是后加的</h2>
+<p class="brk-body">网上把赤马红羊讲得玄，往往是把好几层东西叠在一起卖。下面这套七层拆法是本文为说清问题自拟的分析框架，不是古籍原有分类，更不是某派命理的定说。拆开看：</p>
+<p class="brk-body">第一层，历法。干支纪年六十年一轮，丙午、丁未相邻出现，这是历法事实，可以查表验证。</p>
+<p class="brk-body">第二层，五行象征。丙丁属火，午属火，未属土。丙午是火上加火，丁未是火生土。术数家说“丙丁属火，遇午未而盛，故阴极必战，亢而有悔也”，这是五行推演的语言，属于象征系统内部的说法，不是可检验的预测。</p>
+<p class="brk-body">第三层，纳音。丙午、丁未的纳音同为“天河水”，属水。干支表面全是火，纳音却落在水上，古人解释为“水自火出，非银汉不能有”。同一组年份，一套语言说火旺，另一套语言说天河水，说明这些是不同的象征层，不能只挑“火”这一层吓人、把“水”那层藏起来。纳音说明见<a href="https://baziflow.com/cn/bazi/nayin-tian-he-shui" target="_blank" rel="noopener">天河水</a>（需翻墙）。</p>
+<p class="brk-body">第四层，八卦易经。离卦为火、为日、为电，《周易》离卦讲的是附丽、文明、柔丽乎中正；乾卦“亢龙有悔”讲的是位高无民、动而有悔的处境智慧。易经原文里没有“丙午丁未必有大灾”的条文。把“亢而有悔”接到丙丁火旺上，是后世术数家的嫁接。易经的本意恰恰是讲变化中的分寸：盛极要知止，位高要亲民。这和柴望劝皇帝修德是一个方向，和卖化解商品是两个方向。</p>
+<p class="brk-body">第五层，谶纬灾异。洪迈、柴望把干支和国运挂钩，属于灾异论传统；四库馆臣与俞樾、梁章钜等后人批其附会。提出与批判不是一回事，不能混写。</p>
+<p class="brk-body">第六层，民间习俗。本命年、犯太岁、安太岁、穿红，是年俗，求心安可以，不必当真理。</p>
+<p class="brk-body">第七层，现代营销。把前六层揉成“六十年一遇大劫”，再卖法会、香水、摆件、课程、运程书。判断标准很简单：谁在卖东西，谁的话就要打折。</p>
+<h2 class="brk-title" id="horse-goat-9">八、网上2027火预言：逐条核出处</h2>
+<p class="brk-body">今年网上流传的2027预言，大致四类。先分清证据等级：命理师公开说过什么，是可核实的言论事实，能不能应验则不可证实；借古人、借名人的是出处都不可查的网络传说。两者不能并列同等看待。</p>
+<p class="brk-body">第一类，命理师年度运程。台湾命理师廖美然2026年12月提出2027值年卦“地泽临”、丁未全阴卦，列国际8大警示和台湾12大警示，包括战争、通膨、水土灾害，甚至第三次世界大战，媒体以“2027恐爆三战”为题报道，文末标注民俗说法仅供参考。出处和时间可查，见<a href="https://news.ebc.net.tw/news/living/584740" target="_blank" rel="noopener">东森新闻</a>（需翻墙）与<a href="https://news.tvbs.com.tw/life/4064415" target="_blank" rel="noopener">TVBS</a>（需翻墙）。这类预言的问题是条目太多、措辞太宽：水灾旱灾地震通膨战争，任何一年都能对上几条，无法证伪，也就无法证实。标注：不可证实。</p>
+<p class="brk-body">第二类，命理师转型财富说。沈嵘称2027是“转型年”，AI财富列车2027年3月左右启动，房市下半年筑底。见<a href="https://www.chinatimes.com/cn/realtimenews/20261124004787-260404?chdtv" target="_blank" rel="noopener">中时新闻网</a>（需翻墙）。这是把AI产业趋势包装成通灵预言，方向可能不离谱，但“3月是关键”没有可检验的依据。标注：趋势评论，不是预言证据。</p>
+<p class="brk-body">第三类，风水运程书营销。李居明2026年12月推出《羊年运程》和财神月历，称“羊年劫运不劫财”“逢丁必招财”“红羊毋须过分忧虑，努力赚钱才是正道”。见<a href="https://communedeleme.com/__proxy_domain/eastweek.stheadline.com/fengshui/200025/%E6%9D%8E%E5%B1%85%E6%98%8E-%E3%80%8A%E7%BE%8A%E5%B9%B4%E9%81%8B%E7%A8%8B%E3%80%8B%E6%9C%AC%E5%91%A8%E6%97%A5%E5%87%BA%E7%89%88-%E6%99%BA%E5%AF%8C%E5%A4%A9%E4%B8%8B" target="_blank" rel="noopener">李居明羊年运程出版消息</a>（需翻墙）。一边说劫，一边说招财，书和月历是商品。标注：营销话术，不可证实。</p>
+<p class="brk-body">第四类，借古人、借名人。网传“虚云大师临终预言赤马红羊是世运大关”，只有自媒体转述，找不到虚云年谱、语录原典出处，偈语“赤马红羊海波平”也无原始文献。标注：出处不可查，按附会处理。盲眼龙婆巴巴万加2027预言更典型：台海危机、普京卸任、超级病毒、金价暴涨暴跌两种版本同时流传，2026年12月23日镜周刊和ETtoday都指出她生前未留下可核实书面预言、没有已知咨询录音，2026年流传的台海与普京条目未应验后又挪到2027年。见<a href="https://www.mirrormedia.mg/external/setn_1960452" target="_blank" rel="noopener">镜周刊</a>（需翻墙）。标注：不可证实，且有事后挪年份的记录。</p>
+<p class="brk-body">也有命理师公开拆台。柯柏成2025年12月24日在联合新闻网说赤马红羊不是天命诅咒，是提醒压力交叠，平常心看待；并举646年贞观、1426年仁宣之治等反例。见<a href="https://udn.com/news/amp/story/7268/9222783" target="_blank" rel="noopener">联合新闻网</a>（需翻墙）。这至少把话说回了人事层面。</p>
+<h2 class="brk-title" id="horse-goat-10">九、2026—2027展望：民俗框架之外，看真变量</h2>
+<p class="brk-body">不谈劫，只谈可观察的变量，这两年确实不轻松，但原因都在明处：地缘冲突未止、通膨与债务压力、AI冲击就业、极端天气增多、地方财政紧平衡。这些压力不需要干支来证明，也不会因为穿什么颜色就消失。</p>
+<p class="brk-body">对普通人，民俗框架能给的只有一句有用的话：盛极知止。2026年步子迈得快的，2027年把现金流、健康、技能三件事收一收。跨年夜去人多的地方，提前看疏散路线；家里属羊、牛、鼠、狗的，想安太岁就去，求心安不丢人，但别为“化解红羊劫”花大钱——洪迈没教，柴望没教，教你的都是卖东西的。</p>
+<p class="brk-body">马年将尽，羊年未到。历史上马年有过改革开放，羊年有过神舟五号。年份只是时间标记，吉凶在人事。把2027年过成什么样，终究看人怎么做，不看天干地支怎么排。</p>
+<p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>大事件深度解读 · 2026-12-30</p>
+</article></main>    <script src="assets/js/update-notice.js?v=c3b809db" defer></script>
+      <script src="assets/js/standalone-edition.js?v=66fc54d5" defer></script>
+</body></html>
