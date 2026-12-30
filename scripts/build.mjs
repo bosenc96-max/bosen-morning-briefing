@@ -1251,15 +1251,18 @@ function main() {
   });
 
   // ---- app.js / search.js 组装（包六终版拆分方案）----
-  // 搜索 part 判定：命中 site-search-input / site-search-panel 者进 search.js
-  // （实测：part-09 搜索主逻辑、part-11 目录面板、part-13 页脚搜索入口、
-  // part-20 FAB 搜索动作；四段均为自包含 IIFE，无跨 part 全局依赖，
-  //  仅在事件触发时查 DOM，移入 search.js 不改变执行语义）。
-  const SEARCH_MARKERS = ['site-search-input', 'site-search-panel'];
-  const searchParts = parts.filter((p) => SEARCH_MARKERS.some((m) => p.js.includes(m)));
+  // 搜索 part 显式名单（2026-12-30 必须修：字符串命中会把仅引用搜索框的
+  // part-22 误入 search.js；名单外新增搜索逻辑须显式登记）。
+  const SEARCH_PART_FILES = ['part-09.js', 'part-11.js', 'part-13.js', 'part-20.js'];
+  const searchParts = parts.filter((p) => SEARCH_PART_FILES.includes(p.file.split('/').pop()));
   const appParts = parts.filter((p) => !searchParts.includes(p));
-  if (searchParts.length === 0) fail('未找到命中 site-search-input/site-search-panel 的搜索 part');
-  if (!searchParts.some((p) => p.file.endsWith('part-09.js'))) fail('搜索主逻辑 part-09.js 未归入 search.js');
+  if (searchParts.length !== SEARCH_PART_FILES.length) fail('搜索 part 显式名单不齐：期望 ' + SEARCH_PART_FILES.join(',') + '，实得 ' + searchParts.map((p) => p.file).join(','));
+  { // 版画表机器检查：最新一期必须登记 BESPOKE_COVERS 且版画文件在仓，防 061 静默 SVG 兜底
+    const latestNo = String(issuesData.length).padStart(3, '0');
+    const p22 = parts.find((p) => p.file.endsWith('part-22.js'));
+    if (!p22 || !p22.js.includes("'" + latestNo + "': { src: './images/covers/" + latestNo + ".webp'")) fail('版画表缺最新一期 ' + latestNo + ' 登记（part-22 BESPOKE_COVERS）');
+    if (!fs.existsSync(path.join(ROOT, 'images/covers/' + latestNo + '.webp'))) fail('版画文件缺失 images/covers/' + latestNo + '.webp');
+  }
   console.log(`[SCRIPTS] search.js ← ${searchParts.map((x) => x.file).join(', ')}；app.js ← 其余 ${appParts.length} 个 part`);
   // A-01：app.js 末尾轻量只读配置入口（小森方案原文）。
   const APP_T04_GUARD = `
@@ -2222,7 +2225,7 @@ function main() {
   const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   let scriptsContent;
   if (IS_MONOLITH) {
-    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${safeJson(cutoffByDate)};\nwindow.__ISSUE_NO_BY_DATE__ = ${safeJson(issueNoByDate)};\nwindow.__AUDIO_MANIFEST__ = ${safeJson(audioManifestRuntime)};\nwindow.__INLINE_MANIFEST__ = ${JSON.stringify(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${JSON.stringify(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${safeJson(collectionsObj)};\n</script>`;
+    const inlineData = `<script>\nwindow.__MONOLITH_MODE__ = true;\nwindow.__BUILD_VERSION__ = ${JSON.stringify(buildVersion)};\nwindow.__ISSUE_CUTOFF_LABELS__ = ${safeJson(cutoffByDate)};\nwindow.__ISSUE_NO_BY_DATE__ = ${safeJson(issueNoByDate)};\nwindow.__AUDIO_MANIFEST__ = ${safeJson(audioManifestRuntime)};\nwindow.__INLINE_MANIFEST__ = ${safeJson(issuesManifest)};\nwindow.__INLINE_SEARCH_INDEX__ = ${safeJson(searchIndexObj)};\nwindow.__COLLECTIONS_DATA__ = ${safeJson(collectionsObj)};\n</script>`;
     const blocks = parts.map((p) => [p.openTagLine, ...cssLines(p.js), p.closeTagLine].join('\n'));
     let rebuilt = '';
     for (let idx = 0; idx < blocks.length; idx++) {
@@ -2264,7 +2267,7 @@ function main() {
   }
   compiledHtml = compiledHtml.replace(updateNoticeTag,
     `src="assets/js/update-notice.js?v=${updateNoticeHash}"`);
-  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','horse-goat.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','horse-goat.html','specials.html','tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;
     const txt = fs.readFileSync(fp, 'utf8');
@@ -2281,7 +2284,7 @@ function main() {
     js: sha256(readUtf8('assets/js/standalone-edition.js')).slice(0, 8),
     css: sha256(readUtf8('assets/css/standalone-edition.css')).slice(0, 8),
   };
-  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','kyoani.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','horse-goat.html','specials.html',
+  for (const page of ['buffett.html','nvidia.html','maeda.html','huining.html','harbin-pork.html','skills-sh.html','declaude.html','google-blackfriday.html','horse-goat.html','specials.html',
       'tutorial-antigravity.html','tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html','anime-archive.html','404.html']) {
     const fp = path.join(ROOT, page);
     if (!fs.existsSync(fp)) continue;

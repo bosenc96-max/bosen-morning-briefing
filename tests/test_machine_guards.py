@@ -114,8 +114,8 @@ class TestMachineGuards(unittest.TestCase):
                 self.assertIn(code, self.codes(p), code)
 
     def test_markdown_href_baseline_stock(self):
-        # Historical stock at baseline (050 x4, 051 x8, 052 x9)
-        # passes; one above baseline, or any in index/latest, fails.
+        # Baseline cleared 2026-12-30 (stock 21 fixed): any
+        # markdown href residue anywhere fails.
         samples = json.loads(
             (ROOT / 'tests' / 'fixtures' / 'bad-href-053.json')
             .read_text(encoding='utf-8'))
@@ -129,7 +129,7 @@ class TestMachineGuards(unittest.TestCase):
                     ''.join(f'<a href="{s}">x</a>'
                             for s in samples[:n]),
                     encoding='utf-8')
-            self.assertNotIn('markdown_href_residue', self.codes(p))
+            self.assertIn('markdown_href_residue', self.codes(p))
             f = p / 'data' / 'issues' / '052.html'
             f.write_text(f.read_text(encoding='utf-8')
                          + f'<a href="{samples[9]}">x</a>',

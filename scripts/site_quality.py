@@ -1586,7 +1586,7 @@ def _machine_guard_violations(root, index_text):
     # baseline: at or below baseline passes, above baseline fails,
     # and every other file (latest issue and index.html included)
     # must be zero, so a recurrence fails in every mode.
-    _href_baseline = {'050.html': 4, '051.html': 8, '052.html': 9}
+    _href_baseline = {}  # 2026-12-30 存量 21 处已拆回正确链接，基线清零
     _href_re = re.compile(r'href="[^"]*\]\([^"]*"')
     _href_counts = {}
     _href_files = [(f'data/issues/{name}', name, text)
@@ -3413,7 +3413,7 @@ def inspect(root, verify_report=True):
     # R2-O214: every carrier page exactly once (anime-archive.html
     # and 404.html intentionally carry no update notice).
     UPDATE_NOTICE_PAGES = {'index.html', 'specials.html',
-                           'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'kyoani.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html', 'horse-goat.html',
+                           'buffett.html', 'nvidia.html', 'maeda.html', 'huining.html', 'harbin-pork.html', 'skills-sh.html', 'declaude.html', 'google-blackfriday.html', 'horse-goat.html',  # kyoani 超线不盖戳
                            'tutorial-antigravity.html', 'tutorial-codex.html', 'tutorial-google.html', 'tutorial-muse.html', 'tutorial-six-platforms.html', 'tutorial-agent-platform.html'}
     for name in sorted(UPDATE_NOTICE_PAGES):
         if len(stamps.get(name, [])) != 1:

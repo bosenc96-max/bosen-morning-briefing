@@ -638,8 +638,7 @@ function main() {
   //     search.js 含 __SEARCH_INDEX_STATUS__ + 索引版本校验与 DOM 降级），
   //     文件头另有版本戳字面量（window.__APP_JS_VERSION__ /
   //     __SEARCH_JS_VERSION__ = buildVersion，值取自完整性清单）。
-  //     分类规则与拼接方式与 build.mjs 完全一致：命中 site-search-input /
-  //     site-search-panel 的 part 进 search.js，其余进 app.js；拼接为 parts
+  //     分类规则与拼接方式与 build.mjs 完全一致：显式名单 part 进 search.js，其余进 app.js；拼接为 parts
   //     原文以单个 '\n' 连接。尾部原文从 build.mjs 抽取（APP_T04_GUARD /
   //     SEARCH_T04_GUARD 模板字面量，R2 批 A 起不再存副本），不从构建
   //     产物反推；守护模板内禁止反引号与美元花括号，抽取靠此约定。
@@ -651,7 +650,7 @@ function main() {
     };
     const APP_TAIL = extractGuard('APP_T04_GUARD');
     const SEARCH_HOOK = extractGuard('SEARCH_T04_GUARD');
-    const SEARCH_MARKERS = ['site-search-input', 'site-search-panel'];
+    const SEARCH_PART_FILES = ['part-09.js', 'part-11.js', 'part-13.js', 'part-20.js'];
     let asmErrors = 0;
     if (!APP_TAIL || !APP_TAIL.includes('window.YumengApp')) {
       console.error('[FAIL] 无法从 scripts/build.mjs 抽取 APP_T04_GUARD（守护模板内不得含反引号）');
@@ -670,7 +669,7 @@ function main() {
         file: p.file,
         js: fs.readFileSync(path.join(ROOT, p.file), 'utf8'),
       }));
-      const sParts = allParts.filter((p) => SEARCH_MARKERS.some((m) => p.js.includes(m)));
+      const sParts = allParts.filter((p) => SEARCH_PART_FILES.includes(p.file.split('/').pop()));
       const aParts = allParts.filter((p) => !sParts.includes(p));
       const shortName = (f) => f.split('/').pop();
       if (sParts.length === 0) {
