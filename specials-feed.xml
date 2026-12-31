@@ -5,7 +5,7 @@
     <link>https://bosenc96-max.github.io/bosen-morning-briefing/specials.html</link>
     <description>《雨梦 · 朝间读物》特刊与教程：specials.html 三栏（人物、事件、教程）的独立长文，只收特刊与教程，日报见 feed.xml、号外见 extra-feed.xml。各条 pubDate 为首发时间（北京时间），后续更新见各篇页面标注。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 31 Dec 2026 21:17:13 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 21:45:51 +0800</lastBuildDate>
     <item>
       <title>鸿茅药酒这八年：一个医生走了，一瓶药酒还在货架上</title>
       <link>https://bosenc96-max.github.io/bosen-morning-briefing/hongmao.html</link>
@@ -112,11 +112,11 @@
       <description>梳理投资理念演进与关键节点，一份值得慢读的深度特稿</description>
     </item>
     <item>
-      <title>黄仁勋辞职又复职：英伟达四十三天风暴全记录</title>
+      <title>黄仁勋辞职又复职：英伟达四十九天风暴全记录</title>
       <link>https://bosenc96-max.github.io/bosen-morning-briefing/nvidia.html</link>
       <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/nvidia.html</guid>
       <pubDate>Thu, 12 Nov 2026 22:29:00 +0800</pubDate>
-      <description>按时间顺序写全四十三天的经过、原话与数字，未核实之处照实列明</description>
+      <description>按时间顺序写全四十九天的经过、原话与数字，未核实之处照实列明</description>
     </item>
   </channel>
 </rss>
