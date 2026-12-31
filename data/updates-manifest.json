@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-759a3b70",
+  "buildVersion": "v6-a-322abc41",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "special-hongmao-v1",
+      "type": "special",
+      "title": "鸿茅药酒这八年：一个医生走了，一瓶药酒还在货架上",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/hongmao.html",
+      "publishedAt": "2026-12-31T08:32:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-horse-goat-v1",
       "type": "special",

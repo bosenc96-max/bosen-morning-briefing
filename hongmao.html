@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="article:published_time" content="2026-12-31T08:32:00+08:00">
+<meta name="article:modified_time" content="2026-12-31">
+<meta name="color-scheme" content="light dark">
+<script>
+      /* Theme follow (95+ phase 1, 2026-12-04): same decision as the main site
+         (src/index.template.html bootstrap) — saved localStorage
+         'briefing-theme' wins; with no saved choice, follow the system
+         preference. Runs before first paint; html.dark / html.light below
+         carry the variable sets. NOTE: 2026-12-02 Bosen ruled this page
+         permanently dark; the dark set is kept verbatim as html.dark, so
+         reverting to forced-dark means deleting html.light + this script's
+         light branch only. */
+      (function () {
+        function currentTheme() {
+          var saved = null;
+          try { saved = localStorage.getItem('briefing-theme'); } catch (e) {}
+          return (saved === 'dark' || saved === 'light') ? saved
+            : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+        }
+        function applyTheme() {
+          var t = currentTheme();
+          document.documentElement.classList.remove('dark', 'light');
+          document.documentElement.classList.add(t);
+        }
+        window.syncStandaloneTheme = applyTheme;
+        applyTheme();
+        /* Re-sync when returning from the main site (bfcache) or when another
+           tab changes the saved theme. Never touches history. */
+        window.addEventListener('pageshow', applyTheme);
+        /* R2-O045: follow live system theme changes only while the
+           reader has no saved manual choice (applyTheme re-checks
+           localStorage, so a manual choice always wins). */
+        if (window.matchMedia) {
+          var schemeMq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSchemeChange = function () { applyTheme(); };
+          if (schemeMq.addEventListener) { schemeMq.addEventListener('change', onSchemeChange); }
+          else if (schemeMq.addListener) { schemeMq.addListener(onSchemeChange); }
+        }
+        /* R2-O288: clear() fires key===null; treat as external theme reset. */
+        window.addEventListener('storage', function (e) { if (!e || e.key === null || e.key === 'briefing-theme') { applyTheme(); } });
+      })();
+    </script>
+<title>鸿茅药酒这八年：一个医生走了，一瓶药酒还在货架上｜雨梦 · 朝间读物 特刊</title>
+<meta name="description" content="谭秦东病逝引发的热度、2018年跨省抓捕与97天、鸿茅药酒的药品身份与不良反应记录、2630次违法广告口径、八年经营与信任裂缝。每段标明信息来源。">
+<style>
+      /* Theme follow (95+ phase 1, 2026-12-04): was forced dark (2026-12-02
+         Bosen ruling, kept verbatim below as html.dark; 2026-12-03 fix folded
+         in — the old light-default + system-dark media query is gone);
+         html.light is new, copied from the main site light set
+         (assets/css/main.css :root). :root keeps only the shared,
+         theme-independent tokens. */
+      :root {
+        color-scheme: light dark;
+        --radius: 10px; --radius-sm: 6px;
+        --read-w: 820px;
+        --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      html.dark {
+        color-scheme: dark;
+        --bg: #131417; --surface: #1b1d21; --surface-2: #23262c;
+        --ink: #eae6de; --ink-2: #b5b8c0; --ink-3: #969ba6;
+        --line: #2c2f37; --line-strong: #3d414c;
+        --accent: #df6c55; --accent-soft: #33221e;
+        --mint: #68a895; --mint-soft: #1c2c28;
+        --gold: #d4ad4e; --gold-soft: #2d281a;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.18);
+        --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 22px rgba(0, 0, 0, 0.24);
+      }
+      html.light {
+        color-scheme: light;
+        --bg: #f6f4ee; --surface: #ffffff; --surface-2: #eeebe2;
+        --ink: #1c1e21; --ink-2: #484b52; --ink-3: #5f646d;
+        --line: #e2ddd2; --line-strong: #cdc7b9;
+        --accent: #a63223; --accent-soft: #f7eae7;
+        --mint: #2c6b5b; --mint-soft: #e7f2ef;
+        --gold: #8a640f; --gold-soft: #f5edd7;
+        --blue: #224f77; --blue-soft: #e9eff5;
+        --green: #2c693f; --up: #a63223; --down: #2c693f;
+        --shadow: 0 1px 2px rgba(28, 30, 33, 0.03), 0 4px 12px rgba(28, 30, 33, 0.025);
+        --shadow-hover: 0 2px 6px rgba(28, 30, 33, 0.05), 0 10px 22px rgba(28, 30, 33, 0.045);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.85; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+      a { color: var(--accent); text-underline-offset: 3px; }
+      a:hover { opacity: 0.82; }
+      .masthead { background: var(--surface); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 28px; }
+      .mast-inner { max-width: var(--read-w); margin: 0 auto; }
+      .mast-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+      .mast-row a.site { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: .08em; color: var(--ink); text-decoration: none; }
+      .mast-row a.home { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color .16s ease; }
+      .mast-row a.home:hover { color: var(--mint); opacity: 1; }
+      .mast-row a.home:focus-visible, a.seal:focus-visible, .feat-foot .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .seal { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; text-decoration: none; transition: opacity .16s ease, transform .16s ease; }
+      a.seal:hover { opacity: 0.9; transform: translateY(-1px); }
+      main.feat { max-width: var(--read-w); margin: 0 auto; padding: 36px 28px 48px; }
+      .feat h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: .03em; margin: 0 0 14px; color: var(--ink); }
+      .feat .subtitle { font-family: var(--serif); font-size: 17px; line-height: 1.8; color: var(--ink-2); margin: 0 0 16px; }
+      .byline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+      .lead-in { font-family: var(--serif); font-size: 16.5px; line-height: 1.85; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); padding: 15px 20px; margin: 0 0 28px; }
+      section.blk { margin-bottom: 52px; }
+      .blk-head { display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px; }
+      .blk-head .no { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+      .blk-head h2 { font-family: var(--serif); font-size: 21px; font-weight: 900; margin: 0; letter-spacing: .04em; color: var(--ink); }
+      .blk p { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+      .blk p:last-child { margin-bottom: 0; }
+      .blk p b { color: var(--ink); }
+      .blk a { text-decoration: underline; text-underline-offset: 3px; }
+      .mod-h { font-family: var(--serif); font-size: 17.5px; font-weight: 900; margin: 22px 0 10px; color: var(--ink); }
+      ul.principles { margin: 8px 0 16px; padding: 14px 20px 14px 22px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--mint); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; list-style: none; }
+      ul.principles li { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      ul.principles li:last-child { margin-bottom: 0; }
+      blockquote.excerpt { margin: 8px 0 16px; padding: 16px 20px; background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+      blockquote.excerpt p { font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--ink); margin: 0 0 8px; }
+      blockquote.excerpt p:last-child { margin-bottom: 0; }
+      .src-sec { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+      .src-sec p { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+      .src-sec p b { color: var(--ink-2); }
+      footer.feat-foot { max-width: var(--read-w); margin: 0 auto; padding: 0 28px 40px; }
+      .feat-foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .feat-foot .back { display: block; text-align: center; font-size: 14px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+      .feat-foot .back-primary { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong)); font-weight: 700; }
+      .feat-foot .back:hover { border-color: var(--mint); color: var(--mint); opacity: 1; }
+      @media (max-width: 640px) { .feat-foot-links { grid-template-columns: 1fr; } }
+      .colophon { text-align: center; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin: 18px 0 0; line-height: 1.8; }
+      @media (max-width: 860px) {
+        .masthead { padding: 12px 16px; }
+        main.feat { padding: 26px 16px 36px; }
+        footer.feat-foot { padding: 0 16px 32px; }
+        .blk-head { flex-wrap: wrap; }
+        .blk-head h2 { font-size: 19px; }
+      }
+      @media (max-width: 640px) {
+        .lead-in { font-size: 15px; padding: 13px 15px; margin-bottom: 22px; }
+        section.blk { margin-bottom: 38px; }
+        ul.principles, blockquote.excerpt { padding: 12px 14px; }
+        .feat .subtitle { font-size: 16px; }
+      }
+      section.blk { scroll-margin-top: 20px; }
+      /* ---------- Directory rail, mobile TOC drawer & back-to-top ---------- */
+      .page-rail { display: none; }
+      @media (min-width: 1200px) {
+        .feat-shell {
+          max-width: calc(236px + var(--read-w) + 96px);
+          margin: 0 auto; padding: 0 28px;
+          display: grid; grid-template-columns: 236px minmax(0, var(--read-w));
+          column-gap: 44px; align-items: start; justify-content: center;
+        }
+        .feat-shell > .page-rail {
+          display: block; grid-column: 1;
+          position: sticky; top: 20px;
+          max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain;
+          padding: 10px 14px 18px; margin-top: 36px;
+          border-left: 1px solid var(--line); scrollbar-width: thin;
+        }
+        .feat-shell > main.feat { grid-column: 2; max-width: none; width: 100%; margin: 0; padding-left: 0; padding-right: 0; }
+      }
+      .rail-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 6px; }
+      .rail-pct { font-family: var(--mono); color: var(--mint); }
+      .rail-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+      .rail-bar > i { display: block; height: 100%; width: 0; background: var(--mint); transition: width .12s linear; }
+      .rail-sub { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--ink); margin: 0 0 8px; padding: 0 6px; }
+      .rail-sub small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-weight: 600; }
+      .rail-link {
+        display: flex; align-items: baseline; gap: 7px; width: 100%;
+        text-align: left; text-decoration: none; font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+        padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+      }
+      .rail-link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rail-link:hover { background: var(--surface-2); color: var(--ink); opacity: 1; }
+      .rail-link.is-active { background: var(--mint-soft); color: var(--mint); border-left-color: var(--mint); font-weight: 700; }
+      .rail-no { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); flex: 0 0 18px; font-variant-numeric: tabular-nums; }
+      .rail-link.is-active .rail-no { color: var(--mint); }
+      .rail-foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+      .page-fab {
+        position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+        display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+      }
+      .fab-btn {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 700;
+        min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+        box-shadow: var(--shadow-hover); display: inline-flex; align-items: center; gap: 6px;
+        transition: border-color .15s ease, color .15s ease, opacity .18s ease;
+      }
+      .fab-btn:hover { border-color: var(--mint); color: var(--mint); }
+      .fab-btn[hidden] { display: none; }
+      @media (min-width: 1200px) { #page-toc-btn { display: none; } }
+      .page-toc-drawer {
+        position: fixed; right: 16px; bottom: calc(116px + env(safe-area-inset-bottom, 0px)); z-index: 65;
+        width: min(320px, calc(100vw - 32px)); max-height: min(64vh, 480px);
+        overflow-y: auto; overscroll-behavior: contain;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: var(--radius); box-shadow: var(--shadow-hover); padding: 12px;
+      }
+      .page-toc-drawer[hidden] { display: none; }
+    .brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>
+<link rel="canonical" href="https://bosenc96-max.github.io/bosen-morning-briefing/hongmao.html">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131417">
+<meta property="og:title" content="马年将尽，羊年未到：赤马红羊到底在说什么｜雨梦 · 朝间读物 特刊">
+<meta property="og:description" content="沈阳中街22点与全国跨年收紧、恶性事件传言分层、赤马红羊出处与历次丙午丁未、马羊神话传说、八卦易经分层与2027预言逐条核。事实、传言、传说分开写。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bosenc96-max.github.io/bosen-morning-briefing/hongmao.html">
+<meta property="og:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<meta property="og:site_name" content="雨梦 · 朝间读物">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="马年将尽，羊年未到：赤马红羊到底在说什么｜雨梦 · 朝间读物 特刊">
+<meta name="twitter:description" content="沈阳中街22点与全国跨年收紧、恶性事件传言分层、赤马红羊出处与历次丙午丁未、马羊神话传说、八卦易经分层与2027预言逐条核。事实、传言、传说分开写。">
+<meta name="twitter:image" content="https://bosenc96-max.github.io/bosen-morning-briefing/moments-header.png">
+<style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}</style>
+    <link rel="stylesheet" href="assets/css/standalone-edition.css?v=24f1e71a">
+<style>.brk-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#f3e2dd;color:#a33;font-size:13px;font-weight:700}.brk-title{font-size:28px;line-height:1.35}.brk-time{color:var(--ink-3,#777);font-size:14px}.brk-body{line-height:1.9;margin:14px 0}.brk-item a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style></head>
+<body>
+<header class="masthead">
+  <div class="mast-inner">
+    <div class="mast-row">
+      <span><a class="site" href="index.html">雨梦 · 朝间读物</a><a class="seal" href="specials.html">精选特刊</a></span>
+      <a class="home" id="top-back-specials" href="specials.html">← 返回精选特刊</a>
+    </div>
+  </div>
+</header>
+<div class="feat-shell">
+<aside class="page-rail" id="page-rail" aria-label="本页目录"></aside>
+
+<main class="feat"><article class="brk-item" id="hongmao-special">
+<span class="brk-badge">特刊</span>
+<h1 class="brk-title">鸿茅药酒这八年：一个医生走了，一瓶药酒还在货架上</h1>
+<p class="brk-time">2026-12-31 · Lemon 撰写</p>
+<p class="brk-body">2026年12月31日写。先说清这一轮热度从哪来：不是新广告，不是新产品，是2018年被跨省抓捕的医生谭秦东病逝了。讣告、网店下架上架、官网被篡改，三件事在两天里叠在一起，把八年前的旧账重新翻到所有人面前。本文把事实、说法、推测分开写，每段标明信息来源链接；没有来源支撑的判断，明确写成判断，不冒充事实。</p>
+<h2 class="brk-title" id="hongmao-1">一、谭秦东走了：讣告写了什么</h2>
+<p class="brk-body">谭秦东妻子刘璇2026年12月29日发布讣告：2026年12月上旬，谭秦东因心衰引发全身多器官衰竭，在ICU治疗半个多月；12月28日凌晨1时30分突发心脏骤停，经八小时抢救，12月28日早上9点离世，终年47岁。讣告说他与尿毒症、冠心病抗争近三年，母亲因悲痛引发严重高血压住院，后事不举行追悼会、丧事从简，遗体12月29日下午火化、安葬于湖南益阳老家，自媒体账号暂由助播接替直播，直播收入是家庭重要经济来源。来源：<a href="https://news.ifeng.com/c/8zFakBc38Ep" target="_blank" rel="noopener">凤凰网转载讣告全文</a>。</p>
+<p class="brk-body">谭秦东1979年10月17日出生，2010年中南大学麻醉学硕士毕业，曾在南方医科大学第三附属医院担任麻醉医师。来源：<a href="https://news.sina.com.cn/zx/2026-12-30/doc-inkfwcqu0959441.shtml" target="_blank" rel="noopener">大河报经新浪转载</a>。</p>
+<p class="brk-body">他生前最后一次系统自述健康轨迹，是2026年接受羊城晚报采访：被关押97天后患创伤后应激障碍，怕黑、整晚噩梦；两年多治疗后好转，入职民营医院做门诊医生；长期失眠与精神痛苦后，糖尿病、高血压、慢性肾脏病相继而来；2023年11月急性肾衰竭进展为尿毒症，2024年12月急性心梗；每晚在家做约10小时腹膜透析，服8种药，存钱排队等换肾。他当时说“没有恨也没有怨了”“世界总会去伪存真，事情会越辩越明”。来源：<a href="https://news.qq.com/rain/a/20260611A025L900" target="_blank" rel="noopener">羊城晚报经腾讯转载</a>。</p>
+<p class="brk-body">必须把边界写清：上述健康轨迹是谭秦东本人与家属的公开自述，他的疾病与死亡同2018年羁押之间，没有经医学证实的因果联系。本文记录的是两个有案可查的事实——一个质疑者被跨省抓捕97天、抓捕被检察机关认定证据不足；他47岁病逝——两者不作因果推断。来源：<a href="https://chinarightsrecord.org/article/tan-qindong-hongmao-whistleblower-dies-2026/" target="_blank" rel="noopener">明证中国事件卡及核查说明</a>（需翻墙）。</p>
+<h2 class="brk-title" id="hongmao-2">二、两天里的连锁反应：橱窗买爆，旗舰店清空，官网被改</h2>
+<p class="brk-body">讣告发出后，大量网友涌入谭秦东抖音橱窗下单：12月29日跟买人数约5万、已售7万余件，12月30日早上跟买近8万、已售超过11万件，一夜新增订单超4万件，多款商品售罄。来源：<a href="https://news.ifeng.com/c/8zHfxiNEaYc" target="_blank" rel="noopener">凤凰网有意思报告</a>。</p>
+<p class="brk-body">另一边，鸿茅药酒线上店铺12月29日至30日反复下架、上架、再下架：12月29日部分网店商品全部下架，天猫799元双瓶装礼盒显示无货；当晚20时55分前后抖音官方旗舰店重新上架3款商品，天猫、京东链接恢复并标注“非质量问题不支持退换”；12月30日10时28分该礼盒销量突破2000，10时41分再次下架。来源：<a href="https://news.ifeng.com/c/8zHfxiNEaYc" target="_blank" rel="noopener">凤凰网有意思报告</a>。</p>
+<p class="brk-body">12月30日午间，澎湃新闻记者在多家电商、社交和即时零售平台搜索“鸿茅药酒”，产品均无法购买，有的显示已售罄、有的显示已下架；鸿茅官网疑似被黑，页面仅显示一篇与谭秦东有关的帖文，随后无法正常访问；客服电话显示坐席繁忙，淘宝旗舰店只有机器人回复。来源：<a href="https://finance.sina.com.cn/jjxw/2026-12-30/doc-inkfxfaa9309879.shtml" target="_blank" rel="noopener">澎湃新闻经新浪财经转载</a>。</p>
+<p class="brk-body">官网被篡改的内容，据媒体报道是中、英、日、韩四种语言的公开信，标题大意为“鸿茅药酒，你们欠谭秦东一条命”；域名备案主体为内蒙古鸿茅药业有限责任公司；鸿茅方面截至报道时未公开回应。来源：<a href="https://www.nbd.com.cn/articles/2026-12-30/4691471.html" target="_blank" rel="noopener">每日经济新闻</a>。</p>
+<p class="brk-body">下架原因，鸿茅官方没有公开说明。白酒行业分析师蔡学飞的解释是：下架是为了防止激愤网友下单后退单、评论扰乱正常经营，短暂上架后销量暴涨更多是逆反性消费、情绪表态，不是真实动销。这是分析师判断，不是企业自述。来源：<a href="https://news.ifeng.com/c/8zHfxiNEaYc" target="_blank" rel="noopener">凤凰网有意思报告</a>。</p>
+<h2 class="brk-title" id="hongmao-3">三、回到2017年12月：一篇阅读量约2000的帖子</h2>
+<p class="brk-body">2017年12月19日，谭秦东在美篇发文《中国神酒“鸿毛药酒”，来自天堂的毒药》（标题把“鸿茅”写成“鸿毛”），称鸿茅药酒是酒剂类中药、成分含多种毒性中药材、宣传夸大疗效，并从心肌变化、血管老化、动脉粥样硬化等方面提示对老年人的潜在风险。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">鸿茅药业随后报案，称文章造成退货损失、损害公司声誉；凉城公安从美篇所属公司取得谭秦东注册ID和手机号。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">2018年1月10日，谭秦东在广州天河区家中被内蒙古凉城县警方以涉嫌损害商业信誉、商品声誉罪带走，羁押于凉城县看守所；1月12日刑事拘留，1月25日凉城县检察院批准逮捕。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">3月13日凉城县公安局起诉意见书称，文章造成多省商家和消费者大面积退货，给鸿茅公司直接造成损失1425375.04元。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">家属曾质疑鸿茅相关人士参与抓捕行动；办案民警接受澎湃新闻采访时否认，称去了4个民警。辩护人称申请取保候审时警方要求取得鸿茅谅解书，认为存在严重违规。两方说法并存，本文不取一说为定论。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<h2 class="brk-title" id="hongmao-4">四、2018年4月：四天里，风向全变了</h2>
+<p class="brk-body">2018年4月14日至15日，凉城公安通报案件已移送审查起诉，微博通报关闭评论。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">4月16日，国家药品监督管理局回应：鸿茅药酒不是保健食品，而是国药准字Z15020795的甲类非处方药；责成企业对近五年各地监管部门处罚其虚假广告的原因作出解释，对药品安全性和有效性作出解释，加强不良反应监测并公开近五年不良反应情况；组织专家论证由非处方药转化为处方药。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻梳理国家药监局答记者问</a>。</p>
+<p class="brk-body">同日中国医师协会法律事务部发表声明，愿为谭秦东提供法律援助。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">4月17日，公安部回应已启动执法监督程序，责成内蒙古公安机关依法核查；同日下午内蒙古自治区人民检察院通告：案件事实不清、证据不足，指令凉城县检察院退回公安机关补充侦查并变更强制措施；当晚18时许，谭秦东获准取保候审走出看守所。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">2018年5月，鸿茅药业发布声明撤回报案；事件最终以谭秦东发布道歉声明、公司接受道歉并撤回报案及侵权诉讼收场。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻</a>。</p>
+<p class="brk-body">从1月10日被带走到4月17日取保，97天。这个数字后来成为这件事的计量单位：不是判决，不是无罪宣告，撤回报案也不等于法院宣告无罪，立案、逮捕也不等于有罪；准确表述只是检察机关认定事实不清、证据不足后退回补充侦查、变更强制措施，企业随后撤回报案。来源：<a href="https://news.qq.com/rain/a/20260611A025L900" target="_blank" rel="noopener">羊城晚报经腾讯转载</a>。</p>
+<h2 class="brk-title" id="hongmao-5">五、鸿茅药酒到底是什么药</h2>
+<p class="brk-body">鸿茅药酒产自内蒙古凉城县鸿茅镇，现由内蒙古鸿茅药业有限责任公司生产，是甲类非处方药，批准文号国药准字Z15020795。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引药监资料</a>（需翻墙）。</p>
+<p class="brk-body">据国家药监局答记者问，鸿茅药酒1992年获批注册，2003年被列为甲类非处方药，药品标准收载于原卫生部《中药成方制剂》第十四册，处方含67味药，用于风寒湿痹、筋骨疼痛、脾胃虚寒等。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻</a>。</p>
+<p class="brk-body">说明书不良反应一栏标注“尚不明确”（以现行说明书为准）：这只表示说明书未载明不良反应，不等于没有不良反应，更不能推出“几乎无副作用”；功能主治原文为“祛风除湿、补气通络、舒筋活血、健脾温肾，用于风寒湿痹、筋骨疼痛、脾胃虚寒、肾亏腰酸及妇女气虚血亏”。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引说明书</a>（需翻墙）。</p>
+<p class="brk-body">2004年至2017年底，国家药品不良反应监测系统共检索到鸿茅药酒不良反应报告137例，其中一般病例131例、严重病例6例，主要表现为头晕、瘙痒、皮疹、呕吐、腹痛，严重病例表现包括皮疹、潮红、心悸、失眠；内蒙古食药监局政府信息公开告知书称未发生致人中毒或死亡。这是自发报告系统数据，存在漏报、填写不规范、信息不完善，且无服用总人数分母，不能据此计算不良反应发生率，也不能反推“很少所以安全”。来源：<a href="https://news.ifeng.com/c/8zH9RAMfYXm" target="_blank" rel="noopener">凤凰网引经济参考报与内蒙古食药监局告知书</a>。</p>
+<p class="brk-body">配方争议点包括附子、半夏等药材的毒性与配伍，以及豹骨来源与标识问题；有医师主张配方违背中医“十八反”、不符合非处方药安全性原则。企业回应称临床与毒理数据已上报监管部门、作为国家中药保护品种可以不公开；企业委托或自述研究须标注利益关联，不能当独立同行评议证据。豹骨一项须分两层：第一层是标签是否虚假——处方载有豹骨、包装曾被举报无野生动物专用标识，彭州市监部门2018年答复举报属实并查封无标识产品；本文公开检索未找到法院就“标签不构成虚假宣传/欺诈”作出的判决原文，不能把审稿意见转述的判决写成已核事实。第二层是许可来源是否合法——2006年后禁止野外猎捕与收购豹骨、库存可用，企业称使用合规，但许可文件、库存量与实际用量之间的对应关系，本文未见司法定论。两层都不作断言。来源：<a href="https://wanghai315.substack.com/p/559" target="_blank" rel="noopener">王海举报记录及彭州答复转述</a>（需翻墙）、<a href="https://www.caixinglobal.com/2018-04-27/controversial-medicinal-liquor-maker-denies-deliberately-misleading-consumers-101240536.html" target="_blank" rel="noopener">财新英文版引企业合规自述</a>（需翻墙）。两方说法并存，本文不作药理定论，疗效与安全性以药典标准、监管部门与同行评议文献为准。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引报道</a>（需翻墙）。</p>
+<h2 class="brk-title" id="hongmao-6">六、老字号与非遗：企业的另一张脸</h2>
+<p class="brk-body">据鸿茅药业官网介绍，鸿茅药酒由山西籍中医王吉天于清乾隆四年（1739年）创制，道光十年被定为贡酒；清代至1969年间一直称“红毛酒”；1956年配方收归国有，1962年成立国营鸿茅酒厂。这是企业官网说法，本文按企业自述引用。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引官网</a>（需翻墙）。</p>
+<p class="brk-body">2010年鸿茅经商务部认定为中华老字号，2011年获中国驰名商标，2014年鸿茅药酒配制技艺入选国家级非物质文化遗产代表性项目名录，2016年被认定为中国地理标志产品。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引认定记录</a>（需翻墙）。</p>
+<p class="brk-body">2026年12月28日，也就是谭秦东离世当天，鸿茅药业公众号还在更新，称公司亮相海南国际知识产权交易大会，展示非遗、老字号、地理标志等认定与健康服务延伸业务。来源：<a href="https://www.nbd.com.cn/articles/2026-12-30/4691471.html" target="_blank" rel="noopener">每日经济新闻</a>。</p>
+<p class="brk-body">老字号和非遗证明的是技艺传承与品牌历史，不证明广告合规，更不证明疗效宣称。把这两张脸混在一起，正是这瓶药酒八年争议的根源之一。这是本文判断，依据是下节的监管记录。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">健康时报统计经界面新闻转载</a>。</p>
+<h2 class="brk-title" id="hongmao-7">七、2630次违法广告：监管记录摆在那里</h2>
+<p class="brk-body">《健康时报》梳理近十年公告文件不完全统计（媒体统计、非监管部门统一口径）：鸿茅药酒广告曾被25个省市级食药监部门通报违法，累计2630次，类型包括扩大适应症、利用患者专家证明、功效断言等，不能笼统全称虚假广告；99次被列入违法广告公告并移送工商部门查处，18次被10个省市监管部门采取暂停销售行政强制措施。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻转载健康时报统计</a>。</p>
+<p class="brk-body">2630这个数字的口径须说清：它是《健康时报》2018年梳理此前近十年公告文件的不完全统计，统计对象是25个省市级食药监部门的通报记录，不是监管部门发布的正式总计，也不是2630张针对鸿茅药业本体的行政处罚决定书；同一广告在多地、多时段被通报会重复计数，涉及不同广告版本与经销商。按公告载明的违法类型可分：以专家和患者名义作功效证明、擅自扩大功能主治和适应症、含不科学功效断言和保证、篡改审批内容、发布未经审批内容、利用明星代言（新广告法后）。本文未取得逐条原始公告清单，故不编造各类型次数，只保留可核的总量与99次移送、18次暂停销售。来源：<a href="http://m.people.cn/n4/2018/0416/c37-10834227.html" target="_blank" rel="noopener">人民网转载健康时报</a>、<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻</a>。</p>
+<p class="brk-body">违法原因公告写得很直白：利用专家、患者为疗效作证明，擅自扩大功能主治和适应症，含有不科学表示功效的断言和保证，严重欺骗或误导消费者。来源：<a href="https://finance.sina.cn/chanjing/gsxw/2018-04-16/detail-ifzfkmth4894210.d.html?vt=4" target="_blank" rel="noopener">新浪财经2018年报道</a>。</p>
+<p class="brk-body">与此同时，鸿茅药酒药品广告批准文号数量位列所有药品第一：2011年至2018年共1192条，是第二名阿胶的两倍多，批文均由内蒙古自治区食药监局发出。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引国家食药监数据</a>（需翻墙）。</p>
+<p class="brk-body">内蒙古自治区食药监局2018年3月8日通告称，经查询国家总局网站自2008年起发布的违法广告汇总、公告、通告均未涉及鸿茅药酒，未见到企业发布违法广告信息，并花整段篇幅介绍其非遗、老字号、驰名商标。来源：<a href="https://finance.sina.cn/chanjing/gsxw/2018-04-16/detail-ifzfkmth4894210.d.html?vt=4" target="_blank" rel="noopener">新浪财经2018年报道</a>。</p>
+<p class="brk-body">企业2018年4月回应称广告合法合规、均有批准文号，违法广告是当地经销商投放、非企业所为。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引企业回应</a>（需翻墙）。</p>
+<p class="brk-body">2018年4月26日，鸿茅国药发布自查整改报告，承认广告投放量较大、下游经销商及零售药店广告违规、经营管理过度依赖广告等问题，宣布停播全部广告并向公众致歉。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻</a>。</p>
+<p class="brk-body">界面新闻梳理公开信息发现，自跨省抓捕事件后，暂未查询到鸿茅药业因广告违法受到行政处罚的相关记录。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻</a>。</p>
+<h2 class="brk-title" id="hongmao-8">八、广告之王的巅峰：2017年发生了什么</h2>
+<p class="brk-body">谭秦东发文时，正值鸿茅商业史最辉煌时期：年销量从2007年3.12万瓶增至2017年1000万瓶，药酒类中成药零售市场占有率92.4%，电视广告监测投放额全国第一、达第二名两倍以上；2017年市场零售规模突破50亿元，缴纳税金2.7亿元。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">2015年至2017年，鸿茅药酒销售收入从2.83亿元增至9.93亿元，占公司营业收入99.58%，单品依赖极高。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">2017年8月1日，鸿茅药业进入IPO辅导期，辅导机构为中国银河证券，谋求登陆资本市场。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">2017年12月，也就是谭秦东发文同一个月，内蒙古自治区食药监局约谈鸿茅药业，要求对可能引起误解、歧义和争议的广告用语改版、尽快停播相关广告。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">把时间线摆直：约谈在12月，发文在12月19日，报案在三天后，抓捕在次年1月10日。企业当时在冲刺上市、单品占营收99.58%、广告刚被约谈改版。一篇阅读量约2000的帖子，在这个时点被当成142万元损失的刑事案件处理。这是时间线事实加本文判断，判断部分请读者自行掂量。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<h2 class="brk-title" id="hongmao-9">九、八年经营：广告停播半年，销量跌了九成</h2>
+<p class="brk-body">2018年4月停播全部广告后，最糟糕时销量跌至平时的20%，存货积压、生产线停产，这是董事长鲍洪升2018年8月接受采访时自述。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">广告停播只持续半年：2018年10月全面复播，仅2019年1月就在全国33个城市96个频道投放27617次，平均每天约891次。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">中康开思数据显示药店零售额：2017年36.05亿元，2018年17.39亿元，2019年7.44亿元，2020年4.17亿元，2021年4.22亿元，2022年3.36亿元，2023年3.20亿元，2024年2.56亿元，七年累计跌幅约92.9%。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">2015年至2017年企业年均纳税超过1.43亿元，2018年至2024年每年约3000万元，下降约八成。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">渠道还没塌：截至2024年鸿茅药酒仍铺货全国25万家药店，覆盖30个省份和直辖市、312个城市、2300个县。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">转型方向是配制酒系列、网店与短视频渠道，以及2026年9月在南京宣布的社区“健康驿站”——联合药店做健康监测、慢病管理、用药指导，从药酒品牌向大健康服务运营平台转型。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">2019年中国中药协会授予鸿茅药业“履行社会责任明星企业”等称号，引发争议后协会道歉、撤销表彰并受到处罚。来源：<a href="https://news.ifeng.com/c/8zHCDvkbDou" target="_blank" rel="noopener">凤凰网报道</a>。</p>
+<p class="brk-body">广告复播了，销量没回来。子女不让老人喝、中年人不敢买，被媒体引述为销量下降主因；分析师蔡学飞的判断是，真正的问题不在货架，而在八年前跨省抓捕留下的信任裂缝从未愈合。这是媒体引述与分析师判断，不是企业财报结论。来源：<a href="https://news.ifeng.com/c/8zHfxiNEaYc" target="_blank" rel="noopener">凤凰网有意思报告</a>。</p>
+<h2 class="brk-title" id="hongmao-10">十、这件事到底争的是什么</h2>
+<p class="brk-body">第一层，药品身份。鸿茅药酒是甲类非处方药，不是保健食品，更不是普通酒。药品广告不得超出说明书、不得含功效安全性断言保证，这是广告法与药监局2018年回应共同划的线。来源：<a href="https://www.jiemian.com/article/15506936.html" target="_blank" rel="noopener">界面新闻</a>。</p>
+<p class="brk-body">第二层，质疑的代价。一篇帖子引发报案、跨省抓捕、97天羁押，最后检察机关认定事实不清证据不足、企业撤回报案。无论帖子标题是否过激、用词是否严谨，这个处理路径本身成为公共事件，公安部启动执法监督、检察院退回补充侦查，都是官方动作记录。来源：<a href="https://zh.wikipedia.org/wiki/%E8%B0%AD%E7%A7%A6%E4%B8%9C%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">谭秦东事件条目及所引报道</a>（需翻墙）。</p>
+<p class="brk-body">第三层，地方支柱企业与监管的距离。凉城县2018年政府工作报告曾提出推动鸿茅药酒零售规模突破75亿元、上缴税收3.5亿元；内蒙古食药监局通告为企业正名与25省市2630次违法通报并存。来源：<a href="https://news.qq.com/rain/a/20261230A0GC6J00" target="_blank" rel="noopener">腾讯新闻财富电报局</a>。</p>
+<p class="brk-body">第四层，消费者今天怎么选。看说明书功能主治，不看广告语；甲类非处方药也要按说明书用，老人、慢病、服药人群先问医生；不良反应137例的监测记录说明它不是“几乎不存在副作用”的奇迹。这是基于说明书与监测数据的常识建议，不是医疗诊断。来源：<a href="https://zh.wikipedia.org/wiki/%E9%B8%BF%E8%8C%85%E8%8D%AF%E9%85%92" target="_blank" rel="noopener">鸿茅药酒条目及所引说明书与监测数据</a>（需翻墙）。</p>
+<h2 class="brk-title" id="hongmao-11">十一、结尾：货架还在，人不在了</h2>
+<p class="brk-body">截至2026年12月30日下午媒体查询时（易变状态，之后可能恢复），鸿茅药酒在电商平台搜不到、官网打不开、客服无人应答；同一天，谭秦东橱窗一夜新增订单超4万件。来源：<a href="https://www.nbd.com.cn/articles/2026-12-30/4691471.html" target="_blank" rel="noopener">每日经济新闻</a>。</p>
+<p class="brk-body">企业会不会回应、下架持续多久、官网何时恢复，截至本文写作时均未见公开说明，后续以企业与监管部门公告为准。来源：<a href="https://finance.sina.com.cn/jjxw/2026-12-30/doc-inkfxfaa9309879.shtml" target="_blank" rel="noopener">澎湃新闻经新浪财经转载</a>。</p>
+<p class="brk-body">谭秦东生前说没有恨和怨了，存钱排队等换肾，世界总会去伪存真。来源：<a href="https://news.qq.com/rain/a/20260611A025L900" target="_blank" rel="noopener">羊城晚报经腾讯转载</a>。</p>
+<p class="brk-body">八年过去，广告之王的销量跌了九成，25万家药店的货架还在，质疑他的人47岁走了。这轮热度不是怀旧，是公众在替一个没等到说法的人，补一次迟到的表态。这是本文判断，依据是两天里的下单、下架与官网篡改记录。来源：<a href="https://news.ifeng.com/c/8zHfxiNEaYc" target="_blank" rel="noopener">凤凰网有意思报告</a>。</p>
+<h2 class="brk-title" id="hongmao-12">附：Claim 级来源映射与法律逐句分类</h2>
+<p class="brk-body">下表按正文断言逐项映射：断言 → 来源 → 来源中位置 → 是否企业方来源。未列入的过渡句为本文判断，已在正文标注。</p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13.5px;line-height:1.7">
+<tr><th style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">#</th><th style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">正文断言</th><th style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">来源</th><th style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">位置</th><th style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">企业方</th></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C1</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">谭秦东12月28日9点离世、47岁、ICU半个多月</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">凤凰网转载讣告</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">讣告全文段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，家属</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C2</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">健康轨迹、97天后PTSD、尿毒症心梗自述</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">羊城晚报采访</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">采访自述段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，本人自述</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C3</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">橱窗一夜+4万单、已售11万+</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">凤凰有意思报告</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">12-29至12-30数据段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C4</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">旗舰店下架上架再下架、销量2000</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">凤凰有意思报告</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">20:55、10:28、10:41时点段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，媒体观察</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C5</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">官网被篡改四语公开信、企业未回应</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">每日经济新闻</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">官网段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C6</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2017-12-19发文、标题误写鸿毛</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">谭秦东事件条目所引报道</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">发文段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C7</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2018-01-10带走、1-12拘留、1-25逮捕</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">同上</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">抓捕段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C8</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">损失1425375.04元</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">起诉意见书转述</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">3月13日段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，公安文书转述</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C9</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">药监局甲类OTC、国药准字、责成解释</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">国家药监局答记者问经界面梳理</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">4月16日段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，监管</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C10</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">公安部执法监督、检察院事实不清退回补充侦查、取保</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">官方通告转述</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">4月17日段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，官方</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C11</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">撤回报案、道歉收场</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">界面新闻</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2018年5月段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">企业声明经媒体转述，是</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C12</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">67味、1992获批、2003甲类OTC</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">国家药监局答记者问</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">药品段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，监管</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C13</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">说明书不良反应尚不明确</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">说明书经界面查询</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">不良反应段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">企业说明书，是</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C14</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">137例=一般131+严重6、自发报告不能算发生率</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">内蒙古食药监局告知书经经济参考报、凤凰转载</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">137例段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，监管告知</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C15</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">豹骨无标识举报属实、查封</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">彭州市监答复经王海转述</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2018-02至03段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，举报方转述</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C16</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">企业称豹骨使用合规</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">财新引企业回应</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">合规句</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">是，企业自述</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C17</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">老字号非遗地理标志认定年份</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">认定记录</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2010-2016段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，认定机构</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C18</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2630次、25省市、99移送、18暂停</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">健康时报不完全统计经人民网/界面</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">统计段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，媒体统计非监管总计</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C19</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">广告批文1192条</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">国家食药监数据转述</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">批文段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C20</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2017销量、99.58%、IPO辅导、约谈</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">腾讯财富电报局</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2017段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，媒体/研报转述</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C21</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">药店零售额36.05亿→2.56亿</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">中康开思经腾讯转述</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">零售额段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否，第三方监测</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C22</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">25万家药店、健康驿站转型</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">腾讯财富电报局</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">渠道转型段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">部分企业口径，是/混合</td></tr>
+<tr><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">C23</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">中药协会表彰撤销处罚</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">凤凰网</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">2019段</td><td style="border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top">否</td></tr>
+</table></div>
+<p class="brk-body">法律逐句分类（谭秦东案）：发文、报案、立案、拘留、逮捕、移送审查起诉、退回补充侦查、变更强制措施取保、撤回报案，均为程序事实；“事实不清、证据不足”是检察机关程序认定；97天是羁押时长计算。评价句只有两类并已标注：一是处理路径成为公共事件（依据公安部执法监督与检察院退回动作），二是信任裂缝判断（分析师）。本文不写：立案等于有罪、撤案等于无罪宣告、死亡由羁押或产品导致——三者均无已证依据。</p>
+<p class="brk-body">医学口径：疗效与安全性不作定论；企业毒性/临床自述标企业方来源、非独立同行评议；137例为自发报告、无分母、不能算发生率；“尚不明确”不等于无不良反应。</p>
+<p class="colophon">雨梦 · 朝间读物 · 精选特刊<br>大事件深度解读 · 2026-12-31</p>
+</article></main>    <script src="assets/js/update-notice.js?v=7944ef74" defer></script>
+      <script src="assets/js/standalone-edition.js?v=ffa62c7d" defer></script>
+</body></html>
