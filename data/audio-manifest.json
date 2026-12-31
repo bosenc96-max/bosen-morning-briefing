@@ -480,6 +480,14 @@
       "duration": 85.2,
       "durationSec": 85.2,
       "bytes": 1384676
+    },
+    "061": {
+      "src": "assets/audio/061.mp3",
+      "date": "2026-12-31",
+      "title": "第 061 期 · 晨间口播",
+      "duration": 98.3,
+      "durationSec": 98.3,
+      "bytes": 1594340
     }
   }
 }
