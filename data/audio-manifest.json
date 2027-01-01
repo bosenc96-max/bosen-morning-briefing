@@ -488,6 +488,14 @@
       "duration": 98.3,
       "durationSec": 98.3,
       "bytes": 1594340
+    },
+    "062": {
+      "src": "assets/audio/062.mp3",
+      "date": "2027-01-01",
+      "title": "第 062 期 · 晨间口播",
+      "duration": 97.7,
+      "durationSec": 97.7,
+      "bytes": 1585124
     }
   }
 }
