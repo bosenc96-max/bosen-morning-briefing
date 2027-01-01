@@ -1,7 +1,15 @@
 {
-  "buildVersion": "v6-a-6847e3e6",
+  "buildVersion": "v6-a-92e438b2",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
+    {
+      "id": "brk-2027-01-01-kashmir-avalanche",
+      "type": "extra",
+      "title": "克什米尔雪崩埋没村庄，官员称至少65人死亡，救援仍在深雪中进行",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-01-kashmir-avalanche",
+      "publishedAt": "2027-01-01T22:40:00+08:00",
+      "status": "published"
+    },
     {
       "id": "special-hongmao-v1",
       "type": "special",
@@ -24,6 +32,24 @@
       "title": "特朗普称美军空袭哈瓦那，摧毁古巴无人机与导弹项目",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-28-havana",
       "publishedAt": "2026-12-28T19:00:00+08:00",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-12-25-kinshasa-floods",
+      "type": "extra",
+      "title": "刚果（金）首都金沙萨12月21日至24日洪灾，死亡数字修订为123人、8人失踪",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-25-kinshasa-floods",
+      "publishedAt": "2026-12-25",
+      "precision": "date",
+      "status": "published"
+    },
+    {
+      "id": "brk-2026-12-25-peru-landslide",
+      "type": "extra",
+      "title": "秘鲁南部12月21日泥石流，区长更新死亡为73人，检察官此前确认64人",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2026-12-25-peru-landslide",
+      "publishedAt": "2026-12-25",
+      "precision": "date",
       "status": "published"
     },
     {
