@@ -13,7 +13,7 @@ from site_quality import (inspect, _x_entities, _id_attrs, _x_balanced,
                           _inline_script_external_refs, _ttl_bold_len)
 
 VERSION = 'v6-a-test0001'
-NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' 'kyoani.html' 'harbin-pork.html' 'skills-sh.html' 'declaude.html' 'google-blackfriday.html' 'horse-goat.html' 'hongmao.html' */\n"
+NOTICE_JS = "/* update notice whitelist: 'specials.html' 'buffett.html' 'nvidia.html' 'maeda.html' 'huining.html' 'kyoani.html' 'harbin-pork.html' 'skills-sh.html' 'declaude.html' 'google-blackfriday.html' 'horse-goat.html' 'hongmao.html' 'year2026.html' */\n"
 NOTICE_STAMP = hashlib.sha256(NOTICE_JS.encode()).hexdigest()[:8]
 SITE = 'https://bosenc96-max.github.io/bosen-morning-briefing/'
 RSS = f'''<?xml version="1.0"?><rss version="2.0"><channel><title>T</title><link>{SITE}</link><description>D</description><lastBuildDate>Sun, 06 Dec 2026 21:00:00 +0800</lastBuildDate><item><title>Day</title><link>{SITE}#2026-12-06</link><guid isPermaLink="true">{SITE}#2026-12-06</guid><pubDate>Sun, 06 Dec 2026 11:00:00 +0800</pubDate></item></channel></rss>'''
@@ -44,6 +44,7 @@ SITEMAP_ENTRIES = [
     (BASE + '/google-blackfriday.html', '2026-12-22'),
     (BASE + '/horse-goat.html', '2026-12-30'),
     (BASE + '/hongmao.html', '2026-12-31'),
+    (BASE + '/year2026.html', '2027-01-02'),
     (BASE + '/tutorial-antigravity.html', '2026-12-04'),
     (BASE + '/tutorial-codex.html', '2026-12-09'),
     (BASE + '/tutorial-google.html', '2026-12-10'),
@@ -55,7 +56,7 @@ SITEMAP_ENTRIES = [
 STANDALONE = ['specials.html', 'buffett.html', 'nvidia.html',
               'maeda.html', 'huining.html', 'kyoani.html',
               'harbin-pork.html', 'skills-sh.html', 'declaude.html',
-              'google-blackfriday.html', 'horse-goat.html', 'hongmao.html',
+              'google-blackfriday.html', 'horse-goat.html', 'hongmao.html', 'year2026.html',
               'tutorial-antigravity.html', 'tutorial-codex.html',
               'tutorial-google.html', 'tutorial-muse.html',
               'tutorial-six-platforms.html',
@@ -97,7 +98,7 @@ class TestSiteQuality(unittest.TestCase):
                 # per-column counts all reconcile (10 total, 2 biography + 8 events).
                 body += ('<div id="list"></div><span id="cat-biography"></span><span id="cat-events"></span>'
                          '<div class="special-dropdown-head">'
-                         '<span>精选特刊</span><span>共 11 篇</span></div>'
+                         '<span>精选特刊</span><span>共 12 篇</span></div>'
                          '<a class="special-item" role="menuitem" '
                          'href="buffett.html">b</a>'
                          '<a class="special-item" role="menuitem" '
@@ -120,12 +121,14 @@ class TestSiteQuality(unittest.TestCase):
                          'href="horse-goat.html">hg</a>'
                          '<a class="special-item" role="menuitem" '
                          'href="hongmao.html">hm</a>'
+                         '<a class="special-item" role="menuitem" '
+                         'href="year2026.html">y</a>'
                          '<section class="special-col" aria-labelledby="cat-biography">'
                          '<span class="special-col-count">共 2 篇</span>'
                          '<a class="special-card" href="buffett.html">b</a>'
                          '<a class="special-card" href="maeda.html">m</a></section>'
                          '<section class="special-col" aria-labelledby="cat-events">'
-                         '<span class="special-col-count">共 9 篇</span>'
+                         '<span class="special-col-count">共 10 篇</span>'
                          '<a class="special-card" href="nvidia.html">n</a>'
                          '<a class="special-card" href="huining.html">h</a>'
                          '<a class="special-card" href="kyoani.html">k</a>'
@@ -134,7 +137,8 @@ class TestSiteQuality(unittest.TestCase):
                          '<a class="special-card" href="declaude.html">d</a>'
                          '<a class="special-card" href="google-blackfriday.html">g</a>'
                          '<a class="special-card" href="horse-goat.html">hg</a>'
-                         '<a class="special-card" href="hongmao.html">hm</a></section>')
+                         '<a class="special-card" href="hongmao.html">hm</a>'
+                         '<a class="special-card" href="year2026.html">y</a></section>')
             if name == 'tutorial-antigravity.html':
                 # R2-O292 seed: three version bodies whose h2/h3 all
                 # carry frozen explicit ids.
@@ -315,7 +319,7 @@ class TestSiteQuality(unittest.TestCase):
         (p / 'src' / 'index.template.html').write_text(
             '<html lang="zh"><body>'
             '<div class="special-dropdown-head">'
-            '<span>精选特刊</span><span>共 11 篇</span></div>'
+            '<span>精选特刊</span><span>共 12 篇</span></div>'
             '<a class="special-item" role="menuitem" '
             'href="buffett.html">b</a>'
             '<a class="special-item" role="menuitem" '
@@ -338,6 +342,8 @@ class TestSiteQuality(unittest.TestCase):
             'href="horse-goat.html">hg</a>'
             '<a class="special-item" role="menuitem" '
             'href="hongmao.html">hm</a>'
+            '<a class="special-item" role="menuitem" '
+            'href="year2026.html">y</a>'
             '</body></html>', encoding='utf-8')
         import struct as _struct
         for _icon, _sz in (('icon-192.png', 192), ('icon-512.png', 512),
@@ -1734,8 +1740,8 @@ class TestSiteQuality(unittest.TestCase):
                 f.write_text(text.replace(old, new, 1), encoding='utf-8')
             return fn
         cases = (
-            mutate('specials.html', '共 11 篇', '共 10 篇'),
-            mutate('src/index.template.html', '共 11 篇', '共 10 篇'),
+            mutate('specials.html', '共 12 篇', '共 10 篇'),
+            mutate('src/index.template.html', '共 12 篇', '共 10 篇'),
             mutate('specials.html',
                    'special-col-count">共 2 篇',
                    'special-col-count">共 3 篇'),
