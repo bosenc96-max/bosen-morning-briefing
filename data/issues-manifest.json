@@ -1,5 +1,5 @@
 {
-  "buildVersion": "v6-a-61f6b00b",
+  "buildVersion": "v6-a-4fa75fcd",
   "deployMode": "split-static",
   "totalIssues": 63,
   "issues": [
@@ -3631,6 +3631,7 @@
         "breaking-empty",
         "breaking-detail",
         "breaking-root",
+        "brk-2027-01-02-us-israel-iran-strikes",
         "brk-2027-01-01-kashmir-avalanche",
         "brk-2026-12-28-havana",
         "brk-2026-12-25-kinshasa-floods",
@@ -3658,7 +3659,7 @@
         "brk-2026-11-04-us-midterms",
         "brk-2026-11-03-pboc-fx-reserve"
       ],
-      "sha256": "f613a5474c205dc97e876ff406978056d9d194fca20985ae058b80c39170db31"
+      "sha256": "dfef2867ba00c1a864f07d4e873cc19d5dc9ab4f5e855e8e1c271b208e7ca28e"
     },
     {
       "moduleId": "anime",
