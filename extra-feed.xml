@@ -5,13 +5,20 @@
     <link>https://bosenc96-max.github.io/bosen-morning-briefing/</link>
     <description>《雨梦 · 朝间读物》号外：重大突发事件的不定期快讯，只收号外，日报见 feed.xml、特刊与教程见 specials-feed.xml。各条 pubDate 为号外实际发布时间（北京时间）；个别早期条目发布时间仅知日期（日级精度），不填 pubDate 时刻并在摘要中注明。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 11:33:10 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 18:06:59 +0800</lastBuildDate>
     <item>
-      <title>号外｜克什米尔雪崩埋没村庄，官员称至少65人死亡，救援仍在深雪中进行</title>
+      <title>号外｜美以重启大规模打击伊朗，伊朗导弹反击多国，特朗普称行动远未结束</title>
+      <link>https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-02-us-israel-iran-strikes</link>
+      <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-02-us-israel-iran-strikes</guid>
+      <pubDate>Sat, 02 Jan 2027 18:00:00 +0800</pubDate>
+      <description>来源说明：以下均为境外媒体网站，部分网络环境下可能需要 VPN 访问；每段来源逐段标注，伤亡数字按来源和报道时点分列、不相加。双独立源为半岛电视台（自采，1月2日07:38 GMT更新）与 Channel NewsAsia（综合通讯社，1月2日16:07新加坡时间更新），USA TODAY 滚动报道作第三源核时点；伊朗官方与伊方媒体口径、美以官方口径分别标注，不把单方说法写成已证事实。本号外只写1月2日11:00之后的新进展，063期已报内容不重复。</description>
+    </item>
+    <item>
+      <title>号外｜克什米尔古雷兹多村雪崩死亡升至72至73人，10人仍失踪</title>
       <link>https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-01-kashmir-avalanche</link>
       <guid isPermaLink="true">https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-01-kashmir-avalanche</guid>
       <pubDate>Fri, 01 Jan 2027 22:40:00 +0800</pubDate>
-      <description>来源说明：以下均为境外媒体网站，部分网络环境下可能需要 VPN 访问；每段来源逐段标注，数字按来源和时点分列、不相加。</description>
+      <description>更新（1月2日17:55）：印度克什米尔古雷兹山谷多村雪崩的死亡数字继续上升，两说并列。查谟和克什米尔警方1月1日称，12月25日以来古雷兹多起雪崩已造成72人死亡、10人失踪；五村分项为 GG Sheikh 村47人、Abdulhan 村13人、Badogam 村6人、Angaikot 村4人、Mazgund 村2人，合计72人，失踪10人为 GG Sheikh 村8人、Abdulhan 村1人、Kutrintal 村1人。来源： 《大克什米尔报》 、 《印度教徒报》</description>
     </item>
     <item>
       <title>号外｜特朗普称美军空袭哈瓦那，摧毁古巴无人机与导弹项目</title>

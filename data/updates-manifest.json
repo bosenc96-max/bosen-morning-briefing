@@ -1,11 +1,19 @@
 {
-  "buildVersion": "v6-a-61f6b00b",
+  "buildVersion": "v6-a-4fa75fcd",
   "note": "由 scripts/build.mjs 从 breaking.html 与 specials.html 卡片派生，勿手改；publishedAt 为实际发布时间。",
   "items": [
     {
+      "id": "brk-2027-01-02-us-israel-iran-strikes",
+      "type": "extra",
+      "title": "美以重启大规模打击伊朗，伊朗导弹反击多国，特朗普称行动远未结束",
+      "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-02-us-israel-iran-strikes",
+      "publishedAt": "2027-01-02T18:00:00+08:00",
+      "status": "published"
+    },
+    {
       "id": "brk-2027-01-01-kashmir-avalanche",
       "type": "extra",
-      "title": "克什米尔雪崩埋没村庄，官员称至少65人死亡，救援仍在深雪中进行",
+      "title": "克什米尔古雷兹多村雪崩死亡升至72至73人，10人仍失踪",
       "url": "https://bosenc96-max.github.io/bosen-morning-briefing/#brk-2027-01-01-kashmir-avalanche",
       "publishedAt": "2027-01-01T22:40:00+08:00",
       "status": "published"
