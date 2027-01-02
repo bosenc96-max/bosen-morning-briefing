@@ -1,4 +1,4 @@
-window.__APP_JS_VERSION__ = "v6-a-92e438b2";
+window.__APP_JS_VERSION__ = "v6-a-61f6b00b";
       /* Category group dividers (additive): runs before the view-tab,
          section-nav and search scripts below, so those pick up the grouped
          structure. Each issue's sections are wrapped, in their existing
@@ -8268,7 +8268,8 @@ window.__APP_JS_VERSION__ = "v6-a-92e438b2";
             '059': { src: './images/covers/059.webp', caption: '12月29日，岁末红灯笼，冰河裂纹，晚升亏凸月，明日雪意。', alt: '第 059 期版画' },
             '060': { src: './images/covers/060.webp', caption: '12月30日，红灯笼，冰河裂纹，晚升亏凸月，寒潮将至。', alt: '第 060 期版画' },
             '061': { src: './images/covers/061.webp', caption: '12月31日，红灯笼，寒梅映雪，亏残月，远处烟花。', alt: '第 061 期版画' },
-            '062': { src: './images/covers/062.webp', caption: '1月1日，元旦日出，雪原红梅，远处鸟居。', alt: '第 062 期版画' }
+            '062': { src: './images/covers/062.webp', caption: '1月1日，元旦日出，雪原红梅，远处鸟居。', alt: '第 062 期版画' },
+            '063': { src: './images/covers/063.webp', caption: '1月2日，雪松红灯笼，雪原远山，夜空流星。', alt: '第 063 期版画' }
           };
           var issueDateEl = panel.querySelector('.issue-date');
           var issueDateTxt = issueDateEl ? issueDateEl.textContent.replace(/\s+/g, ' ').trim() : '';
